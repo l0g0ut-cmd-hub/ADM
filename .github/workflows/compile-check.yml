@@ -1,0 +1,21 @@
+name: Compile check
+
+# Быстрая проверка (1–2 мин, без Unity и лицензии): компиляция скриптов против UnityEngine.*Module.
+# Скрипты Editor/ здесь не проверяются — их проверяет полная сборка.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile check
+        run: |
+          out=$(tools/compilecheck/run.sh); echo "$out"
+          echo "$out" | grep -q " 0 Error(s)"

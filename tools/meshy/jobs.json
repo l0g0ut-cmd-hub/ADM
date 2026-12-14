@@ -1,0 +1,12 @@
+{
+ "_comment": "Пример. Положите фото АДМ в tools/meshy/refs/ и снимите skip. Запуск — push в ветку meshy.",
+ "jobs": [
+  {
+   "id": "adm6_shell",
+   "skip": true,
+   "photos": ["refs/adm6_front.jpg", "refs/adm6_side.jpg", "refs/adm6_back.jpg"],
+   "polycount": 30000,
+   "texture_prompt": "Industrial cash deposit machine, painted steel body, matte finish"
+  }
+ ]
+}

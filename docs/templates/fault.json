@@ -1,0 +1,24 @@
+{
+  "id": "jam_transport",
+  "displayCode": "E??",
+  "displayText": "Текст на экране АДМ",
+  "title": "Замятие банкноты в тракте",
+  "cause": "",
+  "symptoms": ["Код ошибки на дисплее", "Приём банкнот остановлен"],
+  "effects": [
+    { "componentId": "transport_path", "condition": "Jammed" }
+  ],
+  "resolvedWhen": [
+    { "componentId": "transport_path", "condition": "Ok" },
+    { "componentId": "service_door", "isOpen": false }
+  ],
+  "procedure": [
+    { "action": "Open",     "componentId": "service_door" },
+    { "action": "Remove",   "componentId": "validator" },
+    { "action": "ClearJam", "componentId": "transport_path" },
+    { "action": "Install",  "componentId": "validator" },
+    { "action": "Close",    "componentId": "service_door" },
+    { "action": "Test",     "componentId": "controller" }
+  ],
+  "sourceRef": "Сервисное руководство, стр. ?"
+}

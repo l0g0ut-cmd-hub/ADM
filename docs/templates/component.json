@@ -1,0 +1,13 @@
+{
+  "id": "validator",
+  "name": "Модуль приёма банкнот (валидатор Moniron DS)",
+  "partNumber": "",
+  "zone": "Service",
+  "parentId": "body",
+  "removable": true,
+  "requiresOpen": ["service_door"],
+  "fasteners": "2 винта M4, крестовая отвёртка PH2",
+  "connectors": ["power", "data"],
+  "description": "",
+  "sourceRef": "Сервисное руководство, стр. ?"
+}
