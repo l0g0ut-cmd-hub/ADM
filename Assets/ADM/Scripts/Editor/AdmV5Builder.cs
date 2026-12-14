@@ -236,30 +236,43 @@ namespace Adm.EditorTools
             QualitySettings.SetQualityLevel(cur, false);
         }
 
+        /// <summary>
+        /// Отражения: процедурная кубокарта «комнаты» (светлый потолок, стены, плиточный пол) как окружение по умолчанию.
+        /// Без неё хром и металл отражают пустоту и выглядят чёрными.
+        /// </summary>
         static void BakeReflections(StringBuilder report)
         {
-            var go = new GameObject("Reflection Probe");
-            go.transform.position = new Vector3(0, 1.0f, -0.6f);
-            var probe = go.AddComponent<ReflectionProbe>();
-            probe.size = new Vector3(5, 3, 5);
-            probe.resolution = 128;
-            probe.intensity = 0.9f;
-            try
+            const int N = 64;
+            const string path = "Assets/ADM/Materials/RoomReflection.cubemap";
+            AssetDatabase.DeleteAsset(path);
+            var cube = new Cubemap(N, TextureFormat.RGBA32, true);
+            var ceil = new Color(0.98f, 0.98f, 0.97f); var wall = new Color(0.84f, 0.84f, 0.82f);
+            var floorC = new Color(0.62f, 0.58f, 0.50f); var lamp = new Color(1.6f, 1.6f, 1.55f);
+            foreach (CubemapFace face in new[] { CubemapFace.PositiveX, CubemapFace.NegativeX, CubemapFace.PositiveY, CubemapFace.NegativeY, CubemapFace.PositiveZ, CubemapFace.NegativeZ })
             {
-                probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Custom;
-                const string path = "Assets/ADM/Materials/RoomReflection.exr";
-                if (Lightmapping.BakeReflectionProbe(probe, path))
-                {
-                    AssetDatabase.ImportAsset(path);
-                    probe.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(path);
-                    report.Append("PROBE|scene|отражения: запечены\n");
-                    return;
-                }
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        Color c;
+                        if (face == CubemapFace.PositiveY) c = (Mathf.Abs(x - N / 2) < 10 && Mathf.Abs(y - N / 2) < 6) ? lamp : ceil;
+                        else if (face == CubemapFace.NegativeY) c = floorC;
+                        else
+                        {
+                            float v = 1f - y / (float)(N - 1); // в кубокарте строка 0 — верх грани
+                            c = v < 0.38f ? Color.Lerp(floorC, wall, v / 0.38f * 0.4f) : Color.Lerp(wall, ceil, (v - 0.38f) / 0.62f);
+                            if (face == CubemapFace.NegativeZ && v > 0.45f && v < 0.85f && x > 18 && x < 46) c = new Color(1.25f, 1.25f, 1.3f); // окно
+                        }
+                        px[y * N + x] = c;
+                    }
+                cube.SetPixels(px, face);
             }
-            catch (Exception e) { report.Append("PROBE|scene|отражения: " + e.Message + "\n"); }
-            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
-            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
-            report.Append("PROBE|scene|отражения: realtime\n");
+            cube.Apply(true);
+            AssetDatabase.CreateAsset(cube, path);
+            RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = cube;
+            RenderSettings.reflectionIntensity = 1f;
+            report.Append("PROBE|scene|отражения: кубокарта комнаты\n");
         }
 
         // ================================================================ машина
@@ -471,8 +484,8 @@ namespace Adm.EditorTools
             // замок сервисной зоны (ключ «30»)
             float kx = pl + 0.147f, ky = 0.026f;
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0042f), new Vector3(0.016f, 0.001f, 0.016f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
-            Box(s, "Keyway", new Vector3(kx, ky, F - 0.0048f), new Vector3(0.0025f, 0.011f, 0.001f), "Zinc", false, 0.0003f);
+            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0042f), new Vector3(0.017f, 0.001f, 0.017f), "Zinc", Quaternion.Euler(90, 0, 0));
+            Box(s, "Keyway", new Vector3(kx, ky, F - 0.0049f), new Vector3(0.0022f, 0.009f, 0.001f), "PlasticBlack", false, 0.0003f);
             Box(s, "CableChain", new Vector3(0.078f, 0.03f, 0.1f), new Vector3(0.018f, 0.025f, 0.25f), "PlasticDark");
 
             var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, -0.09f));
@@ -517,7 +530,7 @@ namespace Adm.EditorTools
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
             // внутрь стенками, губой на высоте ≈60 мм и ручкой ≈97 мм на уровне верха; под карманом паз под пальцы.
             // Справа — дисплейная часть: пояс ≈80 мм с клавиатурой, грань ≈40° с экраном и кнопками; логотип — на поясе.
-            const float EW = 0.146f, CW = 0.008f, LipH = 0.06f, PB = 0.068f; // PB — глубина кармана до задней стенки
+            const float EW = 0.138f, CW = 0.008f, LipH = 0.06f, PB = 0.068f; // PB — глубина кармана до задней стенки
             float L = -ValW / 2f + 0.002f, ex = L + EW / 2f, PW = EW - 2 * CW;
             float RW = ValW - 0.004f - EW, xd = L + EW + RW / 2f;
             MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", DisplayProfile(F), RW, 0.004f), new Vector3(xd, 0, 0), Quaternion.identity, "Panel", true);

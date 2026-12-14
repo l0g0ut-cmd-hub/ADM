@@ -4,8 +4,10 @@ using UnityEngine;
 namespace Adm
 {
     /// <summary>
-    /// Временный интерфейс (IMGUI): ЖК-экран АДМ, панель выбранного узла, заявки и подсказки, журнал.
-    /// На следующих этапах — UI Toolkit.
+    /// Интерфейс тренажёра (IMGUI), компактный под телефон:
+    /// слева сверху — экран АДМ (та же точечная текстура, что на 3D-модели), под ним — выбранный узел и его действия;
+    /// справа сверху — кнопки «Заявки», «Вид», «Журнал»; список заявок и ход заявки — выдвижная панель справа;
+    /// снизу по центру — последнее сообщение. Всё масштабируется от высоты экрана (≈400 логических точек).
     /// </summary>
     public class DebugHud : MonoBehaviour
     {
@@ -21,10 +23,11 @@ namespace Adm
         bool _messageUnsafe;
         List<string> _hints = new List<string>();
         Vector2 _listScroll, _logScroll, _actScroll;
-        bool _showLog;
+        bool _showLog, _showList, _bigLcd;
         TrainingSession.SessionResult? _result;
 
-        GUIStyle _rich, _wrap, _btn;
+        GUIStyle _panel, _title, _small, _text, _btn, _btnTop, _tab, _tabOn, _msg;
+        const float LW = 210f, RW = 250f, Pad = 6f;
 
         void Awake()
         {
@@ -32,6 +35,16 @@ namespace Adm
             if (selector == null) selector = FindAnyObjectByType<Selector>();
             if (session == null) session = FindAnyObjectByType<TrainingSession>();
             if (orbit == null) orbit = FindAnyObjectByType<OrbitCamera>();
+        }
+
+        void Start()
+        {
+            // При запуске — исправная машина под напряжением, как на объекте (свободная работа)
+            if (machine != null && session != null && !session.InProgress && !machine.Powered)
+            {
+                machine.ResetAll();
+                machine.PowerOnImmediate();
+            }
         }
 
         void OnEnable()
@@ -53,7 +66,7 @@ namespace Adm
             if (session != null && session.InProgress && session.mode == TrainingMode.Learn) _hints = session.Hints(false);
         }
 
-        void OnFinished(TrainingSession.SessionResult r) { _result = r; _hints.Clear(); }
+        void OnFinished(TrainingSession.SessionResult r) { _result = r; _hints.Clear(); _showList = true; }
 
         public static bool IsPointerOverHud(Vector2 screenPos)
         {
@@ -62,59 +75,71 @@ namespace Adm
             return false;
         }
 
-        Rect Panel(Rect r)
-        {
-            _rects.Add(r);
-            GUI.Box(r, GUIContent.none, _panel);
-            return new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12);
-        }
-
-        GUIStyle _panel, _title;
-        Texture2D _panelBg;
-        const float LW = 270f, RW = 300f; // ширины левой и правой колонок (в логических точках)
+        // ------------------------------------------------------------------ стили
 
         static Texture2D Solid(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
 
         void Styles()
         {
-            if (_rich != null) return;
-            _panelBg = Solid(new Color(0.09f, 0.10f, 0.12f, 0.88f));
-            _panel = new GUIStyle(GUI.skin.box) { padding = new RectOffset(8, 8, 6, 6) };
-            _panel.normal.background = _panelBg;
-            _rich = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 13 };
-            _rich.normal.textColor = new Color(0.93f, 0.94f, 0.96f);
-            _title = new GUIStyle(_rich) { fontSize = 14, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
-            _wrap = new GUIStyle(_rich) { richText = false, fontSize = 12 };
-            _btn = new GUIStyle(GUI.skin.button) { wordWrap = true, fontSize = 13, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(8, 8, 6, 6) };
-            _btn.normal.textColor = _btn.hover.textColor = _btn.active.textColor = Color.white;
+            if (_panel != null) return;
+            var white = new Color(0.94f, 0.95f, 0.97f);
+            _panel = new GUIStyle(GUI.skin.box) { padding = new RectOffset(6, 6, 5, 5), margin = new RectOffset() };
+            _panel.normal.background = Solid(new Color(0.08f, 0.09f, 0.11f, 0.86f));
+            _title = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold, wordWrap = true, clipping = TextClipping.Clip, padding = new RectOffset(0, 0, 0, 2) };
+            _title.normal.textColor = white;
+            _text = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true, richText = true, padding = new RectOffset(0, 0, 1, 1) };
+            _text.normal.textColor = white;
+            _small = new GUIStyle(_text) { fontSize = 10 };
+            _small.normal.textColor = new Color(0.70f, 0.74f, 0.80f);
+            _btn = new GUIStyle(GUI.skin.button) { fontSize = 11, wordWrap = true, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(7, 7, 5, 5), margin = new RectOffset(0, 0, 2, 2) };
+            _btn.normal.background = Solid(new Color(0.22f, 0.24f, 0.28f, 1f));
+            _btn.hover.background = _btn.normal.background;
+            _btn.active.background = Solid(new Color(0.35f, 0.45f, 0.62f, 1f));
+            _btn.normal.textColor = _btn.hover.textColor = _btn.active.textColor = white;
+            _btnTop = new GUIStyle(_btn) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            _tab = new GUIStyle(_btnTop) { fontStyle = FontStyle.Normal, fontSize = 10, padding = new RectOffset(2, 2, 4, 4) };
+            _tabOn = new GUIStyle(_tab);
+            _tabOn.normal.background = _tabOn.hover.background = Solid(new Color(0.30f, 0.46f, 0.72f, 1f));
+            _msg = new GUIStyle(_text) { fontSize = 11, alignment = TextAnchor.MiddleLeft };
         }
+
+        Rect Panel(Rect r)
+        {
+            _rects.Add(r);
+            GUI.Box(r, GUIContent.none, _panel);
+            return new Rect(r.x + Pad, r.y + Pad - 1, r.width - Pad * 2, r.height - Pad * 2 + 2);
+        }
+
+        // ------------------------------------------------------------------ кадр
 
         void OnGUI()
         {
+            if (machine == null) return;
             Styles();
-            // Масштаб: по плотности экрана, но так, чтобы в логических точках было не меньше 380 по высоте и 900 по ширине
-            float dpiScale = Screen.dpi > 0 ? Screen.dpi / 160f : 1f;
-            _scale = Mathf.Max(0.75f, Mathf.Min(dpiScale, Screen.height / 380f, Screen.width / 900f));
+            _scale = Mathf.Clamp(Screen.height / 400f, 0.75f, 4f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(_scale, _scale, 1f));
             float w = Screen.width / _scale, h = Screen.height / _scale;
             if (Event.current.type == EventType.Layout) _rects.Clear();
 
-            float lcdBottom = DrawLcd();
-            DrawComponent(lcdBottom + 6, h);
-            DrawScenarios(w, h);
+            float y = DrawLcd();
+            DrawComponent(y + 6, h);
+            DrawTopButtons(w);
+            if (_showList || (session != null && session.InProgress)) DrawRightPanel(w, h);
             DrawMessage(w, h);
             if (_showLog) DrawLog(w, h);
         }
 
         float DrawLcd()
         {
-            float lcdW = LW - 16, lcdH = lcdW * LcdRenderer.PixH / LcdRenderer.PixW;
-            var r = new Rect(8, 8, LW, lcdH + 38);
-            var area = Panel(r);
-            GUI.Label(new Rect(area.x, area.y, area.width, 20), "Экран АДМ · " + ModeRu(machine.Mode), _title);
+            float width = _bigLcd ? LW * 1.6f : LW;
+            float lcdW = width - Pad * 2, lcdH = lcdW * LcdRenderer.PixH / LcdRenderer.PixW;
+            var r = new Rect(8, 8, width, lcdH + 30);
+            var a = Panel(r);
+            GUI.Label(new Rect(a.x, a.y, a.width - 28, 16), "Экран АДМ · " + ModeRu(machine.Mode), _title);
+            if (GUI.Button(new Rect(a.xMax - 24, a.y - 1, 24, 16), _bigLcd ? "–" : "+", _tab)) _bigLcd = !_bigLcd;
             var ds = DisplayScreen.Instance;
             if (ds != null && ds.Texture != null)
-                GUI.DrawTexture(new Rect(area.x, area.y + 24, lcdW, lcdH), ds.Texture, ScaleMode.StretchToFill, false);
+                GUI.DrawTexture(new Rect(a.x, a.y + 18, lcdW, lcdH), ds.Texture, ScaleMode.StretchToFill, false);
             return r.yMax;
         }
 
@@ -123,36 +148,53 @@ namespace Adm
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            float height = Mathf.Min(64 + actions.Count * 38, h - top - 8);
-            var area = Panel(new Rect(8, top, LW, height));
-            GUILayout.BeginArea(area);
-            GUILayout.Label(c.DisplayName, _title);
-            if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber)) GUILayout.Label("ЗИП " + c.definition.partNumber, _wrap);
-            _actScroll = GUILayout.BeginScrollView(_actScroll);
-            foreach (var a in actions)
-                if (GUILayout.Button(AdmMachine.ActionLabel(c, a), _btn, GUILayout.MinHeight(30), GUILayout.Width(area.width - 22)))
-                    machine.Perform(c, a);
+            float height = Mathf.Min(58 + actions.Count * 30, h - top - 52);
+            var a = Panel(new Rect(8, top, LW, height));
+            GUI.Label(new Rect(a.x, a.y, a.width - 22, 30), c.DisplayName, _title);
+            if (GUI.Button(new Rect(a.xMax - 18, a.y, 18, 16), "×", _tab)) { selector.Select(null); return; }
+            float y = a.y + _title.CalcHeight(new GUIContent(c.DisplayName), a.width - 22);
+            if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber))
+            {
+                GUI.Label(new Rect(a.x, y, a.width, 14), "ЗИП " + c.definition.partNumber, _small);
+                y += 15;
+            }
+            GUILayout.BeginArea(new Rect(a.x, y, a.width, a.yMax - y));
+            _actScroll = GUILayout.BeginScrollView(_actScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+            foreach (var act in actions)
+                if (GUILayout.Button(AdmMachine.ActionLabel(c, act), _btn, GUILayout.Width(a.width - 14), GUILayout.MinHeight(24)))
+                    machine.Perform(c, act);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 
-        void DrawScenarios(float w, float h)
+        void DrawTopButtons(float w)
+        {
+            var r = new Rect(w - RW - 8, 8, RW, 34);
+            var a = Panel(r);
+            float bw = (a.width - 8) / 3f;
+            bool inSession = session != null && session.InProgress;
+            string listTitle = inSession ? "Заявка ▾" : (_showList ? "Заявки ▴" : "Заявки ▾");
+            if (GUI.Button(new Rect(a.x, a.y, bw, 24), listTitle, _btnTop)) _showList = !_showList;
+            if (GUI.Button(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
+            if (GUI.Button(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), _showLog ? "Журнал ✓" : "Журнал", _btnTop)) _showLog = !_showLog;
+        }
+
+        void DrawRightPanel(float w, float h)
         {
             var fm = machine.faults;
-            int n = fm != null ? fm.catalog.Count : 0;
-            var area = Panel(new Rect(w - RW - 8, 8, RW, h - 64));
-            GUILayout.BeginArea(area);
+            var a = Panel(new Rect(w - RW - 8, 46, RW, h - 46 - 52));
+            GUILayout.BeginArea(a);
             if (session.InProgress)
             {
-                GUILayout.Label($"<b>Заявка:</b> {session.Scenario.title}", _rich);
-                GUILayout.Label($"Режим: {ModeName(session.mode)} · ошибок {session.Mistakes} · ТБ {session.SafetyViolations} · лишних замен {session.WastedParts}", _wrap);
+                GUILayout.Label("Заявка: " + session.Scenario.title, _title);
+                GUILayout.Label($"Режим: {ModeName(session.mode)} · ошибок {session.Mistakes} · ТБ {session.SafetyViolations} · лишних замен {session.WastedParts}", _small);
                 GUILayout.BeginHorizontal();
-                if (session.mode == TrainingMode.Practice && GUILayout.Button("Подсказка")) _hints = session.Hints(true);
-                if (GUILayout.Button("Прервать")) { session.Abort(); _hints.Clear(); }
+                if (session.mode == TrainingMode.Practice && GUILayout.Button("Подсказка", _btnTop)) _hints = session.Hints(true);
+                if (GUILayout.Button("Прервать", _btnTop)) { session.Abort(); _hints.Clear(); }
                 GUILayout.EndHorizontal();
                 if (session.mode == TrainingMode.Learn && _hints.Count == 0) _hints = session.Hints(false);
-                _listScroll = GUILayout.BeginScrollView(_listScroll);
-                foreach (var s in _hints) GUILayout.Label("• " + s, _wrap);
+                _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+                foreach (var s in _hints) GUILayout.Label("• " + s, _text, GUILayout.Width(a.width - 14));
                 GUILayout.EndScrollView();
             }
             else
@@ -160,32 +202,32 @@ namespace Adm
                 if (_result.HasValue)
                 {
                     var r = _result.Value;
-                    GUILayout.Label($"<b>Устранено: {r.score}/100</b>\nПричина: {r.causeTitle}\nВремя {r.seconds:0} с · ошибок {r.mistakes} · ТБ {r.safetyViolations} · лишних замен {r.wastedParts} · подсказок {r.hints}", _rich);
+                    GUILayout.Label($"Устранено: {r.score}/100", _title);
+                    GUILayout.Label($"Причина: {r.causeTitle}\nВремя {r.seconds:0} с · ошибок {r.mistakes} · ТБ {r.safetyViolations} · лишних замен {r.wastedParts} · подсказок {r.hints}", _small);
                 }
-                GUILayout.Label("<b>Заявки</b> (причина скрыта и выбирается случайно)", _rich);
-                session.mode = (TrainingMode)GUILayout.Toolbar((int)session.mode, new[] { "Обучение", "Тренировка", "Экзамен" });
-                _listScroll = GUILayout.BeginScrollView(_listScroll);
+                GUILayout.Label("Выберите заявку — причина скрыта и выбирается случайно", _small);
+                GUILayout.BeginHorizontal();
+                var names = new[] { "Обучение", "Тренировка", "Экзамен" };
+                for (int i = 0; i < 3; i++)
+                    if (GUILayout.Button(names[i], (int)session.mode == i ? _tabOn : _tab)) session.mode = (TrainingMode)i;
+                GUILayout.EndHorizontal();
+                _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+                int n = fm != null ? fm.catalog.Count : 0;
                 for (int i = 0; i < n; i++)
                 {
                     var f = fm.catalog[i];
-                    if (GUILayout.Button(f.title, _btn, GUILayout.MinHeight(30), GUILayout.Width(area.width - 22)))
+                    if (f == null) continue;
+                    if (GUILayout.Button(f.title, _btn, GUILayout.Width(a.width - 14), GUILayout.MinHeight(24)))
                     {
                         session.Begin(f, session.mode);
                         _message = ""; _result = null;
                         _hints = session.Hints(false);
                     }
                 }
+                if (GUILayout.Button("Исправная машина (свободная работа)", _btn, GUILayout.Width(a.width - 14), GUILayout.MinHeight(24)))
+                { session.Abort(); machine.ResetAll(); machine.PowerOnImmediate(); _result = null; _showList = false; }
                 GUILayout.EndScrollView();
-                if (GUILayout.Button("Исправная машина (свободная работа)", _btn, GUILayout.MinHeight(30))) { session.Abort(); machine.ResetAll(); machine.PowerOnImmediate(); _result = null; }
             }
-            GUILayout.EndArea();
-
-            var tools = Panel(new Rect(w - RW - 8, h - 50, RW, 42));
-            GUILayout.BeginArea(tools);
-            GUILayout.BeginHorizontal();
-            if (orbit != null && GUILayout.Button("Вид")) orbit.ResetView();
-            if (GUILayout.Button(_showLog ? "Скрыть журнал" : "Журнал")) _showLog = !_showLog;
-            GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
 
@@ -193,21 +235,25 @@ namespace Adm
         {
             var text = string.IsNullOrEmpty(_message) ? machine.LastMessage : _message;
             if (string.IsNullOrEmpty(text)) return;
-            float x = LW + 16, mw = Mathf.Max(160, w - x - RW - 16);
-            var area = Panel(new Rect(x, h - 70, mw, 62));
-            var st = new GUIStyle(_wrap) { fontSize = 13 };
-            if (_messageUnsafe) st.normal.textColor = new Color(1f, 0.55f, 0.45f);
-            GUI.Label(area, (_messageUnsafe ? "⚠ НАРУШЕНИЕ ТБ: " : "") + text, st);
+            text = (_messageUnsafe ? "⚠ НАРУШЕНИЕ ТБ: " : "") + text;
+            float x = LW + 16, mw = Mathf.Clamp(w - x - RW - 16, 160, 520);
+            x = Mathf.Max(x, (w - mw) / 2f);
+            var st = new GUIStyle(_msg);
+            if (_messageUnsafe) st.normal.textColor = new Color(1f, 0.6f, 0.5f);
+            float th = Mathf.Min(st.CalcHeight(new GUIContent(text), mw - Pad * 2), 42);
+            var a = Panel(new Rect(x, h - th - Pad * 2 - 8, mw, th + Pad * 2));
+            GUI.Label(a, text, st);
         }
 
         void DrawLog(float w, float h)
         {
-            float x = LW + 16;
-            var area = Panel(new Rect(x, 8, Mathf.Max(160, w - x - RW - 16), h * 0.5f));
-            GUILayout.BeginArea(area);
-            _logScroll = GUILayout.BeginScrollView(_logScroll);
-            foreach (var l in session.Log) GUILayout.Label(l, _wrap);
-            foreach (var p in session.PartsUsed) GUILayout.Label("ЗИП: " + p, _wrap);
+            float x = LW + 16, lw = Mathf.Max(160, w - x - RW - 16);
+            var a = Panel(new Rect(x, 8, lw, h * 0.55f));
+            GUILayout.BeginArea(a);
+            GUILayout.Label("Журнал действий", _title);
+            _logScroll = GUILayout.BeginScrollView(_logScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+            foreach (var l in session.Log) GUILayout.Label(l, _small, GUILayout.Width(a.width - 14));
+            foreach (var p in session.PartsUsed) GUILayout.Label("ЗИП: " + p, _small, GUILayout.Width(a.width - 14));
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
@@ -220,9 +266,9 @@ namespace Adm
             {
                 case FirmwareMode.Off: return "выключена";
                 case FirmwareMode.Booting: return "загрузка";
-                case FirmwareMode.Ready: return "рабочий режим";
+                case FirmwareMode.Ready: return "работа";
                 case FirmwareMode.Deposit: return "ждёт открытия зоны";
-                case FirmwareMode.Service: return "сервисный режим";
+                case FirmwareMode.Service: return "сервис";
                 case FirmwareMode.Collection: return "инкассация";
             }
             return m.ToString();

@@ -8,7 +8,7 @@ namespace Adm
         public Camera cam;
         public float maxTapMove = 12f;
         public float maxTapTime = 0.35f;
-        public Color highlight = new Color(1f, 0.75f, 0.1f);
+        public Color highlight = new Color(0.35f, 0.6f, 1f);
 
         public AdmComponent Current { get; private set; }
 
@@ -77,6 +77,7 @@ namespace Adm
             {
                 foreach (var r in _lit) if (r != null) r.SetPropertyBlock(null);
                 _lit = null;
+                if (DisplayScreen.Instance != null) DisplayScreen.Instance.Refresh(); // вернуть картинку ЖК после подсветки
             }
             if (on && Current != null)
             {
@@ -84,7 +85,7 @@ namespace Adm
                 foreach (var r in _lit)
                 {
                     r.GetPropertyBlock(_mpb);
-                    _mpb.SetColor(EmissionId, highlight * 0.6f);
+                    _mpb.SetColor(EmissionId, highlight * 0.16f);
                     r.SetPropertyBlock(_mpb);
                 }
             }
