@@ -417,6 +417,14 @@ namespace Adm.EditorTools
             new Vector2(f + 0.024f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, -0.012f),
         };
 
+        // профиль левой панели (по фото v5): нижний вертикальный пояс с замком, выше — грань с наклейкой,
+        // заваленная назад ≈31°, узкий скруглённый верх
+        static Vector2[] SlopedProfile(float f) => new[]
+        {
+            new Vector2(f, -0.012f), new Vector2(f, 0.048f), new Vector2(f + 0.003f, 0.056f), new Vector2(f + 0.042f, 0.12f),
+            new Vector2(f + 0.048f, 0.129f), new Vector2(f + 0.058f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, -0.012f),
+        };
+
         static void BuildHead()
         {
             var head = Group(_root, "Head");
@@ -442,8 +450,8 @@ namespace Adm.EditorTools
             sdc.motion = MotionKind.Slide; sdc.axis = Vector3.back; sdc.amount = 0.42f;
             var s = sd.transform;
             Box(s, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(SvcW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
-            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", FullProfile(F), SvcW - 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
-            Decal(s, "CashierSticker", new Vector3(0.0f, 0.079f, F - 0.0006f), new Vector2(0.209f, 0.066f), "T_CashierSticker");
+            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", SlopedProfile(F), SvcW - 0.004f, 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
+            Decal(s, "CashierSticker", new Vector3(0.0f, 0.0883f, F + 0.0221f), new Vector2(0.209f, 0.066f), "T_CashierSticker", Quaternion.Euler(31f, 0, 0));
             // встроенный чековый принтер: слева внизу панели, выступает вперёд
             var prn = Group(s, "ReceiptPrinter");
             float px = -SvcW / 2f + 0.002f + 0.041f, pz = F - 0.012f, py = 0.024f;
@@ -509,7 +517,7 @@ namespace Adm.EditorTools
                 new Vector2(F + 0.012f, 0.054f), new Vector2(F + 0.072f, 0.1f), new Vector2(F + 0.072f, 0.03f), new Vector2(F + 0.012f, 0.03f) }, EW - 0.024f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", true);
             foreach (int sg in new[] { -1, 1 })
-                MeshObj(v, "EntryCheek", AdmMeshKit.Prism("entry_cheek", FullProfile(F), 0.012f), new Vector3(ex + sg * (EW / 2f - 0.006f), 0, 0), Quaternion.identity, "Panel", true);
+                MeshObj(v, "EntryCheek", AdmMeshKit.Prism("entry_cheek", SlopedProfile(F), 0.012f), new Vector3(ex + sg * (EW / 2f - 0.006f), 0, 0), Quaternion.identity, "Panel", true);
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
                 new Vector2(F + 0.07f, -0.012f), new Vector2(F + 0.07f, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, EW),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
