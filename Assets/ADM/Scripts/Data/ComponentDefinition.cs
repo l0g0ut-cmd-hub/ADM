@@ -3,13 +3,14 @@ using UnityEngine;
 
 namespace Adm
 {
-    /// <summary>Описание реального узла АДМ. Заполняется по сервисной документации.</summary>
+    /// <summary>Описание реального узла АДМ (данные — docs/kb/components.json и machine.md).</summary>
     [CreateAssetMenu(menuName = "ADM/Component Definition", fileName = "CMP_")]
     public class ComponentDefinition : ScriptableObject
     {
-        [Tooltip("Уникальный id (латиница), на него ссылаются неисправности и процедуры")]
+        [Tooltip("Уникальный id (латиница), на него ссылаются неисправности в docs/kb/faults.json")]
         public string id;
         public string displayName;
+        [Tooltip("Артикул ЗИП T-xxxxx")]
         public string partNumber;
         public AdmZone zone;
         [TextArea] public string description;
@@ -19,20 +20,22 @@ namespace Adm
         public bool openable;
         public bool lockable;
         public bool cleanable;
-        [Tooltip("Чем крепится, какой инструмент нужен")]
-        public string fasteners;
-        public string requiredTool;
-        [Tooltip("Нельзя снимать или подключать под напряжением")]
+        public bool adjustable;
+        [Tooltip("Можно заменить на исправный из ЗИП")]
+        public bool replaceable;
+        public bool measurable;
+        [Tooltip("Работы только при выключенной АДМ")]
         public bool requiresPowerOff;
+        [Tooltip("Работы только при ВКЛЮЧЁННОЙ АДМ (батарейка CR2032)")]
+        public bool requiresPowerOn;
+        [Tooltip("Доступ только при открытом сейфе в присутствии инкассатора")]
+        public bool requiresCollector;
 
-        [Tooltip("id узлов (дверей/крышек), которые должны быть открыты, чтобы получить доступ")]
+        [Tooltip("id узлов, которые должны быть открыты (ящики, двери)")]
         public List<string> requiresOpen = new List<string>();
-        [Tooltip("id узлов, которые должны быть сняты, чтобы получить доступ")]
+        [Tooltip("id узлов, которые должны быть сняты")]
         public List<string> requiresRemoved = new List<string>();
-        public List<string> connectors = new List<string>();
 
-        [Header("Источник")]
-        [Tooltip("Документ и страница, откуда взяты данные")]
         public string sourceRef;
     }
 }

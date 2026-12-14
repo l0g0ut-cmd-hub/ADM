@@ -19,7 +19,7 @@ namespace Adm.EditorTools
             EditorApplication.delayCall += () =>
             {
                 if (Application.isBatchMode) return;
-                if (!File.Exists(PlaceholderSceneBuilder.ScenePath)) Setup();
+                if (!File.Exists(AdmV5Builder.ScenePath)) Setup();
             };
         }
 
@@ -27,7 +27,9 @@ namespace Adm.EditorTools
         public static void Setup()
         {
             ConfigurePlayer();
-            PlaceholderSceneBuilder.Build();
+            var sb = new System.Text.StringBuilder();
+            AdmV5Builder.Build(sb);
+            Debug.Log(sb.ToString());
             AssetDatabase.SaveAssets();
             Debug.Log("[ADM] Проект настроен. Жми Play.");
         }

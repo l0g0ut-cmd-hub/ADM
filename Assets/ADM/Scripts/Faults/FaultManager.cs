@@ -3,82 +3,118 @@ using UnityEngine;
 
 namespace Adm
 {
-    /// <summary>Внедряет неисправность и проверяет её устранение.</summary>
+    /// <summary>
+    /// Внедряет неисправность со скрытой причиной и проверяет её устранение:
+    /// все эффекты причины сняты И машина вернулась в «ГОТОВ К РАБОТЕ».
+    /// </summary>
     public class FaultManager : MonoBehaviour
     {
         public AdmMachine machine;
-        [Tooltip("Каталог неисправностей, доступных в тренажёре")]
+        [Tooltip("Каталог неисправностей (импорт из docs/kb/faults.json)")]
         public List<FaultDefinition> catalog = new List<FaultDefinition>();
 
         public FaultDefinition Active { get; private set; }
+        public FaultCause Cause { get; private set; }
 
         void Awake()
         {
             if (machine == null) machine = GetComponent<AdmMachine>();
         }
 
-        public void Inject(FaultDefinition f)
+        /// <summary>Внедрить неисправность. causeIndex меньше 0 — случайная причина.</summary>
+        public FaultCause Inject(FaultDefinition f, int causeIndex = -1)
         {
             Active = f;
-            foreach (var e in f.effects)
-            {
-                var c = machine.Get(e.componentId);
-                if (c == null) { Debug.LogWarning($"[ADM] {f.id}: нет узла {e.componentId}"); continue; }
-                c.ApplySpec(e);
-            }
-            machine.ShowFault(f);
-            AdmEvents.RaiseFaultInjected(f);
+            Cause = null;
+            if (f.causes.Count == 0) return null;
+            if (causeIndex < 0 || causeIndex >= f.causes.Count) causeIndex = Random.Range(0, f.causes.Count);
+            Cause = f.causes[causeIndex];
+
+            foreach (var e in Cause.effects) Apply(e);
+            if (f.blockCode != 0 && machine.Block == 0) machine.SetBlock(f.blockCode);
+            machine.Evaluate();
+            AdmEvents.RaiseFaultInjected(f, Cause);
+            return Cause;
         }
 
-        public void Clear() { Active = null; _pending = null; }
-
-        public bool ConditionsMet()
+        void Apply(CauseEffect e)
         {
-            if (Active == null) return true;
-            foreach (var s in Active.resolvedWhen)
+            switch (e.kind)
             {
-                var c = machine.Get(s.componentId);
-                if (c == null || !c.Matches(s)) return false;
+                case EffectKind.Condition:
+                {
+                    var c = machine.Get(e.target);
+                    if (c == null) { Debug.LogWarning($"[ADM] {Active.id}/{Cause.id}: нет узла {e.target}"); return; }
+                    c.SetCondition(e.condition);
+                    break;
+                }
+                case EffectKind.SensorStuck:
+                {
+                    var c = machine.Get(e.target);
+                    if (c == null || c.Sensor == null) { Debug.LogWarning($"[ADM] {Active.id}/{Cause.id}: нет датчика {e.target}"); return; }
+                    c.SetCondition(e.condition);
+                    c.Sensor.SetStuck(e.stuckValue);
+                    break;
+                }
+                case EffectKind.Line:
+                    machine.SetLine(e.target, e.line);
+                    break;
+                case EffectKind.Override:
+                    machine.SetOverride(e.key, e.value, e.target);
+                    break;
+            }
+        }
+
+        /// <summary>Сняты ли все эффекты причины.</summary>
+        public bool CauseCleared()
+        {
+            if (Cause == null) return true;
+            foreach (var e in Cause.effects)
+            {
+                switch (e.kind)
+                {
+                    case EffectKind.Condition:
+                    {
+                        var c = machine.Get(e.target);
+                        if (c != null && c.Condition != ComponentCondition.Ok) return false;
+                        break;
+                    }
+                    case EffectKind.SensorStuck:
+                    {
+                        var c = machine.Get(e.target);
+                        if (c != null && (c.Condition != ComponentCondition.Ok || (c.Sensor != null && c.Sensor.Stuck))) return false;
+                        break;
+                    }
+                    case EffectKind.Line:
+                        if (machine.GetLine(e.target) != LineState.Ok) return false;
+                        break;
+                    case EffectKind.Override:
+                        // Переопределение с условием снятия (калибровка, перезагрузка, замена) должно уйти само
+                        if (!string.IsNullOrEmpty(e.target) && machine.HasOverride(e.key)) return false;
+                        break;
+                }
             }
             return true;
         }
 
-        /// <summary>Вызывается самотестом. True — неисправность устранена.</summary>
-        internal bool TryResolveOnSelfTest()
+        /// <summary>Можно ли снять блокировку неисправности при выходе из сервисного режима.</summary>
+        public bool ReadyToUnblock() => Active == null || CauseCleared();
+
+        public void Clear() { Active = null; Cause = null; }
+
+        public void CheckResolved()
         {
-            if (Active == null) return true;
-            if (!ConditionsMet()) return false;
-            _pending = Active;
-            Active = null;
-            return true;
+            if (Active == null || !CauseCleared() || !machine.IsReady) return;
+            foreach (var e in Cause.effects)
+                if (e.kind == EffectKind.Override && string.IsNullOrEmpty(e.target)) machine.ClearOverride(e.key);
+            var f = Active; var c = Cause;
+            Active = null; Cause = null;
+            AdmEvents.RaiseFaultResolved(f, c);
         }
 
-        FaultDefinition _pending;
-
-        /// <summary>
-        /// Публикует событие устранения после того, как все подписчики
-        /// получили само действие (чтобы процедура успела засчитать последний шаг).
-        /// </summary>
-        internal void FlushResolved()
+        void Update()
         {
-            if (_pending == null) return;
-            var f = _pending;
-            _pending = null;
-            AdmEvents.RaiseFaultResolved(f);
-        }
-
-        void OnEnable() => AdmEvents.ActionPerformed += OnAction;
-        void OnDisable() => AdmEvents.ActionPerformed -= OnAction;
-
-        // Неисправности без обязательного самотеста закрываются сразу после выполнения условий.
-        void OnAction(AdmComponent c, ActionType a, ActionResult r)
-        {
-            if (Active == null || !r.Success || Active.requiresSelfTest) return;
-            if (ConditionsMet())
-            {
-                _pending = Active;
-                Active = null;
-            }
+            if (Active != null && Time.frameCount % 10 == 0) CheckResolved();
         }
     }
 }

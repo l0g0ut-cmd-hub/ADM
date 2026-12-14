@@ -88,3 +88,13 @@
 |---|---|
 | `Каталог_ЗИП_ADM_ч._1.xls`, `Каталог_ЗИП_ADM_ч.2.xls` | 71 позиция с фото → `components.json`, `reference/zip/` |
 | `ADM_plata_vse_revizii_2.jpg` | Главная плата, 4 ревизии, легенда 35 элементов → `mainboard.json`, `reference/mainboard_revisions.jpg` |
+| `Краткое_руководство_Замок_электронный_сейфовый_20230816_0001.pdf` | Замок PS 310/E31, ред. 2.0 от 03.03.2023 → `safe_lock.json` |
+| `DHfhjOteIQE.jpg` | Фото сервисного экрана АДМ («ОТКРОЙТЕ ЗОНУ СЕРВИСА», маска 0000 0100 0111 0000) → `reference/service_screen_photo.jpg` |
+| `aRgzSXMr73c.jpg`, `agGYiXVR1oc.jpg` | Фото сейфа версии 5: открыт без мешка; дверь с ригелями → `reference/safe_*.jpg` |
+| `iIVy3DpWYdU.jpg` | Фото сейфа с мешком и запасным мешком → `reference/safe_open_bag.jpg` |
+| `lKbfRRieDws.jpg` | Фото дисплея версии 5: «ТЕРМИНАЛ НЕ ГОТОВ», цифровая клавиатура → `reference/display_terminal_not_ready.jpg` |
+| `KZjw1E_Fi2k.jpg`, `90IdQfw3d0o.jpg` | Дверь сейфа изнутри без кожуха: замок PS310, плата шифрования, тяги и ригели → `reference/door_inside_*.jpg` |
+| `KrPqEpWxVKA.jpg` | Голова закрыта, ключ в замке сервисной зоны, терминал сверху → `reference/head_closed_terminal_on_top.jpg` |
+| `APrzCFJpVGY.jpg` | Терминал PAX Q25 (Альфа-Банк) с картой инженера, шильдик Ver.5 → `reference/terminal_pax_engineer_card.jpg` |
+| `uOKoQzVOCZA.jpg` | Вид сверху: зоны приоткрыты, УЗО спереди справа, дверь открыта → `reference/top_view_open.jpg` |
+| `bzrDSmynHBY.jpg` | Безтерминальная АДМ Ver.5.1 со встроенным принтером → `reference/no_terminal_v5_1.jpg` |

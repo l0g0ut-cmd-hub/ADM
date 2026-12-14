@@ -4,19 +4,22 @@ using UnityEngine;
 namespace Adm
 {
     /// <summary>
-    /// Экземпляр реального узла в сцене. Хранит состояние и проверяет,
-    /// допустимо ли действие с учётом доступа, питания и разъёмов.
+    /// Экземпляр реального узла в сцене: ящик, дверь, датчик, плата, валидатор…
+    /// Хранит физическое состояние и проверяет доступ, питание и порядок работ.
+    /// Логику машины (коды, экран) ведёт AdmMachine.
     /// </summary>
     public class AdmComponent : MonoBehaviour
     {
         public ComponentDefinition definition;
 
         [Header("Визуал")]
-        [Tooltip("Ось шарнира (локальная) для дверей и крышек")]
-        public Vector3 hingeAxis = Vector3.up;
-        public float openAngle = -100f;
+        public MotionKind motion = MotionKind.None;
+        [Tooltip("Hinge: локальная ось шарнира. Slide: локальное направление выдвижения")]
+        public Vector3 axis = Vector3.up;
+        [Tooltip("Hinge: угол открытия, °. Slide: ход, м")]
+        public float amount = 100f;
         [Tooltip("Смещение (локальное) при снятии узла")]
-        public Vector3 removedOffset = new Vector3(0f, 0f, 0.6f);
+        public Vector3 removedOffset = new Vector3(0f, 0.25f, 0f);
         public float animSpeed = 6f;
 
         public bool Installed { get; private set; } = true;
@@ -24,17 +27,13 @@ namespace Adm
         public bool IsLocked { get; private set; }
         public ComponentCondition Condition { get; private set; } = ComponentCondition.Ok;
 
-        readonly Dictionary<string, bool> _connectors = new Dictionary<string, bool>();
-        public IReadOnlyDictionary<string, bool> Connectors => _connectors;
-
         public string Id => definition != null ? definition.id : name;
         public string DisplayName => definition != null && !string.IsNullOrEmpty(definition.displayName) ? definition.displayName : name;
+        public AdmSensor Sensor { get; private set; }
 
         AdmMachine _machine;
         Vector3 _homePos;
         Quaternion _homeRot;
-        bool _homeCaptured;
-
         bool _inited;
 
         void Awake() => Init();
@@ -43,64 +42,30 @@ namespace Adm
         {
             if (_inited) return;
             _inited = true;
-            CaptureHome();
-            ResetToDefault();
-        }
-
-        void CaptureHome()
-        {
-            if (_homeCaptured) return;
             _homePos = transform.localPosition;
             _homeRot = transform.localRotation;
-            _homeCaptured = true;
+            Sensor = GetComponent<AdmSensor>();
+            ResetToDefault();
         }
 
         public void Bind(AdmMachine machine) => _machine = machine;
 
-        /// <summary>Исходное исправное состояние: всё установлено, закрыто и подключено.</summary>
+        /// <summary>Исправное штатное состояние: всё установлено, закрыто, заперто.</summary>
         public void ResetToDefault()
         {
-            CaptureHome();
             Installed = true;
             IsOpen = false;
             IsLocked = definition != null && definition.lockable;
             Condition = ComponentCondition.Ok;
-            _connectors.Clear();
-            if (definition != null)
-                foreach (var c in definition.connectors) _connectors[c] = true;
+            if (Sensor != null) Sensor.ClearFault();
         }
 
-        public bool AllConnected()
-        {
-            foreach (var kv in _connectors) if (!kv.Value) return false;
-            return true;
-        }
+        public void SetCondition(ComponentCondition c) => Condition = c;
+        public void ForceInstalled(bool v) => Installed = v;
+        public void ForceOpen(bool v) { IsOpen = v; if (v) IsLocked = false; }
+        public void ForceLocked(bool v) => IsLocked = v;
 
-        public bool AnyConnected()
-        {
-            foreach (var kv in _connectors) if (kv.Value) return true;
-            return false;
-        }
-
-        /// <summary>Принудительная установка состояния (для неисправностей).</summary>
-        public void ApplySpec(ComponentStateSpec s)
-        {
-            if (s.setCondition) Condition = s.condition;
-            if (s.setInstalled) Installed = s.installed;
-            if (s.setOpen) { IsOpen = s.isOpen; if (IsOpen) IsLocked = false; }
-            if (s.setConnector && _connectors.ContainsKey(s.connector)) _connectors[s.connector] = s.connectorConnected;
-        }
-
-        public bool Matches(ComponentStateSpec s)
-        {
-            if (s.setCondition && Condition != s.condition) return false;
-            if (s.setInstalled && Installed != s.installed) return false;
-            if (s.setOpen && IsOpen != s.isOpen) return false;
-            if (s.setConnector && (!_connectors.TryGetValue(s.connector, out var v) || v != s.connectorConnected)) return false;
-            return true;
-        }
-
-        /// <summary>Какие действия имеет смысл показать пользователю для этого узла.</summary>
+        /// <summary>Действия, которые имеет смысл показать для узла.</summary>
         public List<ActionType> AvailableActions()
         {
             var list = new List<ActionType> { ActionType.Inspect };
@@ -108,14 +73,12 @@ namespace Adm
             if (d == null) return list;
             if (d.lockable) list.Add(IsLocked ? ActionType.Unlock : ActionType.Lock);
             if (d.openable) list.Add(IsOpen ? ActionType.Close : ActionType.Open);
-            if (_connectors.Count > 0) list.Add(AnyConnected() ? ActionType.Disconnect : ActionType.Connect);
             if (d.removable) list.Add(Installed ? ActionType.Remove : ActionType.Install);
-            if (d.removable && !Installed) list.Add(ActionType.Replace);
+            if (d.measurable) list.Add(ActionType.Measure);
+            if (d.adjustable) list.Add(ActionType.Adjust);
             if (d.cleanable) list.Add(ActionType.Clean);
-            bool isSystem = Id == AdmMachine.PowerSwitchId || Id == AdmMachine.ControllerId;
-            if (!d.openable && !d.lockable && !isSystem) list.Add(ActionType.ClearJam);
-            if (Id == AdmMachine.PowerSwitchId) { list.Add(ActionType.PowerOn); list.Add(ActionType.PowerOff); }
-            if (Id == AdmMachine.ControllerId) { list.Add(ActionType.Reset); list.Add(ActionType.Test); }
+            if (d.replaceable) list.Add(ActionType.Replace);
+            if (_machine != null) list.AddRange(_machine.ExtraActions(this));
             return list;
         }
 
@@ -125,84 +88,94 @@ namespace Adm
             var d = definition;
             if (a == ActionType.Inspect) return ActionResult.Ok(InspectText());
 
-            // Системные действия
-            switch (a)
-            {
-                case ActionType.PowerOn:
-                case ActionType.PowerOff:
-                case ActionType.Reset:
-                case ActionType.Test:
-                    return _machine.HandleSystemAction(this, a);
-            }
-
+            var sys = _machine.HandleSystemAction(this, a);
+            if (sys.HasValue) return sys.Value;
             if (d == null) return ActionResult.Fail("Узел не описан");
 
             var access = CheckAccess();
             if (!access.Success) return access;
+            var blocker = _machine.Blocker(this, a);
+            if (blocker != null) return ActionResult.Fail(blocker);
+
+            bool powerWork = a == ActionType.Remove || a == ActionType.Install || a == ActionType.Replace
+                             || a == ActionType.Connect || a == ActionType.Disconnect || a == ActionType.Adjust;
+            if (powerWork && d.requiresPowerOff && _machine.Powered)
+                return ActionResult.Unsafe($"«{DisplayName}»: работы только при выключенной АДМ");
 
             switch (a)
             {
                 case ActionType.Unlock:
                     if (!d.lockable) return ActionResult.Fail("Нет замка");
-                    if (!IsLocked) return ActionResult.Fail("Уже открыт");
-                    IsLocked = false; return ActionResult.Ok("Замок открыт");
+                    if (!IsLocked) return ActionResult.Fail("Уже не заперто");
+                    if (d.requiresCollector && !_machine.CollectorPresent)
+                        return ActionResult.Fail("Замок сейфа открывает инкассатор кодом. Вызовите инкассатора");
+                    IsLocked = false; return ActionResult.Ok("Отперто");
 
                 case ActionType.Lock:
                     if (!d.lockable) return ActionResult.Fail("Нет замка");
                     if (IsOpen) return ActionResult.Fail("Сначала закройте");
-                    if (IsLocked) return ActionResult.Fail("Уже заперт");
+                    if (IsLocked) return ActionResult.Fail("Уже заперто");
                     IsLocked = true; return ActionResult.Ok("Заперто");
 
                 case ActionType.Open:
                     if (!d.openable) return ActionResult.Fail("Не открывается");
                     if (IsLocked) return ActionResult.Fail("Заперто");
                     if (IsOpen) return ActionResult.Fail("Уже открыто");
-                    IsOpen = true; return ActionResult.Ok("Открыто");
+                    IsOpen = true; return ActionResult.Ok(motion == MotionKind.Slide ? "Выдвинуто" : "Открыто");
 
                 case ActionType.Close:
                     if (!d.openable) return ActionResult.Fail("Не закрывается");
                     if (!IsOpen) return ActionResult.Fail("Уже закрыто");
-                    IsOpen = false; return ActionResult.Ok("Закрыто");
-
-                case ActionType.Disconnect:
-                    if (_connectors.Count == 0) return ActionResult.Fail("Нет разъёмов");
-                    if (d.requiresPowerOff && _machine.Powered) return ActionResult.Unsafe("Нельзя отключать под напряжением");
-                    foreach (var k in new List<string>(_connectors.Keys)) _connectors[k] = false;
-                    return ActionResult.Ok("Разъёмы отключены");
-
-                case ActionType.Connect:
-                    if (_connectors.Count == 0) return ActionResult.Fail("Нет разъёмов");
-                    if (!Installed) return ActionResult.Fail("Сначала установите узел");
-                    if (d.requiresPowerOff && _machine.Powered) return ActionResult.Unsafe("Нельзя подключать под напряжением");
-                    foreach (var k in new List<string>(_connectors.Keys)) _connectors[k] = true;
-                    return ActionResult.Ok("Разъёмы подключены");
+                    IsOpen = false; return ActionResult.Ok(motion == MotionKind.Slide ? "Задвинуто" : "Закрыто");
 
                 case ActionType.Remove:
                     if (!d.removable) return ActionResult.Fail("Не снимается");
                     if (!Installed) return ActionResult.Fail("Уже снят");
-                    if (d.requiresPowerOff && _machine.Powered) return ActionResult.Unsafe("Снятие под напряжением запрещено");
-                    if (AnyConnected()) return ActionResult.Fail("Сначала отключите разъёмы");
                     Installed = false; return ActionResult.Ok("Снят");
 
                 case ActionType.Install:
                     if (!d.removable) return ActionResult.Fail("Не устанавливается");
                     if (Installed) return ActionResult.Fail("Уже установлен");
-                    if (d.requiresPowerOff && _machine.Powered) return ActionResult.Unsafe("Установка под напряжением запрещена");
                     Installed = true; return ActionResult.Ok("Установлен");
 
                 case ActionType.Replace:
-                    if (!d.removable) return ActionResult.Fail("Не заменяется");
-                    if (Installed) return ActionResult.Fail("Сначала снимите узел");
-                    Condition = ComponentCondition.Ok; return ActionResult.Ok("Заменён на исправный");
+                {
+                    if (!d.replaceable) return ActionResult.Fail("Замена не предусмотрена");
+                    if (d.removable && Installed) return ActionResult.Fail("Сначала снимите узел");
+                    bool wasFaulty = Condition != ComponentCondition.Ok || (Sensor != null && Sensor.Stuck);
+                    Condition = ComponentCondition.Ok;
+                    if (Sensor != null) Sensor.ClearFault();
+                    _machine.OnReplaced(this);
+                    AdmEvents.RaisePartReplaced(this, wasFaulty);
+                    if (d.requiresPowerOn && !_machine.Powered)
+                        return ActionResult.DoneUnsafe("Заменено НА ОБЕСТОЧЕННОЙ плате — запрещено: потеря резервной памяти");
+                    var pn = string.IsNullOrEmpty(d.partNumber) ? "" : $" ({d.partNumber})";
+                    return ActionResult.Ok($"Заменён на исправный из ЗИП{pn}");
+                }
+
+                case ActionType.Adjust:
+                    if (!d.adjustable) return ActionResult.Fail("Регулировка не предусмотрена");
+                    _machine.OnRepaired(this);
+                    if (Condition == ComponentCondition.Misaligned) { Condition = ComponentCondition.Ok; if (Sensor != null) Sensor.ClearFault(); return ActionResult.Ok("Отрегулировано"); }
+                    return ActionResult.Ok("Положение в норме, регулировка не требовалась");
 
                 case ActionType.Clean:
                     if (!d.cleanable) return ActionResult.Fail("Чистка не предусмотрена");
+                    _machine.OnRepaired(this);
                     if (Condition == ComponentCondition.Dirty) { Condition = ComponentCondition.Ok; return ActionResult.Ok("Очищено"); }
                     return ActionResult.Ok("Загрязнений нет");
 
                 case ActionType.ClearJam:
-                    if (Condition == ComponentCondition.Jammed) { Condition = ComponentCondition.Ok; return ActionResult.Ok("Замятие устранено"); }
-                    return ActionResult.Fail("Замятия нет");
+                    if (Condition == ComponentCondition.Jammed) { Condition = ComponentCondition.Ok; _machine.OnRepaired(this); return ActionResult.Ok("Замятие устранено, банкноты извлечены"); }
+                    return ActionResult.Fail("Замятия здесь нет");
+
+                case ActionType.Measure:
+                case ActionType.Ring:
+                    return ActionResult.Ok(_machine.Measure(this, a));
+
+                case ActionType.Connect:
+                case ActionType.Disconnect:
+                    return _machine.HandleLines(this, a);
             }
             return ActionResult.Fail("Действие недоступно");
         }
@@ -210,6 +183,8 @@ namespace Adm
         ActionResult CheckAccess()
         {
             var d = definition;
+            if (d.requiresCollector && !_machine.CollectorPresent && Id != "safe_door")
+                return ActionResult.Fail("Нужен доступ к сейфу: вызовите инкассатора");
             foreach (var id in d.requiresOpen)
             {
                 var c = _machine.Get(id);
@@ -225,12 +200,52 @@ namespace Adm
 
         string InspectText()
         {
-            var s = $"{DisplayName}\nСостояние: {ConditionRu(Condition)}";
-            if (definition != null && (definition.removable)) s += Installed ? ", установлен" : ", снят";
-            if (definition != null && definition.openable) s += IsOpen ? ", открыт" : ", закрыт";
-            if (definition != null && definition.lockable) s += IsLocked ? ", заперт" : "";
-            if (_connectors.Count > 0) s += AllConnected() ? ", разъёмы подключены" : ", разъёмы отключены";
+            var s = DisplayName;
+            if (definition != null && !string.IsNullOrEmpty(definition.partNumber)) s += $"  [{definition.partNumber}]";
+            s += "\n";
+            var d = definition;
+            if (d != null && d.removable) s += Installed ? "установлен; " : "снят; ";
+            if (d != null && d.openable) s += IsOpen ? (motion == MotionKind.Slide ? "выдвинут; " : "открыт; ") : "закрыт; ";
+            if (d != null && d.lockable) s += IsLocked ? "заперт; " : "не заперт; ";
+            s += VisualHint();
+            if (d != null && !string.IsNullOrEmpty(d.description)) s += "\n" + d.description;
             return s;
+        }
+
+        /// <summary>Что видно глазами. Скрытые неисправности (датчик, кабель) осмотром не находятся.</summary>
+        string VisualHint()
+        {
+            switch (Condition)
+            {
+                case ComponentCondition.Jammed: return "видна замятая банкнота";
+                case ComponentCondition.Dirty: return "заметно загрязнение";
+                case ComponentCondition.Damaged: return Sensor != null ? "внешних повреждений не видно" : "есть признаки повреждения";
+                case ComponentCondition.Misaligned: return Sensor != null ? "внешних повреждений не видно" : "положение нарушено";
+            }
+            return "внешних повреждений не видно";
+        }
+
+        void Update()
+        {
+            if (!_inited) return;
+            var rot = _homeRot;
+            var pos = _homePos;
+            if (IsOpen && motion == MotionKind.Hinge) rot = _homeRot * Quaternion.AngleAxis(amount, axis);
+            if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * amount;
+            if (!Installed) pos += removedOffset;
+            float t = 1f - Mathf.Exp(-animSpeed * Time.deltaTime);
+            transform.localRotation = Quaternion.Slerp(transform.localRotation, rot, t);
+            transform.localPosition = Vector3.Lerp(transform.localPosition, pos, t);
+        }
+
+        /// <summary>Мгновенно поставить в текущую позу (для кадров в CI).</summary>
+        public void SnapPose()
+        {
+            var rot = _homeRot; var pos = _homePos;
+            if (IsOpen && motion == MotionKind.Hinge) rot = _homeRot * Quaternion.AngleAxis(amount, axis);
+            if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * amount;
+            if (!Installed) pos += removedOffset;
+            transform.localRotation = rot; transform.localPosition = pos;
         }
 
         public static string ConditionRu(ComponentCondition c)
@@ -240,20 +255,10 @@ namespace Adm
                 case ComponentCondition.Ok: return "исправен";
                 case ComponentCondition.Dirty: return "загрязнён";
                 case ComponentCondition.Jammed: return "замятие";
-                case ComponentCondition.Damaged: return "повреждён";
-                case ComponentCondition.Misaligned: return "смещён";
+                case ComponentCondition.Damaged: return "неисправен";
+                case ComponentCondition.Misaligned: return "не отрегулирован";
             }
             return c.ToString();
-        }
-
-        void Update()
-        {
-            if (!_homeCaptured) return;
-            var targetRot = IsOpen ? _homeRot * Quaternion.AngleAxis(openAngle, hingeAxis) : _homeRot;
-            var targetPos = Installed ? _homePos : _homePos + removedOffset;
-            float t = 1f - Mathf.Exp(-animSpeed * Time.deltaTime);
-            transform.localRotation = Quaternion.Slerp(transform.localRotation, targetRot, t);
-            transform.localPosition = Vector3.Lerp(transform.localPosition, targetPos, t);
         }
     }
 }

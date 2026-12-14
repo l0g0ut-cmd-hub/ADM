@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Adm
 {
     /// <summary>
-    /// Временный интерфейс этапа 0 (IMGUI): дисплей АДМ, панель узла, сценарии.
-    /// На этапе 5 будет заменён интерфейсом на UI Toolkit.
+    /// Временный интерфейс (IMGUI): ЖК-экран АДМ, панель выбранного узла, заявки и подсказки, журнал.
+    /// На следующих этапах — UI Toolkit.
     /// </summary>
     public class DebugHud : MonoBehaviour
     {
@@ -14,12 +14,18 @@ namespace Adm
         public TrainingSession session;
         public OrbitCamera orbit;
 
-        static readonly List<Rect> _screenRects = new List<Rect>();
+        static readonly List<Rect> _rects = new List<Rect>();
         static float _scale = 1f;
 
         string _message = "";
-        string _hint;
-        Vector2 _logScroll;
+        bool _messageUnsafe;
+        List<string> _hints = new List<string>();
+        Vector2 _listScroll, _logScroll, _actScroll;
+        bool _showLog;
+        TrainingSession.SessionResult? _result;
+
+        GUIStyle _lcd, _rich, _wrap, _btn;
+        Texture2D _lcdBg;
 
         void Awake()
         {
@@ -43,131 +49,168 @@ namespace Adm
 
         void OnAction(AdmComponent c, ActionType a, ActionResult r)
         {
-            _message = (r.SafetyViolation ? "⚠ " : "") + r.Message;
-            _hint = session != null && session.InProgress ? session.Hint(false) : null;
+            _message = (r.Success ? "" : "✗ ") + r.Message;
+            _messageUnsafe = r.SafetyViolation;
+            if (session != null && session.InProgress && session.mode == TrainingMode.Learn) _hints = session.Hints(false);
         }
 
-        void OnFinished(TrainingSession.SessionResult r)
-        {
-            _message = $"Неисправность устранена. Время {r.seconds:0} с, ошибок {r.mistakes}, нарушений ТБ {r.safetyViolations}, подсказок {r.hints}";
-            _hint = null;
-        }
+        void OnFinished(TrainingSession.SessionResult r) { _result = r; _hints.Clear(); }
 
-        /// <summary>Для Selector: не выбирать узел, если тап пришёлся на панель.</summary>
         public static bool IsPointerOverHud(Vector2 screenPos)
         {
             var gui = new Vector2(screenPos.x, Screen.height - screenPos.y) / _scale;
-            foreach (var r in _screenRects) if (r.Contains(gui)) return true;
+            foreach (var r in _rects) if (r.Contains(gui)) return true;
             return false;
         }
 
         Rect Panel(Rect r)
         {
-            _screenRects.Add(r);
+            _rects.Add(r);
             GUI.Box(r, GUIContent.none);
-            return new Rect(r.x + 8, r.y + 8, r.width - 16, r.height - 16);
+            return new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12);
+        }
+
+        void Styles()
+        {
+            if (_lcd != null) return;
+            _lcdBg = new Texture2D(1, 1); _lcdBg.SetPixel(0, 0, new Color(0.80f, 0.92f, 0.98f)); _lcdBg.Apply();
+            _lcd = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = false, wordWrap = false };
+            _lcd.normal.textColor = new Color(0.08f, 0.15f, 0.55f);
+            _lcd.normal.background = _lcdBg;
+            _lcd.padding = new RectOffset(6, 6, 4, 4);
+            _lcd.font = Font.CreateDynamicFontFromOSFont(new[] { "Courier New", "Consolas", "Droid Sans Mono", "monospace" }, 13);
+            _rich = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true };
+            _wrap = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 12 };
+            _btn = new GUIStyle(GUI.skin.button) { wordWrap = true, fontSize = 12, alignment = TextAnchor.MiddleLeft };
         }
 
         void OnGUI()
         {
+            Styles();
             _scale = Mathf.Max(1f, Screen.dpi > 0 ? Screen.dpi / 160f : 1f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(_scale, _scale, 1f));
             float w = Screen.width / _scale, h = Screen.height / _scale;
-            if (Event.current.type == EventType.Layout) _screenRects.Clear();
+            if (Event.current.type == EventType.Layout) _rects.Clear();
 
-            DrawDisplay();
-            DrawComponentPanel(h);
-            DrawTrainingPanel(w);
+            DrawLcd();
+            DrawComponent(h);
+            DrawScenarios(w, h);
             DrawMessage(w, h);
+            if (_showLog) DrawLog(w, h);
         }
 
-        void DrawDisplay()
+        void DrawLcd()
         {
-            var area = Panel(new Rect(10, 10, 260, 74));
-            GUILayout.BeginArea(area);
-            GUILayout.Label($"<b>Дисплей АДМ</b>  [{machine.State}]", Rich());
-            var code = string.IsNullOrEmpty(machine.DisplayCode) ? "" : machine.DisplayCode + "  ";
-            GUILayout.Label(code + machine.DisplayText);
-            GUILayout.EndArea();
+            var area = Panel(new Rect(8, 8, 250, 158));
+            var lines = machine.DisplayLines();
+            GUI.Label(new Rect(area.x, area.y, area.width, 18), $"<b>Экран АДМ</b>  {ModeRu(machine.Mode)}", _rich);
+            GUI.Label(new Rect(area.x, area.y + 20, area.width, 124), string.Join("\n", lines), _lcd);
         }
 
-        void DrawComponentPanel(float h)
+        void DrawComponent(float h)
         {
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            float height = 90 + actions.Count * 34;
-            var area = Panel(new Rect(10, 96, 260, Mathf.Min(height, h - 106)));
+            float height = Mathf.Min(70 + actions.Count * 30, h - 186);
+            var area = Panel(new Rect(8, 174, 250, height));
             GUILayout.BeginArea(area);
-            GUILayout.Label($"<b>{c.DisplayName}</b>", Rich());
-            if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber))
-                GUILayout.Label("P/N " + c.definition.partNumber);
+            GUILayout.Label($"<b>{c.DisplayName}</b>", _rich);
+            if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber)) GUILayout.Label("ЗИП " + c.definition.partNumber, _wrap);
+            _actScroll = GUILayout.BeginScrollView(_actScroll);
             foreach (var a in actions)
-                if (GUILayout.Button(ActionRu(a), GUILayout.Height(30)))
+                if (GUILayout.Button(AdmMachine.ActionLabel(c, a), _btn, GUILayout.Height(26)))
                     machine.Perform(c, a);
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 
-        void DrawTrainingPanel(float w)
+        void DrawScenarios(float w, float h)
         {
             var fm = machine.faults;
             int n = fm != null ? fm.catalog.Count : 0;
-            var area = Panel(new Rect(w - 290, 10, 280, 150 + n * 34));
+            var area = Panel(new Rect(w - 300, 8, 292, Mathf.Min(h - 110, 520)));
             GUILayout.BeginArea(area);
-            GUILayout.Label("<b>Сценарии</b>", Rich());
-            session.mode = (TrainingMode)GUILayout.Toolbar((int)session.mode, new[] { "Обучение", "Тренировка", "Экзамен" });
-            for (int i = 0; i < n; i++)
+            if (session.InProgress)
             {
-                var f = fm.catalog[i];
-                if (GUILayout.Button($"{f.displayCode}  {f.title}", GUILayout.Height(30)))
-                {
-                    session.Begin(f, session.mode);
-                    _message = "";
-                    _hint = session.Hint(false);
-                }
+                GUILayout.Label($"<b>Заявка:</b> {session.Scenario.title}", _rich);
+                GUILayout.Label($"Режим: {ModeName(session.mode)} · ошибок {session.Mistakes} · ТБ {session.SafetyViolations} · лишних замен {session.WastedParts}", _wrap);
+                GUILayout.BeginHorizontal();
+                if (session.mode == TrainingMode.Practice && GUILayout.Button("Подсказка")) _hints = session.Hints(true);
+                if (GUILayout.Button("Прервать")) { session.Abort(); _hints.Clear(); }
+                GUILayout.EndHorizontal();
+                if (session.mode == TrainingMode.Learn && _hints.Count == 0) _hints = session.Hints(false);
+                _listScroll = GUILayout.BeginScrollView(_listScroll);
+                foreach (var s in _hints) GUILayout.Label("• " + s, _wrap);
+                GUILayout.EndScrollView();
             }
+            else
+            {
+                if (_result.HasValue)
+                {
+                    var r = _result.Value;
+                    GUILayout.Label($"<b>Устранено: {r.score}/100</b>\nПричина: {r.causeTitle}\nВремя {r.seconds:0} с · ошибок {r.mistakes} · ТБ {r.safetyViolations} · лишних замен {r.wastedParts} · подсказок {r.hints}", _rich);
+                }
+                GUILayout.Label("<b>Заявки</b> (причина скрыта и выбирается случайно)", _rich);
+                session.mode = (TrainingMode)GUILayout.Toolbar((int)session.mode, new[] { "Обучение", "Тренировка", "Экзамен" });
+                _listScroll = GUILayout.BeginScrollView(_listScroll);
+                for (int i = 0; i < n; i++)
+                {
+                    var f = fm.catalog[i];
+                    if (GUILayout.Button(f.title, _btn, GUILayout.Height(30)))
+                    {
+                        session.Begin(f, session.mode);
+                        _message = ""; _result = null;
+                        _hints = session.Hints(false);
+                    }
+                }
+                GUILayout.EndScrollView();
+                if (GUILayout.Button("Исправная машина (свободная работа)")) { session.Abort(); machine.ResetAll(); machine.PowerOnImmediate(); _result = null; }
+            }
+            GUILayout.EndArea();
+
+            var tools = Panel(new Rect(w - 300, h - 96, 292, 40));
+            GUILayout.BeginArea(tools);
             GUILayout.BeginHorizontal();
-            if (session.mode == TrainingMode.Practice && session.InProgress && GUILayout.Button("Подсказка")) _hint = session.Hint(true);
-            if (GUILayout.Button("Сброс")) { session.Abort(); machine.ResetAll(); _message = ""; _hint = null; }
             if (orbit != null && GUILayout.Button("Вид")) orbit.ResetView();
+            if (GUILayout.Button(_showLog ? "Скрыть журнал" : "Журнал")) _showLog = !_showLog;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
 
         void DrawMessage(float w, float h)
         {
-            var text = _message;
-            if (!string.IsNullOrEmpty(_hint)) text = (string.IsNullOrEmpty(text) ? "" : text + "\n") + "Шаг: " + _hint;
+            var text = string.IsNullOrEmpty(_message) ? machine.LastMessage : _message;
             if (string.IsNullOrEmpty(text)) return;
-            var area = Panel(new Rect(w * 0.5f - 220, h - 84, 440, 74));
-            GUI.Label(area, text);
+            var area = Panel(new Rect(266, h - 64, Mathf.Max(200, w - 266 - 308), 56));
+            GUI.Label(area, (_messageUnsafe ? "⚠ НАРУШЕНИЕ ТБ: " : "") + text, _wrap);
         }
 
-        static GUIStyle _rich;
-        static GUIStyle Rich() => _rich ??= new GUIStyle(GUI.skin.label) { richText = true };
-
-        public static string ActionRu(ActionType a)
+        void DrawLog(float w, float h)
         {
-            switch (a)
+            var area = Panel(new Rect(266, 8, Mathf.Max(200, w - 266 - 308), h * 0.45f));
+            GUILayout.BeginArea(area);
+            _logScroll = GUILayout.BeginScrollView(_logScroll);
+            foreach (var l in session.Log) GUILayout.Label(l, _wrap);
+            foreach (var p in session.PartsUsed) GUILayout.Label("ЗИП: " + p, _wrap);
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        static string ModeName(TrainingMode m) => m == TrainingMode.Learn ? "обучение" : m == TrainingMode.Practice ? "тренировка" : "экзамен";
+
+        static string ModeRu(FirmwareMode m)
+        {
+            switch (m)
             {
-                case ActionType.Inspect: return "Осмотреть";
-                case ActionType.Open: return "Открыть";
-                case ActionType.Close: return "Закрыть";
-                case ActionType.Unlock: return "Отпереть";
-                case ActionType.Lock: return "Запереть";
-                case ActionType.Remove: return "Снять";
-                case ActionType.Install: return "Установить";
-                case ActionType.Clean: return "Почистить";
-                case ActionType.ClearJam: return "Устранить замятие";
-                case ActionType.Replace: return "Заменить";
-                case ActionType.Connect: return "Подключить разъёмы";
-                case ActionType.Disconnect: return "Отключить разъёмы";
-                case ActionType.PowerOn: return "Включить";
-                case ActionType.PowerOff: return "Выключить";
-                case ActionType.Reset: return "Сброс ошибки";
-                case ActionType.Test: return "Самотест";
+                case FirmwareMode.Off: return "выключена";
+                case FirmwareMode.Booting: return "загрузка";
+                case FirmwareMode.Ready: return "рабочий режим";
+                case FirmwareMode.Deposit: return "ждёт открытия зоны";
+                case FirmwareMode.Service: return "сервисный режим";
+                case FirmwareMode.Collection: return "инкассация";
             }
-            return a.ToString();
+            return m.ToString();
         }
     }
 }

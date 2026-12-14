@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -8,110 +9,260 @@ using UnityEngine;
 namespace Adm.EditorTools
 {
     /// <summary>
-    /// Проверки в CI без запуска игры:
-    ///  1) логика — каждая неисправность из каталога проходится по своей эталонной процедуре;
-    ///  2) кадры сцены с нескольких ракурсов и в разных состояниях (build/shots).
-    /// Строки отчёта начинаются с PROBE| и попадают в build/probe.txt (ветка apk-latest).
+    /// Проверки в CI без запуска игры (строки PROBE| в build/probe.txt, ветка apk-latest):
+    ///  1) экран исправной машины и сервисного режима;
+    ///  2) каждая причина каждой неисправности: симптом на экране → ремонт по правилам (доступ, питание,
+    ///     инкассатор) → «ГОТОВ К РАБОТЕ» и событие «устранено»;
+    ///  3) отрицательные проверки ТБ;
+    ///  4) кадры сцены.
     /// </summary>
     public static class AdmCiProbe
     {
+        static AdmMachine M;
+        static FaultManager F;
+        static StringBuilder L;
+        static List<string> _fails;
+        static int _unsafe;
+
+        static AdmComponent C(string id) => M.Get(id);
+
+        static ActionResult Do(string id, ActionType a, bool expectOk = true)
+        {
+            var c = C(id);
+            if (c == null) { _fails?.Add($"нет узла {id}"); return ActionResult.Fail("нет узла"); }
+            var r = M.Perform(c, a);
+            M.Tick(0.05f);
+            if (r.SafetyViolation) _unsafe++;
+            if (expectOk && !r.Success) _fails?.Add($"{a}→{id}: {r.Message}");
+            return r;
+        }
+
+        static string Screen()
+        {
+            var l = M.DisplayLines();
+            return string.Join(" / ", l.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()));
+        }
+
         public static int RunLogic(StringBuilder log)
         {
-            int failed = 0;
-            var machine = UnityEngine.Object.FindAnyObjectByType<AdmMachine>();
-            if (machine == null) { log.Append("PROBE|logic|FAIL нет AdmMachine в сцене\n"); return 1; }
-            machine.bootSeconds = 0f;
-            machine.Init();
-            var fm = machine.faults;
+            L = log;
+            M = UnityEngine.Object.FindAnyObjectByType<AdmMachine>();
+            if (M == null) { L.Append("PROBE|logic|FAIL нет AdmMachine в сцене\n"); return 1; }
+            F = M.faults;
+            M.bootSeconds = 0f;
+            M.Init();
 
+            // ---- экраны
+            M.ResetAll(); M.PowerOnImmediate();
+            L.Append("PROBE|screen|исправна: " + Screen() + $" | маска {M.Mask:X4} флаги {M.InitFlags()}\n");
+            Do("terminal", ActionType.AuthService);
+            L.Append("PROBE|screen|после карты инженера: " + Screen() + "\n");
+            Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open);
+            M.Tick(0.1f);
+            L.Append("PROBE|screen|сервисный режим: " + string.Join(" | ", M.DisplayLines()) + "\n");
+            Do("service_drawer", ActionType.Close);
+            L.Append("PROBE|screen|после выхода: " + Screen() + "\n");
+
+            // ---- неисправности
+            int total = 0, failed = 0, noSymptom = 0;
             FaultDefinition resolved = null;
-            Action<FaultDefinition> onResolved = f => resolved = f;
-            AdmEvents.FaultResolved += onResolved;
+            Action<FaultDefinition, FaultCause> onRes = (f, c) => resolved = f;
+            AdmEvents.FaultResolved += onRes;
             try
             {
-                foreach (var f in fm.catalog)
-                {
-                    resolved = null;
-                    machine.ResetAll();
-                    machine.SetPowerImmediate(true);
-                    fm.Inject(f);
-                    var err = new List<string>();
-                    if (machine.State != MachineState.Error) err.Add("после внедрения машина не в ошибке: " + machine.State);
-
-                    if (f.procedure == null) err.Add("нет процедуры");
-                    else
+                foreach (var f in F.catalog)
+                    for (int i = 0; i < f.causes.Count; i++)
                     {
-                        int i = 0;
-                        foreach (var s in f.procedure.steps)
-                        {
-                            i++;
-                            var c = machine.Get(s.componentId);
-                            if (c == null) { err.Add($"шаг {i}: нет узла {s.componentId}"); break; }
-                            var r = machine.Perform(c, s.action);
-                            if (!r.Success && !s.optional) { err.Add($"шаг {i} {s.action}→{s.componentId}: {r.Message}"); break; }
-                        }
+                        total++;
+                        _fails = new List<string>(); _unsafe = 0; resolved = null;
+                        M.ResetAll(); M.PowerOnImmediate();
+                        var cause = F.Inject(f, i);
+                        M.Tick(0.05f);
+                        string symptom = Screen();
+                        bool hasSymptom = !M.IsReady;
+                        if (!hasSymptom) noSymptom++;
+                        try { Solve(f, cause); }
+                        catch (Exception e) { _fails.Add("исключение: " + e.Message); }
+                        F.CheckResolved();
+                        if (!M.IsReady) _fails.Add("не «ГОТОВ К РАБОТЕ»: " + Screen() + $" (код {M.StateCode}, блок {M.Block}, маска {M.Mask:X4})");
+                        if (resolved != f) _fails.Add("событие «устранено» не пришло");
+                        if (_unsafe > 0) _fails.Add($"нарушений ТБ при эталонном ремонте: {_unsafe}");
+                        string tag = _fails.Count == 0 ? "OK  " : "FAIL";
+                        if (_fails.Count > 0) failed++;
+                        L.Append($"PROBE|fault|{tag} {f.id}/{cause.id} | симптом: {(hasSymptom ? symptom : "НЕТ (машина готова)")}");
+                        if (_fails.Count > 0) L.Append(" | " + string.Join("; ", _fails));
+                        L.Append("\n");
                     }
-                    if (resolved != f) err.Add($"не устранена; дисплей «{machine.DisplayCode} {machine.DisplayText}»");
-                    if (machine.State != MachineState.Idle) err.Add("итоговое состояние " + machine.State);
-
-                    if (err.Count == 0) log.Append($"PROBE|logic|OK {f.id} ({f.displayCode})\n");
-                    else { failed++; log.Append($"PROBE|logic|FAIL {f.id}: {string.Join("; ", err)}\n"); }
-                }
-
-                // Отрицательная проверка: снятие валидатора под напряжением должно считаться нарушением ТБ
-                machine.ResetAll();
-                machine.SetPowerImmediate(true);
-                var door = machine.Get("service_door");
-                var val = machine.Get("validator");
-                if (door != null && val != null)
-                {
-                    machine.Perform(door, ActionType.Unlock);
-                    machine.Perform(door, ActionType.Open);
-                    var r = machine.Perform(val, ActionType.Disconnect);
-                    if (r.SafetyViolation) log.Append("PROBE|logic|OK ТБ: отключение под напряжением запрещено\n");
-                    else { failed++; log.Append("PROBE|logic|FAIL ТБ не сработала: " + r.Message + "\n"); }
-                }
             }
-            finally
-            {
-                AdmEvents.FaultResolved -= onResolved;
-                machine.ResetAll();
-            }
-            log.Append($"PROBE|logic|итог: провалов {failed}\n");
+            finally { AdmEvents.FaultResolved -= onRes; _fails = null; }
+
+            // ---- отрицательные проверки ТБ
+            M.ResetAll(); M.PowerOnImmediate();
+            Do("terminal", ActionType.AuthService); Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); M.Tick(0.1f);
+            var r1 = M.Perform(C("mainboard"), ActionType.Replace);
+            L.Append($"PROBE|safety|{(r1.SafetyViolation ? "OK  " : "FAIL")} замена платы под напряжением: {r1.Message}\n");
+            Do("ups", ActionType.PowerOff);
+            var r2 = M.Perform(C("cr2032"), ActionType.Replace);
+            L.Append($"PROBE|safety|{(r2.SafetyViolation ? "OK  " : "FAIL")} CR2032 на обесточенной плате: {r2.Message}\n");
+            M.ResetAll(); M.PowerOnImmediate();
+            Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); M.Tick(0.1f);
+            L.Append($"PROBE|safety|{(M.Block == 6 ? "OK  " : "FAIL")} зона без карты → {Screen()}\n");
+            M.ResetAll(); M.PowerOnImmediate();
+            var r3 = M.Perform(C("safe_door"), ActionType.Unlock);
+            L.Append($"PROBE|safety|{(!r3.Success ? "OK  " : "FAIL")} сейф без инкассатора: {r3.Message}\n");
+
+            M.ResetAll();
+            L.Append($"PROBE|logic|итог: причин {total}, провалов {failed}, без видимого симптома {noSymptom}\n");
             return failed;
         }
+
+        // ------------------------------------------------------------------ эталонный ремонт
+
+        static readonly List<string> _removed = new List<string>();
+
+        static void Solve(FaultDefinition f, FaultCause cause)
+        {
+            _removed.Clear();
+            bool needSafe = f.collectorRequired || cause.effects.Any(e => IsSafe(e.target));
+            bool needCalibrate = cause.effects.Any(e => e.kind == EffectKind.Override && e.target == "calibrate");
+            bool needCycle = cause.effects.Any(e => e.kind == EffectKind.Override && e.target == "power_cycle");
+            bool keepPower = cause.effects.Any(e => e.target == "cr2032");
+
+            Do("terminal", ActionType.AuthService);
+            Do("service_drawer", ActionType.Unlock);
+            Do("service_drawer", ActionType.Open);
+            M.Tick(0.1f);
+            Do("validator_drawer", ActionType.Open);
+            if (needSafe)
+            {
+                Do("terminal", ActionType.CallCollector, false);
+                if (C("krona").Condition != ComponentCondition.Ok) Do("safe_keypad", ActionType.Connect);
+                bool encBad = C("encryption_board").Condition != ComponentCondition.Ok;
+                if (!encBad) { Do("safe_door", ActionType.Unlock); Do("safe_door", ActionType.Open); }
+                else { M.Perform(C("safe_door"), ActionType.Unlock); C("safe_door").ForceLocked(false); Do("safe_door", ActionType.Open); }
+            }
+            if (!keepPower) Do("ups", ActionType.PowerOff);
+
+            foreach (var e in cause.effects)
+            {
+                switch (e.kind)
+                {
+                    case EffectKind.Condition:
+                    case EffectKind.SensorStuck:
+                        Repair(e.target, e.condition);
+                        break;
+                    case EffectKind.Line:
+                        if (e.line == LineState.Broken) Repair(e.target == "J1" ? "ups_cable" : e.target == "XP11" ? "df_pi_06" : "main_cable", ComponentCondition.Damaged, forceReplace: true);
+                        else if (e.line == LineState.Dead) Repair("mainboard", ComponentCondition.Damaged, forceReplace: true);
+                        else if (e.target == "XP21") Do("validator", ActionType.Connect);
+                        else Do("mainboard", ActionType.Connect);
+                        break;
+                }
+            }
+
+            for (int i = _removed.Count - 1; i >= 0; i--)
+            {
+                Do(_removed[i], ActionType.Install);
+                if (_removed[i] == "validator") Do("validator", ActionType.Connect);
+            }
+
+            if (!M.Powered) Do("ups", ActionType.PowerOn);
+            else if (needCycle) { Do("ups", ActionType.PowerOff); Do("ups", ActionType.PowerOn); }
+            M.Tick(0.1f);
+            if (M.Mode != FirmwareMode.Service) { Do("terminal", ActionType.AuthService); M.Tick(0.1f); }
+            if (needCalibrate)
+            {
+                for (int g = 0; g < 20 && M.ServiceScreen != 5; g++) Do("mainboard", ActionType.BoardPlus);
+                if (M.ServiceScreen != 5) _fails.Add("не удалось перейти на экран КАЛИБРОВКА, режим " + M.Mode);
+                Do("mainboard", ActionType.BoardSet);
+                for (int g = 0; g < 20 && M.ServiceScreen != 1; g++) Do("mainboard", ActionType.BoardPlus);
+            }
+
+            Do("validator_drawer", ActionType.Close);
+            if (needSafe)
+            {
+                if (C("safe_door").IsOpen) Do("safe_door", ActionType.Close);
+                if (!C("safe_door").IsLocked) Do("safe_door", ActionType.Lock);
+            }
+            Do("service_drawer", ActionType.Close);
+            Do("service_drawer", ActionType.Lock);
+            M.Tick(0.1f);
+            if (M.Block == 6 || M.Block == 11) { Do("terminal", ActionType.AuthService); M.Tick(6f); }
+            M.Tick(0.1f);
+        }
+
+        static bool IsSafe(string id)
+        {
+            var c = id != null ? M.Get(id) : null;
+            return c != null && c.definition != null && c.definition.zone == AdmZone.Safe;
+        }
+
+        /// <summary>Доступ к узлу (снять то, что мешает) и ремонт по состоянию.</summary>
+        static void Repair(string id, ComponentCondition cond, bool forceReplace = false)
+        {
+            var c = C(id);
+            if (c == null) { _fails.Add("нет узла " + id); return; }
+            foreach (var r in c.definition.requiresRemoved) RemoveChain(r);
+            if (forceReplace) cond = ComponentCondition.Damaged;
+            switch (cond)
+            {
+                case ComponentCondition.Jammed: Do(id, ActionType.ClearJam); break;
+                case ComponentCondition.Dirty: Do(id, ActionType.Clean); break;
+                case ComponentCondition.Misaligned: Do(id, ActionType.Adjust); break;
+                case ComponentCondition.Damaged:
+                    if (c.definition.removable && c.Installed) RemoveChain(id);
+                    Do(id, ActionType.Replace);
+                    break;
+            }
+        }
+
+        static void RemoveChain(string id)
+        {
+            var c = C(id);
+            if (c == null || !c.Installed) return;
+            foreach (var r in c.definition.requiresRemoved) RemoveChain(r);
+            if (id == "validator" && M.GetLine("XP21") != LineState.Unplugged) Do("validator", ActionType.Disconnect);
+            Do(id, ActionType.Remove);
+            _removed.Add(id);
+        }
+
+        // ------------------------------------------------------------------ кадры
 
         public static void Shots(string dir, StringBuilder log)
         {
             Directory.CreateDirectory(dir);
             var orbit = UnityEngine.Object.FindAnyObjectByType<OrbitCamera>();
-            var machine = UnityEngine.Object.FindAnyObjectByType<AdmMachine>();
-            if (orbit == null || machine == null) { log.Append("PROBE|shots|нет камеры или машины\n"); return; }
+            M = UnityEngine.Object.FindAnyObjectByType<AdmMachine>();
+            if (orbit == null || M == null) { log.Append("PROBE|shots|нет камеры или машины\n"); return; }
             var cam = orbit.GetComponent<Camera>();
-            machine.Init();
+            M.Init();
+            M.ResetAll(); M.bootSeconds = 0f; M.PowerOnImmediate();
+            Pose();
+            Shot(cam, orbit, dir, "01_front", 0, 8, 1.5f, log);
+            Shot(cam, orbit, dir, "02_three_quarter", 30, 22, 1.5f, log);
+            Shot(cam, orbit, dir, "03_side", 85, 15, 1.6f, log);
+            Shot(cam, orbit, dir, "04_back", 200, 20, 1.6f, log);
+            Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.45f, log, new Vector3(0.18f, 0.62f, -0.36f));
 
-            Shot(cam, orbit, dir, "01_front", 15, 15, 1.5f, log);
-            Shot(cam, orbit, dir, "02_side", 70, 20, 1.5f, log);
-            Shot(cam, orbit, dir, "03_back", 200, 20, 1.5f, log);
-            Shot(cam, orbit, dir, "04_top", 20, 60, 1.4f, log);
-
-            // Открытые двери и извлечённые узлы — позы ставим напрямую (Update в редакторе не идёт)
-            foreach (var c in machine.Components)
-            {
-                var d = c.definition;
-                if (d == null) continue;
-                if (d.openable) c.transform.localRotation *= Quaternion.AngleAxis(c.openAngle, c.hingeAxis);
-            }
-            Shot(cam, orbit, dir, "05_doors_open", 25, 18, 1.4f, log);
-            foreach (var c in machine.Components)
-                if (c.definition != null && c.definition.removable) c.transform.localPosition += c.removedOffset;
-            Shot(cam, orbit, dir, "06_parts_out", 35, 22, 1.8f, log);
+            C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
+            Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);
+            Shot(cam, orbit, dir, "07_service_zone_top", 0, 70, 1.1f, log);
+            C("top_cover").ForceInstalled(false); C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
+            Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
+            Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
+            C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); Pose();
+            Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
         }
 
-        static void Shot(Camera cam, OrbitCamera o, string dir, string name, float yaw, float pitch, float dist, StringBuilder log)
+        static void Pose() { foreach (var c in M.Components) c.SnapPose(); }
+
+        static void Shot(Camera cam, OrbitCamera o, string dir, string name, float yaw, float pitch, float dist, StringBuilder log, Vector3? offset = null)
         {
+            var prevOffset = o.targetOffset;
+            if (offset.HasValue) o.targetOffset = offset.Value;
             o.yaw = yaw; o.pitch = pitch; o.distance = dist;
             o.Apply();
+            o.targetOffset = prevOffset;
             const int w = 1280, h = 720;
             var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
             var prevTarget = cam.targetTexture;
@@ -131,8 +282,7 @@ namespace Adm.EditorTools
             log.Append("PROBE|shots|" + name + "\n");
         }
 
-        /// <summary>Вернуть сцену в сохранённое состояние после проверок.</summary>
         public static void ReloadScene() =>
-            EditorSceneManager.OpenScene(PlaceholderSceneBuilder.ScenePath, OpenSceneMode.Single);
+            EditorSceneManager.OpenScene(AdmV5Builder.ScenePath, OpenSceneMode.Single);
     }
 }

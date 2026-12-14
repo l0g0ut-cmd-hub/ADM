@@ -4,18 +4,26 @@ namespace Adm
     public enum ActionType
     {
         Inspect, Open, Close, Unlock, Lock, Remove, Install,
-        Clean, ClearJam, Replace, Connect, Disconnect,
-        PowerOn, PowerOff, Reset, Test
+        Clean, ClearJam, Replace, Adjust, Connect, Disconnect,
+        PowerOn, PowerOff, Measure, Ring,
+        AuthService, AuthCollector, CallCollector,
+        BoardPlus, BoardMinus, BoardSet
     }
 
     /// <summary>Техническое состояние узла.</summary>
     public enum ComponentCondition { Ok, Dirty, Jammed, Damaged, Misaligned }
 
-    /// <summary>Зона машины (разделение по данным производителя).</summary>
-    public enum AdmZone { Body, Operator, Service, Safe, External }
+    /// <summary>Зона машины.</summary>
+    public enum AdmZone { Head, ServiceDrawer, ValidatorDrawer, Safe, Rear, External }
 
-    /// <summary>Режим работы машины.</summary>
-    public enum MachineState { Off, Booting, Idle, Deposit, Error, Service }
+    /// <summary>Как узел двигается при открытии.</summary>
+    public enum MotionKind { None, Hinge, Slide }
+
+    /// <summary>Режим работы прошивки (код состояния АДМ 1…5).</summary>
+    public enum FirmwareMode { Off, Booting, Ready, Deposit, Service, Collection }
+
+    /// <summary>Состояние разъёма или линии.</summary>
+    public enum LineState { Ok, Loose, Unplugged, Broken, Dead }
 
     public enum TrainingMode { Learn, Practice, Exam }
 
@@ -36,5 +44,7 @@ namespace Adm
         public static ActionResult Ok(string msg = "") => new ActionResult(true, msg);
         public static ActionResult Fail(string msg) => new ActionResult(false, msg);
         public static ActionResult Unsafe(string msg) => new ActionResult(false, msg, true);
+        /// <summary>Действие выполнено, но нарушена ТБ (например, CR2032 на обесточенной плате).</summary>
+        public static ActionResult DoneUnsafe(string msg) => new ActionResult(true, msg, true);
     }
 }

@@ -30,7 +30,7 @@ namespace Adm.EditorTools
 
                 AdmProjectSetup.ConfigurePlayer();
                 ApplyVersion(probe);
-                PlaceholderSceneBuilder.Build();
+                AdmV5Builder.Build(probe);
 
                 try { AdmCiProbe.RunLogic(probe); } catch (Exception e) { probe.Append("PROBE|logic|fatal " + e + "\n"); }
                 try { AdmCiProbe.Shots(Path.Combine(buildDir, "shots"), probe); } catch (Exception e) { probe.Append("PROBE|shots|fatal " + e + "\n"); }
@@ -40,7 +40,7 @@ namespace Adm.EditorTools
 
                 var opts = new BuildPlayerOptions
                 {
-                    scenes = new[] { PlaceholderSceneBuilder.ScenePath },
+                    scenes = new[] { AdmV5Builder.ScenePath },
                     locationPathName = path,
                     target = BuildTarget.Android,
                     targetGroup = BuildTargetGroup.Android,

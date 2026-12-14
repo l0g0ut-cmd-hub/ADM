@@ -4,45 +4,58 @@ using UnityEngine;
 
 namespace Adm
 {
-    /// <summary>Требуемое или навязываемое состояние узла.</summary>
-    [Serializable]
-    public class ComponentStateSpec
+    public enum EffectKind
     {
-        public string componentId;
-        public bool setCondition = true;
-        public ComponentCondition condition;
-        public bool setInstalled;
-        public bool installed = true;
-        public bool setOpen;
-        public bool isOpen;
-        public bool setConnector;
-        public string connector;
-        public bool connectorConnected = true;
+        /// <summary>Узел target в состоянии condition.</summary>
+        Condition,
+        /// <summary>Концевик target залип: читается как stuckValue, лечится заменой или регулировкой.</summary>
+        SensorStuck,
+        /// <summary>Линия target (XP4, XP4.3-4, J1…) в состоянии line.</summary>
+        Line,
+        /// <summary>Переопределение показаний прошивки/замеров: key = value.</summary>
+        Override
     }
 
-    /// <summary>Типовая неисправность АДМ.</summary>
+    [Serializable]
+    public class CauseEffect
+    {
+        public EffectKind kind;
+        public string target;
+        public ComponentCondition condition;
+        public int stuckValue;
+        public LineState line;
+        public string key;
+        public string value;
+    }
+
+    /// <summary>Скрытая причина неисправности. Симптом общий, ремонт — свой.</summary>
+    [Serializable]
+    public class FaultCause
+    {
+        public string id;
+        public string title;
+        public List<CauseEffect> effects = new List<CauseEffect>();
+        [Tooltip("Как устраняется (подсказка в режиме обучения)")]
+        public List<string> fixSteps = new List<string>();
+        public List<string> parts = new List<string>();
+    }
+
+    /// <summary>Типовая неисправность АДМ (импорт из docs/kb/faults.json: меню ADM → Import Knowledge Base).</summary>
     [CreateAssetMenu(menuName = "ADM/Fault Definition", fileName = "FLT_")]
     public class FaultDefinition : ScriptableObject
     {
         public string id;
-        [Header("Как на реальной машине")]
-        public string displayCode;
-        public string displayText;
-
-        [Header("Описание")]
         public string title;
-        [TextArea] public string cause;
-        public List<string> symptoms = new List<string>();
-
-        [Header("Логика")]
-        [Tooltip("Что ломается при внедрении неисправности")]
-        public List<ComponentStateSpec> effects = new List<ComponentStateSpec>();
-        [Tooltip("Состояние, при котором неисправность устранена")]
-        public List<ComponentStateSpec> resolvedWhen = new List<ComponentStateSpec>();
-        [Tooltip("После ремонта нужен самотест")]
-        public bool requiresSelfTest = true;
-        public ProcedureDefinition procedure;
-
-        public string sourceRef;
+        public string group;
+        [Tooltip("Сообщения на экране АДМ из инструкции (для справки; экран формирует прошивка)")]
+        public List<string> screen = new List<string>();
+        [Tooltip("Блокировка, которую выставляет неисправность (0 — нет)")]
+        public int blockCode;
+        public bool collectorRequired;
+        public List<string> diagnoseSteps = new List<string>();
+        public List<string> afterSteps = new List<string>();
+        public List<string> tools = new List<string>();
+        public List<string> docs = new List<string>();
+        public List<FaultCause> causes = new List<FaultCause>();
     }
 }
