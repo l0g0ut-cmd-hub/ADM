@@ -149,6 +149,91 @@ namespace Adm.EditorTools
             return Save(key, b.Build());
         }
 
+
+        // ------------------------------------------------------------------ переход между двумя профилями (Z,Y) вдоль X
+        /// <summary>Лофт: профиль a в плоскости x=xa, профиль b в x=xb (одинаковое число вершин, выпуклые). Жёсткие грани.</summary>
+        public static Mesh Loft(string key, Vector2[] a, float xa, Vector2[] b, float xb)
+        {
+            key = "lo_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var bb = new B();
+            int n = a.Length;
+            var cen = Vector3.zero;
+            for (int i = 0; i < n; i++) cen += new Vector3(xa, a[i].y, a[i].x) + new Vector3(xb, b[i].y, b[i].x);
+            cen /= 2 * n;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                var p0 = new Vector3(xa, a[i].y, a[i].x); var p1 = new Vector3(xa, a[j].y, a[j].x);
+                var p2 = new Vector3(xb, b[j].y, b[j].x); var p3 = new Vector3(xb, b[i].y, b[i].x);
+                var nn = Vector3.Cross(p1 - p0, p3 - p0);
+                if (nn.sqrMagnitude < 1e-12f) nn = Vector3.Cross(p2 - p1, p3 - p1);
+                if (nn.sqrMagnitude < 1e-12f) continue;
+                nn.Normalize();
+                if (Vector3.Dot(nn, (p0 + p1 + p2 + p3) * 0.25f - cen) < 0) nn = -nn;
+                int q0 = bb.Add(p0, nn, new Vector2(p0.z, p0.x) * UvPerMeter), q1 = bb.Add(p1, nn, new Vector2(p1.z, p1.x) * UvPerMeter);
+                int q2 = bb.Add(p2, nn, new Vector2(p2.z, p2.x) * UvPerMeter), q3 = bb.Add(p3, nn, new Vector2(p3.z, p3.x) * UvPerMeter);
+                bb.Quad(q0, q1, q2, q3, nn);
+            }
+            foreach (var (prof, x, sgn) in new[] { (a, xa, xa < xb ? -1 : 1), (b, xb, xa < xb ? 1 : -1) })
+            {
+                var nn = Vector3.right * sgn;
+                var c2 = Vector2.zero; foreach (var p in prof) c2 += p; c2 /= prof.Length;
+                int c0 = bb.Add(new Vector3(x, c2.y, c2.x), nn, c2 * UvPerMeter);
+                var ids = new int[prof.Length];
+                for (int i = 0; i < prof.Length; i++) ids[i] = bb.Add(new Vector3(x, prof[i].y, prof[i].x), nn, prof[i] * UvPerMeter);
+                for (int i = 0; i < prof.Length; i++) bb.Tri(c0, ids[i], ids[(i + 1) % prof.Length], nn);
+            }
+            return Save(key, bb.Build());
+        }
+
+        // ------------------------------------------------------------------ кабель: трубка по сглаженной ломаной (Catmull-Rom)
+        public static Mesh Tube(string key, Vector3[] pts, float radius, int sides = 10, int perSeg = 8)
+        {
+            key = "tube_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var path = new List<Vector3>();
+            for (int i = 0; i < pts.Length - 1; i++)
+            {
+                var p0 = pts[Mathf.Max(i - 1, 0)]; var p1 = pts[i]; var p2 = pts[i + 1]; var p3 = pts[Mathf.Min(i + 2, pts.Length - 1)];
+                for (int k = 0; k < perSeg; k++)
+                {
+                    float t = k / (float)perSeg, t2 = t * t, t3 = t2 * t;
+                    path.Add(0.5f * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
+                }
+            }
+            path.Add(pts[pts.Length - 1]);
+            var bb = new B();
+            var up = Vector3.up;
+            var prevN = Vector3.zero;
+            var rings = new int[path.Count, sides + 1];
+            float len = 0;
+            for (int i = 0; i < path.Count; i++)
+            {
+                var tan = (path[Mathf.Min(i + 1, path.Count - 1)] - path[Mathf.Max(i - 1, 0)]).normalized;
+                var nrm = i == 0 ? Vector3.Cross(tan, Mathf.Abs(Vector3.Dot(tan, up)) > 0.9f ? Vector3.right : up).normalized
+                                 : Vector3.ProjectOnPlane(prevN, tan).normalized; // перенос рамки без скручивания
+                if (nrm.sqrMagnitude < 0.5f) nrm = Vector3.Cross(tan, Mathf.Abs(Vector3.Dot(tan, up)) > 0.9f ? Vector3.right : up).normalized;
+                prevN = nrm;
+                var bin = Vector3.Cross(tan, nrm);
+                if (i > 0) len += (path[i] - path[i - 1]).magnitude;
+                for (int k = 0; k <= sides; k++)
+                {
+                    float ang = k * Mathf.PI * 2 / sides;
+                    var d = nrm * Mathf.Cos(ang) + bin * Mathf.Sin(ang);
+                    rings[i, k] = bb.Add(path[i] + d * radius, d, new Vector2(k / (float)sides, len * UvPerMeter));
+                }
+            }
+            for (int i = 0; i < path.Count - 1; i++)
+                for (int k = 0; k < sides; k++)
+                {
+                    int a0 = rings[i, k], a1 = rings[i, k + 1], b0 = rings[i + 1, k], b1 = rings[i + 1, k + 1];
+                    var outward = (bb.n[a0] + bb.n[b1]).normalized;
+                    bb.Quad(a0, a1, b1, b0, outward);
+                }
+            return Save(key, bb.Build());
+        }
+
         // ------------------------------------------------------------------ тор в плоскости XY (ось — Z)
         public static Mesh Torus(float R, float rr, int segU = 48, int segV = 16)
         {

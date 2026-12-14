@@ -49,16 +49,17 @@ logo()
 
 # --- лицевая панель дисплейной башни: рамка экрана, 4 белые кнопки, клавиатура 4×3
 def screen_panel():
-    """Наклонная грань правой панели: рамка экрана (сам экран — отдельный объект) и 4 белые кнопки."""
-    W, H = 640, 384; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
-    rr(d, (22, 4, W-22, 260), 14, fill=(182, 186, 193))
-    rr(d, (34, 14, W-34, 250), 6, fill=(36, 40, 46))
-    bw = (W - 120 - 3*24) / 4
+    """Скос правой панели (45°): экран в окне корпуса (рамка — серый пластик чуть темнее панели, как на фото v5)
+    и 4 кнопки под ним. Сам экран — отдельный объект поверх."""
+    W, H = 640, 324; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
+    rr(d, (52, 6, W-52, 228), 10, fill=(124, 129, 138))       # окно экрана в корпусе
+    rr(d, (64, 14, W-64, 220), 4, fill=(110, 116, 126))       # подложка под стеклом
+    bw = (W - 140 - 3*22) / 4
     for i, ic in enumerate(["play", "stop", "lt", "gt"]):
-        x0 = 60 + i*(bw+24); y0 = 280
-        rr(d, (x0+3, y0+5, x0+bw+3, y0+62+5), 12, fill=(112, 116, 124))
-        rr(d, (x0, y0, x0+bw, y0+62), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
-        cx, cy = x0+bw/2, y0+31; c = (95, 100, 110)
+        x0 = 70 + i*(bw+22); y0 = 244
+        rr(d, (x0+3, y0+5, x0+bw+3, y0+60+5), 12, fill=(112, 116, 124))
+        rr(d, (x0, y0, x0+bw, y0+60), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
+        cx, cy = x0+bw/2, y0+30; c = (95, 100, 110)
         if ic == "play": d.polygon([(cx-11, cy-15), (cx-11, cy+15), (cx+15, cy)], fill=c)
         elif ic == "stop": d.rectangle((cx-13, cy-13, cx+13, cy+13), fill=c)
         elif ic == "lt": d.line([(cx+8, cy-16), (cx-8, cy), (cx+8, cy+16)], fill=c, width=5)
@@ -187,3 +188,33 @@ def floor():
     Image.fromarray(base.clip(0, 255).astype(np.uint8)).save(os.path.join(OUT, "T_FloorTile.png"))
 floor()
 print("ok", sorted(os.listdir(OUT)))
+
+# --- древесина (стол, дверь): светлый дуб, бесшовно по длине волокон
+def wood():
+    S = 512; rng = np.random.default_rng(11)
+    y = np.arange(S)[:, None]; x = np.arange(S)[None, :]
+    n = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((S, S))) * np.exp(-(np.fft.fftfreq(S)[None, :]**2) / 0.00002 - (np.fft.fftfreq(S)[:, None]**2) / 0.002)))
+    n = (n - n.min()) / (n.max() - n.min())
+    rings = 0.5 + 0.5 * np.sin((y + n * 120) * 2 * np.pi / 37)
+    base = np.array([186, 150, 108], np.float32); dark = np.array([150, 112, 74], np.float32)
+    img = base * (1 - rings[..., None] * 0.35) + dark * (rings[..., None] * 0.35)
+    img += (rng.standard_normal((S, S, 1)) * 3)
+    Image.fromarray(img.clip(0, 255).astype(np.uint8)).save(os.path.join(OUT, "T_Wood.png"))
+wood()
+
+# --- вид из окна: небо и силуэты домов
+def window_view():
+    W, H = 1024, 728; rng = np.random.default_rng(5)
+    t = np.linspace(0, 1, H)[:, None, None]
+    sky = (np.array([150, 190, 235]) * (1 - t) + np.array([225, 235, 245]) * t) * np.ones((1, W, 1))
+    im = Image.fromarray(sky.astype(np.uint8)); d = ImageDraw.Draw(im)
+    x = 0
+    while x < W:
+        bw = int(rng.integers(60, 160)); bh = int(rng.integers(140, 380)); g = int(rng.integers(150, 185))
+        d.rectangle((x, H - bh, x + bw, H), fill=(g, g + 4, g + 10))
+        for wy in range(H - bh + 16, H - 10, 26):
+            for wx in range(x + 10, x + bw - 14, 22):
+                d.rectangle((wx, wy, wx + 10, wy + 12), fill=(g - 25, g - 20, g - 12))
+        x += bw + int(rng.integers(4, 30))
+    im.save(os.path.join(OUT, "T_WindowView.png"))
+window_view()

@@ -22,11 +22,11 @@ namespace Adm.EditorTools
 
         // ---- габариты (м)
         const float SafeW = 0.485f, SafeH = 0.545f, SafeD = 0.45f, Wall = 0.03f;
-        const float HeadW = 0.50f, HeadH = 0.135f, HeadFront = -0.361f; // габарит по глубине 587 мм (moniron.com, PNR) при сейфе 450 → голова выступает на 136 мм
+        const float HeadW = 0.492f, HeadH = 0.135f, HeadFront = -0.361f; // габарит по глубине 587 мм (moniron.com, PNR) при сейфе 450 → голова выступает на 136 мм
         const float PanelD = 0.10f; // глубина пластиковых лицевых панелей
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
         const float DoorT = 0.06f;
-        const float SvcW = 0.241f, ValW = 0.255f; // ширины панелей по фронтальному рендеру v5 (PNR_mestov5)
+        const float SvcW = 0.232f, ValW = 0.249f; // ширины панелей по фронтальному чертежу v5 (PNR_mestov5 008-037), зазор 7 мм
 
         static Shader _shader;
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
@@ -188,33 +188,127 @@ namespace Adm.EditorTools
         {
             var room = new GameObject("Room").transform;
             Box(room, "Floor", new Vector3(0, -0.05f, 0), new Vector3(5, 0.1f, 5), "Tile", false, 0.002f);
+            Box(room, "Ceiling", new Vector3(0, 3.05f, -0.55f), new Vector3(5, 0.1f, 4.1f), "Ceiling", false, 0.002f);
             Box(room, "Wall_Back", new Vector3(0, 1.5f, 1.4f), new Vector3(5, 3, 0.1f), "Wall", false, 0.002f);
             Box(room, "Wall_Front", new Vector3(0, 1.5f, -2.5f), new Vector3(5, 3, 0.1f), "Wall", false, 0.002f);
-            Box(room, "Wall_Left", new Vector3(-2.5f, 1.5f, 0), new Vector3(0.1f, 3, 5), "Wall", false, 0.002f);
-            Box(room, "Wall_Right", new Vector3(2.5f, 1.5f, 0), new Vector3(0.1f, 3, 5), "Wall", false, 0.002f);
+            // левая стена с окном: проём z −1.25…0.05, y 0.85…2.15
+            Box(room, "Wall_Left_A", new Vector3(-2.5f, 1.5f, -1.9f), new Vector3(0.1f, 3, 1.3f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_B", new Vector3(-2.5f, 1.5f, 0.75f), new Vector3(0.1f, 3, 1.4f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_Low", new Vector3(-2.5f, 0.425f, -0.6f), new Vector3(0.1f, 0.85f, 1.3f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_High", new Vector3(-2.5f, 2.575f, -0.6f), new Vector3(0.1f, 0.85f, 1.3f), "Wall", false, 0.002f);
+            BuildWindow(room);
+            // правая стена с дверью: проём z −1.95…−1.05, высота 2.05
+            Box(room, "Wall_Right_A", new Vector3(2.5f, 1.5f, -2.25f), new Vector3(0.1f, 3, 0.6f), "Wall", false, 0.002f);
+            Box(room, "Wall_Right_B", new Vector3(2.5f, 1.5f, 0.2f), new Vector3(0.1f, 3, 2.5f), "Wall", false, 0.002f);
+            Box(room, "Wall_Right_High", new Vector3(2.5f, 2.525f, -1.5f), new Vector3(0.1f, 0.95f, 0.9f), "Wall", false, 0.002f);
+            BuildRoomDoor(room);
             // плинтусы
             Box(room, "Skirt_Back", new Vector3(0, 0.04f, 1.345f), new Vector3(4.9f, 0.08f, 0.012f), "Skirting", false);
-            Box(room, "Skirt_Left", new Vector3(-2.445f, 0.04f, 0), new Vector3(0.012f, 0.08f, 4.9f), "Skirting", false);
-            Box(room, "Skirt_Right", new Vector3(2.445f, 0.04f, 0), new Vector3(0.012f, 0.08f, 4.9f), "Skirting", false);
-            // розетка на стене за АДМ (кабель 220 В уходит к вводу питания сзади)
+            Box(room, "Skirt_Front", new Vector3(0, 0.04f, -2.445f), new Vector3(4.9f, 0.08f, 0.012f), "Skirting", false);
+            Box(room, "Skirt_Left", new Vector3(-2.445f, 0.04f, -0.55f), new Vector3(0.012f, 0.08f, 3.8f), "Skirting", false);
+            Box(room, "Skirt_Right", new Vector3(2.445f, 0.04f, 0.15f), new Vector3(0.012f, 0.08f, 2.4f), "Skirting", false);
+            // розетка 220 В на стене за АДМ (кабель питания идёт к нише на правом борту)
             Box(room, "Socket", new Vector3(0.45f, 0.32f, 1.342f), new Vector3(0.075f, 0.075f, 0.02f), "White", false);
-            Cyl(room, "SocketFace", new Vector3(0.45f, 0.32f, 1.331f), new Vector3(0.05f, 0.004f, 0.05f), "Rubber", Quaternion.Euler(90, 0, 0));
+            BuildFurniture(room);
+            // светильник на потолке
+            Box(room, "CeilingLamp", new Vector3(-0.3f, 2.99f, -0.5f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
 
-            var key = new GameObject("Key Light").AddComponent<Light>();
-            key.type = LightType.Directional; key.intensity = 1.05f; key.shadows = LightShadows.Soft;
-            key.shadowStrength = 0.75f; key.shadowBias = 0.02f; key.shadowNormalBias = 0.15f;
-            key.color = new Color(1f, 0.97f, 0.92f);
-            key.transform.rotation = Quaternion.Euler(48, -28, 0);
+            // Солнце из окна (левая стена): свет проходит только через проём — пятно на полу, остальное — потолочный свет
+            var sun = new GameObject("Window Sun").AddComponent<Light>();
+            sun.type = LightType.Directional; sun.intensity = 0.9f; sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.85f; sun.shadowBias = 0.02f; sun.shadowNormalBias = 0.2f;
+            sun.color = new Color(1f, 0.95f, 0.86f);
+            sun.transform.rotation = Quaternion.Euler(50, 60, 0); // пятно света ложится на пол у окна и край стола, на АДМ не попадает
             var fill = new GameObject("Fill Light").AddComponent<Light>();
-            fill.type = LightType.Directional; fill.intensity = 0.28f; fill.shadows = LightShadows.None;
-            fill.color = new Color(0.85f, 0.9f, 1f);
-            fill.transform.rotation = Quaternion.Euler(20, 150, 0);
+            fill.type = LightType.Directional; fill.intensity = 0.35f; fill.shadows = LightShadows.None;
+            fill.color = new Color(0.9f, 0.93f, 1f);
+            fill.transform.rotation = Quaternion.Euler(30, 200, 0);
             var ceil = new GameObject("Ceiling Light").AddComponent<Light>();
-            ceil.type = LightType.Point; ceil.range = 5; ceil.intensity = 0.8f;
-            ceil.transform.position = new Vector3(-0.4f, 2.6f, -0.8f);
+            ceil.type = LightType.Point; ceil.range = 6; ceil.intensity = 1.25f;
+            ceil.color = new Color(1f, 0.98f, 0.95f);
+            ceil.transform.position = new Vector3(-0.3f, 2.85f, -0.5f);
             var inner = new GameObject("Safe Inner Light").AddComponent<Light>();
             inner.type = LightType.Point; inner.range = 0.9f; inner.intensity = 0.35f;
             inner.transform.position = new Vector3(0.0f, 0.55f, 0.35f);
+        }
+
+        static void BuildWindow(Transform room)
+        {
+            var w = Group(room, "Window");
+            float x = -2.47f, zc = -0.6f, yc = 1.5f, W = 1.3f, H = 1.3f, f = 0.06f;
+            Box(w, "Frame_Top", new Vector3(x, yc + H / 2 - f / 2, zc), new Vector3(0.07f, f, W), "WindowPvc", false, 0.004f);
+            Box(w, "Frame_Bottom", new Vector3(x, yc - H / 2 + f / 2, zc), new Vector3(0.07f, f, W), "WindowPvc", false, 0.004f);
+            Box(w, "Frame_A", new Vector3(x, yc, zc - W / 2 + f / 2), new Vector3(0.07f, H, f), "WindowPvc", false, 0.004f);
+            Box(w, "Frame_B", new Vector3(x, yc, zc + W / 2 - f / 2), new Vector3(0.07f, H, f), "WindowPvc", false, 0.004f);
+            Box(w, "Mullion", new Vector3(x, yc, zc), new Vector3(0.07f, H, 0.07f), "WindowPvc", false, 0.004f);
+            Box(w, "Handle", new Vector3(x + 0.05f, yc, zc + 0.05f), new Vector3(0.02f, 0.12f, 0.02f), "WindowPvc", false, 0.006f);
+            Box(w, "Sill", new Vector3(-2.37f, yc - H / 2 - 0.015f, zc), new Vector3(0.25f, 0.03f, W + 0.12f), "WindowPvc", false, 0.004f);
+            // вид за окном: светлое небо и силуэты домов (самосветящийся квад снаружи, свет даёт «Window Sun»)
+            var view = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            view.name = "OutsideView";
+            view.transform.SetParent(w, false);
+            view.transform.localPosition = new Vector3(-3.4f, 1.6f, zc);
+            view.transform.localRotation = Quaternion.Euler(0, -90, 0);
+            view.transform.localScale = new Vector3(4.5f, 3.2f, 1);
+            UnityEngine.Object.DestroyImmediate(view.GetComponent<Collider>());
+            var r = view.GetComponent<Renderer>();
+            r.sharedMaterial = SkyMat();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
+        static void BuildRoomDoor(Transform room)
+        {
+            var d = Group(room, "RoomDoor");
+            float x = 2.47f, zc = -1.5f;
+            Box(d, "Leaf", new Vector3(x - 0.01f, 1.0f, zc), new Vector3(0.045f, 2.0f, 0.86f), "WoodDoor", false, 0.004f);
+            Box(d, "Trim_A", new Vector3(x - 0.035f, 1.03f, zc - 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
+            Box(d, "Trim_B", new Vector3(x - 0.035f, 1.03f, zc + 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
+            Box(d, "Trim_Top", new Vector3(x - 0.035f, 2.085f, zc), new Vector3(0.02f, 0.07f, 1.01f), "WoodDoor", false, 0.004f);
+            Box(d, "HandleRose", new Vector3(x - 0.035f, 1.0f, zc + 0.36f), new Vector3(0.01f, 0.07f, 0.035f), "Chrome", false, 0.004f);
+            Box(d, "HandleLever", new Vector3(x - 0.06f, 1.02f, zc + 0.31f), new Vector3(0.022f, 0.018f, 0.12f), "Chrome", false, 0.008f);
+            Cyl(d, "KeyHole", new Vector3(x - 0.034f, 0.92f, zc + 0.36f), new Vector3(0.014f, 0.004f, 0.014f), "Chrome", Quaternion.Euler(0, 0, 90));
+        }
+
+        static void BuildFurniture(Transform room)
+        {
+            // стол и стул в дальнем левом углу у окна
+            var t = Group(room, "Desk");
+            float tx = -1.8f, tz = 1.0f;
+            Box(t, "Top", new Vector3(tx, 0.735f, tz), new Vector3(1.2f, 0.03f, 0.62f), "Wood", true, 0.004f);
+            foreach (var p in new[] { new Vector2(-0.56f, -0.27f), new Vector2(0.56f, -0.27f), new Vector2(-0.56f, 0.27f), new Vector2(0.56f, 0.27f) })
+                Box(t, "Leg", new Vector3(tx + p.x, 0.36f, tz + p.y), new Vector3(0.04f, 0.72f, 0.04f), "MetalGrey", false, 0.004f);
+            Box(t, "Modesty", new Vector3(tx, 0.55f, tz + 0.28f), new Vector3(1.08f, 0.3f, 0.015f), "MetalGrey", false, 0.003f);
+            Box(t, "Papers", new Vector3(tx + 0.25f, 0.7535f, tz - 0.05f), new Vector3(0.21f, 0.006f, 0.297f), "Paper", false, 0.001f);
+            var c = Group(room, "Chair");
+            c.position = new Vector3(-1.75f, 0, 0.42f);
+            c.rotation = Quaternion.Euler(0, 12f, 0);
+            Box(c, "Seat", new Vector3(0, 0.46f, 0), new Vector3(0.45f, 0.06f, 0.44f), "ChairFabric", true, 0.02f);
+            Box(c, "Back", new Vector3(0, 0.75f, -0.2f), new Vector3(0.44f, 0.4f, 0.05f), "ChairFabric", true, 0.02f);
+            foreach (var p in new[] { new Vector2(-0.19f, -0.19f), new Vector2(0.19f, -0.19f), new Vector2(-0.19f, 0.19f), new Vector2(0.19f, 0.19f) })
+                Box(c, "Leg", new Vector3(p.x, 0.215f, p.y), new Vector3(0.025f, 0.43f, 0.025f), "MetalGrey", false, 0.005f);
+            Box(c, "BackPost_L", new Vector3(-0.19f, 0.62f, -0.21f), new Vector3(0.022f, 0.36f, 0.022f), "MetalGrey", false, 0.005f);
+            Box(c, "BackPost_R", new Vector3(0.19f, 0.62f, -0.21f), new Vector3(0.022f, 0.36f, 0.022f), "MetalGrey", false, 0.005f);
+        }
+
+        static Material SkyMat()
+        {
+            const string key = "Sky";
+            if (Mats.TryGetValue(key, out var m)) return m;
+            var path = $"{MatDir}/M_{key}.mat";
+            m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(_shader); AssetDatabase.CreateAsset(m, path); }
+            var tex = Tex("T_WindowView");
+            m.SetColor("_Color", Color.black);
+            m.SetTexture("_MainTex", tex);
+            m.SetFloat("_Glossiness", 0f);
+            m.EnableKeyword("_EMISSION");
+            m.SetTexture("_EmissionMap", tex);
+            m.SetColor("_EmissionColor", new Color(1.05f, 1.05f, 1.05f));
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(m);
+            Mats[key] = m;
+            return m;
         }
 
         static void ConfigureQuality()
@@ -305,15 +399,7 @@ namespace Adm.EditorTools
             Box(body, "Bottom", new Vector3(0, 0.04f, 0), new Vector3(SafeW - 0.01f, 0.08f, SafeD - 0.004f), "Steel", true, R);
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
             Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
-            // рамка проёма
-            Box(body, "Frame_Top", new Vector3(0, SafeH - 0.02f, SafeFront + 0.012f), new Vector3(SafeW - 0.004f, 0.04f, 0.024f), "Steel", true, 0.004f);
-            Box(body, "Frame_Bottom", new Vector3(0, 0.05f, SafeFront + 0.012f), new Vector3(SafeW - 0.004f, 0.06f, 0.024f), "Steel", true, 0.004f);
-            Box(body, "Frame_L", new Vector3(-hw + 0.016f, SafeH / 2, SafeFront + 0.012f), new Vector3(0.032f, SafeH - 0.02f, 0.024f), "Steel", true, 0.004f);
-            Box(body, "Frame_R", new Vector3(hw - 0.016f, SafeH / 2, SafeFront + 0.012f), new Vector3(0.032f, SafeH - 0.02f, 0.024f), "Steel", true, 0.004f);
-            // гнёзда ригелей в правой стойке
-            for (int i = 0; i < 4; i++)
-                Cyl(body, "RigelSocket" + i, new Vector3(hw - 0.02f, 0.08f + (SafeH - 0.10f) / 2 + (SafeH - 0.10f) / 2 - 0.08f - i * 0.1f, SafeFront + 0.03f),
-                    new Vector3(0.026f, 0.01f, 0.026f), "Rubber", Quaternion.Euler(0, 0, 90));
+            BuildFrame(body);
             // анкерные отверстия с заглушками
             foreach (var p in new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) })
                 Cyl(body, "AnchorPlug", new Vector3(p.x, 0.081f, p.y), new Vector3(0.035f, 0.003f, 0.035f), "Rubber");
@@ -334,9 +420,6 @@ namespace Adm.EditorTools
             var uzo = Node("uzo", _root, new Vector3(SafeW / 2f - 0.025f, SafeH + 0.065f, HeadFront + PanelD + 0.045f));
             Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.07f), "White");
             Box(uzo.transform, "UZO_Lever", new Vector3(0, 0.01f, -0.037f), new Vector3(0.012f, 0.02f, 0.01f), "Blue");
-            var inlet = Group(_root, "PowerInlet");
-            Box(inlet, "Box", new Vector3(SafeW / 2f - 0.05f, SafeH + 0.07f, SafeBack + 0.02f), new Vector3(0.10f, 0.11f, 0.04f), "Steel", false);
-            Box(inlet, "IEC", new Vector3(SafeW / 2f - 0.05f, SafeH + 0.07f, SafeBack + 0.041f), new Vector3(0.03f, 0.022f, 0.004f), "Rubber", false);
 
             // ---- датчики сейфа
             var sDoor = Node("sens_safe_door", _root, new Vector3(-hw + Wall + 0.015f, SafeH - 0.08f, SafeFront + 0.03f));
@@ -370,78 +453,121 @@ namespace Adm.EditorTools
             BuildDoor();
         }
 
+        // Дверь и рамка по фронтальному чертежу PNR_mestov5 (008-037, ширина 492/484, высота 679):
+        // рамка вокруг двери ≈29 мм по бокам, ≈26 мм сверху и снизу; дверь утоплена заподлицо с рамкой,
+        // зазор ≈1.5 мм; петли слева — ось перед плоскостью двери; замок по центру ≈0.62 ширины, на высоте ≈271 мм.
+        const float FrameSide = 0.029f, FrameTop = 0.026f, FrameBottom = 0.026f, DoorGap = 0.0015f;
+        static float DoorW => SafeW - 2 * FrameSide - 2 * DoorGap;
+        static float DoorH => SafeH - FrameTop - FrameBottom - 2 * DoorGap;
+        static float DoorCY => FrameBottom + DoorGap + DoorH / 2f;
+        const float HingeX = 0.015f, HingeZ = 0.012f; // ось петель: от левого края корпуса и перед лицевой плоскостью
+
+        static void BuildFrame(Transform body)
+        {
+            float hw = SafeW / 2f, d = 0.03f, zc = SafeFront + d / 2f;
+            Box(body, "Frame_L", new Vector3(-hw + FrameSide / 2f, SafeH / 2f, zc), new Vector3(FrameSide, SafeH, d), "Steel", true, 0.005f);
+            Box(body, "Frame_R", new Vector3(hw - FrameSide / 2f, SafeH / 2f, zc), new Vector3(FrameSide, SafeH, d), "Steel", true, 0.005f);
+            Box(body, "Frame_Top", new Vector3(0, SafeH - FrameTop / 2f, zc), new Vector3(SafeW - 2 * FrameSide + 0.004f, FrameTop, d), "Steel", true, 0.005f);
+            Box(body, "Frame_Bottom", new Vector3(0, FrameBottom / 2f, zc), new Vector3(SafeW - 2 * FrameSide + 0.004f, FrameBottom, d), "Steel", true, 0.005f);
+            // тёмный зазор вокруг двери (дно щели)
+            Box(body, "DoorRecess", new Vector3(0, DoorCY, SafeFront + d - 0.001f), new Vector3(SafeW - 2 * FrameSide + 0.002f, DoorH + 0.004f, 0.002f), "Rubber", false, 0.0005f);
+            // заклёпки на боковых стойках рамки (по 7 с каждой стороны, как на чертеже)
+            for (int i = 0; i < 7; i++)
+            {
+                float y = 0.055f + i * (SafeH - 0.11f) / 6f;
+                foreach (int s in new[] { -1, 1 })
+                    Cyl(body, "Rivet", new Vector3(s * (hw - FrameSide / 2f), y, SafeFront - 0.0008f), new Vector3(0.008f, 0.002f, 0.008f), "SteelSatin", Quaternion.Euler(90, 0, 0));
+            }
+            // ответные гнёзда ригелей в правой стойке и в верхней перекладине
+            for (int i = 0; i < 4; i++)
+                Box(body, "RigelSocket", new Vector3(hw - FrameSide + 0.004f, DoorCY + DoorH / 2 - 0.09f - i * (DoorH - 0.18f) / 3f, SafeFront + 0.045f), new Vector3(0.008f, 0.03f, 0.03f), "Rubber", false, 0.001f);
+            // неподвижные половины петель на корпусе
+            foreach (int s in new[] { 1, -1 })
+            {
+                float y = DoorCY + s * (DoorH / 2f - 0.075f) - 0.045f;
+                Cyl(body, "HingeBarrelBody", new Vector3(-hw + HingeX, y, SafeFront - HingeZ), new Vector3(0.022f, 0.034f, 0.022f), "SteelSatin");
+                Box(body, "HingeLeafBody", new Vector3(-hw + 0.009f, y, SafeFront - 0.006f), new Vector3(0.018f, 0.032f, 0.012f), "SteelSatin", false, 0.003f);
+            }
+        }
+
         static void BuildDoor()
         {
-            float w = SafeW - 0.012f, h = SafeH - 0.10f;
-            // Шарнир на левой кромке, дверь открывается наружу (поворот вокруг Y на +100°)
-            var door = Node(AdmMachine.SafeDoorId, _root, new Vector3(-SafeW / 2f + 0.006f, 0.08f + h / 2f, SafeFront - DoorT / 2f + 0.012f));
+            float w = DoorW, h = DoorH, hw = SafeW / 2f;
+            // Узел — на оси петель; дверь открывается наружу (поворот вокруг Y на +100°)
+            var door = Node(AdmMachine.SafeDoorId, _root, new Vector3(-hw + HingeX, DoorCY, SafeFront - HingeZ));
             var dc = door.GetComponent<AdmComponent>();
             dc.motion = MotionKind.Hinge; dc.axis = Vector3.up; dc.amount = 100f;
             var t = door.transform;
-            float zf = -0.012f; // лицевая плоскость двери
-            Box(t, "Outer", new Vector3(w / 2f, 0, zf + 0.007f), new Vector3(w, h, 0.014f), "Steel", true, 0.004f);
-            Box(t, "Inner", new Vector3(w / 2f + 0.012f, 0, 0.014f), new Vector3(w - 0.07f, h - 0.07f, DoorT - 0.024f), "Steel", true, 0.004f);
-            Box(t, "Shroud", new Vector3(w / 2f + 0.02f, 0.01f, DoorT / 2f), new Vector3(w - 0.13f, h - 0.13f, 0.004f), "Steel", true, 0.002f);
-            // петли — массивные «уши» снаружи слева (по фото), со штырём
+            float x0 = FrameSide + DoorGap - HingeX;   // левая кромка двери в локальных координатах
+            float zf = HingeZ;                          // лицевая плоскость двери = плоскость рамки
+            float zb = zf + DoorT;                      // внутренняя плоскость
+            float cx = x0 + w / 2f;
+            Box(t, "Outer", new Vector3(cx, 0, zf + 0.007f), new Vector3(w, h, 0.014f), "Steel", true, 0.004f);
+            Box(t, "Inner", new Vector3(cx + 0.004f, 0, zf + 0.014f + (DoorT - 0.016f) / 2f), new Vector3(w - 0.03f, h - 0.03f, DoorT - 0.016f), "Steel", true, 0.004f);
+            Box(t, "Shroud", new Vector3(cx + 0.01f, 0.005f, zb - 0.001f), new Vector3(w - 0.09f, h - 0.09f, 0.004f), "Steel", true, 0.002f);
+            // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
             foreach (int s in new[] { 1, -1 })
             {
-                float y = s * (h / 2 - 0.075f);
-                Box(t, s > 0 ? "Hinge_Top" : "Hinge_Bottom", new Vector3(-0.004f, y, zf - 0.012f), new Vector3(0.036f, 0.09f, 0.026f), "SteelSatin", true, 0.006f);
-                Cyl(t, "HingePin", new Vector3(-0.016f, y, zf - 0.016f), new Vector3(0.02f, 0.11f, 0.02f), "SteelSatin");
+                float y = s * (h / 2f - 0.075f);
+                Cyl(t, s > 0 ? "HingeBarrel_Top" : "HingeBarrel_Bottom", new Vector3(0, y + 0.012f, 0), new Vector3(0.022f, 0.056f, 0.022f), "SteelSatin");
+                Box(t, "HingeLeaf", new Vector3(0.024f, y + 0.012f, 0.006f), new Vector3(0.046f, 0.052f, 0.012f), "SteelSatin", true, 0.004f);
             }
-            // ригели: 4 на кромке замка, 2 сверху (выдвинуты — видны при открытой двери)
+            // ригели: 4 на кромке замка, 2 сверху. Положение задаёт RigelDriver: заперто — выдвинуты, отперто — внутри двери
+            var drv = door.AddComponent<RigelDriver>();
+            drv.door = dc;
+            var rig = new System.Collections.Generic.List<Transform>();
+            var ret = new System.Collections.Generic.List<Vector3>();
+            var ext = new System.Collections.Generic.List<Vector3>();
+            float zr = zf + 0.03f;
             for (int i = 0; i < 4; i++)
-                Cyl(t, "Rigel_Side" + i, new Vector3(w - 0.012f, h / 2 - 0.08f - i * 0.1f, 0.016f), new Vector3(0.022f, 0.026f, 0.022f), "Chrome", Quaternion.Euler(0, 0, 90));
+            {
+                float y = h / 2f - 0.09f - i * (h - 0.18f) / 3f;
+                var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.018f, y, zr), new Vector3(0.022f, 0.032f, 0.022f), "Chrome", Quaternion.Euler(0, 0, 90));
+                rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.018f, y, zr)); ext.Add(new Vector3(x0 + w + 0.012f, y, zr));
+            }
             for (int i = 0; i < 2; i++)
-                Cyl(t, "Rigel_Top" + i, new Vector3(0.18f + i * 0.17f, h / 2 - 0.022f, 0.016f), new Vector3(0.022f, 0.026f, 0.022f), "Chrome");
-            // жёлтые предупреждения на кромке (между ригелями)
+            {
+                float x = x0 + 0.12f + i * 0.19f;
+                var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.018f, zr), new Vector3(0.022f, 0.032f, 0.022f), "Chrome");
+                rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.018f, zr)); ext.Add(new Vector3(x, h / 2f + 0.012f, zr));
+            }
+            drv.rigels = rig.ToArray(); drv.retracted = ret.ToArray(); drv.extended = ext.ToArray();
+            // жёлтые предупреждения на кромке двери (между ригелями)
             for (int i = 0; i < 2; i++)
-                Decal(t, "EdgeWarning" + i, new Vector3(w - 0.0225f, h / 2 - 0.13f - i * 0.2f, 0.014f), new Vector2(0.07f, 0.034f), "T_Warning", Quaternion.Euler(0, -90, 90));
+                Decal(t, "EdgeWarning" + i, new Vector3(x0 + w - 0.0148f, h / 2f - 0.14f - i * 0.2f, zf + 0.035f), new Vector2(0.07f, 0.03f), "T_Warning", Quaternion.Euler(0, -90, 90));
             // наклейки
-            Decal(t, "QrSticker", new Vector3(0.105f, h / 2 - 0.085f, zf - 0.0005f), new Vector2(0.056f, 0.068f), "T_QrVer5");
-            Decal(t, "InfoLabel", new Vector3(0.11f, h / 2 - 0.12f, DoorT / 2f + 0.0025f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
-            Decal(t, "StopScrewLabel", new Vector3(0.1f, -h / 2 + 0.08f, DoorT / 2f + 0.0025f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
+            Decal(t, "QrSticker", new Vector3(x0 + 0.075f, h / 2f - 0.07f, zf - 0.0005f), new Vector2(0.056f, 0.068f), "T_QrVer5");
+            Decal(t, "InfoLabel", new Vector3(x0 + 0.09f, h / 2f - 0.11f, zb + 0.0012f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
+            Decal(t, "StopScrewLabel", new Vector3(x0 + 0.09f, -h / 2f + 0.08f, zb + 0.0012f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
 
-            // клавиатура электронного замка с хромированным кольцом-ручкой (центр ≈ 0.6 ширины, чуть ниже середины)
-            var kp = Node("safe_keypad", t, new Vector3(0.29f, -0.02f, zf));
+            // клавиатура электронного замка с хромированным кольцом-ручкой: центр ≈299 мм от левого края корпуса, на высоте ≈271 мм
+            var kp = Node("safe_keypad", t, new Vector3(-hw + 0.299f - (-hw + HingeX), 0.271f - DoorCY, zf));
             var kt = kp.transform;
-            MeshObj(kt, "Flange", AdmMeshKit.Disc(0.056f, 0.04f), new Vector3(0, 0, -0.0008f), Quaternion.identity, "Chrome", false);
-            MeshObj(kt, "Ring", AdmMeshKit.Torus(0.05f, 0.0055f), new Vector3(0, 0, -0.008f), Quaternion.identity, "Chrome", true);
-            Cyl(kt, "Housing", new Vector3(0, 0, -0.004f), new Vector3(0.088f, 0.007f, 0.088f), "PlasticDark", Quaternion.Euler(90, 0, 0));
-            Decal(kt, "Keys", new Vector3(0, 0, -0.0081f), new Vector2(0.084f, 0.084f), "T_LockKeypad", null, true);
+            MeshObj(kt, "Flange", AdmMeshKit.Disc(0.054f, 0.04f), new Vector3(0, 0, -0.0008f), Quaternion.identity, "Chrome", false);
+            MeshObj(kt, "Ring", AdmMeshKit.Torus(0.048f, 0.0055f), new Vector3(0, 0, -0.008f), Quaternion.identity, "Chrome", true);
+            Cyl(kt, "Housing", new Vector3(0, 0, -0.004f), new Vector3(0.086f, 0.007f, 0.086f), "PlasticDark", Quaternion.Euler(90, 0, 0));
+            Decal(kt, "Keys", new Vector3(0, 0, -0.0081f), new Vector2(0.082f, 0.082f), "T_LockKeypad", null, true);
 
-            // внутри двери: замок PS310 с «Кроной», плата шифрования
-            var lk = Node("safe_lock", t, new Vector3(0.27f, 0.04f, DoorT / 2f + 0.013f));
+            // внутри двери: замок PS310 с «Кроной», плата шифрования (позиции относительно центра замка)
+            float lx = kp.transform.localPosition.x, ly = kp.transform.localPosition.y;
+            var lk = Node("safe_lock", t, new Vector3(lx - 0.02f, ly + 0.04f, zb + 0.013f));
             Box(lk.transform, "LockBody", Vector3.zero, new Vector3(0.14f, 0.075f, 0.022f), "Zinc", true, 0.003f);
             Box(lk.transform, "Rod_Top", new Vector3(-0.02f, 0.10f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
             Box(lk.transform, "Rod_Bottom", new Vector3(-0.02f, -0.12f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
-            var kr = Node("krona", t, new Vector3(0.355f, 0.04f, DoorT / 2f + 0.027f));
+            var kr = Node("krona", t, new Vector3(lx + 0.065f, ly + 0.04f, zb + 0.027f));
             Box(kr.transform, "Battery", Vector3.zero, new Vector3(0.026f, 0.048f, 0.017f), "Cyan", true, 0.002f);
             Box(kr.transform, "Snap", new Vector3(0, 0.026f, 0), new Vector3(0.018f, 0.006f, 0.01f), "Rubber");
-            var enc = Node("encryption_board", t, new Vector3(0.405f, 0.06f, DoorT / 2f + 0.01f));
+            var enc = Node("encryption_board", t, new Vector3(Mathf.Min(lx + 0.115f, x0 + w - 0.05f), ly + 0.06f, zb + 0.01f));
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
         }
 
-        // профиль лицевой панели головы (Z, Y) относительно верха сейфа: высокий фронт, скруглённый верх
-        static Vector2[] FullProfile(float f) => new[]
-        {
-            new Vector2(f, -0.012f), new Vector2(f, 0.112f), new Vector2(f + 0.004f, 0.124f), new Vector2(f + 0.012f, 0.131f),
-            new Vector2(f + 0.024f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, -0.012f),
-        };
-
-        // Профили лицевых панелей v5 (по фронтальному рендеру и изометрии PNR_mestov5 + фото заказчика):
-        // панели стоят на сейфе, высота 135 мм. Левая: вертикальный фронт ≈95 мм, выше скос ≈45° до верха.
+        // Профиль лицевых панелей v5 по фронтальному чертежу PNR_mestov5 (008-037): высота 133–135 мм, обе панели —
+        // вертикальный фронт ≈88 мм (нижний пояс 18 мм + средний 70 мм), выше скос 45° (≈44 мм по высоте) до верха.
         static Vector2[] SlopedProfile(float f) => new[]
         {
-            new Vector2(f, 0f), new Vector2(f, 0.095f), new Vector2(f + 0.004f, 0.101f), new Vector2(f + 0.031f, 0.13f),
-            new Vector2(f + 0.038f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
-        };
-        // Дисплейная часть правой панели: вертикальный пояс ≈80 мм (логотип, клавиатура), выше грань ≈40° с экраном и кнопками
-        static Vector2[] DisplayProfile(float f) => new[]
-        {
-            new Vector2(f, 0f), new Vector2(f, 0.078f), new Vector2(f + 0.004f, 0.084f), new Vector2(f + 0.042f, 0.13f),
-            new Vector2(f + 0.05f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
+            new Vector2(f, 0f), new Vector2(f, 0.086f), new Vector2(f + 0.003f, 0.091f), new Vector2(f + 0.04f, 0.128f),
+            new Vector2(f + 0.046f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
         };
 
         static void BuildHead()
@@ -453,7 +579,27 @@ namespace Adm.EditorTools
             // стальной корпус головы за пластиковыми панелями
             Box(head, "Floor", new Vector3(0, y0 + 0.005f, zc), new Vector3(HeadW, 0.01f, depth), "Steel", true, 0.003f);
             Box(head, "SideL", new Vector3(-hw + 0.005f, y0 + (HeadH - 0.008f) / 2, zc), new Vector3(0.01f, HeadH - 0.008f, depth), "Steel", true, 0.003f);
-            Box(head, "SideR", new Vector3(hw - 0.005f, y0 + (HeadH - 0.008f) / 2, zc), new Vector3(0.01f, HeadH - 0.008f, depth), "Steel", true, 0.003f);
+            // правый борт с нишей подключения у задней кромки (изометрия PNR_mestov5 004-014 и фото): ввод 220 В, RJ45 клиента
+            float nz0 = SafeBack - 0.20f, nz1 = SafeBack - 0.055f, sh = HeadH - 0.008f;
+            Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nz0) / 2f), new Vector3(0.01f, sh, nz0 - hz0), "Steel", true, 0.003f);
+            Box(head, "SideR_Rear", new Vector3(hw - 0.005f, y0 + sh / 2, (nz1 + SafeBack) / 2f), new Vector3(0.01f, sh, SafeBack - nz1), "Steel", true, 0.003f);
+            Box(head, "NicheBack", new Vector3(hw - 0.032f, y0 + sh / 2, (nz0 + nz1) / 2f), new Vector3(0.004f, sh, nz1 - nz0), "Steel", true, 0.001f);
+            Box(head, "NicheFront", new Vector3(hw - 0.017f, y0 + sh / 2, nz0 + 0.002f), new Vector3(0.03f, sh, 0.004f), "Steel", false, 0.001f);
+            Box(head, "NicheRear", new Vector3(hw - 0.017f, y0 + sh / 2, nz1 - 0.002f), new Vector3(0.03f, sh, 0.004f), "Steel", false, 0.001f);
+            var conn = Group(head, "ConnectionPanel");
+            float cxp = hw - 0.03f;
+            float iecZ = SafeBack - 0.15f, rjZ = SafeBack - 0.10f;
+            Box(conn, "IEC_Inlet", new Vector3(cxp + 0.003f, y0 + 0.055f, iecZ), new Vector3(0.006f, 0.03f, 0.036f), "PlasticBlack", false, 0.002f);
+            Box(conn, "IEC_Plug", new Vector3(cxp + 0.022f, y0 + 0.055f, iecZ), new Vector3(0.034f, 0.034f, 0.042f), "PlasticBlack", false, 0.005f);
+            Box(conn, "RJ45_Jack", new Vector3(cxp + 0.003f, y0 + 0.095f, rjZ), new Vector3(0.006f, 0.017f, 0.018f), "PlasticBlack", false, 0.001f);
+            Box(conn, "RJ45_Plug", new Vector3(cxp + 0.016f, y0 + 0.095f, rjZ), new Vector3(0.024f, 0.013f, 0.015f), "PlasticClear", false, 0.002f);
+            Cyl(conn, "GroundScrew", new Vector3(cxp + 0.002f, y0 + 0.03f, rjZ), new Vector3(0.008f, 0.003f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
+            // кронштейн «мэджикбокс» PAX на борту сзади (по фото и изометрии: выступает вправо, два отверстия сверху)
+            var mbx = Group(head, "MagicBoxBracket");
+            Box(mbx, "Box", new Vector3(hw + 0.026f, y0 + HeadH - 0.036f, SafeBack - 0.03f), new Vector3(0.052f, 0.064f, 0.06f), "PlasticBlack", true, 0.004f);
+            foreach (float dz in new[] { -0.012f, 0.012f })
+                Cyl(mbx, "Hole", new Vector3(hw + 0.026f, y0 + HeadH - 0.0035f, SafeBack - 0.03f + dz), new Vector3(0.012f, 0.002f, 0.012f), "Rubber");
+            BuildCables(hw, y0, iecZ, rjZ);
             Box(head, "Back", new Vector3(0, y0 + (HeadH - 0.008f) / 2, SafeBack - 0.005f), new Vector3(HeadW, HeadH - 0.008f, 0.01f), "Steel", true, 0.003f);
             Box(head, "Divider", new Vector3(-hw + SvcW + 0.006f, y0 + HeadH / 2, zc + 0.02f), new Vector3(0.004f, HeadH - 0.01f, depth - 0.06f), "Steel");
 
@@ -464,14 +610,15 @@ namespace Adm.EditorTools
             Decal(top.transform, "ServiceSticker", new Vector3(0.17f, 0.0042f, -tdep / 2 + 0.03f), new Vector2(0.11f, 0.035f), "T_InfoLabel", Quaternion.Euler(90, 0, 0));
 
             // ---- сервисная зона (левый ящик): выдвигается вперёд на 420 мм
-            var sd = Node("service_drawer", _root, new Vector3(-hw + SvcW / 2f, y0, 0));
+            var sd = Node("service_drawer", _root, new Vector3(-hw + SvcW / 2f + 0.002f, y0, 0));
             var sdc = sd.GetComponent<AdmComponent>();
             sdc.motion = MotionKind.Slide; sdc.axis = Vector3.back; sdc.amount = 0.42f;
             var s = sd.transform;
             Box(s, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(SvcW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
-            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", SlopedProfile(F), SvcW - 0.002f, 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
-            float pl = -SvcW / 2f + 0.001f; // левая кромка панели
-            Decal(s, "CashierSticker", new Vector3(pl + 0.136f, 0.064f, F - 0.0006f), new Vector2(0.18f, 0.057f), "T_CashierSticker");
+            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", SlopedProfile(F), SvcW, 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
+            float pl = -SvcW / 2f; // левая кромка панели
+            Box(s, "BottomGroove", new Vector3(0, 0.018f, F - 0.0003f), new Vector3(SvcW - 0.01f, 0.0015f, 0.001f), "PlasticDark", false, 0.0003f);
+            Decal(s, "CashierSticker", new Vector3(pl + 0.134f, 0.058f, F - 0.0006f), new Vector2(0.17f, 0.054f), "T_CashierSticker");
             // встроенный чековый принтер: у левой кромки, снизу, выступает вперёд
             var prn = Group(s, "ReceiptPrinter");
             float px = pl + 0.006f + 0.0425f, pz = F - 0.013f, py = 0.041f;
@@ -522,7 +669,7 @@ namespace Adm.EditorTools
             Sensor(sz, 6, "service_drawer", SensorWatch.Closed, "XP19");
 
             // ---- зона валидатора (правый ящик): купюроприёмник с ручкой-козырьком слева, дисплей с клавиатурой справа
-            var vd = Node("validator_drawer", _root, new Vector3(hw - ValW / 2f, y0, 0));
+            var vd = Node("validator_drawer", _root, new Vector3(hw - ValW / 2f - 0.002f, y0, 0));
             var vdc = vd.GetComponent<AdmComponent>();
             vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
             var v = vd.transform;
@@ -530,10 +677,18 @@ namespace Adm.EditorTools
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
             // внутрь стенками, губой на высоте ≈60 мм и ручкой ≈97 мм на уровне верха; под карманом паз под пальцы.
             // Справа — дисплейная часть: пояс ≈80 мм с клавиатурой, грань ≈40° с экраном и кнопками; логотип — на поясе.
-            const float EW = 0.138f, CW = 0.008f, LipH = 0.06f, PB = 0.068f; // PB — глубина кармана до задней стенки
-            float L = -ValW / 2f + 0.002f, ex = L + EW / 2f, PW = EW - 2 * CW;
-            float RW = ValW - 0.004f - EW, xd = L + EW + RW / 2f;
-            MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", DisplayProfile(F), RW, 0.004f), new Vector3(xd, 0, 0), Quaternion.identity, "Panel", true);
+            const float EW = 0.138f, CW = 0.008f, LipH = 0.065f, PB = 0.068f; // PB — глубина кармана до задней стенки
+            float L = -ValW / 2f, ex = L + EW / 2f, PW = EW - 2 * CW;
+            float RW = ValW - EW, xd = L + EW + RW / 2f;
+            const float Cut = 0.012f; // срез внешнего переднего угла правой панели в плане (изометрия 004-014)
+            MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", SlopedProfile(F), RW - Cut, 0.004f), new Vector3(xd - Cut / 2f, 0, 0), Quaternion.identity, "Panel", true);
+            {
+                var a = SlopedProfile(F); var b = new Vector2[a.Length];
+                for (int k = 0; k < a.Length; k++) b[k] = new Vector2(Mathf.Max(a[k].x, F + Cut), a[k].y);
+                float xa = xd + RW / 2f - Cut;
+                MeshObj(v, "DisplayCornerCut", AdmMeshKit.Loft("val_corner", a, 0f, b, Cut), new Vector3(xa, 0, 0), Quaternion.identity, "Panel", true);
+            }
+            Box(v, "BottomGroove", new Vector3(0, 0.018f, F - 0.0003f), new Vector3(ValW - 0.02f, 0.0015f, 0.001f), "PlasticDark", false, 0.0003f);
             MeshObj(v, "EntryBand", AdmMeshKit.Prism("entry_band", new[] {
                 new Vector2(F, 0f), new Vector2(F, LipH - 0.006f), new Vector2(F + 0.004f, LipH), new Vector2(F + PB, LipH), new Vector2(F + PB, 0f) }, EW, 0.004f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
@@ -541,7 +696,7 @@ namespace Adm.EditorTools
                 new Vector2(F + 0.004f, LipH), new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
             MeshObj(v, "PocketFloorBack", AdmMeshKit.Prism("pocket_floor2", new[] {
-                new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + PB + 0.001f, LipH + 0.045f), new Vector2(F + PB + 0.001f, LipH - 0.001f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
+                new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + PB + 0.001f, LipH + 0.04f), new Vector2(F + PB + 0.001f, LipH - 0.001f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
             foreach (int sg in new[] { -1, 1 })
             {
@@ -549,32 +704,33 @@ namespace Adm.EditorTools
                 MeshObj(v, "PocketRim", AdmMeshKit.Prism("pocket_rim", SlopedProfile(F), CW, 0.002f), new Vector3(xr, 0, 0), Quaternion.identity, "Panel", true);
                 // скошенная внутрь стенка кармана: клин вдоль глубины (профиль в плоскости X–Y)
                 MeshObj(v, "PocketWall", AdmMeshKit.Prism("pocket_wall", new[] {
-                    new Vector2(0f, LipH), new Vector2(0f, 0.098f), new Vector2(0.028f, LipH) }, PB - 0.004f, 0.0005f),
+                    new Vector2(0f, LipH), new Vector2(0f, 0.09f), new Vector2(0.024f, LipH) }, PB - 0.004f, 0.0005f),
                     new Vector3(xr - sg * CW / 2f, 0, F + 0.004f + (PB - 0.004f) / 2f), Quaternion.Euler(0, sg > 0 ? -90 : 90, 0), "Panel", false);
             }
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
                 new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            Box(v, "BanknoteSlot", new Vector3(ex, LipH + 0.047f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
+            Box(v, "BanknoteSlot", new Vector3(ex, LipH + 0.043f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
             MeshObj(v, "Handle", AdmMeshKit.Prism("entry_handle", new[] {
                 new Vector2(F + PB - 0.012f, HeadH - 0.024f), new Vector2(F + PB - 0.018f, HeadH - 0.008f), new Vector2(F + PB - 0.014f, HeadH + 0.002f),
                 new Vector2(F + PB - 0.006f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH - 0.024f) }, 0.097f, 0.005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            Box(v, "FingerPull", new Vector3(ex - 0.004f, 0.0055f, F + 0.004f), new Vector3(0.105f, 0.011f, 0.012f), "PlasticBlack", false, 0.002f);
+            Box(v, "FingerPull", new Vector3(L + 0.077f, 0.0085f, F + 0.004f), new Vector3(0.11f, 0.01f, 0.012f), "PlasticBlack", false, 0.002f);
             Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
-            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.03f, F - 0.0006f), new Vector2(0.13f, 0.0162f), "T_Logo", null, true);
-            Decal(v, "Keypad", new Vector3(xd, 0.041f, F - 0.0006f), new Vector2(RW - 0.012f, 0.056f), "T_KeypadV5");
+            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.038f, F - 0.0006f), new Vector2(0.13f, 0.0162f), "T_Logo", null, true);
+            Decal(v, "Keypad", new Vector3(xd - Cut / 2f, 0.049f, F - 0.0006f), new Vector2(RW - Cut - 0.01f, 0.054f), "T_KeypadV5");
 
             // экран и кнопки — на грани ≈40°
-            var disp = Node("display_module", v, new Vector3(xd, 0.107f, F + 0.023f));
-            disp.transform.localRotation = Quaternion.Euler(39.6f, 0, 0);
-            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(RW - 0.012f, 0.058f), "T_ScreenPanel");
+            // экран и кнопки — на скосе 45° (по чертежу экран ≈75 мм по ширине в верхней полосе)
+            var disp = Node("display_module", v, new Vector3(xd - Cut / 2f, 0.1095f, F + 0.0215f));
+            disp.transform.localRotation = Quaternion.Euler(45f, 0, 0);
+            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(0.095f, 0.05f), "T_ScreenPanel");
             // графический ЖК 128×64 (3″): точечный шрифт рисует DisplayScreen → LcdRenderer
             var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
             screen.name = "Screen";
             screen.transform.SetParent(disp.transform, false);
-            screen.transform.localPosition = new Vector3(0, 0.009f, -0.0012f);
-            screen.transform.localScale = new Vector3(0.07f, 0.0335f, 1f);
+            screen.transform.localPosition = new Vector3(0, 0.007f, -0.0012f);
+            screen.transform.localScale = new Vector3(0.066f, 0.0315f, 1f);
             UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());
             screen.GetComponent<Renderer>().sharedMaterial = Mat("Screen");
             screen.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -610,6 +766,27 @@ namespace Adm.EditorTools
             Cyl(latch, "Roller1", new Vector3(0.045f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
             Cyl(latch, "Roller2", new Vector3(0.056f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
+        }
+
+        /// <summary>Кабели клиента: 220 В от ввода в нише правого борта к розетке за АДМ, витая пара — к сетевой розетке.</summary>
+        static void BuildCables(float hw, float y0, float iecZ, float rjZ)
+        {
+            var g = Group(_root, "Cables");
+            // розетки на задней стене (в координатах машины: стена z = 1.35 − 0.6)
+            float wall = 0.742f;
+            var power = new[] {
+                new Vector3(hw + 0.039f, y0 + 0.055f, iecZ), new Vector3(hw + 0.06f, y0 + 0.05f, iecZ + 0.005f), new Vector3(hw + 0.075f, y0 - 0.06f, iecZ + 0.03f),
+                new Vector3(hw + 0.08f, 0.25f, iecZ + 0.08f), new Vector3(hw + 0.085f, 0.012f, iecZ + 0.16f), new Vector3(0.36f, 0.007f, 0.45f),
+                new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f), new Vector3(0.45f, 0.297f, wall - 0.02f) };
+            MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", power, 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
+            Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
+            var lan = new[] {
+                new Vector3(hw + 0.028f, y0 + 0.095f, rjZ), new Vector3(hw + 0.05f, y0 + 0.092f, rjZ + 0.004f), new Vector3(hw + 0.066f, y0 - 0.05f, rjZ + 0.03f),
+                new Vector3(hw + 0.07f, 0.2f, rjZ + 0.09f), new Vector3(hw + 0.072f, 0.01f, rjZ + 0.18f), new Vector3(0.45f, 0.006f, 0.5f),
+                new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
+            MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", lan, 0.0028f), Vector3.zero, Quaternion.identity, "LanBlue", false);
+            Box(g, "LanWallJack", new Vector3(0.62f, 0.32f, wall - 0.004f), new Vector3(0.07f, 0.07f, 0.018f), "White", false, 0.004f);
+            Box(g, "LanPlug", new Vector3(0.62f, 0.31f, wall - 0.018f), new Vector3(0.014f, 0.016f, 0.024f), "PlasticClear", false, 0.002f);
         }
 
         static void BuildTerminal()
@@ -752,7 +929,7 @@ namespace Adm.EditorTools
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
                 string n = System.IO.Path.GetFileNameWithoutExtension(path);
-                bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile";
+                bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile" || n == "T_Wood";
                 var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 var wrap = tiled ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 if (ti.textureType == type && ti.wrapMode == wrap && ti.anisoLevel == 4) continue;
@@ -810,6 +987,14 @@ namespace Adm.EditorTools
             {
                 case "Tile": c = Color.white; smooth = 0.55f; albedo = "T_FloorTile"; tiling = new Vector2(1f / 6f, 1f / 6f); break;
                 case "Wall": c = new Color(0.86f, 0.86f, 0.84f); smooth = 0.1f; break;
+                case "Ceiling": c = new Color(0.93f, 0.93f, 0.92f); smooth = 0.05f; break;
+                case "Lamp": c = Color.white; emit = new Color(1.4f, 1.38f, 1.32f); break;
+                case "WindowPvc": c = new Color(0.93f, 0.93f, 0.92f); smooth = 0.5f; break;
+                case "Wood": c = Color.white; albedo = "T_Wood"; smooth = 0.4f; tiling = new Vector2(0.2f, 0.2f); break;
+                case "WoodDoor": c = new Color(0.75f, 0.62f, 0.48f); albedo = "T_Wood"; smooth = 0.35f; tiling = new Vector2(0.2f, 0.2f); break;
+                case "MetalGrey": c = new Color(0.35f, 0.36f, 0.38f); metal = 0.7f; smooth = 0.5f; break;
+                case "ChairFabric": c = new Color(0.12f, 0.13f, 0.16f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 1.2f; break;
+                case "LanBlue": c = new Color(0.35f, 0.55f, 0.75f); smooth = 0.4f; break;
                 case "Skirting": c = new Color(0.55f, 0.53f, 0.50f); smooth = 0.3f; break;
                 case "Steel": c = new Color(0.045f, 0.045f, 0.05f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;

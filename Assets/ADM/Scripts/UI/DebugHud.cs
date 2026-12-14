@@ -26,7 +26,7 @@ namespace Adm
         bool _showLog, _showList, _bigLcd;
         TrainingSession.SessionResult? _result;
 
-        GUIStyle _panel, _title, _small, _text, _btn, _btnTop, _tab, _tabOn, _msg;
+        GUIStyle _panel, _title, _small, _text, _btn, _btnTop, _topOn, _tab, _tabOn, _msg;
         const float LW = 210f, RW = 250f, Pad = 6f;
 
         void Awake()
@@ -97,6 +97,8 @@ namespace Adm
             _btn.active.background = Solid(new Color(0.35f, 0.45f, 0.62f, 1f));
             _btn.normal.textColor = _btn.hover.textColor = _btn.active.textColor = white;
             _btnTop = new GUIStyle(_btn) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            _topOn = new GUIStyle(_btnTop);
+            _topOn.normal.background = _topOn.hover.background = Solid(new Color(0.30f, 0.46f, 0.72f, 1f));
             _tab = new GUIStyle(_btnTop) { fontStyle = FontStyle.Normal, fontSize = 10, padding = new RectOffset(2, 2, 4, 4) };
             _tabOn = new GUIStyle(_tab);
             _tabOn.normal.background = _tabOn.hover.background = Solid(new Color(0.30f, 0.46f, 0.72f, 1f));
@@ -136,7 +138,7 @@ namespace Adm
             var r = new Rect(8, 8, width, lcdH + 30);
             var a = Panel(r);
             GUI.Label(new Rect(a.x, a.y, a.width - 28, 16), "Экран АДМ · " + ModeRu(machine.Mode), _title);
-            if (GUI.Button(new Rect(a.xMax - 24, a.y - 1, 24, 16), _bigLcd ? "–" : "+", _tab)) _bigLcd = !_bigLcd;
+            if (GUI.Button(new Rect(a.xMax - 24, a.y - 1, 24, 16), _bigLcd ? "-" : "+", _tab)) _bigLcd = !_bigLcd;
             var ds = DisplayScreen.Instance;
             if (ds != null && ds.Texture != null)
                 GUI.DrawTexture(new Rect(a.x, a.y + 18, lcdW, lcdH), ds.Texture, ScaleMode.StretchToFill, false);
@@ -151,7 +153,7 @@ namespace Adm
             float height = Mathf.Min(58 + actions.Count * 30, h - top - 52);
             var a = Panel(new Rect(8, top, LW, height));
             GUI.Label(new Rect(a.x, a.y, a.width - 22, 30), c.DisplayName, _title);
-            if (GUI.Button(new Rect(a.xMax - 18, a.y, 18, 16), "×", _tab)) { selector.Select(null); return; }
+            if (GUI.Button(new Rect(a.xMax - 18, a.y, 18, 16), "x", _tab)) { selector.Select(null); return; }
             float y = a.y + _title.CalcHeight(new GUIContent(c.DisplayName), a.width - 22);
             if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber))
             {
@@ -173,10 +175,10 @@ namespace Adm
             var a = Panel(r);
             float bw = (a.width - 8) / 3f;
             bool inSession = session != null && session.InProgress;
-            string listTitle = inSession ? "Заявка ▾" : (_showList ? "Заявки ▴" : "Заявки ▾");
-            if (GUI.Button(new Rect(a.x, a.y, bw, 24), listTitle, _btnTop)) _showList = !_showList;
+            string listTitle = inSession ? "Заявка" : "Заявки";
+            if (GUI.Button(new Rect(a.x, a.y, bw, 24), listTitle, _showList || inSession ? _topOn : _btnTop)) _showList = !_showList;
             if (GUI.Button(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
-            if (GUI.Button(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), _showLog ? "Журнал ✓" : "Журнал", _btnTop)) _showLog = !_showLog;
+            if (GUI.Button(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), "Журнал", _showLog ? _topOn : _btnTop)) _showLog = !_showLog;
         }
 
         void DrawRightPanel(float w, float h)
@@ -194,7 +196,7 @@ namespace Adm
                 GUILayout.EndHorizontal();
                 if (session.mode == TrainingMode.Learn && _hints.Count == 0) _hints = session.Hints(false);
                 _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
-                foreach (var s in _hints) GUILayout.Label("• " + s, _text, GUILayout.Width(a.width - 14));
+                foreach (var s in _hints) GUILayout.Label("- " + s, _text, GUILayout.Width(a.width - 14));
                 GUILayout.EndScrollView();
             }
             else
@@ -235,7 +237,7 @@ namespace Adm
         {
             var text = string.IsNullOrEmpty(_message) ? machine.LastMessage : _message;
             if (string.IsNullOrEmpty(text)) return;
-            text = (_messageUnsafe ? "⚠ НАРУШЕНИЕ ТБ: " : "") + text;
+            text = (_messageUnsafe ? "НАРУШЕНИЕ ТБ: " : "") + text;
             float x = LW + 16, mw = Mathf.Clamp(w - x - RW - 16, 160, 520);
             x = Mathf.Max(x, (w - mw) / 2f);
             var st = new GUIStyle(_msg);

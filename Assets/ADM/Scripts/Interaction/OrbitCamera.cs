@@ -21,6 +21,9 @@ namespace Adm
         public float rotateSpeed = 0.25f;
         public float panSpeed = 0.0015f;
         public float zoomSpeed = 0.0025f;
+        [Tooltip("Внутренний объём помещения: камера не выходит за стены, пол и потолок")]
+        public Vector3 roomMin = new Vector3(-2.33f, 0.08f, -2.33f);
+        public Vector3 roomMax = new Vector3(2.33f, 2.9f, 1.23f);
 
         Vector3 _pan;
         float _prevPinch = -1f;
@@ -44,7 +47,17 @@ namespace Adm
         {
             var rot = Quaternion.Euler(pitch, yaw, 0f);
             var pivot = (target != null ? target.position : Vector3.zero) + targetOffset + _pan;
-            transform.SetPositionAndRotation(pivot - rot * Vector3.forward * distance, rot);
+            pivot = Vector3.Max(roomMin, Vector3.Min(roomMax, pivot));
+            // отодвигаем камеру от точки обзора, но не дальше стен помещения
+            var back = -(rot * Vector3.forward);
+            float t = distance;
+            for (int i = 0; i < 3; i++)
+            {
+                if (back[i] > 1e-4f) t = Mathf.Min(t, (roomMax[i] - pivot[i]) / back[i]);
+                else if (back[i] < -1e-4f) t = Mathf.Min(t, (roomMin[i] - pivot[i]) / back[i]);
+            }
+            t = Mathf.Max(t, 0.05f);
+            transform.SetPositionAndRotation(pivot + back * t, rot);
         }
 
         void HandleMouse()
