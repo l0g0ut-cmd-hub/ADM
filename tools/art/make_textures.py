@@ -51,14 +51,14 @@ logo()
 def screen_panel():
     """Наклонная грань правой панели: рамка экрана (сам экран — отдельный объект) и 4 белые кнопки."""
     W, H = 640, 384; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
-    rr(d, (40, 22, W-40, 238), 14, fill=(182, 186, 193))
-    rr(d, (58, 36, W-58, 224), 6, fill=(36, 40, 46))
+    rr(d, (22, 4, W-22, 260), 14, fill=(182, 186, 193))
+    rr(d, (34, 14, W-34, 250), 6, fill=(36, 40, 46))
     bw = (W - 120 - 3*24) / 4
     for i, ic in enumerate(["play", "stop", "lt", "gt"]):
-        x0 = 60 + i*(bw+24); y0 = 266
-        rr(d, (x0+3, y0+5, x0+bw+3, y0+66+5), 12, fill=(112, 116, 124))
-        rr(d, (x0, y0, x0+bw, y0+66), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
-        cx, cy = x0+bw/2, y0+33; c = (95, 100, 110)
+        x0 = 60 + i*(bw+24); y0 = 280
+        rr(d, (x0+3, y0+5, x0+bw+3, y0+62+5), 12, fill=(112, 116, 124))
+        rr(d, (x0, y0, x0+bw, y0+62), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
+        cx, cy = x0+bw/2, y0+31; c = (95, 100, 110)
         if ic == "play": d.polygon([(cx-11, cy-15), (cx-11, cy+15), (cx+15, cy)], fill=c)
         elif ic == "stop": d.rectangle((cx-13, cy-13, cx+13, cy+13), fill=c)
         elif ic == "lt": d.line([(cx+8, cy-16), (cx-8, cy), (cx+8, cy+16)], fill=c, width=5)

@@ -556,8 +556,16 @@ namespace Adm.EditorTools
             var disp = Node("display_module", v, new Vector3(xd, 0.107f, F + 0.023f));
             disp.transform.localRotation = Quaternion.Euler(39.6f, 0, 0);
             Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(RW - 0.012f, 0.058f), "T_ScreenPanel");
-            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.0094f, -0.0012f), new Vector3(0.074f, 0.026f, 0.0012f), "Screen", false, 0.0005f);
-            AddScreenText(disp.transform, screen.GetComponent<Renderer>());
+            // графический ЖК 128×64 (3″): точечный шрифт рисует DisplayScreen → LcdRenderer
+            var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            screen.name = "Screen";
+            screen.transform.SetParent(disp.transform, false);
+            screen.transform.localPosition = new Vector3(0, 0.009f, -0.0012f);
+            screen.transform.localScale = new Vector3(0.07f, 0.0335f, 1f);
+            UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());
+            screen.GetComponent<Renderer>().sharedMaterial = Mat("Screen");
+            screen.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            AddScreen(disp.transform, screen.GetComponent<Renderer>());
 
             var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.05f));
             val.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.22f, -0.1f);
@@ -609,22 +617,10 @@ namespace Adm.EditorTools
             card.transform.localRotation = Quaternion.Euler(0, 12f, 0);
         }
 
-        static void AddScreenText(Transform parent, Renderer backlight)
+        static void AddScreen(Transform parent, Renderer backlight)
         {
-            var go = new GameObject("ScreenText");
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(-0.0355f, 0.0215f, -0.002f);
-            var tm = go.AddComponent<TextMesh>();
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            tm.font = font;
-            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            tm.fontSize = 48; tm.characterSize = 0.00068f; tm.lineSpacing = 0.9f;
-            tm.anchor = TextAnchor.UpperLeft;
-            tm.color = new Color(0.06f, 0.10f, 0.40f);
-            tm.text = "";
             var ds = parent.gameObject.AddComponent<DisplayScreen>();
             ds.machine = _root.GetComponent<AdmMachine>();
-            ds.text = tm;
             ds.backlight = backlight;
         }
 
@@ -835,7 +831,7 @@ namespace Adm.EditorTools
                 case "PcbBlack": c = new Color(0.05f, 0.05f, 0.06f); break;
                 case "PcbGreen": c = new Color(0.10f, 0.45f, 0.20f); break;
                 case "Hologram": c = new Color(0.55f, 0.75f, 0.25f); metal = 0.6f; smooth = 0.8f; break;
-                case "Screen": c = new Color(0.80f, 0.92f, 0.98f); emit = c * 0.5f; smooth = 0.8f; break;
+                case "Screen": c = Color.white; emit = new Color(0.55f, 0.55f, 0.55f); smooth = 0.75f; break;
                 case "Wood": c = new Color(0.55f, 0.42f, 0.30f); break;
                 default: c = Color.gray; break;
             }

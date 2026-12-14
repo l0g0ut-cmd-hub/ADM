@@ -2,18 +2,27 @@ using UnityEngine;
 
 namespace Adm
 {
-    /// <summary>ЖК-экран блока дисплея на 3D-модели: выводит строки прошивки в TextMesh.</summary>
+    /// <summary>
+    /// ЖК-экран блока дисплея на 3D-модели: строки прошивки рисуются точечным шрифтом в текстуру
+    /// (LcdRenderer), она же показывается в интерфейсе.
+    /// </summary>
     public class DisplayScreen : MonoBehaviour
     {
         public AdmMachine machine;
-        public TextMesh text;
-        public Renderer backlight;
-        public Color onColor = new Color(0.80f, 0.92f, 0.98f);
-        public Color offColor = new Color(0.10f, 0.12f, 0.12f);
+        public TextMesh text;          // устарело: оставлено для совместимости старых сцен
+        public Renderer backlight;     // квад экрана (UV 0..1)
         float _next;
-        static readonly int ColorId = Shader.PropertyToID("_Color");
-        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        Texture2D _tex;
         MaterialPropertyBlock _mpb;
+        static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        static readonly int EmissionMapId = Shader.PropertyToID("_EmissionMap");
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        public static DisplayScreen Instance { get; private set; }
+        public Texture2D Texture { get { if (_tex == null) Refresh(); return _tex; } }
+
+        void OnEnable() { Instance = this; }
 
         void Update()
         {
@@ -25,18 +34,21 @@ namespace Adm
         /// <summary>Перерисовать экран по текущему состоянию прошивки (вызывается и из редактора для кадров).</summary>
         public void Refresh()
         {
-            if (machine == null || text == null) return;
-            var lines = machine.DisplayLines();
+            if (Instance == null) Instance = this;
+            if (_tex == null) _tex = LcdRenderer.Create();
+            if (text != null) text.text = "";
+            string[] lines = machine != null ? machine.DisplayLines() : null;
             bool on = false;
-            foreach (var l in lines) if (!string.IsNullOrEmpty(l)) { on = true; break; }
-            text.text = string.Join("\n", lines);
+            if (lines != null) foreach (var l in lines) if (!string.IsNullOrEmpty(l)) { on = true; break; }
+            LcdRenderer.Render(_tex, lines, on);
             if (backlight != null)
             {
                 if (_mpb == null) _mpb = new MaterialPropertyBlock();
                 backlight.GetPropertyBlock(_mpb);
-                var c = on ? onColor : offColor;
-                _mpb.SetColor(ColorId, c);
-                _mpb.SetColor(EmissionId, on ? c * 0.6f : Color.black);
+                _mpb.SetTexture(MainTexId, _tex);
+                _mpb.SetTexture(EmissionMapId, _tex);
+                _mpb.SetColor(ColorId, Color.white);
+                _mpb.SetColor(EmissionId, on ? new Color(0.55f, 0.55f, 0.55f) : Color.black);
                 backlight.SetPropertyBlock(_mpb);
             }
         }

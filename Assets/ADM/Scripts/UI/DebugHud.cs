@@ -24,8 +24,7 @@ namespace Adm
         bool _showLog;
         TrainingSession.SessionResult? _result;
 
-        GUIStyle _lcd, _rich, _wrap, _btn;
-        Texture2D _lcdBg;
+        GUIStyle _rich, _wrap, _btn;
 
         void Awake()
         {
@@ -66,60 +65,72 @@ namespace Adm
         Rect Panel(Rect r)
         {
             _rects.Add(r);
-            GUI.Box(r, GUIContent.none);
+            GUI.Box(r, GUIContent.none, _panel);
             return new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12);
         }
 
+        GUIStyle _panel, _title;
+        Texture2D _panelBg;
+        const float LW = 270f, RW = 300f; // ширины левой и правой колонок (в логических точках)
+
+        static Texture2D Solid(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
+
         void Styles()
         {
-            if (_lcd != null) return;
-            _lcdBg = new Texture2D(1, 1); _lcdBg.SetPixel(0, 0, new Color(0.80f, 0.92f, 0.98f)); _lcdBg.Apply();
-            _lcd = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = false, wordWrap = false };
-            _lcd.normal.textColor = new Color(0.08f, 0.15f, 0.55f);
-            _lcd.normal.background = _lcdBg;
-            _lcd.padding = new RectOffset(6, 6, 4, 4);
-            _lcd.font = Font.CreateDynamicFontFromOSFont(new[] { "Courier New", "Consolas", "Droid Sans Mono", "monospace" }, 13);
-            _rich = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true };
-            _wrap = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 12 };
-            _btn = new GUIStyle(GUI.skin.button) { wordWrap = true, fontSize = 12, alignment = TextAnchor.MiddleLeft };
+            if (_rich != null) return;
+            _panelBg = Solid(new Color(0.09f, 0.10f, 0.12f, 0.88f));
+            _panel = new GUIStyle(GUI.skin.box) { padding = new RectOffset(8, 8, 6, 6) };
+            _panel.normal.background = _panelBg;
+            _rich = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 13 };
+            _rich.normal.textColor = new Color(0.93f, 0.94f, 0.96f);
+            _title = new GUIStyle(_rich) { fontSize = 14, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
+            _wrap = new GUIStyle(_rich) { richText = false, fontSize = 12 };
+            _btn = new GUIStyle(GUI.skin.button) { wordWrap = true, fontSize = 13, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(8, 8, 6, 6) };
+            _btn.normal.textColor = _btn.hover.textColor = _btn.active.textColor = Color.white;
         }
 
         void OnGUI()
         {
             Styles();
-            _scale = Mathf.Max(1f, Screen.dpi > 0 ? Screen.dpi / 160f : 1f);
+            // Масштаб: по плотности экрана, но так, чтобы в логических точках было не меньше 380 по высоте и 900 по ширине
+            float dpiScale = Screen.dpi > 0 ? Screen.dpi / 160f : 1f;
+            _scale = Mathf.Max(0.75f, Mathf.Min(dpiScale, Screen.height / 380f, Screen.width / 900f));
             GUI.matrix = Matrix4x4.Scale(new Vector3(_scale, _scale, 1f));
             float w = Screen.width / _scale, h = Screen.height / _scale;
             if (Event.current.type == EventType.Layout) _rects.Clear();
 
-            DrawLcd();
-            DrawComponent(h);
+            float lcdBottom = DrawLcd();
+            DrawComponent(lcdBottom + 6, h);
             DrawScenarios(w, h);
             DrawMessage(w, h);
             if (_showLog) DrawLog(w, h);
         }
 
-        void DrawLcd()
+        float DrawLcd()
         {
-            var area = Panel(new Rect(8, 8, 250, 158));
-            var lines = machine.DisplayLines();
-            GUI.Label(new Rect(area.x, area.y, area.width, 18), $"<b>Экран АДМ</b>  {ModeRu(machine.Mode)}", _rich);
-            GUI.Label(new Rect(area.x, area.y + 20, area.width, 124), string.Join("\n", lines), _lcd);
+            float lcdW = LW - 16, lcdH = lcdW * LcdRenderer.PixH / LcdRenderer.PixW;
+            var r = new Rect(8, 8, LW, lcdH + 38);
+            var area = Panel(r);
+            GUI.Label(new Rect(area.x, area.y, area.width, 20), "Экран АДМ · " + ModeRu(machine.Mode), _title);
+            var ds = DisplayScreen.Instance;
+            if (ds != null && ds.Texture != null)
+                GUI.DrawTexture(new Rect(area.x, area.y + 24, lcdW, lcdH), ds.Texture, ScaleMode.StretchToFill, false);
+            return r.yMax;
         }
 
-        void DrawComponent(float h)
+        void DrawComponent(float top, float h)
         {
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            float height = Mathf.Min(70 + actions.Count * 30, h - 186);
-            var area = Panel(new Rect(8, 174, 250, height));
+            float height = Mathf.Min(64 + actions.Count * 38, h - top - 8);
+            var area = Panel(new Rect(8, top, LW, height));
             GUILayout.BeginArea(area);
-            GUILayout.Label($"<b>{c.DisplayName}</b>", _rich);
+            GUILayout.Label(c.DisplayName, _title);
             if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber)) GUILayout.Label("ЗИП " + c.definition.partNumber, _wrap);
             _actScroll = GUILayout.BeginScrollView(_actScroll);
             foreach (var a in actions)
-                if (GUILayout.Button(AdmMachine.ActionLabel(c, a), _btn, GUILayout.Height(26)))
+                if (GUILayout.Button(AdmMachine.ActionLabel(c, a), _btn, GUILayout.MinHeight(30), GUILayout.Width(area.width - 22)))
                     machine.Perform(c, a);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
@@ -129,7 +140,7 @@ namespace Adm
         {
             var fm = machine.faults;
             int n = fm != null ? fm.catalog.Count : 0;
-            var area = Panel(new Rect(w - 300, 8, 292, Mathf.Min(h - 110, 520)));
+            var area = Panel(new Rect(w - RW - 8, 8, RW, h - 64));
             GUILayout.BeginArea(area);
             if (session.InProgress)
             {
@@ -157,7 +168,7 @@ namespace Adm
                 for (int i = 0; i < n; i++)
                 {
                     var f = fm.catalog[i];
-                    if (GUILayout.Button(f.title, _btn, GUILayout.Height(30)))
+                    if (GUILayout.Button(f.title, _btn, GUILayout.MinHeight(30), GUILayout.Width(area.width - 22)))
                     {
                         session.Begin(f, session.mode);
                         _message = ""; _result = null;
@@ -165,11 +176,11 @@ namespace Adm
                     }
                 }
                 GUILayout.EndScrollView();
-                if (GUILayout.Button("Исправная машина (свободная работа)")) { session.Abort(); machine.ResetAll(); machine.PowerOnImmediate(); _result = null; }
+                if (GUILayout.Button("Исправная машина (свободная работа)", _btn, GUILayout.MinHeight(30))) { session.Abort(); machine.ResetAll(); machine.PowerOnImmediate(); _result = null; }
             }
             GUILayout.EndArea();
 
-            var tools = Panel(new Rect(w - 300, h - 96, 292, 40));
+            var tools = Panel(new Rect(w - RW - 8, h - 50, RW, 42));
             GUILayout.BeginArea(tools);
             GUILayout.BeginHorizontal();
             if (orbit != null && GUILayout.Button("Вид")) orbit.ResetView();
@@ -182,13 +193,17 @@ namespace Adm
         {
             var text = string.IsNullOrEmpty(_message) ? machine.LastMessage : _message;
             if (string.IsNullOrEmpty(text)) return;
-            var area = Panel(new Rect(266, h - 64, Mathf.Max(200, w - 266 - 308), 56));
-            GUI.Label(area, (_messageUnsafe ? "⚠ НАРУШЕНИЕ ТБ: " : "") + text, _wrap);
+            float x = LW + 16, mw = Mathf.Max(160, w - x - RW - 16);
+            var area = Panel(new Rect(x, h - 70, mw, 62));
+            var st = new GUIStyle(_wrap) { fontSize = 13 };
+            if (_messageUnsafe) st.normal.textColor = new Color(1f, 0.55f, 0.45f);
+            GUI.Label(area, (_messageUnsafe ? "⚠ НАРУШЕНИЕ ТБ: " : "") + text, st);
         }
 
         void DrawLog(float w, float h)
         {
-            var area = Panel(new Rect(266, 8, Mathf.Max(200, w - 266 - 308), h * 0.45f));
+            float x = LW + 16;
+            var area = Panel(new Rect(x, 8, Mathf.Max(160, w - x - RW - 16), h * 0.5f));
             GUILayout.BeginArea(area);
             _logScroll = GUILayout.BeginScrollView(_logScroll);
             foreach (var l in session.Log) GUILayout.Label(l, _wrap);
