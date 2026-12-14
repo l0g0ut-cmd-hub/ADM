@@ -252,11 +252,11 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
             Shot(cam, orbit, dir, "15_room", 150, 14, 3.5f, log);
             Shot(cam, orbit, dir, "16_top_terminal_card", 25, 50, 0.6f, log, new Vector3(0.07f, 0.68f, 0.03f));
-            M.PressPanel("right");
-            Shot(cam, orbit, dir, "17_menu_service", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
-            M.PressPanel("right");
-            Shot(cam, orbit, dir, "18_menu_ident", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
-            M.PressPanel("left"); M.PressPanel("left");
+            M.PressPanel("play");
+            Shot(cam, orbit, dir, "17_menu_deposit", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
+            M.PressPanel("play"); M.PressPanel("note"); M.PressPanel("note");
+            Shot(cam, orbit, dir, "18_menu_depositing", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
+            M.Menu.Reset();
             Shot(cam, orbit, dir, "12_lock_close", 12, 6, 0.42f, log, new Vector3(0.05f, 0.30f, -0.26f));
 
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();

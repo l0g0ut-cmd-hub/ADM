@@ -1,17 +1,18 @@
 namespace Adm
 {
     /// <summary>
-    /// Клиентское меню АДМ на панели управления (кнопки ▶ ■ « » и цифровая клавиатура) — по инструкции
-    /// «Описание сервисного режима АДМ MONIRON 6» (рис. 5, 58–62) и ПНР («ТЕСТ СВЯЗИ»):
-    ///   экраны листаются « и »: ГОТОВ К РАБОТЕ → СЕРВИС → ИДЕНТИФИКАТОР АДМ → ТЕСТ СВЯЗИ;
-    ///   ▶ — запуск выбранного (внесение, вход в сервис по паролю, тест связи), ■ — отмена/завершение.
-    /// Внесение: авторизация кассира на терминале (карта + ПИН) → банкноты по одной → ■ → чек.
+    /// Клиентское меню АДМ на панели управления (кнопки ▶ ■ « » и цифровая клавиатура) — по инструкции для клиентов
+    /// (внесение) и «Описанию сервисного режима АДМ MONIRON 6» (рис. 5, 58–62), ПНР («ТЕСТ СВЯЗИ»):
+    ///   ГОТОВ К РАБОТЕ → ▶ → режим «ВНЕСЕНИЕ БАНКНОТ» (СТАРТ ▶ / ОТМЕНА ■ / ВЫБОР РЕЖИМА « ИЛИ »);
+    ///   режимы листаются « и »: ВНЕСЕНИЕ БАНКНОТ, СЕРВИС, ИДЕНТИФИКАТОР АДМ, ТЕСТ СВЯЗИ; ■ — назад.
+    /// Внесение: ▶ → «НОМИНАЛ / СУММА / ДЛЯ ЗАВЕРШЕНИЯ НАЖМИТЕ ■» → банкноты по одной → ■ → операция на терминале → чек.
     /// Пароль сервиса — последние шесть цифр С/Н АДМ (допускается инструкцией); 3 ошибки — блок до перезагрузки.
     /// </summary>
     public class ClientMenu
     {
-        public enum Page { Ready, Service, Ident, CommTest }
+        public enum Page { Ready, Deposit, Service, Ident, CommTest }
         public enum Sub { None, CashierAuth, Depositing, Printing, TakeReceipt, Password, PasswordLocked, CommTesting, CommDone, Cancelled }
+        public int LastNote { get; private set; }
 
         public const string SerialNumber = "2600000151313";
         public const string Tid = "00317001";
@@ -33,7 +34,7 @@ namespace Adm
 
         public void Reset()
         {
-            Current = Page.Ready; State = Sub.None; Count = 0; Sum = 0; _timer = 0;
+            Current = Page.Ready; State = Sub.None; Count = 0; Sum = 0; LastNote = 0; _timer = 0;
             for (int i = 0; i < 6; i++) _pwd[i] = '0';
             _cursor = 0;
         }
@@ -67,8 +68,8 @@ namespace Adm
                     if (key == "stop")
                     {
                         if (Count == 0) { State = Sub.Cancelled; _timer = 2f; return "Внесение отменено: банкнот нет"; }
-                        State = Sub.Printing; _timer = 2.5f; SessionTotal += Sum;
-                        return $"Внесение завершено: {Count} шт. на {Sum} руб., печать чека";
+                        State = Sub.Printing; _timer = 3f; SessionTotal += Sum;
+                        return $"Внесение завершено: {Count} шт. на {Sum} руб. Операция на терминале, затем заберите чек";
                     }
                     return "Вносите банкноты по одной в купюроприёмник, завершение — ■";
                 case Sub.Password: return PasswordKey(key, m);
@@ -79,19 +80,22 @@ namespace Adm
                     return "Дождитесь окончания операции";
             }
 
-            // выбор экрана меню
+            // выбор режима: « » листают режимы (1..4), ■ — на главный экран
             switch (key)
             {
-                case "left": Current = (Page)(((int)Current + 3) % 4); return "Экран: " + Title(Current);
-                case "right": Current = (Page)(((int)Current + 1) % 4); return "Экран: " + Title(Current);
+                case "left": Current = Current <= Page.Deposit ? Page.CommTest : Current - 1; return "Режим: " + Title(Current);
+                case "right": Current = Current == Page.CommTest ? Page.Deposit : Current + 1; return "Режим: " + Title(Current);
                 case "stop": Current = Page.Ready; return "Отмена";
                 case "play":
                     switch (Current)
                     {
                         case Page.Ready:
+                            Current = Page.Deposit;
+                            return "Режим «ВНЕСЕНИЕ БАНКНОТ». Для продолжения нажмите ▶";
+                        case Page.Deposit:
                             if (!startAllowed) return "Внесение невозможно: АДМ не готова";
-                            State = Sub.CashierAuth; _timer = 45f; Count = 0; Sum = 0;
-                            return "Внесение: вставьте карту кассира в терминал и введите ПИН";
+                            State = Sub.Depositing; Count = 0; Sum = 0; LastNote = 0;
+                            return "АДМ в режиме приёма банкнот: вносите по одной, для завершения нажмите ■";
                         case Page.Service:
                             State = Sub.Password; _cursor = 0; for (int i = 0; i < 6; i++) _pwd[i] = '0';
                             return "Ввод пароля инженера (ключ № 1)";
@@ -134,12 +138,12 @@ namespace Adm
         public void InsertNote(out int note)
         {
             note = Notes[_rnd.Next(Notes.Length)];
-            Count++; Sum += note; _timer = 0f;
+            Count++; Sum += note; LastNote = note; _timer = 0f;
         }
 
         public void CashierAuthorized() { State = Sub.Depositing; _timer = 0f; }
 
-        static string Title(Page p) => p == Page.Ready ? "ГОТОВ К РАБОТЕ" : p == Page.Service ? "СЕРВИС" : p == Page.Ident ? "ИДЕНТИФИКАТОР АДМ" : "ТЕСТ СВЯЗИ";
+        static string Title(Page p) => p == Page.Ready ? "ГОТОВ К РАБОТЕ" : p == Page.Deposit ? "ВНЕСЕНИЕ БАНКНОТ" : p == Page.Service ? "СЕРВИС" : p == Page.Ident ? "ИДЕНТИФИКАТОР АДМ" : "ТЕСТ СВЯЗИ";
 
         /// <summary>Строки 2–8 экрана (строка 1 — «EM» — заполняет прошивка).</summary>
         public void Fill(string[] l, AdmMachine m, string notReadyText)
@@ -149,13 +153,16 @@ namespace Adm
                 case Sub.CashierAuth:
                     l[2] = "АВТОРИЗАЦИЯ"; l[3] = "ВСТАВЬТЕ КАРТУ"; l[4] = "В ТЕРМИНАЛ И"; l[5] = "ВВЕДИТЕ ПИН-КОД"; l[7] = "ОТМЕНА ■"; return;
                 case Sub.Depositing:
-                    l[1] = "ВНЕСЕНИЕ БАНКНОТ"; l[2] = "ВНОСИТЕ ПО ОДНОЙ"; l[4] = "КОЛ-ВО: " + Count; l[5] = $"СУММА (РУБ): {Sum}.00"; l[7] = "ЗАВЕРШИТЬ ■"; return;
+                    // как в инструкции для клиентов: НОМИНАЛ / СУММА / ДЛЯ ЗАВЕРШЕНИЯ НАЖМИТЕ ■
+                    l[2] = "НОМИНАЛ: " + (LastNote > 0 ? LastNote.ToString() : "***");
+                    l[3] = "СУММА: " + (Sum > 0 ? Sum.ToString() : "***");
+                    l[4] = "ДЛЯ ЗАВЕРШЕНИЯ"; l[5] = "НАЖМИТЕ ■"; return;
                 case Sub.Printing:
-                    l[2] = "ЗАВЕРШЕНИЕ ВНЕСЕНИЯ"; l[4] = $"СУММА (РУБ): {Sum}.00"; l[6] = "ПЕЧАТЬ ЧЕКА..."; return;
+                    l[2] = "СУММА: " + Sum; l[4] = "ОПЕРАЦИЯ"; l[5] = "НА ТЕРМИНАЛЕ..."; return;
                 case Sub.TakeReceipt:
-                    l[2] = "ОПЕРАЦИЯ ЗАВЕРШЕНА"; l[4] = "ЗАБЕРИТЕ ЧЕК"; l[5] = "И КАРТУ"; return;
+                    l[2] = "СУММА: " + Sum; l[4] = "ЗАБЕРИТЕ ЧЕК"; l[5] = "НА ТЕРМИНАЛЕ"; return;
                 case Sub.Cancelled:
-                    l[2] = "ОПЕРАЦИЯ ОТМЕНЕНА"; l[4] = "ЗАБЕРИТЕ КАРТУ"; return;
+                    l[2] = "ОПЕРАЦИЯ ОТМЕНЕНА"; return;
                 case Sub.Password:
                 {
                     l[1] = "КЛЮЧ № 1";
@@ -183,12 +190,14 @@ namespace Adm
             {
                 case Page.Ready:
                     l[2] = notReadyText ?? "ГОТОВ К РАБОТЕ"; l[4] = "СТАРТ ▶"; l[5] = "ДЛЯ ВЫБОРА: « ИЛИ »"; break;
+                case Page.Deposit:
+                    l[2] = "ВНЕСЕНИЕ БАНКНОТ"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
                 case Page.Service:
-                    l[2] = "СЕРВИС"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА « ИЛИ »"; break;
+                    l[2] = "СЕРВИС"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
                 case Page.Ident:
-                    l[1] = "ИДЕНТИФИКАТОР АДМ"; l[2] = "С/Н:"; l[3] = SerialNumber; l[4] = "ТИД:"; l[5] = Tid; l[7] = "ВЫБОР РЕЖИМА « ИЛИ »"; break;
+                    l[1] = "ИДЕНТИФИКАТОР АДМ"; l[2] = "С/Н:"; l[3] = SerialNumber; l[4] = "ТИД:"; l[5] = Tid; l[7] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
                 case Page.CommTest:
-                    l[2] = "ТЕСТ СВЯЗИ"; l[4] = "СТАРТ ▶"; l[6] = "ВЫБОР РЕЖИМА « ИЛИ »"; break;
+                    l[2] = "ТЕСТ СВЯЗИ"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
             }
         }
     }

@@ -336,7 +336,6 @@ namespace Adm
             {
                 case UpsId: l.Add(Powered ? ActionType.PowerOff : ActionType.PowerOn); break;
                 case TerminalId:
-                    if (Menu.AwaitingCashier) l.Add(ActionType.AuthCashier);
                     l.Add(ActionType.AuthService); if (!CollectorPresent) l.Add(ActionType.CallCollector); break;
                 case ValidatorDrawerId: if (Menu.Depositing) l.Add(ActionType.InsertBanknote); break;
                 case BoardId: l.Add(ActionType.BoardPlus); l.Add(ActionType.BoardMinus); l.Add(ActionType.BoardSet); l.Add(ActionType.Connect); break;
