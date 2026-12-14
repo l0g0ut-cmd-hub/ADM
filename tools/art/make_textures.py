@@ -21,7 +21,18 @@ def crop_rel(name, box, out, size=None):
     c.save(os.path.join(OUT, out))
 
 # --- наклейки с фото (v5 с принтером, фронтальный снимок 1440×1920)
-crop_rel("v5_front_printer_receipt.jpg", (138/1440, 468/1920, 697/1440, 645/1920), "T_CashierSticker.png", (1024, 324))
+def cashier_sticker():
+    """«Инструкция кассира» с фронтального фото v5 (перспектива выправлена); угол под принтером закрашен фоном наклейки."""
+    import cv2
+    im = cv2.imread(os.path.join(REF, "v5_left_panel_sticker_front.jpg")); H0, W0 = im.shape[:2]
+    q = [(357.5, 770), (685, 764), (685, 882.5), (357.5, 887)]
+    src = np.float32([[x * W0 / 1440, y * H0 / 1920] for x, y in q]); w, h = 1024, 324
+    M = cv2.getPerspectiveTransform(src, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
+    out = cv2.warpPerspective(im, M, (w, h), flags=cv2.INTER_CUBIC)
+    bg = np.median(out[10:40, 400:900].reshape(-1, 3), axis=0)
+    out[int(h * 0.67):, :int(w * 0.36)] = bg            # область, закрытая принтером на фото
+    cv2.imwrite(os.path.join(OUT, "T_CashierSticker.png"), out)
+cashier_sticker()
 def warp(name, quad, out, size):
     import cv2
     im = cv2.imread(os.path.join(REF, name)); H, W = im.shape[:2]
@@ -49,17 +60,17 @@ logo()
 
 # --- лицевая панель дисплейной башни: рамка экрана, 4 белые кнопки, клавиатура 4×3
 def screen_panel():
-    """Скос правой панели (45°): экран в окне корпуса (рамка — серый пластик чуть темнее панели, как на фото v5)
-    и 4 кнопки под ним. Сам экран — отдельный объект поверх."""
-    W, H = 640, 324; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
-    rr(d, (52, 6, W-52, 228), 10, fill=(124, 129, 138))       # окно экрана в корпусе
-    rr(d, (64, 14, W-64, 220), 4, fill=(110, 116, 126))       # подложка под стеклом
+    """Наклонная грань дисплейной части: окно экрана в корпусе (серый пластик чуть темнее панели) и 4 кнопки
+    у нижнего края грани, над клавиатурой. Сам экран — отдельный объект поверх."""
+    W, H = 640, 472; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
+    rr(d, (52, 30, W-52, 280), 10, fill=(124, 129, 138))
+    rr(d, (64, 41, W-64, 269), 4, fill=(110, 116, 126))
     bw = (W - 140 - 3*22) / 4
     for i, ic in enumerate(["play", "stop", "lt", "gt"]):
-        x0 = 70 + i*(bw+22); y0 = 244
-        rr(d, (x0+3, y0+5, x0+bw+3, y0+60+5), 12, fill=(112, 116, 124))
-        rr(d, (x0, y0, x0+bw, y0+60), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
-        cx, cy = x0+bw/2, y0+30; c = (95, 100, 110)
+        x0 = 70 + i*(bw+22); y0 = 344
+        rr(d, (x0+3, y0+5, x0+bw+3, y0+70+5), 12, fill=(112, 116, 124))
+        rr(d, (x0, y0, x0+bw, y0+70), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
+        cx, cy = x0+bw/2, y0+35; c = (95, 100, 110)
         if ic == "play": d.polygon([(cx-11, cy-15), (cx-11, cy+15), (cx+15, cy)], fill=c)
         elif ic == "stop": d.rectangle((cx-13, cy-13, cx+13, cy+13), fill=c)
         elif ic == "lt": d.line([(cx+8, cy-16), (cx-8, cy), (cx+8, cy+16)], fill=c, width=5)

@@ -562,13 +562,16 @@ namespace Adm.EditorTools
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
         }
 
-        // Профиль лицевых панелей v5 по фронтальному чертежу PNR_mestov5 (008-037): высота 133–135 мм, обе панели —
-        // вертикальный фронт ≈88 мм (нижний пояс 18 мм + средний 70 мм), выше скос 45° (≈44 мм по высоте) до верха.
+        // Профиль лицевых панелей v5 с принтером и клавиатурой (по фото заказчика: наклейка кассира лежит на наклонной
+        // грани, ключ и клавиатура — на нижнем вертикальном поясе): пояс ≈50 мм, выше грань ≈21° от вертикали до верха.
+        // (Фронтальный чертёж 008-037 — ревизия без принтера и клавиатуры, там пояс выше.)
         static Vector2[] SlopedProfile(float f) => new[]
         {
-            new Vector2(f, 0f), new Vector2(f, 0.086f), new Vector2(f + 0.003f, 0.091f), new Vector2(f + 0.04f, 0.128f),
-            new Vector2(f + 0.046f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
+            new Vector2(f, 0f), new Vector2(f, 0.047f), new Vector2(f + 0.003f, 0.053f), new Vector2(f + 0.031f, 0.127f),
+            new Vector2(f + 0.04f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
         };
+        const float SlopeDeg = 20.7f;                                    // наклон грани от вертикали
+        static readonly Vector2 SlopeMid = new Vector2(0.0168f, 0.0902f); // середина грани (z от фронта, y) + 0.6 мм по нормали
 
         static void BuildHead()
         {
@@ -628,19 +631,21 @@ namespace Adm.EditorTools
             Box(s, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(SvcW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
             MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", SlopedProfile(F), SvcW, 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
             float pl = -SvcW / 2f; // левая кромка панели
-            Box(s, "BottomGroove", new Vector3(0, 0.018f, F - 0.0003f), new Vector3(SvcW - 0.01f, 0.0015f, 0.001f), "PlasticDark", false, 0.0003f);
-            Decal(s, "CashierSticker", new Vector3(pl + 0.134f, 0.058f, F - 0.0006f), new Vector2(0.17f, 0.054f), "T_CashierSticker");
-            // встроенный чековый принтер: у левой кромки, снизу, выступает вперёд
+            
+            // «Инструкция кассира» — на наклонной грани, от QR у левого края почти до правого (по фото)
+            Decal(s, "CashierSticker", new Vector3(pl + 0.134f, SlopeMid.y, F + SlopeMid.x), new Vector2(0.18f, 0.057f), "T_CashierSticker", Quaternion.Euler(SlopeDeg, 0, 0));
+            // встроенный чековый принтер (по фото): ≈96×95 мм, отступ от левой кромки ≈19 мм, низ свисает ≈15 мм ниже панели
+            // на рамку двери, верх заходит на наклонную грань и перекрывает левый нижний угол наклейки
             var prn = Group(s, "ReceiptPrinter");
-            float px = pl + 0.006f + 0.0425f, pz = F - 0.013f, py = 0.041f;
-            Box(prn, "Bezel", new Vector3(px, py, pz), new Vector3(0.085f, 0.08f, 0.03f), "Panel", true, 0.004f);
-            Box(prn, "Face", new Vector3(px - 0.002f, py - 0.002f, pz - 0.0145f), new Vector3(0.07f, 0.068f, 0.003f), "PlasticBlack", true, 0.003f);
-            Box(prn, "Lid", new Vector3(px - 0.002f, py - 0.014f, pz - 0.0165f), new Vector3(0.048f, 0.032f, 0.002f), "PlasticDark", false, 0.004f);
-            Box(prn, "PaperSlot", new Vector3(px - 0.002f, py + 0.024f, pz - 0.0163f), new Vector3(0.058f, 0.0022f, 0.001f), "Rubber", false, 0.0004f);
-            Cyl(prn, "Led", new Vector3(px + 0.03f, py + 0.032f, pz - 0.016f), new Vector3(0.004f, 0.002f, 0.004f), "LedGreen", Quaternion.Euler(90, 0, 0));
-            Box(prn, "Latch", new Vector3(px + 0.0465f, py + 0.002f, pz - 0.004f), new Vector3(0.008f, 0.036f, 0.014f), "PanelLight", false, 0.003f);
+            float px = pl + 0.019f + 0.048f, pz = F - 0.013f, py = 0.0325f;
+            Box(prn, "Bezel", new Vector3(px, py, pz), new Vector3(0.096f, 0.095f, 0.032f), "Panel", true, 0.005f);
+            Box(prn, "Face", new Vector3(px - 0.003f, py - 0.004f, pz - 0.0155f), new Vector3(0.078f, 0.078f, 0.003f), "PlasticBlack", true, 0.003f);
+            Box(prn, "Lid", new Vector3(px - 0.003f, py - 0.016f, pz - 0.0175f), new Vector3(0.052f, 0.036f, 0.002f), "PlasticDark", false, 0.004f);
+            Box(prn, "PaperSlot", new Vector3(px - 0.003f, py + 0.026f, pz - 0.0173f), new Vector3(0.064f, 0.0022f, 0.001f), "Rubber", false, 0.0004f);
+            Cyl(prn, "Led", new Vector3(px + 0.034f, py + 0.036f, pz - 0.017f), new Vector3(0.004f, 0.002f, 0.004f), "LedGreen", Quaternion.Euler(90, 0, 0));
+            Box(prn, "Latch", new Vector3(px + 0.052f, py + 0.002f, pz - 0.004f), new Vector3(0.008f, 0.04f, 0.016f), "PanelLight", false, 0.003f);
             // замок сервисной зоны (ключ «30»)
-            float kx = pl + 0.147f, ky = 0.026f;
+            float kx = pl + 0.154f, ky = 0.022f; // ключ — на нижнем поясе правее принтера (по фото)
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
             Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0042f), new Vector3(0.017f, 0.001f, 0.017f), "Zinc", Quaternion.Euler(90, 0, 0));
             Box(s, "Keyway", new Vector3(kx, ky, F - 0.0049f), new Vector3(0.0022f, 0.009f, 0.001f), "PlasticBlack", false, 0.0003f);
@@ -688,7 +693,7 @@ namespace Adm.EditorTools
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
             // внутрь стенками, губой на высоте ≈60 мм и ручкой ≈97 мм на уровне верха; под карманом паз под пальцы.
             // Справа — дисплейная часть: пояс ≈80 мм с клавиатурой, грань ≈40° с экраном и кнопками; логотип — на поясе.
-            const float EW = 0.138f, CW = 0.008f, LipH = 0.065f, PB = 0.068f; // PB — глубина кармана до задней стенки
+            const float EW = 0.138f, CW = 0.008f, LipH = 0.05f, PB = 0.068f; // PB — глубина кармана до задней стенки
             float L = -ValW / 2f, ex = L + EW / 2f, PW = EW - 2 * CW;
             float RW = ValW - EW, xd = L + EW + RW / 2f;
             const float Cut = 0.012f; // срез внешнего переднего угла правой панели в плане (изометрия 004-014)
@@ -699,7 +704,6 @@ namespace Adm.EditorTools
                 float xa = xd + RW / 2f - Cut;
                 MeshObj(v, "DisplayCornerCut", AdmMeshKit.Loft("val_corner", a, 0f, b, Cut), new Vector3(xa, 0, 0), Quaternion.identity, "Panel", true);
             }
-            Box(v, "BottomGroove", new Vector3(0, 0.018f, F - 0.0003f), new Vector3(ValW - 0.02f, 0.0015f, 0.001f), "PlasticDark", false, 0.0003f);
             MeshObj(v, "EntryBand", AdmMeshKit.Prism("entry_band", new[] {
                 new Vector2(F, 0f), new Vector2(F, LipH - 0.006f), new Vector2(F + 0.004f, LipH), new Vector2(F + PB, LipH), new Vector2(F + PB, 0f) }, EW, 0.004f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
@@ -715,8 +719,8 @@ namespace Adm.EditorTools
                 MeshObj(v, "PocketRim", AdmMeshKit.Prism("pocket_rim", SlopedProfile(F), CW, 0.002f), new Vector3(xr, 0, 0), Quaternion.identity, "Panel", true);
                 // скошенная внутрь стенка кармана: клин вдоль глубины (профиль в плоскости X–Y)
                 MeshObj(v, "PocketWall", AdmMeshKit.Prism("pocket_wall", new[] {
-                    new Vector2(0f, LipH), new Vector2(0f, 0.09f), new Vector2(0.024f, LipH) }, PB - 0.004f, 0.0005f),
-                    new Vector3(xr - sg * CW / 2f, 0, F + 0.004f + (PB - 0.004f) / 2f), Quaternion.Euler(0, sg > 0 ? -90 : 90, 0), "Panel", false);
+                    new Vector2(0f, LipH + 0.002f), new Vector2(0f, 0.088f), new Vector2(0.022f, LipH + 0.002f) }, PB - 0.02f, 0.0005f),
+                    new Vector3(xr - sg * CW / 2f, 0, F + 0.02f + (PB - 0.02f) / 2f), Quaternion.Euler(0, sg > 0 ? -90 : 90, 0), "Panel", false);
             }
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
                 new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
@@ -728,19 +732,19 @@ namespace Adm.EditorTools
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
             Box(v, "FingerPull", new Vector3(L + 0.077f, 0.0085f, F + 0.004f), new Vector3(0.11f, 0.01f, 0.012f), "PlasticBlack", false, 0.002f);
             Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
-            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.038f, F - 0.0006f), new Vector2(0.13f, 0.0162f), "T_Logo", null, true);
-            Decal(v, "Keypad", new Vector3(xd - Cut / 2f, 0.049f, F - 0.0006f), new Vector2(RW - Cut - 0.01f, 0.054f), "T_KeypadV5");
+            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.024f, F - 0.0006f), new Vector2(0.13f, 0.0162f), "T_Logo", null, true);
+            Decal(v, "Keypad", new Vector3(xd - Cut / 2f, 0.0245f, F - 0.0006f), new Vector2(RW - Cut - 0.01f, 0.042f), "T_KeypadV5");
 
             // экран и кнопки — на грани ≈40°
-            // экран и кнопки — на скосе 45° (по чертежу экран ≈75 мм по ширине в верхней полосе)
-            var disp = Node("display_module", v, new Vector3(xd - Cut / 2f, 0.1095f, F + 0.0215f));
-            disp.transform.localRotation = Quaternion.Euler(45f, 0, 0);
-            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(0.095f, 0.05f), "T_ScreenPanel");
+            // экран и кнопки — на наклонной грани над клавиатурой (по фото)
+            var disp = Node("display_module", v, new Vector3(xd - Cut / 2f, SlopeMid.y - 0.0003f, F + SlopeMid.x - 0.0005f));
+            disp.transform.localRotation = Quaternion.Euler(SlopeDeg, 0, 0);
+            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(0.095f, 0.07f), "T_ScreenPanel");
             // графический ЖК 128×64 (3″): точечный шрифт рисует DisplayScreen → LcdRenderer
             var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
             screen.name = "Screen";
             screen.transform.SetParent(disp.transform, false);
-            screen.transform.localPosition = new Vector3(0, 0.007f, -0.0012f);
+            screen.transform.localPosition = new Vector3(0, 0.012f, -0.0012f);
             screen.transform.localScale = new Vector3(0.066f, 0.0315f, 1f);
             UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());
             screen.GetComponent<Renderer>().sharedMaterial = Mat("Screen");
@@ -1058,7 +1062,6 @@ namespace Adm.EditorTools
                 case "PcbGreen": c = new Color(0.10f, 0.45f, 0.20f); break;
                 case "Hologram": c = new Color(0.55f, 0.75f, 0.25f); metal = 0.6f; smooth = 0.8f; break;
                 case "Screen": c = Color.white; emit = new Color(0.22f, 0.22f, 0.22f); smooth = 0.15f; break;
-                case "Wood": c = new Color(0.55f, 0.42f, 0.30f); break;
                 default: c = Color.gray; break;
             }
             m.SetColor("_Color", c);
