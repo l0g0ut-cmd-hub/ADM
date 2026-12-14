@@ -52,6 +52,7 @@ namespace Adm
         int _buttonBits;
         bool _inited;
         bool _backupPower;
+        bool _collectorOpenedSafe;
         string[] _flashResult;
 
         // ---------------------------------------------------------------- регистрация
@@ -112,7 +113,7 @@ namespace Adm
         {
             foreach (var c in _components.Values) c.ResetToDefault();
             _lines.Clear(); _overrides.Clear(); _overrideClearOn.Clear();
-            Powered = false; CollectorPresent = false; Block = 0; AutoEnd = 0; ServiceScreen = 1;
+            Powered = false; CollectorPresent = false; _collectorOpenedSafe = false; Block = 0; AutoEnd = 0; ServiceScreen = 1;
             _flashResult = null; _timer = 0f; _backupPower = false; _serviceSession = false;
             SetMode(FirmwareMode.Off);
             Evaluate();
@@ -193,11 +194,13 @@ namespace Adm
             // Закрыли сервисную зону — выход из сервисного режима
             if (Mode == FirmwareMode.Service && !ServiceZoneOpen) ExitService();
 
-            // Инкассатор уходит, когда дверь закрыта и заперта
+            // Инкассатор уходит, когда сейф был открыт, а затем закрыт и заперт
             var door = Get(SafeDoorId);
-            if (CollectorPresent && door != null && door.IsLocked && !door.IsOpen)
+            if (CollectorPresent && door != null && door.IsOpen) _collectorOpenedSafe = true;
+            if (CollectorPresent && _collectorOpenedSafe && door != null && door.IsLocked && !door.IsOpen)
             {
                 CollectorPresent = false;
+                _collectorOpenedSafe = false;
                 if (Mode == FirmwareMode.Collection) SetMode(FirmwareMode.Ready);
             }
 

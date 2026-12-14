@@ -93,7 +93,7 @@ namespace Adm.EditorTools
                         if (_unsafe > 0) _fails.Add($"нарушений ТБ при эталонном ремонте: {_unsafe}");
                         string tag = _fails.Count == 0 ? "OK  " : "FAIL";
                         if (_fails.Count > 0) failed++;
-                        L.Append($"PROBE|fault|{tag} {f.id}/{cause.id} | симптом: {(hasSymptom ? symptom : "НЕТ (машина готова)")}");
+                        L.Append($"PROBE|fault|{tag} {f.id}/{cause.id} | симптом: {(hasSymptom ? (string.IsNullOrEmpty(symptom) ? "экран погас, код " + M.StateCode : symptom) : "НЕТ (машина готова)")}");
                         if (_fails.Count > 0) L.Append(" | " + string.Join("; ", _fails));
                         L.Append("\n");
                     }

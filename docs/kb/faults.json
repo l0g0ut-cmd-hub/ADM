@@ -1,440 +1,2190 @@
 {
-  "_about": "Каталог типовых неисправностей АДМ MONIRON 6 для тренажёра. Один симптом — несколько возможных причин (causes). Тренажёр выбирает причину случайно, инженер должен её найти диагностикой и устранить своим способом. sim — как неисправность выражается в модели: датчик врёт (sensor_stuck), узел в состоянии (component), кабель (cable). Шаги: a — действие, t — узел, text — формулировка из инструкции.",
-  "actions": {
-    "auth_service": "авторизация картой сервисного инженера", "auth_collector": "авторизация инкассатора (код сейфа, открыть замок)",
-    "extend": "выдвинуть зону", "retract": "задвинуть зону", "open": "открыть", "close": "закрыть", "unlock": "отпереть", "lock": "запереть",
-    "power_off": "выключить АДМ кнопкой на ИБП", "power_on": "включить АДМ кнопкой на ИБП",
-    "take_logs": "снять логи (MAI)", "service_menu": "экран сервисного режима", "photo": "сфотографировать",
-    "remove": "снять / демонтировать", "install": "установить", "disconnect": "отсоединить", "connect": "подсоединить",
-    "measure": "измерить мультиметром", "ring": "прозвонить мультиметром", "inspect": "осмотреть",
-    "clean": "почистить", "clear_jam": "устранить замятие", "adjust": "отрегулировать", "replace": "заменить",
-    "calibrate": "калибровка", "service_deposit": "сервисное внесение", "test_deposit": "тестовое внесение",
-    "document": "акт / отчёт", "train_cashier": "обучить кассира"
-  },
-  "common": {
-    "start": [
-      { "a": "auth_service", "t": "card_reader", "text": "Авторизуйтесь картой сервисного инженера" },
-      { "a": "extend", "t": "service_drawer", "text": "Откройте (выдвиньте) сервисную зону" },
-      { "a": "take_logs", "t": "mainboard", "text": "Снимите логи, проверьте версию ПО АДМ и валидатора" }
-    ],
-    "power_cycle_off": [
-      { "a": "power_off", "t": "ups", "text": "Отключите питание кнопкой на ИБП — должен остаться гореть жёлтый светодиод" }
-    ],
-    "power_cycle_on": [
-      { "a": "power_on", "t": "ups", "text": "Включите АДМ кнопкой на ИБП — должны гореть жёлтый и зелёный. Прерывистый сигнал и красный — нет питания: проверьте УЗО на задней стенке, вилку и розетку" }
-    ],
-    "jam_paperwork": [
-      { "a": "service_deposit", "t": "mainboard", "text": "Замятые банкноты — только через сервисное внесение (validator/Manual_Service_entry.pdf). Кассиру не возвращать" },
-      { "a": "document", "t": "", "text": "Акт устранения замятия: количество, номиналы, сумма; фото банкнот, чека, акта, пломб" }
-    ],
-    "collector_required": "Выезд согласуется с инкассатором: нужен доступ к сейфовой части без мешка, инкассатор присутствует"
-  },
-  "faults": [
-    {
-      "id": "jam_validator",
-      "title": "Замятие банкноты в тракте валидатора",
-      "group": "validator",
-      "screen": ["ЗАМЯТИЕ БАНКНОТЫ: -2"],
-      "codes": { "validator_state": -2 },
-      "docs": ["validator/Manual_validator_jam.pdf", "validator/screen_errors_validator/Manual_validator_status_-2-3-4.pdf"],
-      "tools": ["PH3", "PH1", "шестигранник 2,5", "стяжка 100×2,5", "кусачки"],
-      "parts": ["T-06767", "T-07018", "T-07002"],
-      "diagnose": [
-        { "a": "service_menu", "t": "mainboard", "text": "Сфотографируйте главный экран: состояние валидатора и датчик каретки (пример: В -2 00, датчики 0000 0110 1011 0000)" },
-        { "a": "extend", "t": "validator_drawer", "text": "Выдвиньте валидатор, найдите банкноты, сфотографируйте до работ" },
-        { "a": "inspect", "t": "validator", "text": "Спросите кассира: задвигался ли валидатор до щелчка, выдвигали ли его во время внесения" }
-      ],
-      "causes": [
-        { "id": "foreign_object", "title": "Посторонний предмет в тракте (лента, обрывки)", "sim": { "component": { "validator": "Jammed" } },
-          "fix": [ { "a": "disconnect", "t": "validator", "text": "При выключенной АДМ отсоедините кабель [XP1] валидатора" }, { "a": "remove", "t": "validator_rear_cover", "text": "Снимите заднюю крышку" }, { "a": "clear_jam", "t": "validator", "text": "Проверьте тракт от ST до END и верхнюю крышку, удалите посторонние предметы" } ] },
-        { "id": "rear_cover_cracked", "title": "Треснута задняя крышка валидатора", "sim": { "component": { "validator_rear_cover": "Damaged" } }, "parts": ["T-06698"],
-          "fix": [ { "a": "replace", "t": "validator_rear_cover", "text": "Замените заднюю крышку (DS STOPPER 2) или валидатор" } ] },
-        { "id": "rollers_off", "title": "Прижимные ролики ушли с посадочных мест в верхней крышке", "sim": { "component": { "validator": "Misaligned" } },
-          "fix": [ { "a": "adjust", "t": "validator", "text": "Поставьте ролики на место; при отсутствии пружин — заменить валидатор" } ] },
-        { "id": "uv_glass_cracked", "title": "Трещина стекла над UF-датчиком", "sim": { "component": { "validator": "Damaged" } }, "parts": ["T-06767"],
-          "fix": [ { "a": "replace", "t": "validator", "text": "Замените валидатор" } ] },
-        { "id": "dirty_rollers", "title": "Загрязнение роликов", "sim": { "component": { "validator": "Dirty" } },
-          "fix": [ { "a": "clean", "t": "validator", "text": "Протрите ролики изопропиловым спиртом" } ] }
-      ],
-      "after": ["common.jam_paperwork", { "a": "train_cashier", "t": "", "text": "Валидатор задвигать до конца, до щелчка бортика задней крышки в пьедестале" }]
-    },
-    {
-      "id": "jam_pedestal",
-      "title": "Замятие в пьедестале валидатора",
-      "group": "validator",
-      "screen": ["ЗАМЯТИЕ БАНКНОТЫ: -2", "-3 ЗАМЯТИЕ В МЕШКЕ", "ЗАМЯТИЕ БАНКНОТЫ: -4"],
-      "codes": { "validator_state": [-2, -3, -4] },
-      "docs": ["validator/Manual_validator_pedestal_jam.pdf"],
-      "tools": ["PH3", "PH1", "шестигранник 2,5", "стяжка", "кусачки"],
-      "parts": ["T-07018", "T-07002", "T-07001"],
-      "causes": [
-        { "id": "bag_problem", "title": "Мешок переполнен, не расправлен или закрыта шторка", "sim": { "component": { "bag": "Jammed" } },
-          "fix": [ { "a": "photo", "t": "pedestal", "text": "Сфотографируйте пломбу, при выключенной АДМ демонтируйте пьедестал" }, { "a": "photo", "t": "bag", "text": "Сфотографируйте стакан сейфа со снятым пьедесталом (мешок мешает)" }, { "a": "install", "t": "pedestal", "text": "Соберите АДМ" }, { "a": "service_menu", "t": "mainboard", "text": "Переведите АДМ в ЗАБЛОКИРОВАНО 7, в отчёте — необходимость переинкассации" } ] },
-        { "id": "pedestal_tooth", "title": "Сломан зуб пьедестала", "sim": { "component": { "pedestal": "Damaged" } }, "parts": ["T-07001"],
-          "fix": [ { "a": "replace", "t": "pedestal", "text": "Замените пьедестал" } ] },
-        { "id": "carriage_latch", "title": "Сломана защёлка каретки", "sim": { "component": { "carriage": "Damaged" } }, "parts": ["T-07002"],
-          "fix": [ { "a": "replace", "t": "carriage", "text": "Замените каретку" } ] },
-        { "id": "carriage_deformed", "title": "Деформация литья каретки (перекручен саморез датчика)", "sim": { "component": { "carriage": "Damaged" } }, "parts": ["T-07002"],
-          "fix": [ { "a": "replace", "t": "carriage", "text": "Замените каретку. Саморез датчика — только d2,9×9,5 DIN 7981" } ] },
-        { "id": "rollers_springs", "title": "Нет пружин на прижимных роликах или ролики неплотно прилегают", "sim": { "component": { "carriage": "Damaged" } }, "parts": ["T-07002"],
-          "fix": [ { "a": "replace", "t": "carriage", "text": "Замените каретку" } ] },
-        { "id": "overrunning_clutch", "title": "Ролики проворачиваются на валу / обгонная муфта гонит банкноту вверх", "sim": { "component": { "pedestal": "Damaged" } }, "parts": ["T-07018"],
-          "fix": [ { "a": "replace", "t": "pedestal", "text": "Замените пьедестал" } ] },
-        { "id": "misalignment", "title": "Несоосность валидатора и пьедестала", "sim": { "component": { "pedestal": "Misaligned" } },
-          "fix": [ { "a": "adjust", "t": "pedestal", "text": "Выровняйте пьедестал по щели стакана, 4 винта M4 по середине посадочных мест" }, { "a": "adjust", "t": "sens_validator_pos", "text": "Отрегулируйте датчик положения и защёлку (шестигранник 2,5): валидатор в пьедестале на 2–3 мм дальше пьедестала" } ] }
-      ],
-      "after": ["common.jam_paperwork", { "a": "train_cashier", "t": "", "text": "Задвигать валидатор до щелчка" }]
-    },
-    {
-      "id": "end_plate_sensor",
-      "title": "Неисправен датчик каретки (ADM END PLATE)",
-      "group": "validator",
-      "screen": ["ЗАБЛОКИРОВАНО: 9 ОБРАТИТЕСЬ В СЕРВИС", "ЗАБЛОКИРОВАНО: 2 ОБРАТИТЕСЬ В СЕРВИС"],
-      "codes": { "block": [9, 2], "autoend": 7 },
-      "docs": ["validator/Manual_validator_carriage_sensor.pdf", "screen_errors/Manual_Block.pdf", "validator/Manual_validator_pedestal_seals.pdf"],
-      "tools": ["PH3", "PH1", "мультиметр", "чековая лента"],
-      "parts": ["T-06784", "T-07018", "T-07002"],
-      "diagnose": [
-        { "a": "extend", "t": "validator_drawer", "text": "Выдвиньте валидатор полностью" },
-        { "a": "remove", "t": "pedestal", "text": "Демонтируйте пьедесталь с кареткой (сфотографируйте пломбу)" },
-        { "a": "measure", "t": "end_plate", "text": "Открытый датчик: на [PHOTO] 0,2–0,7 В" },
-        { "a": "measure", "t": "end_plate", "text": "Перекрытый (чековая лента между LED и PHOTO): больше 2 В" }
-      ],
-      "causes": [
-        { "id": "sensor_dead", "title": "Фотоприёмник неисправен (не реагирует на перекрытие)", "sim": { "sensor_stuck": { "sens_end_plate": 0 }, "measure": { "end_plate": { "open": 0.5, "blocked": 0.6 } } }, "parts": ["T-06784"],
-          "fix": [ { "a": "disconnect", "t": "end_plate", "text": "Отсоедините кабели от XP1 и XP2 платы SENSE_END, открутите её" }, { "a": "replace", "t": "end_plate", "text": "Замените LED и PHOTO (PHOTO просунуть в отверстие)" } ] },
-        { "id": "sensor_sensitive", "title": "Слишком высокая чувствительность (перекрыто < 2 В)", "sim": { "measure": { "end_plate": { "open": 0.4, "blocked": 1.6 } } },
-          "fix": [ { "a": "adjust", "t": "end_plate", "text": "Подложите диэлектрическую шайбу под один из датчиков, повторите замер; не помогло — заменить" } ] },
-        { "id": "sensor_short", "title": "КЗ: на открытом датчике меньше 0,2 В", "sim": { "sensor_stuck": { "sens_end_plate": 1 }, "measure": { "end_plate": { "open": 0.05, "blocked": 0.05 } } }, "parts": ["T-06784"],
-          "fix": [ { "a": "replace", "t": "end_plate", "text": "Проверьте КЗ, замените датчик" } ] },
-        { "id": "cable_xs20", "title": "Плохой контакт разъёма XS20 → XP20 (окисление)", "sim": { "cable": { "XP20": "loose" } },
-          "fix": [ { "a": "disconnect", "t": "mainboard.XP20", "text": "Выньте и установите обратно разъём XS20 в XP20 главной платы" }, { "a": "ring", "t": "main_cable", "text": "Прозвоните проводники XS20 ↔ XS2" } ] }
-      ],
-      "after": [ { "a": "test_deposit", "t": "validator", "text": "Проверьте датчик в сервисном режиме (бит 7), тестовое внесение пяти банкнот" }, { "a": "install", "t": "seal", "text": "Новая пломба на задний правый винт основания валидатора, фото" } ]
-    },
-    {
-      "id": "validator_zone_open",
-      "title": "ОТК. ЗОНА ВАЛИДАТОРА / датчик положения валидатора",
-      "group": "sensors",
-      "screen": ["ОТК. ЗОНА ВАЛИДАТОРА", "код 270"],
-      "codes": { "adm_state": -5 },
-      "docs": ["validator/screen_errors_validator/Manual_open_validator_area.pdf"],
-      "tools": ["PH3", "PH1", "шлицевая 10 см", "торцевой ключ 6 мм", "мультиметр"],
-      "parts": ["T-06174", "T-06542", "T-06863"],
-      "diagnose": [
-        { "a": "extend", "t": "validator_drawer", "text": "Откройте полностью зону валидатора" },
-        { "a": "remove", "t": "top_cover", "text": "Открутите верхнюю крышку АДМ. Датчик — в сервисной зоне, сзади валидатора, на кронштейне с двумя гайками" },
-        { "a": "measure", "t": "sens_validator_pos", "text": "Отсоедините клеммы, нажмите концевик — мультиметр «Замыкание»" },
-        { "a": "ring", "t": "main_cable", "text": "Клемма датчика ↔ XP4 конт. 3 или 4 (кабель XS4)" }
-      ],
-      "causes": [
-        { "id": "bracket", "title": "Кронштейн датчика не отрегулирован — валидатор не дожимает концевик", "sim": { "sensor_stuck": { "sens_validator_pos": 0 }, "adjustable": "sens_validator_pos" },
-          "fix": [ { "a": "adjust", "t": "sens_validator_pos", "text": "Ослабьте гайки, подвиньте кронштейн к валидатору, затяните. Задвиньте валидатор — XP4 конт. 3–4 «Замкнуто»" } ] },
-        { "id": "switch_dead", "title": "Концевик неисправен", "sim": { "sensor_stuck": { "sens_validator_pos": 0 } }, "parts": ["T-06174"],
-          "fix": [ { "a": "replace", "t": "sens_validator_pos", "text": "Замените концевик KDN-1" } ] },
-        { "id": "cable", "title": "Обрыв провода главного шлейфа", "sim": { "cable": { "XP4.3-4": "broken" } }, "parts": ["T-06542"],
-          "fix": [ { "a": "replace", "t": "main_cable", "text": "Замените главный шлейф" } ] },
-        { "id": "board_input", "title": "Неисправен вход главной платы (DA4)", "sim": { "board_input": { "XP4": "dead" } }, "parts": ["T-06863"],
-          "fix": [ { "a": "replace", "t": "mainboard", "text": "Замените главную плату (adm/Manual_mainboard_change.pdf)" } ] }
-      ]
-    },
-    {
-      "id": "safe_door_sensor",
-      "title": "ОТК. ЗОНА СЕЙФА / ДАТЧИК! И010 (датчик двери)",
-      "group": "safe",
-      "screen": ["ОТК. ЗОНА СЕЙФА", "ДАТЧИК! И010"],
-      "codes": { "adm_state": -6, "safe_error": "И010" },
-      "collector_required": true,
-      "docs": ["safe_area/screen_errors_safe_area/Manual_I010.pdf"],
-      "tools": ["PH3", "PH1", "шлицевая 10 см", "мультиметр"],
-      "parts": ["T-06174", "T-06542", "T-06863"],
-      "diagnose": [
-        { "a": "auth_collector", "t": "safe_lock", "text": "Инкассатор открывает замок и вынимает мешок (инкассация, если заполнен)" },
-        { "a": "remove", "t": "door_sensor_cover", "text": "Датчик — вверху на левой стенке сейфа под металлическим кожухом на 4 винтах" },
-        { "a": "remove", "t": "sens_safe_door", "text": "Нажмите защёлку внизу датчика, выньте из кронштейна, отсоедините клеммы" },
-        { "a": "measure", "t": "sens_safe_door", "text": "Нажать концевик — «Замыкание»" },
-        { "a": "ring", "t": "main_cable", "text": "Клемма ↔ XP1 конт. 1 или 2 (кабель XS12)" }
-      ],
-      "causes": [
-        { "id": "switch_dead", "title": "Концевик неисправен", "sim": { "sensor_stuck": { "sens_safe_door": 0 } }, "parts": ["T-06174"], "fix": [ { "a": "replace", "t": "sens_safe_door", "text": "Замените концевик" } ] },
-        { "id": "bracket", "title": "Кронштейн датчика не отрегулирован", "sim": { "sensor_stuck": { "sens_safe_door": 0 }, "adjustable": "sens_safe_door" }, "fix": [ { "a": "adjust", "t": "sens_safe_door", "text": "Отрегулируйте кронштейн датчика двери" } ] },
-        { "id": "cable", "title": "Обрыв главного шлейфа", "sim": { "cable": { "XP1.1-2": "broken" } }, "parts": ["T-06542"], "fix": [ { "a": "replace", "t": "main_cable", "text": "Замените главный шлейф" } ] },
-        { "id": "board_input", "title": "Вход главной платы (DA1)", "sim": { "board_input": { "XP1": "dead" } }, "parts": ["T-06863"], "fix": [ { "a": "replace", "t": "mainboard", "text": "Замените главную плату" } ] }
-      ]
-    },
-    {
-      "id": "bag_sensor",
-      "title": "ОТСУТСТВУЕТ МЕШОК / ДАТЧИК! И020",
-      "group": "safe",
-      "screen": ["ОТСУТСТВУЕТ МЕШОК", "ДАТЧИК! И020"],
-      "codes": { "adm_state": -9, "safe_error": "И020" },
-      "collector_required": true,
-      "docs": ["safe_area/screen_errors_safe_area/Manual_I020.pdf"],
-      "parts": ["T-06174", "T-06542", "T-06863"],
-      "diagnose": [
-        { "a": "auth_collector", "t": "safe_lock", "text": "Доступ к сейфу без мешка" },
-        { "a": "measure", "t": "sens_bag", "text": "Датчик на кронштейне (направляющей) мешка на верхней стенке сейфа (2–3 винта). Отсоединить клеммы, нажать — «Замыкание»" },
-        { "a": "ring", "t": "main_cable", "text": "Клемма ↔ XP1 конт. 3 или 4 (кабель XS12)" }
-      ],
-      "causes": [
-        { "id": "switch_dead", "title": "Концевик мешка неисправен", "sim": { "sensor_stuck": { "sens_bag": 0 } }, "parts": ["T-06174"], "fix": [ { "a": "replace", "t": "sens_bag", "text": "Замените концевик" } ] },
-        { "id": "bracket", "title": "Кронштейн датчика мешка не отрегулирован", "sim": { "sensor_stuck": { "sens_bag": 0 }, "adjustable": "sens_bag" }, "fix": [ { "a": "adjust", "t": "sens_bag", "text": "Отрегулируйте кронштейн" } ] },
-        { "id": "cable", "title": "Обрыв главного шлейфа", "sim": { "cable": { "XP1.3-4": "broken" } }, "parts": ["T-06542"], "fix": [ { "a": "replace", "t": "main_cable", "text": "Замените главный шлейф" } ] }
-      ]
-    },
-    {
-      "id": "lock_sensor",
-      "title": "ОТК. ЗАМОК СЕЙФА / ДАТЧИК! И200",
-      "group": "safe",
-      "screen": ["ОТК. ЗАМОК СЕЙФА", "ДАТЧИК! И200"],
-      "codes": { "adm_state": -8, "safe_error": "И200", "autoend": 2 },
-      "collector_required": true,
-      "docs": ["safe_area/screen_errors_safe_area/Manual_I200.pdf"],
-      "parts": ["T-06542", "T-06863"],
-      "causes": [
-        { "id": "switch_dead", "title": "Датчик замка неисправен", "sim": { "sensor_stuck": { "sens_lock": 0 } }, "fix": [ { "a": "replace", "t": "sens_lock", "text": "Замените датчик замка" } ] },
-        { "id": "bracket", "title": "Кронштейн датчика замка не отрегулирован", "sim": { "sensor_stuck": { "sens_lock": 0 }, "adjustable": "sens_lock" }, "fix": [ { "a": "adjust", "t": "sens_lock", "text": "Отрегулируйте кронштейн" } ] },
-        { "id": "cable", "title": "Обрыв главного шлейфа", "sim": { "cable": { "XP4.1-2": "broken" } }, "parts": ["T-06542"], "fix": [ { "a": "replace", "t": "main_cable", "text": "Замените главный шлейф" } ] }
-      ]
-    },
-    {
-      "id": "validator_selftest",
-      "title": "ВАЛИДАТОР НЕ ГОТОВ -1 (ошибка самотестирования)",
-      "group": "validator",
-      "screen": ["ВАЛИДАТОР НЕ ГОТОВ -1"],
-      "codes": { "validator_state": -1, "selftest": ["51","52","53","55","56","5F","70","71","72","73","74","75","76","77","78"] },
-      "docs": ["validator/screen_errors_validator/Manual_validator_status_-1.pdf", "validator/Manual_validator_sensor.pdf", "validator/Manual_validator_firmware_directly.pdf"],
-      "parts": ["T-06767"],
-      "causes": [
-        { "id": "switches", "title": "Переключатели валидатора в положении USB", "sim": { "component": { "validator": "switches_usb" }, "selftest": "5F" },
-          "fix": [ { "a": "power_off", "t": "ups", "text": "Выключите АДМ" }, { "a": "adjust", "t": "validator.switches", "text": "Режим работы с АДМ: 1-OFF, 2-ON, 3-OFF, 4-ON" } ] },
-        { "id": "contact", "title": "Плохой контакт / окисление кабеля XP21", "sim": { "cable": { "XP21": "loose" }, "selftest": "5F" },
-          "fix": [ { "a": "connect", "t": "mainboard.XP21", "text": "Переподключите кабель валидатора" } ] },
-        { "id": "st2_weak", "title": "Входной датчик ST2 слабый (код 75)", "sim": { "selftest": "75", "validator_sensors": { "ST2": 24 } }, "parts": ["T-06767"],
-          "fix": [ { "a": "clean", "t": "validator", "text": "Почистите входные датчики" }, { "a": "replace", "t": "validator.ST2", "text": "Замените входной датчик ST2 (разборка: боковые крышки, 4+7 винтов, сдвинуть контроллер)" }, { "a": "calibrate", "t": "validator", "text": "Калибровка (сервисный экран 5)" } ] },
-        { "id": "needs_calibration", "title": "Датчики не настроены (код 70)", "sim": { "selftest": "70" },
-          "fix": [ { "a": "calibrate", "t": "validator", "text": "Калибровка ST1, ST2, END, UV в сервисном режиме" } ] },
-        { "id": "cis_dead", "title": "CIS (сканер) неисправен (код 78)", "sim": { "selftest": "78" }, "parts": ["T-06767"],
-          "fix": [ { "a": "replace", "t": "validator", "text": "Замените валидатор; при замене проверьте ПО (не ниже 97.8)" } ] }
-      ]
-    },
-    {
-      "id": "validator_no_link",
-      "title": "ВАЛИДАТОР НЕ ГОТОВ 0 / 1 / -5 ПОТЕРЯ СВЯЗИ С В-ОМ",
-      "group": "validator",
-      "screen": ["ВАЛИДАТОР НЕ ГОТОВ 0", "ВАЛИДАТОР НЕ ГОТОВ 1", "-5 ПОТЕРЯ СВЯЗИ С В-ОМ"],
-      "codes": { "validator_state": [0, 1, -5] },
-      "docs": ["validator/screen_errors_validator/Manual_validator_status_01-5.pdf"],
-      "parts": ["T-06767", "T-06542"],
-      "causes": [
-        { "id": "cable_unplugged", "title": "Кабель XP21 не подключён", "sim": { "cable": { "XP21": "unplugged" } }, "fix": [ { "a": "connect", "t": "mainboard.XP21", "text": "Подключите кабель валидатора XS21 → XP21" } ] },
-        { "id": "switches", "title": "Неправильные переключатели", "sim": { "component": { "validator": "switches_usb" } }, "fix": [ { "a": "adjust", "t": "validator.switches", "text": "1-OFF, 2-ON, 3-OFF, 4-ON" } ] },
-        { "id": "validator_dead", "title": "Валидатор неисправен", "sim": { "component": { "validator": "Damaged" } }, "parts": ["T-06767"], "fix": [ { "a": "replace", "t": "validator", "text": "Замените валидатор" } ] }
-      ]
-    },
-    {
-      "id": "validator_loader",
-      "title": "ВАЛИДАТОР НЕ ГОТОВ 6",
-      "group": "validator",
-      "screen": ["ВАЛИДАТОР НЕ ГОТОВ 6"],
-      "codes": { "validator_state": 6 },
-      "docs": ["validator/screen_errors_validator/Manual_validator_status_6.pdf"],
-      "causes": [
-        { "id": "glitch", "title": "Сбой загрузчика, лечится перезагрузкой", "sim": { "validator_state": 6, "clears_on": "power_cycle" }, "fix": [ "common.power_cycle_off", "common.power_cycle_on" ] },
-        { "id": "validator_dead", "title": "Валидатор неисправен", "sim": { "validator_state": 6 }, "parts": ["T-06767"], "fix": [ { "a": "replace", "t": "validator", "text": "Замените валидатор" } ] }
-      ]
-    },
-    {
-      "id": "ups_not_ready",
-      "title": "ИБП НЕ ГОТОВ / ПРОВЕРЬТЕ БАТАРЕЮ ИБП",
-      "group": "power",
-      "screen": ["ИБП НЕ ГОТОВ", "ПРОВЕРЬТЕ БАТАРЕЮ ИБП", "ЗАМЕНИТЕ БАТАРЕЮ ИБП!"],
-      "codes": { "adm_state": [-2, -21], "init_flag": "0x0004" },
-      "docs": ["adm/Manual_UPS_change.pdf"],
-      "tools": ["мультиметр", "торцевой ключ 7 мм (вер. 2–4; вер. 1 — 5,5 мм)"],
-      "parts": ["T-06179", "T-07209", "T-06863", "T-07146", "T-07264"],
-      "causes": [
-        { "id": "com_cable", "title": "Повреждён COM-кабель ИБП – главная плата", "sim": { "cable": { "J1": "broken" } }, "parts": ["T-06179", "T-07209"], "fix": [ { "a": "replace", "t": "ups_cable", "text": "Замените COM-кабель, перезагрузите по питанию" } ] },
-        { "id": "board", "title": "Главная плата (U5 MAX3232)", "sim": { "board_input": { "J1": "dead" } }, "parts": ["T-06863"], "fix": [ { "a": "replace", "t": "mainboard", "text": "Замените главную плату, перезагрузите" } ] },
-        { "id": "ups_dead", "title": "Неисправна управляющая плата ИБП / деградация АКБ", "sim": { "component": { "ups": "Damaged" } }, "parts": ["T-07146"], "fix": [ { "a": "replace", "t": "ups", "text": "Замените ИБП. Ver.1 и ver.2 не взаимозаменяемы. Предупредить кассира: не выключать АДМ 10 часов" } ] }
-      ],
-      "notes": "Порядок замены строгий: кабель → плата → ИБП, перезагрузка после каждого шага."
-    },
-    {
-      "id": "ups_beeping",
-      "title": "ИБП постоянно пищит, горит красный",
-      "group": "power",
-      "screen": [],
-      "docs": ["adm/Manual_UPS_change.pdf", "adm/Manual_PB_UPS.pdf"],
-      "diagnose": [ { "a": "measure", "t": "ups", "text": "Напряжение на AC INPUT: норма 230 В ±10 % (207–253 В). Ниже 162 или выше 295 — обесточить и указать в заявке" } ],
-      "causes": [
-        { "id": "uzo_off", "title": "Выключено УЗО на задней стенке", "sim": { "component": { "uzo": "Off" } }, "fix": [ { "a": "power_on", "t": "uzo", "text": "Включите УЗО" } ] },
-        { "id": "plug_out", "title": "Сетевой кабель не в розетке", "sim": { "component": { "power_cord": "Unplugged" } }, "fix": [ { "a": "connect", "t": "power_cord", "text": "Вставьте вилку в розетку" } ] },
-        { "id": "wiring", "title": "Обрыв силовой проводки (кабель – разъём – автомат – ИБП)", "sim": { "cable": { "DF-PI-03": "broken" } }, "parts": ["T-06314"], "fix": [ { "a": "replace", "t": "power_wiring", "text": "Найдите и устраните обрыв" } ] }
-      ]
-    },
-    {
-      "id": "psu_out_of_range",
-      "title": "Напряжение блока питания вне допуска",
-      "group": "power",
-      "screen": [],
-      "docs": ["adm/Manual_PB_UPS.pdf"],
-      "parts": ["T-06175"],
-      "diagnose": [ { "a": "measure", "t": "psu", "text": "5 В: 4,9–5,2; 12 В: 11–14,5; 24 В: 22–24,9" } ],
-      "causes": [
-        { "id": "psu_5v_low", "title": "Линия 5 В просела (4,6 В)", "sim": { "measure": { "psu": { "5V": 4.6, "12V": 12.1, "24V": 24.0 } } }, "parts": ["T-06175"], "fix": [ { "a": "replace", "t": "psu", "text": "Замените блок питания T-120D" } ] },
-        { "id": "psu_24v_high", "title": "Линия 24 В завышена (25,6 В)", "sim": { "measure": { "psu": { "5V": 5.05, "12V": 12.0, "24V": 25.6 } } }, "parts": ["T-06175"], "fix": [ { "a": "replace", "t": "psu", "text": "Замените блок питания" } ] }
-      ]
-    },
-    {
-      "id": "lock_no_power",
-      "title": "Замок сейфа не реагирует на нажатия",
-      "group": "safe",
-      "screen": [],
-      "codes": { "adm_state": -17 },
-      "collector_required": true,
-      "docs": ["safe_area/Manual_lock_keyboard.pdf", "safe_area/Manual_keyboard.pdf"],
-      "parts": ["T-06280", "T-06794"],
-      "causes": [
-        { "id": "krona_dead", "title": "Разряжена батарея «Крона»", "sim": { "component": { "krona": "Dead" } }, "parts": ["T-06280"],
-          "fix": [ { "a": "open", "t": "safe_door", "text": "Отсек батареи — в верхней части двери, подденьте и выньте бокс" }, { "a": "replace", "t": "krona", "text": "Замените «Крону» (алкалиновая или литиевая), рабочая — 9 В" } ] },
-        { "id": "contacts", "title": "Контакты в батарейном отсеке отогнуты", "sim": { "component": { "battery_box": "Misaligned" } },
-          "fix": [ { "a": "adjust", "t": "battery_box", "text": "Поправьте контакты" } ] }
-      ],
-      "notes": "Сигналы клавиатуры: [G]1 — нажатие, [G]2 — успех, [R]-- — ошибка, [R]5 — разряжена батарея."
-    },
-    {
-      "id": "lock_not_fixing",
-      "title": "Замок не фиксируется, открывается без пин-кода",
-      "group": "safe",
-      "screen": [],
-      "collector_required": true,
-      "docs": ["safe_area/Manual_Lock.pdf", "safe_area/Manual_Rigel.pdf", "safe_area/Manual_board_safe.pdf"],
-      "tools": ["дрель", "сверло 4", "заклёпочник", "заклёпки 5", "PH3", "шлицевая", "мультиметр"],
-      "parts": ["T-06280", "T-06295", "T-07210", "T-06729"],
-      "diagnose": [
-        { "a": "measure", "t": "krona", "text": "Проверьте «Крону» (9 В) и контакты" },
-        { "a": "remove", "t": "door_shroud", "text": "Высверлите 4 заклёпки, снимите кожух двери" },
-        { "a": "connect", "t": "lock_keyboard", "text": "Подключите клавиатуру напрямую к замку, минуя плату шифрования; транспортный код [ON]123456[Enter]; закрыть замок против часовой" }
-      ],
-      "causes": [
-        { "id": "lock_mechanism", "title": "Неисправен механизм замка (ригели не блокируются)", "sim": { "component": { "safe_lock": "Damaged" } }, "parts": ["T-06729"], "fix": [ { "a": "document", "t": "", "text": "Заключение о замене замка; замену согласовать с техподдержкой" } ] },
-        { "id": "encryption_board", "title": "Неисправна плата шифрования", "sim": { "component": { "encryption_board": "Damaged" } }, "parts": ["T-06295", "T-07210"], "fix": [ { "a": "replace", "t": "encryption_board", "text": "Отключите питание, замените плату шифрования в междверном пространстве, заклепайте кожух" } ] },
-        { "id": "rigel_obstacle", "title": "Помеха ригелю в проёме (мусор, окалина, заглушка анкера)", "sim": { "component": { "safe_door": "Misaligned" } }, "fix": [ { "a": "clean", "t": "safe_door", "text": "Удалите помеху в проёме корпуса, проверьте вращение ригелей и смазку" } ] }
-      ]
-    },
-    {
-      "id": "buttons_swapped",
-      "title": "Кнопки АДМ работают неправильно («вправо» = «старт»)",
-      "group": "display",
-      "screen": [],
-      "docs": ["display/Manual_buttons_dont_work.pdf"],
-      "parts": ["T-06433"],
-      "causes": [
-        { "id": "cables_swapped", "title": "Перепутаны кабели XS22/XS32 на XP2/XP3", "sim": { "cable": { "XP2": "swapped_with_XP3" } },
-          "fix": [ "common.power_cycle_off", { "a": "connect", "t": "mainboard.XP2", "text": "XP2 ← XS22, XP3 ← XS32" } ] },
-        { "id": "display_side", "title": "Неправильно подключены кабели на плате дисплея", "sim": { "cable": { "display.XP8": "swapped_with_XP9" } },
-          "fix": [ { "a": "extend", "t": "validator_drawer", "text": "Выдвиньте зону валидатора" }, { "a": "connect", "t": "display_module", "text": "XP8 ← XS8D, XP9 ← XS9D, XP2 ← XS2D" } ] },
-        { "id": "display_dead", "title": "Неисправен блок дисплея", "sim": { "component": { "display_module": "Damaged" } }, "parts": ["T-06433"],
-          "fix": [ "common.power_cycle_off", { "a": "remove", "t": "display_module", "text": "Открутите 4 винта блока дисплея, снимите кожух, отсоедините кабели" }, { "a": "install", "t": "display_module", "text": "Установите новый блок" } ] }
-      ],
-      "after": [ "common.power_cycle_on", { "a": "service_menu", "t": "mainboard", "text": "Проверьте кнопки по битам 0–3 на главном экране" } ]
-    },
-    {
-      "id": "bag_stuck",
-      "title": "Заклинило мешок (не вынимается)",
-      "group": "safe",
-      "screen": [],
-      "collector_required": true,
-      "docs": ["safe_area/Manual_Bag_jam.pdf"],
-      "tools": ["торцевой ключ 10 мм", "отвёртка", "дрель (старая серия)"],
-      "causes": [
-        { "id": "shutter_half", "title": "Затвор мешка задвинут наполовину", "sim": { "component": { "bag_shutter": "Jammed" } },
-          "fix": [ { "a": "close", "t": "bag_shutter", "text": "Покачивая раму мешка вправо-влево, задвиньте затвор до упора; инкассатор вынимает мешок" } ] },
-        { "id": "emergency_new", "title": "Затвор не закрывается (новая серия, глянец)", "sim": { "component": { "bag_shutter": "Damaged" } },
-          "fix": [ { "a": "remove", "t": "top_cover", "text": "Открутите 2 винта, снимите верхнюю крышку АДМ" }, { "a": "remove", "t": "bag_bracket", "text": "Ключом 10 открутите 2 винта скобы аварийного извлечения, снимите скобу" }, { "a": "remove", "t": "bag", "text": "Нажмите подпружиненные штифты с двух сторон, извлеките мешок; скоба должна быть прямоугольной" } ] }
-      ]
-    },
-    {
-      "id": "service_zone_unauthorized",
-      "title": "ЗАБЛОКИРОВАНО: 6 — сервисная зона открыта без авторизации",
-      "group": "blocks",
-      "screen": ["ЗАБЛОКИРОВАНО: 6 ОБРАТИТЕСЬ В СЕРВИС"],
-      "codes": { "block": 6 },
-      "docs": ["screen_errors/Manual_Block.pdf"],
-      "causes": [
-        { "id": "key_left", "title": "Ключ сервисной зоны оставлен в АДМ", "sim": { "block": 6 }, "fix": [ { "a": "auth_service", "t": "card_reader", "text": "Авторизуйтесь картой сервиса, снимите логи, заберите ключ" } ] },
-        { "id": "latch_sensor", "title": "Неисправен замок (датчик) сервисной зоны", "sim": { "block": 6, "sensor_stuck": { "sens_service_zone": 0 } }, "parts": ["T-06572"], "fix": [ { "a": "replace", "t": "service_latch", "text": "Проверьте и замените защёлку PS-901 / датчик" } ] }
-      ],
-      "notes": "Проверить следы вмешательства в сервисной зоне и зоне валидатора — фото в акт."
-    },
-    {
-      "id": "flash_degraded",
-      "title": "ЗАБЛОКИРОВАНО: 3 / 4 — флеш-память главной платы",
-      "group": "mainboard",
-      "screen": ["ЗАБЛОКИРОВАНО: 3 ОБРАТИТЕСЬ В СЕРВИС", "ЗАБЛОКИРОВАНО: 4 ОБРАТИТЕСЬ В СЕРВИС"],
-      "codes": { "block": [3, 4] },
-      "docs": ["screen_errors/Manual_Block.pdf", "adm/Manual_Service_mode.pdf", "adm/Manual_mainboard_change.pdf"],
-      "parts": ["T-06863"],
-      "diagnose": [ { "a": "service_menu", "t": "mainboard", "text": "Экран 13 «ТЕСТ ФЛЕШ ПАМЯТИ», SET 3 с, D2 мигает; сумма блоков должна быть 3000" } ],
-      "causes": [
-        { "id": "flash_ok", "title": "Сумма блоков 3000 — плата годна", "sim": { "flash": [2322, 678, 0, 3000, 2205] }, "fix": [ { "a": "document", "t": "", "text": "Оставить плату в работе" } ] },
-        { "id": "flash_bad", "title": "Сумма блоков меньше 3000 более чем на 10", "sim": { "flash": [2100, 640, 0, 2740, 1980] }, "parts": ["T-06863"],
-          "fix": [ { "a": "take_logs", "t": "mainboard", "text": "Обязательно снять логи со старой платы" }, "common.power_cycle_off", { "a": "remove", "t": "mainboard", "text": "Вер. 2–4: винт M4×12 (PH2) снизу сервисной зоны; вер. 1: три гайки M4 ключом 7 мм. Отсоединить кабели, снять плату с 6 стоек" }, { "a": "install", "t": "mainboard", "text": "Установить новую, подключить кабели по маркировке" }, "common.power_cycle_on", { "a": "take_logs", "t": "mainboard", "text": "Прогрузить сценарий через MAI" } ] }
-      ]
-    },
-    {
-      "id": "cr2032_low",
-      "title": "ЗАБЛОКИРОВАНО: 10 — разряд батарейки CR2032",
-      "group": "mainboard",
-      "screen": ["ЗАБЛОКИРОВАНО: 10"],
-      "codes": { "block": 10 },
-      "docs": ["screen_errors/Manual_Block.pdf", "adm/Manual_Service_mode.pdf"],
-      "safety": [ "ЗАПРЕЩЕНО менять CR2032 при обесточенной плате (ИБП и АДМ выключены) — потеря памяти. В тренажёре: замена при выключенном питании = нарушение" ],
-      "causes": [
-        { "id": "battery", "title": "Батарейка разряжена (VB < 2,5 В; на GD видно в строке 5)", "sim": { "measure": { "cr2032": 2.3 } },
-          "fix": [ { "a": "replace", "t": "cr2032", "text": "Замените CR2032 НА ВКЛЮЧЁННОЙ АДМ" }, "common.power_cycle_off", "common.power_cycle_on", { "a": "inspect", "t": "mainboard.D2", "text": "Дождитесь восстановления событий (частое мигание D2)" }, { "a": "retract", "t": "service_drawer", "text": "Закройте зону сервиса" }, { "a": "auth_service", "t": "card_reader", "text": "Авторизуйтесь картой сервиса для снятия блокировки, перезагрузите по питанию" } ] }
-      ]
-    },
-    {
-      "id": "validator_misalignment",
-      "title": "ЗАБЛОКИРОВАНО: 17 / автозавершение 13 — возвраты банкнот, несоосность",
-      "group": "validator",
-      "screen": ["ЗАБЛОКИРОВАНО: 17 ОБРАТИТЕСЬ В СЕРВИС"],
-      "codes": { "block": 17, "autoend": 13 },
-      "docs": ["screen_errors/Manual_Block.pdf", "adm/Manual_AutoEND.pdf", "validator/Manual_validator_pedestal_jam.pdf"],
-      "causes": [
-        { "id": "latch_position", "title": "Защёлка/датчик положения выставлены так, что валидатор вровень с пьедесталом", "sim": { "component": { "pedestal": "Misaligned" } },
-          "fix": [ { "a": "adjust", "t": "pedestal", "text": "Валидатор в пьедестале должен быть на 2–3 мм дальше пьедестала; регулировка шестигранником 2,5; при невозможности — демонтировать защёлку (факт — в матрицу работ)" } ] },
-        { "id": "not_pushed", "title": "Кассир не задвигает валидатор до щелчка", "sim": { "component": { "validator_drawer": "NotLatched" } },
-          "fix": [ { "a": "train_cashier", "t": "", "text": "Обучить кассира" } ] }
-      ]
-    },
-    {
-      "id": "terminal_no_8v",
-      "title": "Терминал не включается: нет 8 В на XP11",
-      "group": "mainboard",
-      "screen": ["Терминал не готов"],
-      "codes": { "adm_state": -3, "init_flag": "0x0200" },
-      "docs": ["reference/mainboard_revisions.jpg (схема заказчика)"],
-      "diagnose": [ { "a": "measure", "t": "mainboard.XP11", "text": "Нет 8 В — проверять по цепочке U2 → L1 → C88–C90 и C60" } ],
-      "causes": [
-        { "id": "cable_df_pi_06", "title": "Кабель DF-PI-06 (питание MagicBox) повреждён", "sim": { "cable": { "XP11": "broken" } }, "parts": ["T-06291"], "fix": [ { "a": "replace", "t": "df_pi_06", "text": "Замените кабельную сборку DF-PI-06V3" } ] },
-        { "id": "converter", "title": "Неисправен преобразователь 8 В на плате", "sim": { "measure": { "mainboard.XP11": 0 } }, "parts": ["T-06863"], "fix": [ { "a": "replace", "t": "mainboard", "text": "Замените главную плату" } ] }
-      ],
-      "source_quality": "Причинная цепочка — из схемы заказчика (вывод по фото и типовой схемотехнике), не из инструкции производителя"
-    }
+ "_about": "Каталог типовых неисправностей АДМ MONIRON 6 для тренажёра. Один симптом — несколько возможных причин (causes). Тренажёр выбирает причину случайно, инженер должен её найти диагностикой и устранить своим способом. sim — как неисправность выражается в модели: датчик врёт (sensor_stuck), узел в состоянии (component), кабель (cable). Шаги: a — действие, t — узел, text — формулировка из инструкции.",
+ "actions": {
+  "auth_service": "авторизация картой сервисного инженера",
+  "auth_collector": "авторизация инкассатора (код сейфа, открыть замок)",
+  "extend": "выдвинуть зону",
+  "retract": "задвинуть зону",
+  "open": "открыть",
+  "close": "закрыть",
+  "unlock": "отпереть",
+  "lock": "запереть",
+  "power_off": "выключить АДМ кнопкой на ИБП",
+  "power_on": "включить АДМ кнопкой на ИБП",
+  "take_logs": "снять логи (MAI)",
+  "service_menu": "экран сервисного режима",
+  "photo": "сфотографировать",
+  "remove": "снять / демонтировать",
+  "install": "установить",
+  "disconnect": "отсоединить",
+  "connect": "подсоединить",
+  "measure": "измерить мультиметром",
+  "ring": "прозвонить мультиметром",
+  "inspect": "осмотреть",
+  "clean": "почистить",
+  "clear_jam": "устранить замятие",
+  "adjust": "отрегулировать",
+  "replace": "заменить",
+  "calibrate": "калибровка",
+  "service_deposit": "сервисное внесение",
+  "test_deposit": "тестовое внесение",
+  "document": "акт / отчёт",
+  "train_cashier": "обучить кассира"
+ },
+ "common": {
+  "start": [
+   {
+    "a": "auth_service",
+    "t": "card_reader",
+    "text": "Авторизуйтесь картой сервисного инженера"
+   },
+   {
+    "a": "extend",
+    "t": "service_drawer",
+    "text": "Откройте (выдвиньте) сервисную зону"
+   },
+   {
+    "a": "take_logs",
+    "t": "mainboard",
+    "text": "Снимите логи, проверьте версию ПО АДМ и валидатора"
+   }
   ],
-  "maintenance": [
-    { "id": "pto", "title": "Профилактическое обслуживание", "doc": "adm/Manual_Prevention.pdf",
-      "steps": ["Обслуживание и калибровка валидатора, замена изношенного", "Обслуживание блока дисплея", "Обслуживание ИБП", "Обслуживание блока питания", "Тест датчиков положения валидатора и платформы, регулировка", "Тестовое внесение (по согласованию с клиентом)"] },
-    { "id": "ups_capacity", "title": "Тест ёмкости АКБ ИБП", "doc": "adm/Manual_UPS_change.pdf, п. 1.6",
-      "steps": ["Зарядить ИБП 20 мин при отсутствии питания на начало работ", "Сервисный режим: валидатор в приём банкнот, валидатор полностью выдвинут (банкноты падают на пол)", "Отключить внешнее питание", "Вносить банкноты 5 мин: если валидатор отключился раньше — ИБП заменить"] },
-    { "id": "calibration", "title": "Калибровка датчиков валидатора", "doc": "adm/Manual_Service_mode.pdf, экран 5", "steps": ["Состояние валидатора 4", "Экран КАЛИБРОВКА, удерживать SET", "Проверить В2: ST1, ST2, END > 30, UV 3–200"] },
-    { "id": "service_deposit", "title": "Сервисное внесение после замятия", "doc": "validator/Manual_Service_entry.pdf" },
-    { "id": "mainboard_replace", "title": "Замена главной платы", "doc": "adm/Manual_mainboard_change.pdf" },
-    { "id": "display_replace", "title": "Замена блока дисплея", "doc": "display/Manual_display_replacing.pdf", "steps": ["ПО платы не ниже 30.87, валидатора не ниже 53.34", "Выдвинуть зону валидатора и сервисную зону", "Выключить АДМ кнопкой на ИБП", "Открутить 4 винта блока дисплея, снять кожух, отсоединить кабели", "Установить новый, включить, проверить в сервисном режиме"] },
-    { "id": "end_plate_replace", "title": "Замена датчика каретки", "doc": "validator/Manual_validator_carriage_sensor.pdf" },
-    { "id": "seals", "title": "Пломбы на основании валидатора", "doc": "validator/Manual_validator_pedestal_seals.pdf", "steps": ["Пломба — на задний правый или левый винт основания", "Поверх старой пломбы и на клеевой след клеить нельзя, след удалять изопропанолом", "Фото до и после"] }
-  ]
+  "power_cycle_off": [
+   {
+    "a": "power_off",
+    "t": "ups",
+    "text": "Отключите питание кнопкой на ИБП — должен остаться гореть жёлтый светодиод"
+   }
+  ],
+  "power_cycle_on": [
+   {
+    "a": "power_on",
+    "t": "ups",
+    "text": "Включите АДМ кнопкой на ИБП — должны гореть жёлтый и зелёный. Прерывистый сигнал и красный — нет питания: проверьте УЗО на задней стенке, вилку и розетку"
+   }
+  ],
+  "jam_paperwork": [
+   {
+    "a": "service_deposit",
+    "t": "mainboard",
+    "text": "Замятые банкноты — только через сервисное внесение (validator/Manual_Service_entry.pdf). Кассиру не возвращать"
+   },
+   {
+    "a": "document",
+    "t": "",
+    "text": "Акт устранения замятия: количество, номиналы, сумма; фото банкнот, чека, акта, пломб"
+   }
+  ],
+  "collector_required": "Выезд согласуется с инкассатором: нужен доступ к сейфовой части без мешка, инкассатор присутствует"
+ },
+ "faults": [
+  {
+   "id": "jam_validator",
+   "title": "Замятие банкноты в тракте валидатора",
+   "group": "validator",
+   "screen": [
+    "ЗАМЯТИЕ БАНКНОТЫ: -2"
+   ],
+   "codes": {
+    "validator_state": -2
+   },
+   "docs": [
+    "validator/Manual_validator_jam.pdf",
+    "validator/screen_errors_validator/Manual_validator_status_-2-3-4.pdf"
+   ],
+   "tools": [
+    "PH3",
+    "PH1",
+    "шестигранник 2,5",
+    "стяжка 100×2,5",
+    "кусачки"
+   ],
+   "parts": [
+    "T-06767",
+    "T-07018",
+    "T-07002"
+   ],
+   "diagnose": [
+    {
+     "a": "service_menu",
+     "t": "mainboard",
+     "text": "Сфотографируйте главный экран: состояние валидатора и датчик каретки (пример: В -2 00, датчики 0000 0110 1011 0000)"
+    },
+    {
+     "a": "extend",
+     "t": "validator_drawer",
+     "text": "Выдвиньте валидатор, найдите банкноты, сфотографируйте до работ"
+    },
+    {
+     "a": "inspect",
+     "t": "validator",
+     "text": "Спросите кассира: задвигался ли валидатор до щелчка, выдвигали ли его во время внесения"
+    }
+   ],
+   "causes": [
+    {
+     "id": "foreign_object",
+     "title": "Посторонний предмет в тракте (лента, обрывки)",
+     "sim": {
+      "component": {
+       "validator": "Jammed"
+      }
+     },
+     "fix": [
+      {
+       "a": "disconnect",
+       "t": "validator",
+       "text": "При выключенной АДМ отсоедините кабель [XP1] валидатора"
+      },
+      {
+       "a": "remove",
+       "t": "validator_rear_cover",
+       "text": "Снимите заднюю крышку"
+      },
+      {
+       "a": "clear_jam",
+       "t": "validator",
+       "text": "Проверьте тракт от ST до END и верхнюю крышку, удалите посторонние предметы"
+      }
+     ]
+    },
+    {
+     "id": "rear_cover_cracked",
+     "title": "Треснута задняя крышка валидатора",
+     "sim": {
+      "component": {
+       "validator_rear_cover": "Damaged"
+      }
+     },
+     "parts": [
+      "T-06698"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "validator_rear_cover",
+       "text": "Замените заднюю крышку (DS STOPPER 2) или валидатор"
+      }
+     ]
+    },
+    {
+     "id": "rollers_off",
+     "title": "Прижимные ролики ушли с посадочных мест в верхней крышке",
+     "sim": {
+      "component": {
+       "validator": "Misaligned"
+      }
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "validator",
+       "text": "Поставьте ролики на место; при отсутствии пружин — заменить валидатор"
+      }
+     ]
+    },
+    {
+     "id": "uv_glass_cracked",
+     "title": "Трещина стекла над UF-датчиком",
+     "sim": {
+      "component": {
+       "validator": "Damaged"
+      }
+     },
+     "parts": [
+      "T-06767"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "validator",
+       "text": "Замените валидатор"
+      }
+     ]
+    },
+    {
+     "id": "dirty_rollers",
+     "title": "Загрязнение роликов",
+     "sim": {
+      "component": {
+       "validator": "Dirty"
+      }
+     },
+     "fix": [
+      {
+       "a": "clean",
+       "t": "validator",
+       "text": "Протрите ролики изопропиловым спиртом"
+      }
+     ]
+    }
+   ],
+   "after": [
+    "common.jam_paperwork",
+    {
+     "a": "train_cashier",
+     "t": "",
+     "text": "Валидатор задвигать до конца, до щелчка бортика задней крышки в пьедестале"
+    }
+   ]
+  },
+  {
+   "id": "jam_pedestal",
+   "title": "Замятие в пьедестале валидатора",
+   "group": "validator",
+   "screen": [
+    "ЗАМЯТИЕ БАНКНОТЫ: -2",
+    "-3 ЗАМЯТИЕ В МЕШКЕ",
+    "ЗАМЯТИЕ БАНКНОТЫ: -4"
+   ],
+   "codes": {
+    "validator_state": [
+     -2,
+     -3,
+     -4
+    ]
+   },
+   "docs": [
+    "validator/Manual_validator_pedestal_jam.pdf"
+   ],
+   "tools": [
+    "PH3",
+    "PH1",
+    "шестигранник 2,5",
+    "стяжка",
+    "кусачки"
+   ],
+   "parts": [
+    "T-07018",
+    "T-07002",
+    "T-07001"
+   ],
+   "causes": [
+    {
+     "id": "bag_problem",
+     "title": "Мешок переполнен, не расправлен или закрыта шторка",
+     "sim": {
+      "component": {
+       "bag": "Jammed"
+      }
+     },
+     "fix": [
+      {
+       "a": "photo",
+       "t": "pedestal",
+       "text": "Сфотографируйте пломбу, при выключенной АДМ демонтируйте пьедестал"
+      },
+      {
+       "a": "photo",
+       "t": "bag",
+       "text": "Сфотографируйте стакан сейфа со снятым пьедесталом (мешок мешает)"
+      },
+      {
+       "a": "install",
+       "t": "pedestal",
+       "text": "Соберите АДМ"
+      },
+      {
+       "a": "service_menu",
+       "t": "mainboard",
+       "text": "Переведите АДМ в ЗАБЛОКИРОВАНО 7, в отчёте — необходимость переинкассации"
+      }
+     ]
+    },
+    {
+     "id": "pedestal_tooth",
+     "title": "Сломан зуб пьедестала",
+     "sim": {
+      "component": {
+       "pedestal": "Damaged"
+      }
+     },
+     "parts": [
+      "T-07001"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "pedestal",
+       "text": "Замените пьедестал"
+      }
+     ]
+    },
+    {
+     "id": "carriage_latch",
+     "title": "Сломана защёлка каретки",
+     "sim": {
+      "component": {
+       "carriage": "Damaged"
+      }
+     },
+     "parts": [
+      "T-07002"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "carriage",
+       "text": "Замените каретку"
+      }
+     ]
+    },
+    {
+     "id": "carriage_deformed",
+     "title": "Деформация литья каретки (перекручен саморез датчика)",
+     "sim": {
+      "component": {
+       "carriage": "Damaged"
+      }
+     },
+     "parts": [
+      "T-07002"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "carriage",
+       "text": "Замените каретку. Саморез датчика — только d2,9×9,5 DIN 7981"
+      }
+     ]
+    },
+    {
+     "id": "rollers_springs",
+     "title": "Нет пружин на прижимных роликах или ролики неплотно прилегают",
+     "sim": {
+      "component": {
+       "carriage": "Damaged"
+      }
+     },
+     "parts": [
+      "T-07002"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "carriage",
+       "text": "Замените каретку"
+      }
+     ]
+    },
+    {
+     "id": "overrunning_clutch",
+     "title": "Ролики проворачиваются на валу / обгонная муфта гонит банкноту вверх",
+     "sim": {
+      "component": {
+       "pedestal": "Damaged"
+      }
+     },
+     "parts": [
+      "T-07018"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "pedestal",
+       "text": "Замените пьедестал"
+      }
+     ]
+    },
+    {
+     "id": "misalignment",
+     "title": "Несоосность валидатора и пьедестала",
+     "sim": {
+      "component": {
+       "pedestal": "Misaligned"
+      }
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "pedestal",
+       "text": "Выровняйте пьедестал по щели стакана, 4 винта M4 по середине посадочных мест"
+      },
+      {
+       "a": "adjust",
+       "t": "sens_validator_pos",
+       "text": "Отрегулируйте датчик положения и защёлку (шестигранник 2,5): валидатор в пьедестале на 2–3 мм дальше пьедестала"
+      }
+     ]
+    }
+   ],
+   "after": [
+    "common.jam_paperwork",
+    {
+     "a": "train_cashier",
+     "t": "",
+     "text": "Задвигать валидатор до щелчка"
+    }
+   ]
+  },
+  {
+   "id": "end_plate_sensor",
+   "title": "Неисправен датчик каретки (ADM END PLATE)",
+   "group": "validator",
+   "screen": [
+    "ЗАБЛОКИРОВАНО: 9 ОБРАТИТЕСЬ В СЕРВИС",
+    "ЗАБЛОКИРОВАНО: 2 ОБРАТИТЕСЬ В СЕРВИС"
+   ],
+   "codes": {
+    "block": [
+     9,
+     2
+    ],
+    "autoend": 7
+   },
+   "docs": [
+    "validator/Manual_validator_carriage_sensor.pdf",
+    "screen_errors/Manual_Block.pdf",
+    "validator/Manual_validator_pedestal_seals.pdf"
+   ],
+   "tools": [
+    "PH3",
+    "PH1",
+    "мультиметр",
+    "чековая лента"
+   ],
+   "parts": [
+    "T-06784",
+    "T-07018",
+    "T-07002"
+   ],
+   "diagnose": [
+    {
+     "a": "extend",
+     "t": "validator_drawer",
+     "text": "Выдвиньте валидатор полностью"
+    },
+    {
+     "a": "remove",
+     "t": "pedestal",
+     "text": "Демонтируйте пьедесталь с кареткой (сфотографируйте пломбу)"
+    },
+    {
+     "a": "measure",
+     "t": "end_plate",
+     "text": "Открытый датчик: на [PHOTO] 0,2–0,7 В"
+    },
+    {
+     "a": "measure",
+     "t": "end_plate",
+     "text": "Перекрытый (чековая лента между LED и PHOTO): больше 2 В"
+    }
+   ],
+   "causes": [
+    {
+     "id": "sensor_dead",
+     "title": "Фотоприёмник неисправен (не реагирует на перекрытие)",
+     "sim": {
+      "sensor_stuck": {
+       "sens_end_plate": 0
+      },
+      "measure": {
+       "end_plate": {
+        "open": 0.5,
+        "blocked": 0.6
+       }
+      }
+     },
+     "parts": [
+      "T-06784"
+     ],
+     "fix": [
+      {
+       "a": "disconnect",
+       "t": "end_plate",
+       "text": "Отсоедините кабели от XP1 и XP2 платы SENSE_END, открутите её"
+      },
+      {
+       "a": "replace",
+       "t": "end_plate",
+       "text": "Замените LED и PHOTO (PHOTO просунуть в отверстие)"
+      }
+     ]
+    },
+    {
+     "id": "sensor_sensitive",
+     "title": "Слишком высокая чувствительность (перекрыто < 2 В)",
+     "sim": {
+      "measure": {
+       "end_plate": {
+        "open": 0.4,
+        "blocked": 1.6
+       }
+      }
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "end_plate",
+       "text": "Подложите диэлектрическую шайбу под один из датчиков, повторите замер; не помогло — заменить"
+      }
+     ]
+    },
+    {
+     "id": "sensor_short",
+     "title": "КЗ: на открытом датчике меньше 0,2 В",
+     "sim": {
+      "sensor_stuck": {
+       "sens_end_plate": 1
+      },
+      "measure": {
+       "end_plate": {
+        "open": 0.05,
+        "blocked": 0.05
+       }
+      }
+     },
+     "parts": [
+      "T-06784"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "end_plate",
+       "text": "Проверьте КЗ, замените датчик"
+      }
+     ]
+    },
+    {
+     "id": "cable_xs20",
+     "title": "Плохой контакт разъёма XS20 → XP20 (окисление)",
+     "sim": {
+      "cable": {
+       "XP20": "loose"
+      }
+     },
+     "fix": [
+      {
+       "a": "disconnect",
+       "t": "mainboard.XP20",
+       "text": "Выньте и установите обратно разъём XS20 в XP20 главной платы"
+      },
+      {
+       "a": "ring",
+       "t": "main_cable",
+       "text": "Прозвоните проводники XS20 ↔ XS2"
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "a": "test_deposit",
+     "t": "validator",
+     "text": "Проверьте датчик в сервисном режиме (бит 7), тестовое внесение пяти банкнот"
+    },
+    {
+     "a": "install",
+     "t": "seal",
+     "text": "Новая пломба на задний правый винт основания валидатора, фото"
+    }
+   ]
+  },
+  {
+   "id": "validator_zone_open",
+   "title": "ОТК. ЗОНА ВАЛИДАТОРА / датчик положения валидатора",
+   "group": "sensors",
+   "screen": [
+    "ОТК. ЗОНА ВАЛИДАТОРА",
+    "код 270"
+   ],
+   "codes": {
+    "adm_state": -5
+   },
+   "docs": [
+    "validator/screen_errors_validator/Manual_open_validator_area.pdf"
+   ],
+   "tools": [
+    "PH3",
+    "PH1",
+    "шлицевая 10 см",
+    "торцевой ключ 6 мм",
+    "мультиметр"
+   ],
+   "parts": [
+    "T-06174",
+    "T-06542",
+    "T-06863"
+   ],
+   "diagnose": [
+    {
+     "a": "extend",
+     "t": "validator_drawer",
+     "text": "Откройте полностью зону валидатора"
+    },
+    {
+     "a": "remove",
+     "t": "top_cover",
+     "text": "Открутите верхнюю крышку АДМ. Датчик — в сервисной зоне, сзади валидатора, на кронштейне с двумя гайками"
+    },
+    {
+     "a": "measure",
+     "t": "sens_validator_pos",
+     "text": "Отсоедините клеммы, нажмите концевик — мультиметр «Замыкание»"
+    },
+    {
+     "a": "ring",
+     "t": "main_cable",
+     "text": "Клемма датчика ↔ XP4 конт. 3 или 4 (кабель XS4)"
+    }
+   ],
+   "causes": [
+    {
+     "id": "bracket",
+     "title": "Кронштейн датчика не отрегулирован — валидатор не дожимает концевик",
+     "sim": {
+      "sensor_stuck": {
+       "sens_validator_pos": 0
+      },
+      "adjustable": "sens_validator_pos"
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "sens_validator_pos",
+       "text": "Ослабьте гайки, подвиньте кронштейн к валидатору, затяните. Задвиньте валидатор — XP4 конт. 3–4 «Замкнуто»"
+      }
+     ]
+    },
+    {
+     "id": "switch_dead",
+     "title": "Концевик неисправен",
+     "sim": {
+      "sensor_stuck": {
+       "sens_validator_pos": 0
+      }
+     },
+     "parts": [
+      "T-06174"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "sens_validator_pos",
+       "text": "Замените концевик KDN-1"
+      }
+     ]
+    },
+    {
+     "id": "cable",
+     "title": "Обрыв провода главного шлейфа",
+     "sim": {
+      "cable": {
+       "XP4.3-4": "broken"
+      }
+     },
+     "parts": [
+      "T-06542"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "main_cable",
+       "text": "Замените главный шлейф"
+      }
+     ]
+    },
+    {
+     "id": "board_input",
+     "title": "Неисправен вход главной платы (DA4)",
+     "sim": {
+      "board_input": {
+       "XP4": "dead"
+      }
+     },
+     "parts": [
+      "T-06863"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "mainboard",
+       "text": "Замените главную плату (adm/Manual_mainboard_change.pdf)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "safe_door_sensor",
+   "title": "ОТК. ЗОНА СЕЙФА / ДАТЧИК! И010 (датчик двери)",
+   "group": "safe",
+   "screen": [
+    "ОТК. ЗОНА СЕЙФА",
+    "ДАТЧИК! И010"
+   ],
+   "codes": {
+    "adm_state": -6,
+    "safe_error": "И010"
+   },
+   "collector_required": true,
+   "docs": [
+    "safe_area/screen_errors_safe_area/Manual_I010.pdf"
+   ],
+   "tools": [
+    "PH3",
+    "PH1",
+    "шлицевая 10 см",
+    "мультиметр"
+   ],
+   "parts": [
+    "T-06174",
+    "T-06542",
+    "T-06863"
+   ],
+   "diagnose": [
+    {
+     "a": "auth_collector",
+     "t": "safe_lock",
+     "text": "Инкассатор открывает замок и вынимает мешок (инкассация, если заполнен)"
+    },
+    {
+     "a": "remove",
+     "t": "door_sensor_cover",
+     "text": "Датчик — вверху на левой стенке сейфа под металлическим кожухом на 4 винтах"
+    },
+    {
+     "a": "remove",
+     "t": "sens_safe_door",
+     "text": "Нажмите защёлку внизу датчика, выньте из кронштейна, отсоедините клеммы"
+    },
+    {
+     "a": "measure",
+     "t": "sens_safe_door",
+     "text": "Нажать концевик — «Замыкание»"
+    },
+    {
+     "a": "ring",
+     "t": "main_cable",
+     "text": "Клемма ↔ XP1 конт. 1 или 2 (кабель XS12)"
+    }
+   ],
+   "causes": [
+    {
+     "id": "switch_dead",
+     "title": "Концевик неисправен",
+     "sim": {
+      "sensor_stuck": {
+       "sens_safe_door": 0
+      }
+     },
+     "parts": [
+      "T-06174"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "sens_safe_door",
+       "text": "Замените концевик"
+      }
+     ]
+    },
+    {
+     "id": "bracket",
+     "title": "Кронштейн датчика не отрегулирован",
+     "sim": {
+      "sensor_stuck": {
+       "sens_safe_door": 0
+      },
+      "adjustable": "sens_safe_door"
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "sens_safe_door",
+       "text": "Отрегулируйте кронштейн датчика двери"
+      }
+     ]
+    },
+    {
+     "id": "cable",
+     "title": "Обрыв главного шлейфа",
+     "sim": {
+      "cable": {
+       "XP1.1-2": "broken"
+      }
+     },
+     "parts": [
+      "T-06542"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "main_cable",
+       "text": "Замените главный шлейф"
+      }
+     ]
+    },
+    {
+     "id": "board_input",
+     "title": "Вход главной платы (DA1)",
+     "sim": {
+      "board_input": {
+       "XP1": "dead"
+      }
+     },
+     "parts": [
+      "T-06863"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "mainboard",
+       "text": "Замените главную плату"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bag_sensor",
+   "title": "ОТСУТСТВУЕТ МЕШОК / ДАТЧИК! И020",
+   "group": "safe",
+   "screen": [
+    "ОТСУТСТВУЕТ МЕШОК",
+    "ДАТЧИК! И020"
+   ],
+   "codes": {
+    "adm_state": -9,
+    "safe_error": "И020"
+   },
+   "collector_required": true,
+   "docs": [
+    "safe_area/screen_errors_safe_area/Manual_I020.pdf"
+   ],
+   "parts": [
+    "T-06174",
+    "T-06542",
+    "T-06863"
+   ],
+   "diagnose": [
+    {
+     "a": "auth_collector",
+     "t": "safe_lock",
+     "text": "Доступ к сейфу без мешка"
+    },
+    {
+     "a": "measure",
+     "t": "sens_bag",
+     "text": "Датчик на кронштейне (направляющей) мешка на верхней стенке сейфа (2–3 винта). Отсоединить клеммы, нажать — «Замыкание»"
+    },
+    {
+     "a": "ring",
+     "t": "main_cable",
+     "text": "Клемма ↔ XP1 конт. 3 или 4 (кабель XS12)"
+    }
+   ],
+   "causes": [
+    {
+     "id": "switch_dead",
+     "title": "Концевик мешка неисправен",
+     "sim": {
+      "sensor_stuck": {
+       "sens_bag": 0
+      }
+     },
+     "parts": [
+      "T-06174"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "sens_bag",
+       "text": "Замените концевик"
+      }
+     ]
+    },
+    {
+     "id": "bracket",
+     "title": "Кронштейн датчика мешка не отрегулирован",
+     "sim": {
+      "sensor_stuck": {
+       "sens_bag": 0
+      },
+      "adjustable": "sens_bag"
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "sens_bag",
+       "text": "Отрегулируйте кронштейн"
+      }
+     ]
+    },
+    {
+     "id": "cable",
+     "title": "Обрыв главного шлейфа",
+     "sim": {
+      "cable": {
+       "XP1.3-4": "broken"
+      }
+     },
+     "parts": [
+      "T-06542"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "main_cable",
+       "text": "Замените главный шлейф"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lock_sensor",
+   "title": "ОТК. ЗАМОК СЕЙФА / ДАТЧИК! И200",
+   "group": "safe",
+   "screen": [
+    "ОТК. ЗАМОК СЕЙФА",
+    "ДАТЧИК! И200"
+   ],
+   "codes": {
+    "adm_state": -8,
+    "safe_error": "И200",
+    "autoend": 2
+   },
+   "collector_required": true,
+   "docs": [
+    "safe_area/screen_errors_safe_area/Manual_I200.pdf"
+   ],
+   "parts": [
+    "T-06542",
+    "T-06863"
+   ],
+   "causes": [
+    {
+     "id": "switch_dead",
+     "title": "Датчик замка неисправен",
+     "sim": {
+      "sensor_stuck": {
+       "sens_lock": 0
+      }
+     },
+     "fix": [
+      {
+       "a": "replace",
+       "t": "sens_lock",
+       "text": "Замените датчик замка"
+      }
+     ]
+    },
+    {
+     "id": "bracket",
+     "title": "Кронштейн датчика замка не отрегулирован",
+     "sim": {
+      "sensor_stuck": {
+       "sens_lock": 0
+      },
+      "adjustable": "sens_lock"
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "sens_lock",
+       "text": "Отрегулируйте кронштейн"
+      }
+     ]
+    },
+    {
+     "id": "cable",
+     "title": "Обрыв главного шлейфа",
+     "sim": {
+      "cable": {
+       "XP4.1-2": "broken"
+      }
+     },
+     "parts": [
+      "T-06542"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "main_cable",
+       "text": "Замените главный шлейф"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "validator_selftest",
+   "title": "ВАЛИДАТОР НЕ ГОТОВ -1 (ошибка самотестирования)",
+   "group": "validator",
+   "screen": [
+    "ВАЛИДАТОР НЕ ГОТОВ -1"
+   ],
+   "codes": {
+    "validator_state": -1,
+    "selftest": [
+     "51",
+     "52",
+     "53",
+     "55",
+     "56",
+     "5F",
+     "70",
+     "71",
+     "72",
+     "73",
+     "74",
+     "75",
+     "76",
+     "77",
+     "78"
+    ]
+   },
+   "docs": [
+    "validator/screen_errors_validator/Manual_validator_status_-1.pdf",
+    "validator/Manual_validator_sensor.pdf",
+    "validator/Manual_validator_firmware_directly.pdf"
+   ],
+   "parts": [
+    "T-06767"
+   ],
+   "causes": [
+    {
+     "id": "switches",
+     "title": "Переключатели валидатора в положении USB",
+     "sim": {
+      "component": {
+       "validator": "switches_usb"
+      },
+      "selftest": "5F"
+     },
+     "fix": [
+      {
+       "a": "power_off",
+       "t": "ups",
+       "text": "Выключите АДМ"
+      },
+      {
+       "a": "adjust",
+       "t": "validator.switches",
+       "text": "Режим работы с АДМ: 1-OFF, 2-ON, 3-OFF, 4-ON"
+      }
+     ]
+    },
+    {
+     "id": "contact",
+     "title": "Плохой контакт / окисление кабеля XP21",
+     "sim": {
+      "cable": {
+       "XP21": "loose"
+      },
+      "selftest": "5F"
+     },
+     "fix": [
+      {
+       "a": "connect",
+       "t": "mainboard.XP21",
+       "text": "Переподключите кабель валидатора"
+      }
+     ]
+    },
+    {
+     "id": "st2_weak",
+     "title": "Входной датчик ST2 слабый (код 75)",
+     "sim": {
+      "selftest": "75",
+      "validator_sensors": {
+       "ST2": 24
+      }
+     },
+     "parts": [
+      "T-06767"
+     ],
+     "fix": [
+      {
+       "a": "clean",
+       "t": "validator",
+       "text": "Почистите входные датчики"
+      },
+      {
+       "a": "replace",
+       "t": "validator.ST2",
+       "text": "Замените входной датчик ST2 (разборка: боковые крышки, 4+7 винтов, сдвинуть контроллер)"
+      },
+      {
+       "a": "calibrate",
+       "t": "validator",
+       "text": "Калибровка (сервисный экран 5)"
+      }
+     ]
+    },
+    {
+     "id": "needs_calibration",
+     "title": "Датчики не настроены (код 70)",
+     "sim": {
+      "selftest": "70"
+     },
+     "fix": [
+      {
+       "a": "calibrate",
+       "t": "validator",
+       "text": "Калибровка ST1, ST2, END, UV в сервисном режиме"
+      }
+     ]
+    },
+    {
+     "id": "cis_dead",
+     "title": "CIS (сканер) неисправен (код 78)",
+     "sim": {
+      "selftest": "78"
+     },
+     "parts": [
+      "T-06767"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "validator",
+       "text": "Замените валидатор; при замене проверьте ПО (не ниже 97.8)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "validator_no_link",
+   "title": "ВАЛИДАТОР НЕ ГОТОВ 0 / 1 / -5 ПОТЕРЯ СВЯЗИ С В-ОМ",
+   "group": "validator",
+   "screen": [
+    "ВАЛИДАТОР НЕ ГОТОВ 0",
+    "ВАЛИДАТОР НЕ ГОТОВ 1",
+    "-5 ПОТЕРЯ СВЯЗИ С В-ОМ"
+   ],
+   "codes": {
+    "validator_state": [
+     0,
+     1,
+     -5
+    ]
+   },
+   "docs": [
+    "validator/screen_errors_validator/Manual_validator_status_01-5.pdf"
+   ],
+   "parts": [
+    "T-06767",
+    "T-06542"
+   ],
+   "causes": [
+    {
+     "id": "cable_unplugged",
+     "title": "Кабель XP21 не подключён",
+     "sim": {
+      "cable": {
+       "XP21": "unplugged"
+      }
+     },
+     "fix": [
+      {
+       "a": "connect",
+       "t": "mainboard.XP21",
+       "text": "Подключите кабель валидатора XS21 → XP21"
+      }
+     ]
+    },
+    {
+     "id": "switches",
+     "title": "Неправильные переключатели",
+     "sim": {
+      "component": {
+       "validator": "switches_usb"
+      }
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "validator.switches",
+       "text": "1-OFF, 2-ON, 3-OFF, 4-ON"
+      }
+     ]
+    },
+    {
+     "id": "validator_dead",
+     "title": "Валидатор неисправен",
+     "sim": {
+      "component": {
+       "validator": "Damaged"
+      }
+     },
+     "parts": [
+      "T-06767"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "validator",
+       "text": "Замените валидатор"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "validator_loader",
+   "title": "ВАЛИДАТОР НЕ ГОТОВ 6",
+   "group": "validator",
+   "screen": [
+    "ВАЛИДАТОР НЕ ГОТОВ 6"
+   ],
+   "codes": {
+    "validator_state": 6
+   },
+   "docs": [
+    "validator/screen_errors_validator/Manual_validator_status_6.pdf"
+   ],
+   "causes": [
+    {
+     "id": "glitch",
+     "title": "Сбой загрузчика, лечится перезагрузкой",
+     "sim": {
+      "validator_state": 6,
+      "clears_on": "power_cycle"
+     },
+     "fix": [
+      "common.power_cycle_off",
+      "common.power_cycle_on"
+     ]
+    },
+    {
+     "id": "validator_dead",
+     "title": "Валидатор неисправен",
+     "sim": {
+      "validator_state": 6
+     },
+     "parts": [
+      "T-06767"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "validator",
+       "text": "Замените валидатор"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ups_not_ready",
+   "title": "ИБП НЕ ГОТОВ / ПРОВЕРЬТЕ БАТАРЕЮ ИБП",
+   "group": "power",
+   "screen": [
+    "ИБП НЕ ГОТОВ",
+    "ПРОВЕРЬТЕ БАТАРЕЮ ИБП",
+    "ЗАМЕНИТЕ БАТАРЕЮ ИБП!"
+   ],
+   "codes": {
+    "adm_state": [
+     -2,
+     -21
+    ],
+    "init_flag": "0x0004"
+   },
+   "docs": [
+    "adm/Manual_UPS_change.pdf"
+   ],
+   "tools": [
+    "мультиметр",
+    "торцевой ключ 7 мм (вер. 2–4; вер. 1 — 5,5 мм)"
+   ],
+   "parts": [
+    "T-06179",
+    "T-07209",
+    "T-06863",
+    "T-07146",
+    "T-07264"
+   ],
+   "causes": [
+    {
+     "id": "com_cable",
+     "title": "Повреждён COM-кабель ИБП – главная плата",
+     "sim": {
+      "cable": {
+       "J1": "broken"
+      }
+     },
+     "parts": [
+      "T-06179",
+      "T-07209"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "ups_cable",
+       "text": "Замените COM-кабель, перезагрузите по питанию"
+      }
+     ]
+    },
+    {
+     "id": "board",
+     "title": "Главная плата (U5 MAX3232)",
+     "sim": {
+      "board_input": {
+       "J1": "dead"
+      }
+     },
+     "parts": [
+      "T-06863"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "mainboard",
+       "text": "Замените главную плату, перезагрузите"
+      }
+     ]
+    },
+    {
+     "id": "ups_dead",
+     "title": "Неисправна управляющая плата ИБП / деградация АКБ",
+     "sim": {
+      "component": {
+       "ups": "Damaged"
+      }
+     },
+     "parts": [
+      "T-07146"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "ups",
+       "text": "Замените ИБП. Ver.1 и ver.2 не взаимозаменяемы. Предупредить кассира: не выключать АДМ 10 часов"
+      }
+     ]
+    }
+   ],
+   "notes": "Порядок замены строгий: кабель → плата → ИБП, перезагрузка после каждого шага."
+  },
+  {
+   "id": "ups_beeping",
+   "title": "ИБП постоянно пищит, горит красный",
+   "group": "power",
+   "screen": [],
+   "docs": [
+    "adm/Manual_UPS_change.pdf",
+    "adm/Manual_PB_UPS.pdf"
+   ],
+   "diagnose": [
+    {
+     "a": "measure",
+     "t": "ups",
+     "text": "Напряжение на AC INPUT: норма 230 В ±10 % (207–253 В). Ниже 162 или выше 295 — обесточить и указать в заявке"
+    }
+   ],
+   "causes": [
+    {
+     "id": "uzo_off",
+     "title": "Выключено УЗО на задней стенке",
+     "sim": {
+      "component": {
+       "uzo": "Off"
+      }
+     },
+     "fix": [
+      {
+       "a": "power_on",
+       "t": "uzo",
+       "text": "Включите УЗО"
+      }
+     ]
+    },
+    {
+     "id": "plug_out",
+     "title": "Сетевой кабель не в розетке",
+     "sim": {
+      "component": {
+       "power_cord": "Unplugged"
+      }
+     },
+     "fix": [
+      {
+       "a": "connect",
+       "t": "power_cord",
+       "text": "Вставьте вилку в розетку"
+      }
+     ]
+    },
+    {
+     "id": "wiring",
+     "title": "Обрыв силовой проводки (кабель – разъём – автомат – ИБП)",
+     "sim": {
+      "cable": {
+       "DF-PI-03": "broken"
+      }
+     },
+     "parts": [
+      "T-06314"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "power_wiring",
+       "text": "Найдите и устраните обрыв"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "psu_out_of_range",
+   "title": "Напряжение блока питания вне допуска",
+   "group": "power",
+   "screen": [],
+   "docs": [
+    "adm/Manual_PB_UPS.pdf"
+   ],
+   "parts": [
+    "T-06175"
+   ],
+   "diagnose": [
+    {
+     "a": "measure",
+     "t": "psu",
+     "text": "5 В: 4,9–5,2; 12 В: 11–14,5; 24 В: 22–24,9"
+    }
+   ],
+   "causes": [
+    {
+     "id": "psu_5v_low",
+     "title": "Линия 5 В просела (4,6 В)",
+     "sim": {
+      "measure": {
+       "psu": {
+        "5V": 4.6,
+        "12V": 12.1,
+        "24V": 24.0
+       }
+      }
+     },
+     "parts": [
+      "T-06175"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "psu",
+       "text": "Замените блок питания T-120D"
+      }
+     ]
+    },
+    {
+     "id": "psu_24v_high",
+     "title": "Линия 24 В завышена (25,6 В)",
+     "sim": {
+      "measure": {
+       "psu": {
+        "5V": 5.05,
+        "12V": 12.0,
+        "24V": 25.6
+       }
+      }
+     },
+     "parts": [
+      "T-06175"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "psu",
+       "text": "Замените блок питания"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lock_no_power",
+   "title": "Замок сейфа не реагирует на нажатия",
+   "group": "safe",
+   "screen": [],
+   "codes": {
+    "adm_state": -17
+   },
+   "collector_required": true,
+   "docs": [
+    "safe_area/Manual_lock_keyboard.pdf",
+    "safe_area/Manual_keyboard.pdf"
+   ],
+   "parts": [
+    "T-06280",
+    "T-06794"
+   ],
+   "causes": [
+    {
+     "id": "krona_dead",
+     "title": "Разряжена батарея «Крона»",
+     "sim": {
+      "component": {
+       "krona": "Dead"
+      }
+     },
+     "parts": [
+      "T-06280"
+     ],
+     "fix": [
+      {
+       "a": "open",
+       "t": "safe_door",
+       "text": "Отсек батареи — в верхней части двери, подденьте и выньте бокс"
+      },
+      {
+       "a": "replace",
+       "t": "krona",
+       "text": "Замените «Крону» (алкалиновая или литиевая), рабочая — 9 В"
+      }
+     ]
+    },
+    {
+     "id": "contacts",
+     "title": "Контакты в батарейном отсеке отогнуты",
+     "sim": {
+      "component": {
+       "battery_box": "Misaligned"
+      }
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "battery_box",
+       "text": "Поправьте контакты"
+      }
+     ]
+    }
+   ],
+   "notes": "Сигналы клавиатуры: [G]1 — нажатие, [G]2 — успех, [R]-- — ошибка, [R]5 — разряжена батарея."
+  },
+  {
+   "id": "lock_not_fixing",
+   "title": "Замок не фиксируется, открывается без пин-кода",
+   "group": "safe",
+   "screen": [],
+   "collector_required": true,
+   "docs": [
+    "safe_area/Manual_Lock.pdf",
+    "safe_area/Manual_Rigel.pdf",
+    "safe_area/Manual_board_safe.pdf"
+   ],
+   "tools": [
+    "дрель",
+    "сверло 4",
+    "заклёпочник",
+    "заклёпки 5",
+    "PH3",
+    "шлицевая",
+    "мультиметр"
+   ],
+   "parts": [
+    "T-06280",
+    "T-06295",
+    "T-07210",
+    "T-06729"
+   ],
+   "diagnose": [
+    {
+     "a": "measure",
+     "t": "krona",
+     "text": "Проверьте «Крону» (9 В) и контакты"
+    },
+    {
+     "a": "remove",
+     "t": "door_shroud",
+     "text": "Высверлите 4 заклёпки, снимите кожух двери"
+    },
+    {
+     "a": "connect",
+     "t": "lock_keyboard",
+     "text": "Подключите клавиатуру напрямую к замку, минуя плату шифрования; транспортный код [ON]123456[Enter]; закрыть замок против часовой"
+    }
+   ],
+   "causes": [
+    {
+     "id": "lock_mechanism",
+     "title": "Неисправен механизм замка (ригели не блокируются)",
+     "sim": {
+      "component": {
+       "safe_lock": "Damaged"
+      }
+     },
+     "parts": [
+      "T-06729"
+     ],
+     "fix": [
+      {
+       "a": "document",
+       "t": "",
+       "text": "Заключение о замене замка; замену согласовать с техподдержкой"
+      }
+     ]
+    },
+    {
+     "id": "encryption_board",
+     "title": "Неисправна плата шифрования",
+     "sim": {
+      "component": {
+       "encryption_board": "Damaged"
+      }
+     },
+     "parts": [
+      "T-06295",
+      "T-07210"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "encryption_board",
+       "text": "Отключите питание, замените плату шифрования в междверном пространстве, заклепайте кожух"
+      }
+     ]
+    },
+    {
+     "id": "rigel_obstacle",
+     "title": "Помеха ригелю в проёме (мусор, окалина, заглушка анкера)",
+     "sim": {
+      "component": {
+       "safe_door": "Dirty"
+      }
+     },
+     "fix": [
+      {
+       "a": "clean",
+       "t": "safe_door",
+       "text": "Удалите помеху в проёме корпуса, проверьте вращение ригелей и смазку"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buttons_swapped",
+   "title": "Кнопки АДМ работают неправильно («вправо» = «старт»)",
+   "group": "display",
+   "screen": [],
+   "docs": [
+    "display/Manual_buttons_dont_work.pdf"
+   ],
+   "parts": [
+    "T-06433"
+   ],
+   "causes": [
+    {
+     "id": "cables_swapped",
+     "title": "Перепутаны кабели XS22/XS32 на XP2/XP3",
+     "sim": {
+      "cable": {
+       "XP2": "swapped_with_XP3"
+      }
+     },
+     "fix": [
+      "common.power_cycle_off",
+      {
+       "a": "connect",
+       "t": "mainboard.XP2",
+       "text": "XP2 ← XS22, XP3 ← XS32"
+      }
+     ]
+    },
+    {
+     "id": "display_side",
+     "title": "Неправильно подключены кабели на плате дисплея",
+     "sim": {
+      "cable": {
+       "display.XP8": "swapped_with_XP9"
+      }
+     },
+     "fix": [
+      {
+       "a": "extend",
+       "t": "validator_drawer",
+       "text": "Выдвиньте зону валидатора"
+      },
+      {
+       "a": "connect",
+       "t": "display_module",
+       "text": "XP8 ← XS8D, XP9 ← XS9D, XP2 ← XS2D"
+      }
+     ]
+    },
+    {
+     "id": "display_dead",
+     "title": "Неисправен блок дисплея",
+     "sim": {
+      "component": {
+       "display_module": "Damaged"
+      }
+     },
+     "parts": [
+      "T-06433"
+     ],
+     "fix": [
+      "common.power_cycle_off",
+      {
+       "a": "remove",
+       "t": "display_module",
+       "text": "Открутите 4 винта блока дисплея, снимите кожух, отсоедините кабели"
+      },
+      {
+       "a": "install",
+       "t": "display_module",
+       "text": "Установите новый блок"
+      }
+     ]
+    }
+   ],
+   "after": [
+    "common.power_cycle_on",
+    {
+     "a": "service_menu",
+     "t": "mainboard",
+     "text": "Проверьте кнопки по битам 0–3 на главном экране"
+    }
+   ]
+  },
+  {
+   "id": "bag_stuck",
+   "title": "Заклинило мешок (не вынимается)",
+   "group": "safe",
+   "screen": [],
+   "collector_required": true,
+   "docs": [
+    "safe_area/Manual_Bag_jam.pdf"
+   ],
+   "tools": [
+    "торцевой ключ 10 мм",
+    "отвёртка",
+    "дрель (старая серия)"
+   ],
+   "causes": [
+    {
+     "id": "shutter_half",
+     "title": "Затвор мешка задвинут наполовину",
+     "sim": {
+      "component": {
+       "bag_shutter": "Jammed"
+      }
+     },
+     "fix": [
+      {
+       "a": "close",
+       "t": "bag_shutter",
+       "text": "Покачивая раму мешка вправо-влево, задвиньте затвор до упора; инкассатор вынимает мешок"
+      }
+     ]
+    },
+    {
+     "id": "emergency_new",
+     "title": "Затвор не закрывается (новая серия, глянец)",
+     "sim": {
+      "component": {
+       "bag_shutter": "Damaged"
+      }
+     },
+     "fix": [
+      {
+       "a": "remove",
+       "t": "top_cover",
+       "text": "Открутите 2 винта, снимите верхнюю крышку АДМ"
+      },
+      {
+       "a": "remove",
+       "t": "bag_bracket",
+       "text": "Ключом 10 открутите 2 винта скобы аварийного извлечения, снимите скобу"
+      },
+      {
+       "a": "remove",
+       "t": "bag",
+       "text": "Нажмите подпружиненные штифты с двух сторон, извлеките мешок; скоба должна быть прямоугольной"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "service_zone_unauthorized",
+   "title": "ЗАБЛОКИРОВАНО: 6 — сервисная зона открыта без авторизации",
+   "group": "blocks",
+   "screen": [
+    "ЗАБЛОКИРОВАНО: 6 ОБРАТИТЕСЬ В СЕРВИС"
+   ],
+   "codes": {
+    "block": 6
+   },
+   "docs": [
+    "screen_errors/Manual_Block.pdf"
+   ],
+   "causes": [
+    {
+     "id": "key_left",
+     "title": "Ключ сервисной зоны оставлен в АДМ",
+     "sim": {
+      "block": 6
+     },
+     "fix": [
+      {
+       "a": "auth_service",
+       "t": "card_reader",
+       "text": "Авторизуйтесь картой сервиса, снимите логи, заберите ключ"
+      }
+     ]
+    },
+    {
+     "id": "latch_sensor",
+     "title": "Неисправен замок (датчик) сервисной зоны",
+     "sim": {
+      "block": 6,
+      "sensor_stuck": {
+       "sens_service_zone": 0
+      }
+     },
+     "parts": [
+      "T-06572"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "service_latch",
+       "text": "Проверьте и замените защёлку PS-901 / датчик"
+      }
+     ]
+    }
+   ],
+   "notes": "Проверить следы вмешательства в сервисной зоне и зоне валидатора — фото в акт."
+  },
+  {
+   "id": "flash_degraded",
+   "title": "ЗАБЛОКИРОВАНО: 3 / 4 — флеш-память главной платы",
+   "group": "mainboard",
+   "screen": [
+    "ЗАБЛОКИРОВАНО: 3 ОБРАТИТЕСЬ В СЕРВИС",
+    "ЗАБЛОКИРОВАНО: 4 ОБРАТИТЕСЬ В СЕРВИС"
+   ],
+   "codes": {
+    "block": [
+     3,
+     4
+    ]
+   },
+   "docs": [
+    "screen_errors/Manual_Block.pdf",
+    "adm/Manual_Service_mode.pdf",
+    "adm/Manual_mainboard_change.pdf"
+   ],
+   "parts": [
+    "T-06863"
+   ],
+   "diagnose": [
+    {
+     "a": "service_menu",
+     "t": "mainboard",
+     "text": "Экран 13 «ТЕСТ ФЛЕШ ПАМЯТИ», SET 3 с, D2 мигает; сумма блоков должна быть 3000"
+    }
+   ],
+   "causes": [
+    {
+     "id": "flash_ok",
+     "title": "Сумма блоков 3000 — плата годна",
+     "sim": {
+      "flash": [
+       2322,
+       678,
+       0,
+       3000,
+       2205
+      ]
+     },
+     "fix": [
+      {
+       "a": "document",
+       "t": "",
+       "text": "Оставить плату в работе"
+      }
+     ]
+    },
+    {
+     "id": "flash_bad",
+     "title": "Сумма блоков меньше 3000 более чем на 10",
+     "sim": {
+      "flash": [
+       2100,
+       640,
+       0,
+       2740,
+       1980
+      ]
+     },
+     "parts": [
+      "T-06863"
+     ],
+     "fix": [
+      {
+       "a": "take_logs",
+       "t": "mainboard",
+       "text": "Обязательно снять логи со старой платы"
+      },
+      "common.power_cycle_off",
+      {
+       "a": "remove",
+       "t": "mainboard",
+       "text": "Вер. 2–4: винт M4×12 (PH2) снизу сервисной зоны; вер. 1: три гайки M4 ключом 7 мм. Отсоединить кабели, снять плату с 6 стоек"
+      },
+      {
+       "a": "install",
+       "t": "mainboard",
+       "text": "Установить новую, подключить кабели по маркировке"
+      },
+      "common.power_cycle_on",
+      {
+       "a": "take_logs",
+       "t": "mainboard",
+       "text": "Прогрузить сценарий через MAI"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr2032_low",
+   "title": "ЗАБЛОКИРОВАНО: 10 — разряд батарейки CR2032",
+   "group": "mainboard",
+   "screen": [
+    "ЗАБЛОКИРОВАНО: 10"
+   ],
+   "codes": {
+    "block": 10
+   },
+   "docs": [
+    "screen_errors/Manual_Block.pdf",
+    "adm/Manual_Service_mode.pdf"
+   ],
+   "safety": [
+    "ЗАПРЕЩЕНО менять CR2032 при обесточенной плате (ИБП и АДМ выключены) — потеря памяти. В тренажёре: замена при выключенном питании = нарушение"
+   ],
+   "causes": [
+    {
+     "id": "battery",
+     "title": "Батарейка разряжена (VB < 2,5 В; на GD видно в строке 5)",
+     "sim": {
+      "measure": {
+       "cr2032": 2.3
+      }
+     },
+     "fix": [
+      {
+       "a": "replace",
+       "t": "cr2032",
+       "text": "Замените CR2032 НА ВКЛЮЧЁННОЙ АДМ"
+      },
+      "common.power_cycle_off",
+      "common.power_cycle_on",
+      {
+       "a": "inspect",
+       "t": "mainboard.D2",
+       "text": "Дождитесь восстановления событий (частое мигание D2)"
+      },
+      {
+       "a": "retract",
+       "t": "service_drawer",
+       "text": "Закройте зону сервиса"
+      },
+      {
+       "a": "auth_service",
+       "t": "card_reader",
+       "text": "Авторизуйтесь картой сервиса для снятия блокировки, перезагрузите по питанию"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "validator_misalignment",
+   "title": "ЗАБЛОКИРОВАНО: 17 / автозавершение 13 — возвраты банкнот, несоосность",
+   "group": "validator",
+   "screen": [
+    "ЗАБЛОКИРОВАНО: 17 ОБРАТИТЕСЬ В СЕРВИС"
+   ],
+   "codes": {
+    "block": 17,
+    "autoend": 13
+   },
+   "docs": [
+    "screen_errors/Manual_Block.pdf",
+    "adm/Manual_AutoEND.pdf",
+    "validator/Manual_validator_pedestal_jam.pdf"
+   ],
+   "causes": [
+    {
+     "id": "latch_position",
+     "title": "Защёлка/датчик положения выставлены так, что валидатор вровень с пьедесталом",
+     "sim": {
+      "component": {
+       "pedestal": "Misaligned"
+      }
+     },
+     "fix": [
+      {
+       "a": "adjust",
+       "t": "pedestal",
+       "text": "Валидатор в пьедестале должен быть на 2–3 мм дальше пьедестала; регулировка шестигранником 2,5; при невозможности — демонтировать защёлку (факт — в матрицу работ)"
+      }
+     ]
+    },
+    {
+     "id": "not_pushed",
+     "title": "Кассир не задвигает валидатор до щелчка",
+     "sim": {
+      "component": {
+       "validator_drawer": "NotLatched"
+      }
+     },
+     "fix": [
+      {
+       "a": "train_cashier",
+       "t": "",
+       "text": "Обучить кассира"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "terminal_no_8v",
+   "title": "Терминал не включается: нет 8 В на XP11",
+   "group": "mainboard",
+   "screen": [
+    "Терминал не готов"
+   ],
+   "codes": {
+    "adm_state": -3,
+    "init_flag": "0x0200"
+   },
+   "docs": [
+    "reference/mainboard_revisions.jpg (схема заказчика)"
+   ],
+   "diagnose": [
+    {
+     "a": "measure",
+     "t": "mainboard.XP11",
+     "text": "Нет 8 В — проверять по цепочке U2 → L1 → C88–C90 и C60"
+    }
+   ],
+   "causes": [
+    {
+     "id": "cable_df_pi_06",
+     "title": "Кабель DF-PI-06 (питание MagicBox) повреждён",
+     "sim": {
+      "cable": {
+       "XP11": "broken"
+      }
+     },
+     "parts": [
+      "T-06291"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "df_pi_06",
+       "text": "Замените кабельную сборку DF-PI-06V3"
+      }
+     ]
+    },
+    {
+     "id": "converter",
+     "title": "Неисправен преобразователь 8 В на плате",
+     "sim": {
+      "measure": {
+       "mainboard.XP11": 0
+      }
+     },
+     "parts": [
+      "T-06863"
+     ],
+     "fix": [
+      {
+       "a": "replace",
+       "t": "mainboard",
+       "text": "Замените главную плату"
+      }
+     ]
+    }
+   ],
+   "source_quality": "Причинная цепочка — из схемы заказчика (вывод по фото и типовой схемотехнике), не из инструкции производителя"
+  }
+ ],
+ "maintenance": [
+  {
+   "id": "pto",
+   "title": "Профилактическое обслуживание",
+   "doc": "adm/Manual_Prevention.pdf",
+   "steps": [
+    "Обслуживание и калибровка валидатора, замена изношенного",
+    "Обслуживание блока дисплея",
+    "Обслуживание ИБП",
+    "Обслуживание блока питания",
+    "Тест датчиков положения валидатора и платформы, регулировка",
+    "Тестовое внесение (по согласованию с клиентом)"
+   ]
+  },
+  {
+   "id": "ups_capacity",
+   "title": "Тест ёмкости АКБ ИБП",
+   "doc": "adm/Manual_UPS_change.pdf, п. 1.6",
+   "steps": [
+    "Зарядить ИБП 20 мин при отсутствии питания на начало работ",
+    "Сервисный режим: валидатор в приём банкнот, валидатор полностью выдвинут (банкноты падают на пол)",
+    "Отключить внешнее питание",
+    "Вносить банкноты 5 мин: если валидатор отключился раньше — ИБП заменить"
+   ]
+  },
+  {
+   "id": "calibration",
+   "title": "Калибровка датчиков валидатора",
+   "doc": "adm/Manual_Service_mode.pdf, экран 5",
+   "steps": [
+    "Состояние валидатора 4",
+    "Экран КАЛИБРОВКА, удерживать SET",
+    "Проверить В2: ST1, ST2, END > 30, UV 3–200"
+   ]
+  },
+  {
+   "id": "service_deposit",
+   "title": "Сервисное внесение после замятия",
+   "doc": "validator/Manual_Service_entry.pdf"
+  },
+  {
+   "id": "mainboard_replace",
+   "title": "Замена главной платы",
+   "doc": "adm/Manual_mainboard_change.pdf"
+  },
+  {
+   "id": "display_replace",
+   "title": "Замена блока дисплея",
+   "doc": "display/Manual_display_replacing.pdf",
+   "steps": [
+    "ПО платы не ниже 30.87, валидатора не ниже 53.34",
+    "Выдвинуть зону валидатора и сервисную зону",
+    "Выключить АДМ кнопкой на ИБП",
+    "Открутить 4 винта блока дисплея, снять кожух, отсоединить кабели",
+    "Установить новый, включить, проверить в сервисном режиме"
+   ]
+  },
+  {
+   "id": "end_plate_replace",
+   "title": "Замена датчика каретки",
+   "doc": "validator/Manual_validator_carriage_sensor.pdf"
+  },
+  {
+   "id": "seals",
+   "title": "Пломбы на основании валидатора",
+   "doc": "validator/Manual_validator_pedestal_seals.pdf",
+   "steps": [
+    "Пломба — на задний правый или левый винт основания",
+    "Поверх старой пломбы и на клеевой след клеить нельзя, след удалять изопропанолом",
+    "Фото до и после"
+   ]
+  }
+ ]
 }

@@ -345,8 +345,14 @@ namespace Adm.EditorTools
             var s = sd.transform;
             Box(s, "Tray", new Vector3(0, 0.012f, -0.04f), new Vector3(SvcW - 0.02f, 0.006f, 0.53f), "Steel");
             Panel(s, "FrontPanelLeft", SvcW, HeadH);
-            Box(s, "CashierSticker", new Vector3(0, 0.085f, HeadFront - 0.001f), new Vector3(SvcW - 0.03f, 0.06f, 0.001f), "White");
-            Cyl(s, "KeyCylinder", new Vector3(0.0f, 0.03f, HeadFront - 0.003f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
+            Box(s, "CashierSticker", new Vector3(0.01f, 0.095f, HeadFront - 0.001f), new Vector3(SvcW - 0.04f, 0.05f, 0.001f), "White");
+            // встроенный чековый принтер (версия 5 с принтером): слева внизу панели, выступает вперёд
+            var prn = Group(s, "ReceiptPrinter");
+            Box(prn, "Bezel", new Vector3(-0.075f, 0.04f, HeadFront - 0.02f), new Vector3(0.075f, 0.075f, 0.04f), "Panel");
+            Box(prn, "Face", new Vector3(-0.075f, 0.04f, HeadFront - 0.041f), new Vector3(0.065f, 0.065f, 0.002f), "PlasticDark");
+            Box(prn, "PaperSlot", new Vector3(-0.075f, 0.062f, HeadFront - 0.0425f), new Vector3(0.05f, 0.003f, 0.001f), "White");
+            Box(prn, "Led", new Vector3(-0.046f, 0.066f, HeadFront - 0.0425f), new Vector3(0.004f, 0.004f, 0.001f), "Green");
+            Cyl(s, "KeyCylinder", new Vector3(0.03f, 0.035f, HeadFront - 0.003f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
             Box(s, "CableChain", new Vector3(0.09f, 0.03f, 0.1f), new Vector3(0.018f, 0.025f, 0.25f), "PlasticDark");
 
             var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, -0.17f));
@@ -357,7 +363,9 @@ namespace Adm.EditorTools
             Box(ups.transform, "LedRed", new Vector3(-0.03f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Red");
             var psu = Node("psu", s, new Vector3(0.055f, 0.04f, -0.17f));
             Box(psu.transform, "Case", Vector3.zero, new Vector3(0.095f, 0.05f, 0.20f), "Mesh");
-            var mb = Node("mainboard", s, new Vector3(0, 0.035f, 0.09f));
+            // по фото платы 1.4: стоит вертикально у стенки сервисной зоны, разъёмы J1/J2/XP6 снизу
+            var mb = Node("mainboard", s, new Vector3(0.10f, 0.07f, 0.09f));
+            mb.transform.localRotation = Quaternion.Euler(0, 0, 90);
             Box(mb.transform, "PCB", Vector3.zero, new Vector3(0.20f, 0.003f, 0.10f), "PcbPurple");
             Box(mb.transform, "MCU", new Vector3(0, 0.004f, 0), new Vector3(0.025f, 0.004f, 0.025f), "PcbBlack");
             Box(mb.transform, "RJ45", new Vector3(0.085f, 0.008f, -0.035f), new Vector3(0.02f, 0.015f, 0.02f), "Chrome");
