@@ -818,9 +818,21 @@ namespace Adm.EditorTools
             var card = Group(_root, "EngineerCard");
             card.localPosition = new Vector3(0.02f, top + 0.0004f, 0.0f);
             card.localRotation = Quaternion.Euler(0, -78f, 0);
-            Box(card, "Body", Vector3.zero, new Vector3(0.0856f, 0.00076f, 0.054f), "White", true, 0.00035f);
-            Decal(card, "Front", new Vector3(0, 0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardFront", Quaternion.Euler(90, 0, 0));
-            Decal(card, "Back", new Vector3(0, -0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardBack", Quaternion.Euler(-90, 0, 0));
+            // корпус — пластина со скруглёнными углами R 3.18 мм (ISO/IEC 7810), лицевая и оборотная стороны — наклейки с вырезом
+            var outline = new Vector2[24];
+            for (int c = 0, k = 0; c < 4; c++)
+            {
+                float cz = (c == 0 || c == 3) ? 0.027f - 0.00318f : -0.027f + 0.00318f;
+                float cy = (c < 2) ? 0.0428f - 0.00318f : -0.0428f + 0.00318f;
+                for (int q = 0; q < 6; q++, k++)
+                {
+                    float ang = (c * 90f + q * 18f) * Mathf.Deg2Rad;
+                    outline[k] = new Vector2(cz + Mathf.Cos(ang) * 0.00318f, cy + Mathf.Sin(ang) * 0.00318f);
+                }
+            }
+            MeshObj(card, "Body", AdmMeshKit.Prism("engineer_card", outline, 0.00076f, 0.0001f), Vector3.zero, Quaternion.Euler(0, 0, 90), "White", true);
+            Decal(card, "Front", new Vector3(0, 0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardFront", Quaternion.Euler(90, 0, 0), true);
+            Decal(card, "Back", new Vector3(0, -0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardBack", Quaternion.Euler(-90, 0, 0), true);
         }
 
         static void AddScreen(Transform parent, Renderer backlight)
