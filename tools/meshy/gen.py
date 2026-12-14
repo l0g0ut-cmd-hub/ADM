@@ -178,7 +178,8 @@ def run_photo(jobs, out, base):
         jid = j["id"]; key = KEYS.get(int(j.get("account", 1))) or KEY; d = os.path.join(out, jid); os.makedirs(d, exist_ok=True)
         info = {"id": jid, "photos": j["photos"]}
         try:
-            imgs = [data_uri(os.path.join(base, p)) for p in j["photos"][:4]]
+            # фото: локальный файл (refs/...) или прямая ссылка на изображение в сети — её Meshy скачивает сам
+            imgs = [p if p.startswith("http") else data_uri(os.path.join(base, p)) for p in j["photos"][:4]]
             body = {"ai_model": j.get("ai_model", "latest"), "should_texture": True, "enable_pbr": True,
                     "should_remesh": True, "topology": "triangle", "target_polycount": int(j.get("polycount", 30000)),
                     "target_formats": ["glb"]}

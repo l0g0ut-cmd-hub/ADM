@@ -38,6 +38,23 @@
     "refs/ingenico_ict220.jpg"
    ],
    "texture_prompt": "Ingenico iCT220 countertop payment terminal, dark charcoal grey plastic, greenish monochrome LCD, grey rubber keypad, red yellow green keys at the bottom, receipt printer at the back",
+   "polycount": 20000,
+   "skip": true
+  },
+  {
+   "id": "ingenico_ict220_web",
+   "photos": [
+    "https://www.merchantequip.com/images/products/bigimages/ingenico-ict220.jpg"
+   ],
+   "texture_prompt": "Ingenico iCT220 countertop payment terminal, dark charcoal grey plastic, white backlit monochrome LCD, grey keypad, red yellow green keys, thermal receipt printer at the back",
+   "polycount": 20000
+  },
+  {
+   "id": "pax_q25_web",
+   "photos": [
+    "https://www.pax.us/wp-content/uploads/2023/02/Q25-1.png"
+   ],
+   "texture_prompt": "PAX Q25 PIN pad, glossy red plastic body (Alfa-Bank branding), black 2.8 inch color screen, black keypad with white digits, red yellow green function keys",
    "polycount": 20000
   }
  ]
