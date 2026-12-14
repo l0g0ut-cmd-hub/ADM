@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Текстуры АДМ v5: наклейки (вырезаны из фото заказчика docs/kb/reference), клавиатуры, логотип,
+нормаль порошковой краски, плитка пола. Запуск: python3 tools/art/make_textures.py (из корня репо)."""
+import numpy as np, os
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+OUT = "Assets/ADM/Textures"
+REF = "docs/kb/reference"
+os.makedirs(OUT, exist_ok=True)
+BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+def F(sz, b=True): return ImageFont.truetype(BOLD if b else REG, sz)
+def rr(d, box, r, **kw): d.rounded_rectangle(box, r, **kw)
+def ctext(d, xy, s, font, fill):
+    x, y = xy; b = d.textbbox((0, 0), s, font=font); d.text((x - (b[2]-b[0])/2 - b[0], y - (b[3]-b[1])/2 - b[1]), s, font=font, fill=fill)
+
+def crop_rel(name, box, out, size=None):
+    im = Image.open(os.path.join(REF, name)).convert("RGB"); W, H = im.size
+    c = im.crop((int(box[0]*W), int(box[1]*H), int(box[2]*W), int(box[3]*H)))
+    if size: c = c.resize(size, Image.LANCZOS)
+    c.save(os.path.join(OUT, out))
+
+# --- наклейки с фото (v5 с принтером, фронтальный снимок 1440×1920)
+crop_rel("v5_front_printer_receipt.jpg", (138/1440, 468/1920, 697/1440, 645/1920), "T_CashierSticker.png", (1024, 324))
+def warp(name, quad, out, size):
+    import cv2
+    im = cv2.imread(os.path.join(REF, name)); H, W = im.shape[:2]
+    src = np.float32([[x*W, y*H] for x, y in quad]); w, h = size
+    M = cv2.getPerspectiveTransform(src, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
+    cv2.imwrite(os.path.join(OUT, out), cv2.warpPerspective(im, M, (w, h), flags=cv2.INTER_CUBIC))
+warp("v5_front_printer_receipt.jpg", [(357/1440, 983/1920), (503/1440, 983/1920), (520/1440, 1160/1920), (394/1440, 1160/1920)], "T_QrVer5.png", (360, 440))
+
+# --- логотип MONIRON (тиснение на сером пластике): прозрачный фон
+def logo():
+    W, H = 1200, 150; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    dark, light = (70, 74, 82, 255), (205, 208, 214, 255)
+    def mark(dx, dy, col):
+        d.polygon([(10+dx, 25+dy), (45+dx, 25+dy), (75+dx, 95+dy), (105+dx, 25+dy), (140+dx, 25+dy), (75+dx, 128+dy)], fill=col)
+        d.polygon([(45+dx, 25+dy), (75+dx, 25+dy), (75+dx, 60+dy)], fill=(0, 0, 0, 0))
+    txt = Image.new("RGBA", (1400, 150), (0, 0, 0, 0)); td = ImageDraw.Draw(txt)
+    f = F(118)
+    for dx, dy, col in ((3, 3, light), (0, 0, dark)):
+        td.text((dx, dy), "MONIRON", font=f, fill=col)
+    txt = txt.crop(txt.getbbox()).resize((1000, 112), Image.LANCZOS)
+    mark(3, 3, light); mark(0, 0, dark)
+    im.alpha_composite(txt, (170, 22))
+    im.save(os.path.join(OUT, "T_Logo.png"))
+logo()
+
+# --- лицевая панель дисплейной башни: рамка экрана, 4 белые кнопки, клавиатура 4×3
+def display_plate():
+    W, H = 640, 842; im = Image.new("RGB", (W, H), (150, 156, 166)); d = ImageDraw.Draw(im)
+    rr(d, (14, 14, W-14, H-14), 26, fill=(140, 146, 157))
+    rr(d, (40, 40, W-40, 300), 14, fill=(40, 44, 50))           # рамка экрана (сам экран — отдельный объект)
+    icons = ["play", "stop", "lt", "gt"]
+    bw = (W - 80 - 3*20) / 4
+    for i, ic in enumerate(icons):
+        x0 = 40 + i*(bw+20); y0 = 322
+        rr(d, (x0+3, y0+5, x0+bw+3, y0+62+5), 12, fill=(110, 114, 122))
+        rr(d, (x0, y0, x0+bw, y0+62), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
+        cx, cy = x0+bw/2, y0+31; c = (95, 100, 110)
+        if ic == "play": d.polygon([(cx-11, cy-15), (cx-11, cy+15), (cx+15, cy)], fill=c)
+        elif ic == "stop": d.rectangle((cx-13, cy-13, cx+13, cy+13), fill=c)
+        elif ic == "lt": d.line([(cx+8, cy-16), (cx-8, cy), (cx+8, cy+16)], fill=c, width=5)
+        else: d.line([(cx-8, cy-16), (cx+8, cy), (cx-8, cy+16)], fill=c, width=5)
+    keys = [("1", "QZ."), ("2", "ABC"), ("3", "DEF"), ("▲", ""),
+            ("4", "GHI"), ("5", "JKL"), ("6", "MNO"), ("▼", ""),
+            ("7", "PRS"), ("8", "TUV"), ("9", "WXY"), ("0", "")]
+    kw, kh, gx, gy = (W-80-3*22)/4, 118, 22, 16
+    for i, (k, s) in enumerate(keys):
+        r, c = divmod(i, 4); x0 = 40 + c*(kw+gx); y0 = 412 + r*(kh+gy)
+        rr(d, (x0+3, y0+6, x0+kw+3, y0+kh+6), 14, fill=(105, 110, 118))
+        rr(d, (x0, y0, x0+kw, y0+kh), 14, fill=(214, 216, 220), outline=(185, 188, 194), width=2)
+        if k in "▲▼":
+            cx, cy = x0+kw/2, y0+kh/2+4; s2 = 1 if k == "▲" else -1
+            d.line([(cx-18, cy+10*s2), (cx, cy-10*s2), (cx+18, cy+10*s2)], fill=(70, 74, 82), width=6)
+        else:
+            d.text((x0+14, y0+30), k, font=F(70, False), fill=(60, 64, 72))
+            if s: d.text((x0+kw-62, y0+10), s, font=F(26, False), fill=(60, 64, 72))
+    im.save(os.path.join(OUT, "T_DisplayPlate.png"))
+display_plate()
+
+# --- стрелка «вставьте купюру» на лотке
+def arrow():
+    W, H = 256, 128; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    col = (235, 238, 242, 255)
+    d.polygon([(128, 8), (40, 78), (216, 78)], outline=col, width=9)
+    d.rectangle((40, 96, 216, 116), outline=col, width=8)
+    im.save(os.path.join(OUT, "T_Arrow.png"))
+arrow()
+
+# --- круглая клавиатура электронного замка сейфа (вид по фото: 1–9, On, 0, Enter)
+def lock_keypad():
+    S = 640; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, S-1, S-1), fill=(18, 18, 20, 255))
+    d.ellipse((30, 30, S-31, S-31), fill=(28, 28, 31, 255))
+    rr(d, (170, 70, 470, 118), 20, fill=(8, 8, 9, 255))                        # окно с индикатором
+    d.ellipse((300, 86, 316, 102), fill=(60, 40, 40, 255))
+    keys = [("1", "ABC"), ("2", "DEF"), ("3", "GHI"), ("4", "JK"), ("5", "LM"), ("6", "NO"),
+            ("7", "PQ"), ("8", "RST"), ("9", "UVW"), ("On", ""), ("0", "XYZ"), ("Enter", "")]
+    kw, kh = 128, 78
+    for i, (k, s) in enumerate(keys):
+        r, c = divmod(i, 3); x0 = 106 + c*(kw+12); y0 = 150 + r*(kh+16)
+        rr(d, (x0, y0+4, x0+kw, y0+kh+4), 14, fill=(120, 120, 125, 255))
+        rr(d, (x0, y0, x0+kw, y0+kh), 14, fill=(232, 232, 236, 255))
+        ctext(d, (x0+kw/2, y0+(30 if s else kh/2)), k, F(40 if len(k) < 3 else 30, False), (30, 30, 34, 255))
+        if s: ctext(d, (x0+kw/2, y0+62), s, F(17, False), (60, 60, 66, 255))
+    im.save(os.path.join(OUT, "T_LockKeypad.png"))
+lock_keypad()
+
+# --- предупреждающая жёлтая наклейка (кромка двери)
+def warning():
+    W, H = 512, 160; im = Image.new("RGB", (W, H), (236, 186, 40)); d = ImageDraw.Draw(im)
+    d.rectangle((4, 4, W-5, H-5), outline=(40, 30, 10), width=4)
+    d.polygon([(30, 125), (80, 30), (130, 125)], outline=(20, 20, 20), width=8)
+    ctext(d, (80, 98), "!", F(52), (20, 20, 20))
+    for i in range(5): d.line([(160, 34+i*22), (W-30 - (i % 2)*60, 34+i*22)], fill=(40, 30, 10), width=7)
+    im.save(os.path.join(OUT, "T_Warning.png"))
+warning()
+
+# --- паспортная табличка на внутренней стороне двери
+def plate_label():
+    W, H = 480, 640; im = Image.new("RGB", (W, H), (205, 222, 240)); d = ImageDraw.Draw(im)
+    d.rectangle((6, 6, W-7, H-7), outline=(60, 70, 90), width=4)
+    for i in range(11):
+        y = 40 + i*52; d.line([(20, y+40), (W-20, y+40)], fill=(90, 100, 120), width=2)
+        d.line([(30, y+18), (30 + 120 + (i*37) % 90, y+18)], fill=(40, 50, 70), width=8)
+        d.line([(250, y+18), (300 + (i*53) % 140, y+18)], fill=(40, 50, 70), width=6)
+    im.save(os.path.join(OUT, "T_InfoLabel.png"))
+plate_label()
+
+# --- верх терминала Ingenico: экран и клавиатура
+def terminal_top():
+    W, H = 512, 1024; im = Image.new("RGB", (W, H), (44, 46, 50)); d = ImageDraw.Draw(im)
+    rr(d, (40, 60, W-40, 330), 18, fill=(22, 24, 26))
+    rr(d, (70, 90, W-70, 300), 8, fill=(150, 170, 150))
+    for i, t in enumerate(["ОПЛАТА", "ВСТАВЬТЕ КАРТУ"]): d.text((95, 120 + i*50), t, font=F(30, False), fill=(40, 50, 40))
+    keys = list("123456789") + ["*", "0", "#"]
+    kw, kh = 110, 78
+    for i, k in enumerate(keys):
+        r, c = divmod(i, 3); x0 = 66 + c*(kw+25); y0 = 400 + r*(kh+22)
+        rr(d, (x0, y0+4, x0+kw, y0+kh+4), 16, fill=(20, 20, 22)); rr(d, (x0, y0, x0+kw, y0+kh), 16, fill=(78, 80, 86))
+        ctext(d, (x0+kw/2, y0+kh/2), k, F(40, False), (235, 235, 235))
+    for c, col in enumerate([(200, 40, 40), (230, 200, 40), (40, 170, 70)]):
+        x0 = 66 + c*(kw+25); y0 = 400 + 4*(kh+22)
+        rr(d, (x0, y0+4, x0+kw, y0+kh+4), 16, fill=(20, 20, 22)); rr(d, (x0, y0, x0+kw, y0+kh), 16, fill=col)
+    im.save(os.path.join(OUT, "T_TerminalTop.png"))
+terminal_top()
+
+# --- нормаль «молотковой» порошковой краски, бесшовная
+def powder_normal(seed=3, S=512, strength=2.2, name="T_PowderCoat_N.png"):
+    rng = np.random.default_rng(seed)
+    n = rng.standard_normal((S, S))
+    fy = np.fft.fftfreq(S)[:, None]; fx = np.fft.fftfreq(S)[None, :]
+    f = np.sqrt(fx**2 + fy**2)
+    band = np.exp(-((f - 0.045) / 0.03) ** 2) + 0.35 * np.exp(-((f - 0.18) / 0.08) ** 2)
+    h = np.real(np.fft.ifft2(np.fft.fft2(n) * band)); h = (h - h.mean()) / h.std()
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength / 4
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength / 4
+    nz = 1 / np.sqrt(gx**2 + gy**2 + 1)
+    rgb = np.stack([(-gx*nz)*0.5+0.5, (gy*nz)*0.5+0.5, nz*0.5+0.5], -1)
+    Image.fromarray((rgb*255).clip(0, 255).astype(np.uint8)).save(os.path.join(OUT, name))
+powder_normal()
+
+# --- керамическая плитка пола 2×2 (30 см), со швами
+def floor():
+    S = 1024; rng = np.random.default_rng(7)
+    base = np.zeros((S, S, 3), np.float32)
+    for ty in range(2):
+        for tx in range(2):
+            col = np.array([214, 205, 186]) * (0.96 + 0.06 * rng.random())
+            base[ty*512:(ty+1)*512, tx*512:(tx+1)*512] = col
+    noise = rng.standard_normal((S, S)).astype(np.float32)
+    noise = np.array(Image.fromarray(((noise*20)+128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)), np.float32) - 128
+    base += noise[..., None] * 0.6
+    g = 6
+    for k in (0, 512):
+        base[:, max(0, k-g):k+g] = base[max(0, k-g):k+g, :].mean() * 0 + np.array([150, 145, 136])
+        base[max(0, k-g):k+g, :] = np.array([150, 145, 136])
+        if k == 0: base[:, S-g:] = np.array([150, 145, 136]); base[S-g:, :] = np.array([150, 145, 136])
+    Image.fromarray(base.clip(0, 255).astype(np.uint8)).save(os.path.join(OUT, "T_FloorTile.png"))
+floor()
+print("ok", sorted(os.listdir(OUT)))

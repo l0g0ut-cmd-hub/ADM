@@ -17,8 +17,15 @@ namespace Adm
 
         void Update()
         {
-            if (machine == null || text == null || Time.unscaledTime < _next) return;
+            if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.2f;
+            Refresh();
+        }
+
+        /// <summary>Перерисовать экран по текущему состоянию прошивки (вызывается и из редактора для кадров).</summary>
+        public void Refresh()
+        {
+            if (machine == null || text == null) return;
             var lines = machine.DisplayLines();
             bool on = false;
             foreach (var l in lines) if (!string.IsNullOrEmpty(l)) { on = true; break; }

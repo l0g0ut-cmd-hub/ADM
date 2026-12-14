@@ -246,7 +246,9 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "02_three_quarter", 30, 22, 1.5f, log);
             Shot(cam, orbit, dir, "03_side", 85, 15, 1.6f, log);
             Shot(cam, orbit, dir, "04_back", 200, 20, 1.6f, log);
-            Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.45f, log, new Vector3(0.18f, 0.62f, -0.36f));
+            Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.30f));
+            Shot(cam, orbit, dir, "11_head_close", 18, 18, 0.85f, log, new Vector3(0.0f, 0.60f, -0.30f));
+            Shot(cam, orbit, dir, "12_lock_close", 12, 6, 0.42f, log, new Vector3(0.05f, 0.30f, -0.26f));
 
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);
@@ -267,6 +269,7 @@ namespace Adm.EditorTools
             o.yaw = yaw; o.pitch = pitch; o.distance = dist;
             o.Apply();
             o.targetOffset = prevOffset;
+            foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
             const int w = 1280, h = 720;
             var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
             var prevTarget = cam.targetTexture;

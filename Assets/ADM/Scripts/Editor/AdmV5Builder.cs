@@ -10,8 +10,8 @@ namespace Adm.EditorTools
     /// <summary>
     /// Сцена АДМ MONIRON 6 версии 5 (плата ADM MAIN 1.4) в пустом помещении.
     /// Габариты — PNR/PNR_mestov5.pdf (500×680×587, сейф 485×≈545×450, сервисная зона выдвигается на 420 мм),
-    /// компоновка — docs/kb/machine.md и фото заказчика в docs/kb/reference. Геометрия блочная (этап 1):
-    /// размеры и положение узлов верные, формы упрощены; детальные модели заменят блоки по одному.
+    /// компоновка — docs/kb/machine.md и фото заказчика в docs/kb/reference. Геометрия процедурная (этап 2): скруглённые корпуса,
+    /// профили лицевых панелей по фото, наклейки и клавиатуры — текстуры из tools/art/make_textures.py.
     /// Оси: X вправо, Y вверх, фронт машины смотрит в −Z. 1 unit = 1 м.
     /// </summary>
     public static class AdmV5Builder
@@ -22,7 +22,8 @@ namespace Adm.EditorTools
 
         // ---- габариты (м)
         const float SafeW = 0.485f, SafeH = 0.545f, SafeD = 0.45f, Wall = 0.03f;
-        const float HeadW = 0.50f, HeadH = 0.135f, HeadFront = -0.361f; // голова выступает вперёд на 136 мм
+        const float HeadW = 0.50f, HeadH = 0.135f, HeadFront = -0.30f; // лицевые панели выступают за дверь (по фото)
+        const float PanelD = 0.10f; // глубина пластиковых лицевых панелей
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
         const float DoorT = 0.06f;
         const float SvcW = 0.232f, ValW = 0.255f;
@@ -52,6 +53,9 @@ namespace Adm.EditorTools
         {
             Mats.Clear(); Defs.Clear();
             EnsureFolder(DefDir); EnsureFolder(MatDir); EnsureFolder("Assets/ADM/Scenes");
+            AdmMeshKit.Reset();
+            ConfigureTextures();
+            ConfigureQuality();
 
             var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
             _shader = temp.GetComponent<Renderer>().sharedMaterial.shader;
@@ -62,9 +66,9 @@ namespace Adm.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.57f, 0.60f);
-            RenderSettings.ambientEquatorColor = new Color(0.40f, 0.40f, 0.40f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.24f, 0.22f);
+            RenderSettings.ambientSkyColor = new Color(0.50f, 0.52f, 0.56f);
+            RenderSettings.ambientEquatorColor = new Color(0.40f, 0.39f, 0.37f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.25f);
             BuildRoom();
             var adm = BuildMachine();
             // Ассеты перечитываются из базы: ссылки, созданные до NewScene, могли выгрузиться
@@ -76,6 +80,7 @@ namespace Adm.EditorTools
             }
             fmc.catalog.Sort((a, b) => faults.FindIndex(x => x != null && x.id == a.id).CompareTo(faults.FindIndex(x => x != null && x.id == b.id)));
             BuildCameraAndUi(adm);
+            BakeReflections(report);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -182,21 +187,79 @@ namespace Adm.EditorTools
         static void BuildRoom()
         {
             var room = new GameObject("Room").transform;
-            Box(room, "Floor", new Vector3(0, -0.05f, 0), new Vector3(5, 0.1f, 5), "Tile", false);
-            Box(room, "Wall_Back", new Vector3(0, 1.5f, 1.4f), new Vector3(5, 3, 0.1f), "Wall", false);
-            Box(room, "Wall_Front", new Vector3(0, 1.5f, -2.5f), new Vector3(5, 3, 0.1f), "Wall", false);
-            Box(room, "Wall_Left", new Vector3(-2.5f, 1.5f, 0), new Vector3(0.1f, 3, 5), "Wall", false);
-            Box(room, "Wall_Right", new Vector3(2.5f, 1.5f, 0), new Vector3(0.1f, 3, 5), "Wall", false);
+            Box(room, "Floor", new Vector3(0, -0.05f, 0), new Vector3(5, 0.1f, 5), "Tile", false, 0.002f);
+            Box(room, "Wall_Back", new Vector3(0, 1.5f, 1.4f), new Vector3(5, 3, 0.1f), "Wall", false, 0.002f);
+            Box(room, "Wall_Front", new Vector3(0, 1.5f, -2.5f), new Vector3(5, 3, 0.1f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left", new Vector3(-2.5f, 1.5f, 0), new Vector3(0.1f, 3, 5), "Wall", false, 0.002f);
+            Box(room, "Wall_Right", new Vector3(2.5f, 1.5f, 0), new Vector3(0.1f, 3, 5), "Wall", false, 0.002f);
+            // плинтусы
+            Box(room, "Skirt_Back", new Vector3(0, 0.04f, 1.345f), new Vector3(4.9f, 0.08f, 0.012f), "Skirting", false);
+            Box(room, "Skirt_Left", new Vector3(-2.445f, 0.04f, 0), new Vector3(0.012f, 0.08f, 4.9f), "Skirting", false);
+            Box(room, "Skirt_Right", new Vector3(2.445f, 0.04f, 0), new Vector3(0.012f, 0.08f, 4.9f), "Skirting", false);
+            // розетка на стене за АДМ (кабель 220 В уходит к вводу питания сзади)
+            Box(room, "Socket", new Vector3(0.45f, 0.32f, 1.342f), new Vector3(0.075f, 0.075f, 0.02f), "White", false);
+            Cyl(room, "SocketFace", new Vector3(0.45f, 0.32f, 1.331f), new Vector3(0.05f, 0.004f, 0.05f), "Rubber", Quaternion.Euler(90, 0, 0));
 
             var key = new GameObject("Key Light").AddComponent<Light>();
-            key.type = LightType.Directional; key.intensity = 0.9f; key.shadows = LightShadows.Soft;
-            key.transform.rotation = Quaternion.Euler(50, -25, 0);
-            var fill = new GameObject("Ceiling Light").AddComponent<Light>();
-            fill.type = LightType.Point; fill.range = 5; fill.intensity = 1.2f;
-            fill.transform.position = new Vector3(-0.4f, 2.4f, -0.8f);
+            key.type = LightType.Directional; key.intensity = 1.05f; key.shadows = LightShadows.Soft;
+            key.shadowStrength = 0.75f; key.shadowBias = 0.02f; key.shadowNormalBias = 0.15f;
+            key.color = new Color(1f, 0.97f, 0.92f);
+            key.transform.rotation = Quaternion.Euler(48, -28, 0);
+            var fill = new GameObject("Fill Light").AddComponent<Light>();
+            fill.type = LightType.Directional; fill.intensity = 0.28f; fill.shadows = LightShadows.None;
+            fill.color = new Color(0.85f, 0.9f, 1f);
+            fill.transform.rotation = Quaternion.Euler(20, 150, 0);
+            var ceil = new GameObject("Ceiling Light").AddComponent<Light>();
+            ceil.type = LightType.Point; ceil.range = 5; ceil.intensity = 0.8f;
+            ceil.transform.position = new Vector3(-0.4f, 2.6f, -0.8f);
             var inner = new GameObject("Safe Inner Light").AddComponent<Light>();
-            inner.type = LightType.Point; inner.range = 1.2f; inner.intensity = 0.5f;
-            inner.transform.position = new Vector3(0.0f, 0.6f, -0.6f);
+            inner.type = LightType.Point; inner.range = 0.9f; inner.intensity = 0.35f;
+            inner.transform.position = new Vector3(0.0f, 0.55f, 0.35f);
+        }
+
+        static void ConfigureQuality()
+        {
+            int cur = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.shadows = ShadowQuality.All;
+                QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
+                QualitySettings.shadowDistance = 4f;
+                QualitySettings.shadowCascades = 2;
+                QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                QualitySettings.antiAliasing = 4;
+                QualitySettings.pixelLightCount = 4;
+                QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+                QualitySettings.realtimeReflectionProbes = true;
+            }
+            QualitySettings.SetQualityLevel(cur, false);
+        }
+
+        static void BakeReflections(StringBuilder report)
+        {
+            var go = new GameObject("Reflection Probe");
+            go.transform.position = new Vector3(0, 1.0f, -0.6f);
+            var probe = go.AddComponent<ReflectionProbe>();
+            probe.size = new Vector3(5, 3, 5);
+            probe.resolution = 128;
+            probe.intensity = 0.9f;
+            try
+            {
+                probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Custom;
+                const string path = "Assets/ADM/Materials/RoomReflection.exr";
+                if (Lightmapping.BakeReflectionProbe(probe, path))
+                {
+                    AssetDatabase.ImportAsset(path);
+                    probe.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(path);
+                    report.Append("PROBE|scene|отражения: запечены\n");
+                    return;
+                }
+            }
+            catch (Exception e) { report.Append("PROBE|scene|отражения: " + e.Message + "\n"); }
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
+            report.Append("PROBE|scene|отражения: realtime\n");
         }
 
         // ================================================================ машина
@@ -222,17 +285,28 @@ namespace Adm.EditorTools
         {
             var body = Group(_root, "SafeBody");
             float hw = SafeW / 2f;
-            Box(body, "Left", new Vector3(-hw + Wall / 2, SafeH / 2, 0), new Vector3(Wall, SafeH, SafeD), "Steel");
-            Box(body, "Right", new Vector3(hw - Wall / 2, SafeH / 2, 0), new Vector3(Wall, SafeH, SafeD), "Steel");
-            Box(body, "Back", new Vector3(0, SafeH / 2, SafeBack - Wall / 2), new Vector3(SafeW, SafeH, Wall), "Steel");
-            Box(body, "Bottom", new Vector3(0, 0.04f, 0), new Vector3(SafeW, 0.08f, SafeD), "Steel");
-            Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW, Wall, SafeD), "Steel");
+            const float R = 0.005f;
+            Box(body, "Left", new Vector3(-hw + Wall / 2, SafeH / 2, 0), new Vector3(Wall, SafeH, SafeD), "Steel", true, R);
+            Box(body, "Right", new Vector3(hw - Wall / 2, SafeH / 2, 0), new Vector3(Wall, SafeH, SafeD), "Steel", true, R);
+            Box(body, "Back", new Vector3(0, SafeH / 2, SafeBack - Wall / 2), new Vector3(SafeW - 0.01f, SafeH - 0.01f, Wall), "Steel", true, R);
+            Box(body, "Bottom", new Vector3(0, 0.04f, 0), new Vector3(SafeW - 0.01f, 0.08f, SafeD - 0.004f), "Steel", true, R);
+            Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
+            Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
             // рамка проёма
-            Box(body, "Frame_Top", new Vector3(0, SafeH - 0.02f, SafeFront + 0.01f), new Vector3(SafeW, 0.04f, 0.02f), "Steel");
-            Box(body, "Frame_Bottom", new Vector3(0, 0.07f, SafeFront + 0.01f), new Vector3(SafeW, 0.06f, 0.02f), "Steel");
+            Box(body, "Frame_Top", new Vector3(0, SafeH - 0.02f, SafeFront + 0.012f), new Vector3(SafeW - 0.004f, 0.04f, 0.024f), "Steel", true, 0.004f);
+            Box(body, "Frame_Bottom", new Vector3(0, 0.05f, SafeFront + 0.012f), new Vector3(SafeW - 0.004f, 0.06f, 0.024f), "Steel", true, 0.004f);
+            Box(body, "Frame_L", new Vector3(-hw + 0.016f, SafeH / 2, SafeFront + 0.012f), new Vector3(0.032f, SafeH - 0.02f, 0.024f), "Steel", true, 0.004f);
+            Box(body, "Frame_R", new Vector3(hw - 0.016f, SafeH / 2, SafeFront + 0.012f), new Vector3(0.032f, SafeH - 0.02f, 0.024f), "Steel", true, 0.004f);
+            // гнёзда ригелей в правой стойке
+            for (int i = 0; i < 4; i++)
+                Cyl(body, "RigelSocket" + i, new Vector3(hw - 0.02f, 0.08f + (SafeH - 0.10f) / 2 + (SafeH - 0.10f) / 2 - 0.08f - i * 0.1f, SafeFront + 0.03f),
+                    new Vector3(0.026f, 0.01f, 0.026f), "Rubber", Quaternion.Euler(0, 0, 90));
             // анкерные отверстия с заглушками
             foreach (var p in new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) })
                 Cyl(body, "AnchorPlug", new Vector3(p.x, 0.081f, p.y), new Vector3(0.035f, 0.003f, 0.035f), "Rubber");
+            // ножки-опоры
+            foreach (var p in new[] { new Vector2(-0.2f, -0.18f), new Vector2(0.2f, -0.18f), new Vector2(-0.2f, 0.18f), new Vector2(0.2f, 0.18f) })
+                Box(body, "Foot", new Vector3(p.x, 0.002f, p.y), new Vector3(0.04f, 0.006f, 0.04f), "Rubber", false);
             // направляющие мешка под потолком
             Box(body, "BagGuide_L", new Vector3(-0.07f, SafeH - 0.05f, 0.0f), new Vector3(0.02f, 0.05f, 0.34f), "Rail");
             Box(body, "BagGuide_R", new Vector3(0.19f, SafeH - 0.05f, 0.0f), new Vector3(0.02f, 0.05f, 0.34f), "Rail");
@@ -240,14 +314,16 @@ namespace Adm.EditorTools
             var spare = Group(body, "SpareBag");
             Box(spare, "Frame", new Vector3(-0.16f, 0.17f, -0.02f), new Vector3(0.06f, 0.18f, 0.20f), "PlasticDark");
             Box(spare, "Shutter", new Vector3(-0.13f, 0.17f, -0.02f), new Vector3(0.01f, 0.16f, 0.18f), "Green");
-            Box(spare, "Cloth", new Vector3(-0.19f, 0.14f, 0.05f), new Vector3(0.05f, 0.12f, 0.15f), "Cloth");
+            Box(spare, "Cloth", new Vector3(-0.19f, 0.14f, 0.05f), new Vector3(0.05f, 0.12f, 0.15f), "Cloth", true, 0.015f);
             // гофра с кабелем двери
             Cyl(body, "DoorConduit", new Vector3(-0.2f, 0.42f, SafeFront + 0.06f), new Vector3(0.015f, 0.06f, 0.015f), "Rubber");
-            // УЗО — в голове спереди справа у зоны валидатора (фото сверху); ввод питания — короб справа сзади
-            var uzo = Node("uzo", _root, new Vector3(SafeW / 2f - 0.025f, SafeH + 0.065f, HeadFront + 0.10f));
-            Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.07f), "Blue");
-            Box(uzo.transform, "UZO_Lever", new Vector3(0, 0.01f, -0.037f), new Vector3(0.012f, 0.02f, 0.01f), "White");
-            Box(_root, "PowerInletBox", new Vector3(SafeW / 2f + 0.02f, SafeH + 0.07f, SafeBack - 0.08f), new Vector3(0.04f, 0.11f, 0.10f), "Steel");
+            // УЗО — в голове справа у зоны валидатора; ввод питания — короб справа сзади
+            var uzo = Node("uzo", _root, new Vector3(SafeW / 2f - 0.025f, SafeH + 0.065f, HeadFront + PanelD + 0.045f));
+            Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.07f), "White");
+            Box(uzo.transform, "UZO_Lever", new Vector3(0, 0.01f, -0.037f), new Vector3(0.012f, 0.02f, 0.01f), "Blue");
+            var inlet = Group(_root, "PowerInlet");
+            Box(inlet, "Box", new Vector3(SafeW / 2f - 0.05f, SafeH + 0.07f, SafeBack + 0.02f), new Vector3(0.10f, 0.11f, 0.04f), "Steel", false);
+            Box(inlet, "IEC", new Vector3(SafeW / 2f - 0.05f, SafeH + 0.07f, SafeBack + 0.041f), new Vector3(0.03f, 0.022f, 0.004f), "Rubber", false);
 
             // ---- датчики сейфа
             var sDoor = Node("sens_safe_door", _root, new Vector3(-hw + Wall + 0.015f, SafeH - 0.08f, SafeFront + 0.03f));
@@ -272,8 +348,8 @@ namespace Adm.EditorTools
             bag.GetComponent<AdmComponent>().removedOffset = new Vector3(0, -0.2f, -0.6f);
             Box(bag.transform, "Frame", Vector3.zero, new Vector3(0.24f, 0.07f, 0.15f), "PlasticDark");
             Box(bag.transform, "FrameRed", new Vector3(0, 0.025f, -0.035f), new Vector3(0.20f, 0.012f, 0.04f), "Red");
-            Box(bag.transform, "Cloth", new Vector3(0, -0.17f, 0.01f), new Vector3(0.25f, 0.28f, 0.19f), "Cloth");
-            Box(bag.transform, "LabelPocket", new Vector3(0.03f, -0.15f, -0.086f), new Vector3(0.07f, 0.12f, 0.003f), "White");
+            Box(bag.transform, "Cloth", new Vector3(0, -0.17f, 0.01f), new Vector3(0.25f, 0.28f, 0.19f), "Cloth", true, 0.03f);
+            Box(bag.transform, "LabelPocket", new Vector3(0.03f, -0.15f, -0.086f), new Vector3(0.07f, 0.12f, 0.003f), "PlasticClear");
             var shutter = Node("bag_shutter", bag.transform, new Vector3(0, 0.038f, 0.01f));
             Box(shutter.transform, "Shutter", Vector3.zero, new Vector3(0.20f, 0.008f, 0.10f), "Green");
             Box(shutter.transform, "Seal", new Vector3(0, -0.02f, -0.06f), new Vector3(0.008f, 0.06f, 0.008f), "Red");
@@ -283,166 +359,223 @@ namespace Adm.EditorTools
 
         static void BuildDoor()
         {
-            float w = SafeW, h = SafeH - 0.10f;
+            float w = SafeW - 0.012f, h = SafeH - 0.10f;
             // Шарнир на левой кромке, дверь открывается наружу (поворот вокруг Y на +100°)
-            var door = Node(AdmMachine.SafeDoorId, _root, new Vector3(-SafeW / 2f, 0.08f + h / 2f, SafeFront - DoorT / 2f));
+            var door = Node(AdmMachine.SafeDoorId, _root, new Vector3(-SafeW / 2f + 0.006f, 0.08f + h / 2f, SafeFront - DoorT / 2f + 0.012f));
             var dc = door.GetComponent<AdmComponent>();
             dc.motion = MotionKind.Hinge; dc.axis = Vector3.up; dc.amount = 100f;
             var t = door.transform;
-            Box(t, "Outer", new Vector3(w / 2f, 0, -0.005f), new Vector3(w, h, 0.012f), "Steel");
-            Box(t, "Inner", new Vector3(w / 2f + 0.01f, 0, 0.012f), new Vector3(w - 0.06f, h - 0.06f, DoorT - 0.02f), "Steel");
-            Box(t, "Shroud", new Vector3(w / 2f + 0.02f, 0.02f, DoorT / 2f - 0.002f), new Vector3(w - 0.14f, h - 0.14f, 0.004f), "Steel");
-            // петли
-            Cyl(t, "Hinge_Top", new Vector3(-0.004f, h / 2 - 0.08f, -0.02f), new Vector3(0.022f, 0.04f, 0.022f), "Steel");
-            Cyl(t, "Hinge_Bottom", new Vector3(-0.004f, -h / 2 + 0.08f, -0.02f), new Vector3(0.022f, 0.04f, 0.022f), "Steel");
+            float zf = -0.012f; // лицевая плоскость двери
+            Box(t, "Outer", new Vector3(w / 2f, 0, zf + 0.007f), new Vector3(w, h, 0.014f), "Steel", true, 0.004f);
+            Box(t, "Inner", new Vector3(w / 2f + 0.012f, 0, 0.014f), new Vector3(w - 0.07f, h - 0.07f, DoorT - 0.024f), "Steel", true, 0.004f);
+            Box(t, "Shroud", new Vector3(w / 2f + 0.02f, 0.01f, DoorT / 2f), new Vector3(w - 0.13f, h - 0.13f, 0.004f), "Steel", true, 0.002f);
+            // петли — массивные «уши» снаружи слева (по фото), со штырём
+            foreach (int s in new[] { 1, -1 })
+            {
+                float y = s * (h / 2 - 0.075f);
+                Box(t, s > 0 ? "Hinge_Top" : "Hinge_Bottom", new Vector3(-0.004f, y, zf - 0.012f), new Vector3(0.036f, 0.09f, 0.026f), "SteelSatin", true, 0.006f);
+                Cyl(t, "HingePin", new Vector3(-0.016f, y, zf - 0.016f), new Vector3(0.02f, 0.11f, 0.02f), "SteelSatin");
+            }
             // ригели: 4 на кромке замка, 2 сверху (выдвинуты — видны при открытой двери)
             for (int i = 0; i < 4; i++)
-                Cyl(t, "Rigel_Side" + i, new Vector3(w - 0.005f, h / 2 - 0.08f - i * 0.1f, 0.02f), new Vector3(0.022f, 0.02f, 0.022f), "Chrome", Quaternion.Euler(0, 0, 90));
+                Cyl(t, "Rigel_Side" + i, new Vector3(w - 0.012f, h / 2 - 0.08f - i * 0.1f, 0.016f), new Vector3(0.022f, 0.026f, 0.022f), "Chrome", Quaternion.Euler(0, 0, 90));
             for (int i = 0; i < 2; i++)
-                Cyl(t, "Rigel_Top" + i, new Vector3(0.18f + i * 0.17f, h / 2 + 0.005f, 0.02f), new Vector3(0.022f, 0.02f, 0.022f), "Chrome");
-            // наклейка «Место хранения стопорного винта»
-            Box(t, "StopScrewLabel", new Vector3(0.08f, -h / 2 + 0.04f, DoorT / 2f + 0.001f), new Vector3(0.09f, 0.025f, 0.001f), "Orange");
+                Cyl(t, "Rigel_Top" + i, new Vector3(0.18f + i * 0.17f, h / 2 - 0.022f, 0.016f), new Vector3(0.022f, 0.026f, 0.022f), "Chrome");
+            // жёлтые предупреждения на кромке (между ригелями)
+            for (int i = 0; i < 2; i++)
+                Decal(t, "EdgeWarning" + i, new Vector3(w - 0.0225f, h / 2 - 0.13f - i * 0.2f, 0.014f), new Vector2(0.07f, 0.034f), "T_Warning", Quaternion.Euler(0, -90, 90));
+            // наклейки
+            Decal(t, "QrSticker", new Vector3(0.105f, h / 2 - 0.085f, zf - 0.0005f), new Vector2(0.056f, 0.068f), "T_QrVer5");
+            Decal(t, "InfoLabel", new Vector3(0.11f, h / 2 - 0.12f, DoorT / 2f + 0.0025f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
+            Decal(t, "StopScrewLabel", new Vector3(0.1f, -h / 2 + 0.08f, DoorT / 2f + 0.0025f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
 
-            // клавиатура замка снаружи (центр ≈ 288 мм от левой кромки)
-            var kp = Node("safe_keypad", t, new Vector3(0.288f, 0.0f, -0.018f));
-            Cyl(kp.transform, "Ring", Vector3.zero, new Vector3(0.10f, 0.008f, 0.10f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Box(kp.transform, "Keys", new Vector3(0, 0.005f, -0.009f), new Vector3(0.055f, 0.06f, 0.006f), "PlasticDark");
-            Box(kp.transform, "LedG", new Vector3(-0.035f, 0.02f, -0.009f), new Vector3(0.006f, 0.006f, 0.004f), "Green");
-            Box(kp.transform, "LedR", new Vector3(0.035f, 0.02f, -0.009f), new Vector3(0.006f, 0.006f, 0.004f), "Red");
+            // клавиатура электронного замка с хромированным кольцом-ручкой (центр ≈ 0.6 ширины, чуть ниже середины)
+            var kp = Node("safe_keypad", t, new Vector3(0.29f, -0.02f, zf));
+            var kt = kp.transform;
+            MeshObj(kt, "Flange", AdmMeshKit.Disc(0.056f, 0.04f), new Vector3(0, 0, -0.0008f), Quaternion.identity, "Chrome", false);
+            MeshObj(kt, "Ring", AdmMeshKit.Torus(0.05f, 0.0055f), new Vector3(0, 0, -0.008f), Quaternion.identity, "Chrome", true);
+            Cyl(kt, "Housing", new Vector3(0, 0, -0.004f), new Vector3(0.088f, 0.007f, 0.088f), "PlasticDark", Quaternion.Euler(90, 0, 0));
+            Decal(kt, "Keys", new Vector3(0, 0, -0.0081f), new Vector2(0.084f, 0.084f), "T_LockKeypad", null, true);
 
             // внутри двери: замок PS310 с «Кроной», плата шифрования
-            var lk = Node("safe_lock", t, new Vector3(0.27f, 0.04f, DoorT / 2f + 0.012f));
-            Box(lk.transform, "LockBody", Vector3.zero, new Vector3(0.14f, 0.075f, 0.022f), "Zinc");
+            var lk = Node("safe_lock", t, new Vector3(0.27f, 0.04f, DoorT / 2f + 0.013f));
+            Box(lk.transform, "LockBody", Vector3.zero, new Vector3(0.14f, 0.075f, 0.022f), "Zinc", true, 0.003f);
             Box(lk.transform, "Rod_Top", new Vector3(-0.02f, 0.10f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
             Box(lk.transform, "Rod_Bottom", new Vector3(-0.02f, -0.12f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
-            var kr = Node("krona", t, new Vector3(0.355f, 0.04f, DoorT / 2f + 0.026f));
-            Box(kr.transform, "Battery", Vector3.zero, new Vector3(0.026f, 0.048f, 0.017f), "Cyan");
+            var kr = Node("krona", t, new Vector3(0.355f, 0.04f, DoorT / 2f + 0.027f));
+            Box(kr.transform, "Battery", Vector3.zero, new Vector3(0.026f, 0.048f, 0.017f), "Cyan", true, 0.002f);
+            Box(kr.transform, "Snap", new Vector3(0, 0.026f, 0), new Vector3(0.018f, 0.006f, 0.01f), "Rubber");
             var enc = Node("encryption_board", t, new Vector3(0.405f, 0.06f, DoorT / 2f + 0.01f));
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
         }
 
+        // профиль лицевой панели головы (Z, Y) относительно верха сейфа: высокий фронт, скруглённый верх
+        static Vector2[] FullProfile(float f) => new[]
+        {
+            new Vector2(f, -0.012f), new Vector2(f, 0.112f), new Vector2(f + 0.004f, 0.124f), new Vector2(f + 0.012f, 0.131f),
+            new Vector2(f + 0.024f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, -0.012f),
+        };
+
         static void BuildHead()
         {
             var head = Group(_root, "Head");
-            float y0 = SafeH, hw = HeadW / 2f;
-            float depth = SafeBack - HeadFront;
-            float zc = (SafeBack + HeadFront) / 2f;
-            Box(head, "Floor", new Vector3(0, y0 + 0.005f, zc + 0.03f), new Vector3(HeadW, 0.01f, depth - 0.06f), "Steel");
-            Box(head, "SideL", new Vector3(-hw + 0.005f, y0 + HeadH / 2, zc + 0.03f), new Vector3(0.01f, HeadH, depth - 0.06f), "Steel");
-            Box(head, "SideR", new Vector3(hw - 0.005f, y0 + HeadH / 2, zc + 0.03f), new Vector3(0.01f, HeadH, depth - 0.06f), "Steel");
-            Box(head, "Back", new Vector3(0, y0 + HeadH / 2, SafeBack - 0.005f), new Vector3(HeadW, HeadH, 0.01f), "Steel");
-            Box(head, "Divider", new Vector3(-hw + SvcW + 0.006f, y0 + HeadH / 2, zc + 0.06f), new Vector3(0.004f, HeadH - 0.01f, depth - 0.12f), "Steel");
+            float y0 = SafeH, hw = HeadW / 2f, F = HeadFront;
+            float hz0 = F + PanelD - 0.004f;
+            float depth = SafeBack - hz0, zc = (SafeBack + hz0) / 2f;
+            // стальной корпус головы за пластиковыми панелями
+            Box(head, "Floor", new Vector3(0, y0 + 0.005f, zc), new Vector3(HeadW, 0.01f, depth), "Steel", true, 0.003f);
+            Box(head, "SideL", new Vector3(-hw + 0.005f, y0 + (HeadH - 0.008f) / 2, zc), new Vector3(0.01f, HeadH - 0.008f, depth), "Steel", true, 0.003f);
+            Box(head, "SideR", new Vector3(hw - 0.005f, y0 + (HeadH - 0.008f) / 2, zc), new Vector3(0.01f, HeadH - 0.008f, depth), "Steel", true, 0.003f);
+            Box(head, "Back", new Vector3(0, y0 + (HeadH - 0.008f) / 2, SafeBack - 0.005f), new Vector3(HeadW, HeadH - 0.008f, 0.01f), "Steel", true, 0.003f);
+            Box(head, "Divider", new Vector3(-hw + SvcW + 0.006f, y0 + HeadH / 2, zc + 0.02f), new Vector3(0.004f, HeadH - 0.01f, depth - 0.06f), "Steel");
 
-            var top = Node("top_cover", _root, new Vector3(0, y0 + HeadH - 0.004f, zc + 0.06f));
+            float tz0 = F + PanelD + 0.0005f, tdep = SafeBack + 0.003f - tz0;
+            var top = Node("top_cover", _root, new Vector3(0, y0 + HeadH - 0.004f, tz0 + tdep / 2f));
             top.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.25f, 0.25f);
-            Box(top.transform, "Plate", Vector3.zero, new Vector3(HeadW, 0.008f, depth - 0.12f), "Steel");
+            Box(top.transform, "Plate", Vector3.zero, new Vector3(HeadW + 0.004f, 0.008f, tdep), "Steel", true, 0.003f);
+            Decal(top.transform, "ServiceSticker", new Vector3(0.17f, 0.0042f, -tdep / 2 + 0.03f), new Vector2(0.11f, 0.035f), "T_InfoLabel", Quaternion.Euler(90, 0, 0));
 
             // ---- сервисная зона (левый ящик): выдвигается вперёд на 420 мм
             var sd = Node("service_drawer", _root, new Vector3(-hw + SvcW / 2f, y0, 0));
             var sdc = sd.GetComponent<AdmComponent>();
             sdc.motion = MotionKind.Slide; sdc.axis = Vector3.back; sdc.amount = 0.42f;
             var s = sd.transform;
-            Box(s, "Tray", new Vector3(0, 0.012f, -0.04f), new Vector3(SvcW - 0.02f, 0.006f, 0.53f), "Steel");
-            Panel(s, "FrontPanelLeft", SvcW, HeadH);
-            Box(s, "CashierSticker", new Vector3(0.01f, 0.095f, HeadFront - 0.001f), new Vector3(SvcW - 0.04f, 0.05f, 0.001f), "White");
-            // встроенный чековый принтер (версия 5 с принтером): слева внизу панели, выступает вперёд
+            Box(s, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(SvcW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
+            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", FullProfile(F), SvcW - 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
+            Decal(s, "CashierSticker", new Vector3(0.0f, 0.079f, F - 0.0006f), new Vector2(0.209f, 0.066f), "T_CashierSticker");
+            // встроенный чековый принтер: слева внизу панели, выступает вперёд
             var prn = Group(s, "ReceiptPrinter");
-            Box(prn, "Bezel", new Vector3(-0.075f, 0.04f, HeadFront - 0.02f), new Vector3(0.075f, 0.075f, 0.04f), "Panel");
-            Box(prn, "Face", new Vector3(-0.075f, 0.04f, HeadFront - 0.041f), new Vector3(0.065f, 0.065f, 0.002f), "PlasticDark");
-            Box(prn, "PaperSlot", new Vector3(-0.075f, 0.062f, HeadFront - 0.0425f), new Vector3(0.05f, 0.003f, 0.001f), "White");
-            Box(prn, "Led", new Vector3(-0.046f, 0.066f, HeadFront - 0.0425f), new Vector3(0.004f, 0.004f, 0.001f), "Green");
-            Cyl(s, "KeyCylinder", new Vector3(0.03f, 0.035f, HeadFront - 0.003f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Box(s, "CableChain", new Vector3(0.09f, 0.03f, 0.1f), new Vector3(0.018f, 0.025f, 0.25f), "PlasticDark");
+            float px = -SvcW / 2f + 0.002f + 0.041f, pz = F - 0.012f, py = 0.024f;
+            Box(prn, "Bezel", new Vector3(px, py, pz), new Vector3(0.082f, 0.074f, 0.03f), "Panel", true, 0.004f);
+            Box(prn, "Face", new Vector3(px - 0.002f, py - 0.001f, pz - 0.0145f), new Vector3(0.068f, 0.064f, 0.003f), "PlasticBlack", true, 0.003f);
+            Box(prn, "Lid", new Vector3(px - 0.002f, py - 0.012f, pz - 0.0165f), new Vector3(0.046f, 0.03f, 0.002f), "PlasticDark", false, 0.004f);
+            Box(prn, "PaperSlot", new Vector3(px - 0.002f, py + 0.022f, pz - 0.0163f), new Vector3(0.056f, 0.0022f, 0.001f), "Rubber", false, 0.0004f);
+            Cyl(prn, "Led", new Vector3(px + 0.028f, py + 0.03f, pz - 0.016f), new Vector3(0.004f, 0.002f, 0.004f), "LedGreen", Quaternion.Euler(90, 0, 0));
+            Box(prn, "Latch", new Vector3(px + 0.044f, py + 0.002f, pz - 0.006f), new Vector3(0.008f, 0.034f, 0.014f), "PanelLight", false, 0.003f);
+            // замок сервисной зоны (ключ «30»)
+            Cyl(s, "KeyCylinder", new Vector3(-0.017f, 0.022f, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
+            Cyl(s, "KeyFace", new Vector3(-0.017f, 0.022f, F - 0.0042f), new Vector3(0.016f, 0.001f, 0.016f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+            Box(s, "Keyway", new Vector3(-0.017f, 0.022f, F - 0.0048f), new Vector3(0.0025f, 0.011f, 0.001f), "Zinc", false, 0.0003f);
+            Box(s, "CableChain", new Vector3(0.078f, 0.03f, 0.1f), new Vector3(0.018f, 0.025f, 0.25f), "PlasticDark");
 
-            var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, -0.17f));
-            Box(ups.transform, "Case", Vector3.zero, new Vector3(0.11f, 0.11f, 0.20f), "UpsBlack");
+            var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, -0.09f));
+            Box(ups.transform, "Case", Vector3.zero, new Vector3(0.11f, 0.11f, 0.20f), "UpsBlack", true, 0.006f);
             Cyl(ups.transform, "PowerButton", new Vector3(0.025f, 0.03f, -0.101f), new Vector3(0.014f, 0.003f, 0.014f), "Chrome", Quaternion.Euler(90, 0, 0));
             Box(ups.transform, "LedYellow", new Vector3(-0.01f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Yellow");
-            Box(ups.transform, "LedGreen", new Vector3(-0.02f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Green");
+            Box(ups.transform, "LedGreen", new Vector3(-0.02f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "LedGreen");
             Box(ups.transform, "LedRed", new Vector3(-0.03f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Red");
-            var psu = Node("psu", s, new Vector3(0.055f, 0.04f, -0.17f));
-            Box(psu.transform, "Case", Vector3.zero, new Vector3(0.095f, 0.05f, 0.20f), "Mesh");
+            var psu = Node("psu", s, new Vector3(0.055f, 0.04f, -0.09f));
+            Box(psu.transform, "Case", Vector3.zero, new Vector3(0.095f, 0.05f, 0.20f), "Mesh", true, 0.002f);
+            Box(psu.transform, "Terminals", new Vector3(0, -0.005f, -0.101f), new Vector3(0.08f, 0.02f, 0.004f), "PlasticBlack");
             // по фото платы 1.4: стоит вертикально у стенки сервисной зоны, разъёмы J1/J2/XP6 снизу
-            var mb = Node("mainboard", s, new Vector3(0.10f, 0.07f, 0.09f));
-            mb.transform.localRotation = Quaternion.Euler(0, 0, 90);
-            Box(mb.transform, "PCB", Vector3.zero, new Vector3(0.20f, 0.003f, 0.10f), "PcbPurple");
+            var mb = Node("mainboard", s, new Vector3(0.10f, 0.07f, 0.12f));
+            mb.transform.localRotation = Quaternion.LookRotation(Vector3.up, Vector3.right); // плата стоит на ребре, длинной стороной вдоль глубины
+            Box(mb.transform, "PCB", Vector3.zero, new Vector3(0.20f, 0.003f, 0.10f), "PcbPurple", true, 0.001f);
             Box(mb.transform, "MCU", new Vector3(0, 0.004f, 0), new Vector3(0.025f, 0.004f, 0.025f), "PcbBlack");
             Box(mb.transform, "RJ45", new Vector3(0.085f, 0.008f, -0.035f), new Vector3(0.02f, 0.015f, 0.02f), "Chrome");
+            for (int i = 0; i < 6; i++)
+                Box(mb.transform, "Header" + i, new Vector3(-0.08f + i * 0.03f, 0.005f, 0.042f), new Vector3(0.02f, 0.008f, 0.008f), "White");
             for (int i = 0; i < 3; i++)
                 Box(mb.transform, "SW" + (i + 2), new Vector3(0.03f + i * 0.015f, 0.004f, -0.04f), new Vector3(0.008f, 0.005f, 0.008f), "Red");
             var cr = Node("cr2032", mb.transform, new Vector3(0.06f, 0.004f, 0.03f));
             Cyl(cr.transform, "Cell", Vector3.zero, new Vector3(0.02f, 0.0016f, 0.02f), "Chrome");
             var mc = Node("main_cable", s, new Vector3(-0.03f, 0.04f, 0.17f));
             Box(mc.transform, "Harness", Vector3.zero, new Vector3(0.14f, 0.015f, 0.03f), "PlasticDark");
-            var uc = Node("ups_cable", s, new Vector3(-0.05f, 0.03f, -0.05f));
+            var uc = Node("ups_cable", s, new Vector3(-0.05f, 0.03f, 0.03f));
             Box(uc.transform, "DB9", Vector3.zero, new Vector3(0.035f, 0.015f, 0.02f), "Chrome");
-            var df = Node("df_pi_06", s, new Vector3(0.06f, 0.03f, 0.03f));
+            var df = Node("df_pi_06", s, new Vector3(0.06f, 0.03f, 0.05f));
             Box(df.transform, "Cable", Vector3.zero, new Vector3(0.012f, 0.012f, 0.05f), "White");
 
             // датчик сервисной зоны и защёлка PS-901 — в корпусе головы у фронта
-            var sz = Node("sens_service_zone", _root, new Vector3(-hw + 0.03f, y0 + 0.07f, HeadFront + 0.09f));
+            var sz = Node("sens_service_zone", _root, new Vector3(-hw + 0.03f, y0 + 0.07f, F + PanelD + 0.03f));
             Box(sz.transform, "Latch", Vector3.zero, new Vector3(0.03f, 0.05f, 0.04f), "Zinc");
             Sensor(sz, 6, "service_drawer", SensorWatch.Closed, "XP19");
 
-            // ---- зона валидатора (правый ящик)
+            // ---- зона валидатора (правый ящик): купюроприёмник с ручкой-козырьком слева, дисплей с клавиатурой справа
             var vd = Node("validator_drawer", _root, new Vector3(hw - ValW / 2f, y0, 0));
             var vdc = vd.GetComponent<AdmComponent>();
             vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
             var v = vd.transform;
-            Box(v, "Tray", new Vector3(0, 0.012f, -0.08f), new Vector3(ValW - 0.02f, 0.006f, 0.40f), "Steel");
-            Panel(v, "FrontPanelRight", ValW, HeadH);
-            Box(v, "Slot", new Vector3(-0.035f, HeadH - 0.012f, HeadFront + 0.03f), new Vector3(0.11f, 0.012f, 0.05f), "PlasticDark");
-            Box(v, "Logo", new Vector3(-0.03f, 0.03f, HeadFront - 0.002f), new Vector3(0.13f, 0.014f, 0.002f), "PanelDark");
+            Box(v, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(ValW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
+            const float TW = 0.105f;
+            float L = -ValW / 2f + 0.002f, EW = ValW - TW - 0.006f, ex = L + EW / 2f;
+            // низкий фронт с логотипом
+            MeshObj(v, "EntryLip", AdmMeshKit.Prism("entry_lip", new[] {
+                new Vector2(F, -0.012f), new Vector2(F, 0.05f), new Vector2(F + 0.004f, 0.057f), new Vector2(F + 0.012f, 0.061f),
+                new Vector2(F + 0.03f, 0.061f), new Vector2(F + 0.03f, -0.012f) }, EW), new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
+            // наклонный лоток приёма купюр между щёчками
+            MeshObj(v, "EntryTray", AdmMeshKit.Prism("entry_tray", new[] {
+                new Vector2(F + 0.012f, 0.054f), new Vector2(F + 0.072f, 0.1f), new Vector2(F + 0.072f, 0.03f), new Vector2(F + 0.012f, 0.03f) }, EW - 0.024f),
+                new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", true);
+            foreach (int sg in new[] { -1, 1 })
+                MeshObj(v, "EntryCheek", AdmMeshKit.Prism("entry_cheek", FullProfile(F), 0.012f), new Vector3(ex + sg * (EW / 2f - 0.006f), 0, 0), Quaternion.identity, "Panel", true);
+            MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
+                new Vector2(F + 0.07f, -0.012f), new Vector2(F + 0.07f, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, EW),
+                new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
+            Box(v, "BanknoteSlot", new Vector3(ex, 0.103f, F + 0.0695f), new Vector3(EW - 0.03f, 0.006f, 0.003f), "PlasticBlack", false, 0.001f);
+            Box(v, "Handle", new Vector3(ex - 0.004f, HeadH - 0.006f, F + 0.078f), new Vector3(0.098f, 0.03f, 0.05f), "Panel", true, 0.007f);
+            Decal(v, "InsertArrow", new Vector3(ex, 0.0778f, F + 0.0416f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(52.5f, 0, 0), true);
+            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.02f, F - 0.0006f), new Vector2(0.125f, 0.0156f), "T_Logo", null, true);
 
-            var disp = Node("display_module", v, new Vector3(0.07f, 0.075f, HeadFront - 0.004f));
-            Box(disp.transform, "Bezel", Vector3.zero, new Vector3(0.095f, 0.10f, 0.008f), "Panel");
-            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.025f, -0.0045f), new Vector3(0.072f, 0.042f, 0.001f), "Screen");
-            for (int i = 0; i < 4; i++)
-                Box(disp.transform, "Btn" + i, new Vector3(-0.033f + i * 0.022f, -0.012f, -0.005f), new Vector3(0.017f, 0.011f, 0.004f), "ButtonPink");
-            Box(disp.transform, "PinPad", new Vector3(0, -0.038f, -0.005f), new Vector3(0.08f, 0.025f, 0.003f), "PanelDark");
+            // дисплейная башня: наклонный фронт с экраном, 4 кнопками и клавиатурой
+            float xT = ValW / 2f - 0.002f - TW / 2f;
+            MeshObj(v, "DisplayTower", AdmMeshKit.Prism("display_tower", new[] {
+                new Vector2(F, -0.012f), new Vector2(F + 0.016f, 0.118f), new Vector2(F + 0.022f, 0.128f), new Vector2(F + 0.032f, HeadH),
+                new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, TW), new Vector3(xT, 0, 0), Quaternion.identity, "Panel", true);
+            var disp = Node("display_module", v, new Vector3(xT, 0.053f, F + 0.0085f));
+            disp.transform.localRotation = Quaternion.Euler(7f, 0, 0);
+            Decal(disp.transform, "Keypad", new Vector3(0, 0, -0.0009f), new Vector2(0.092f, 0.121f), "T_DisplayPlate");
+            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.0355f, -0.0016f), new Vector3(0.074f, 0.033f, 0.0014f), "Screen", false, 0.0005f);
             AddScreenText(disp.transform, screen.GetComponent<Renderer>());
 
-            var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.14f));
+            var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.05f));
             val.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.22f, -0.1f);
-            Box(val.transform, "Body", Vector3.zero, new Vector3(0.12f, 0.085f, 0.30f), "ValidatorBlack");
+            Box(val.transform, "Body", Vector3.zero, new Vector3(0.12f, 0.085f, 0.30f), "ValidatorBlack", true, 0.008f);
             Box(val.transform, "Logo", new Vector3(0, 0.0f, -0.151f), new Vector3(0.07f, 0.012f, 0.002f), "PanelDark");
             var rc = Node("validator_rear_cover", val.transform, new Vector3(0, 0, 0.152f));
-            Box(rc.transform, "Cover", Vector3.zero, new Vector3(0.11f, 0.075f, 0.006f), "PlasticDark");
+            Box(rc.transform, "Cover", Vector3.zero, new Vector3(0.11f, 0.075f, 0.006f), "PlasticDark", true, 0.002f);
 
-            var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, -0.12f));
+            var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, -0.03f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
             Box(ped.transform, "Base", Vector3.zero, new Vector3(0.14f, 0.02f, 0.34f), "PlasticDark");
-            Box(ped.transform, "Seal", new Vector3(0.06f, 0.012f, 0.16f), new Vector3(0.015f, 0.002f, 0.03f), "Green");
+            Box(ped.transform, "Seal", new Vector3(0.0f, 0.0105f, 0.03f), new Vector3(0.03f, 0.001f, 0.055f), "Hologram", false, 0.0003f);
             var car = Node("carriage", ped.transform, new Vector3(0, -0.035f, 0.19f));
             Box(car.transform, "Body", Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), "PlasticDark");
-            Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "Green", Quaternion.Euler(0, 0, 90));
+            Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
             var ep = Node("end_plate", car.transform, new Vector3(-0.05f, -0.02f, -0.028f));
             Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.02f, 0.004f), "PcbGreen");
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
 
-            // датчик положения валидатора: за валидатором, на кронштейне с двумя гайками
+            // датчик положения валидатора (по фото v5): белый концевик на кронштейне с пазами + защёлка с роликами
             var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.035f, y0 + 0.06f, 0.20f));
-            Box(vp.transform, "Bracket", new Vector3(0, -0.015f, 0.01f), new Vector3(0.04f, 0.004f, 0.03f), "Zinc");
-            Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.025f, 0.035f, 0.02f), "White");
+            Box(vp.transform, "Bracket", new Vector3(0, -0.015f, 0.01f), new Vector3(0.06f, 0.004f, 0.035f), "Steel");
+            Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.04f, 0.03f, 0.02f), "White", true, 0.002f);
+            Cyl(vp.transform, "Plunger", new Vector3(0, 0, -0.018f), new Vector3(0.01f, 0.02f, 0.01f), "White", Quaternion.Euler(90, 0, 0));
+            Box(vp.transform, "TermA", new Vector3(0.025f, 0.005f, 0), new Vector3(0.012f, 0.005f, 0.006f), "Red");
+            Box(vp.transform, "TermB", new Vector3(0.025f, -0.004f, 0), new Vector3(0.012f, 0.005f, 0.006f), "Red");
+            var latch = Group(vp.transform, "RollerLatch");
+            Box(latch, "Bracket", new Vector3(0.05f, -0.004f, 0), new Vector3(0.03f, 0.02f, 0.02f), "Zinc");
+            Cyl(latch, "Roller1", new Vector3(0.045f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
+            Cyl(latch, "Roller2", new Vector3(0.056f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
-        }
-
-        static void Panel(Transform parent, string name, float w, float h)
-        {
-            Box(parent, name, new Vector3(0, h / 2f, HeadFront + 0.03f), new Vector3(w - 0.004f, h, 0.06f), "Panel");
         }
 
         static void BuildTerminal()
         {
-            // По фото заказчика: терминал стоит сверху на крышке головы, справа сзади; рядом карта кассира
+            // По фото заказчика: Ingenico лежит сверху на крышке головы, справа сзади; рядом карта кассира
             float top = SafeH + HeadH;
-            var term = Node("terminal", _root, new Vector3(0.13f, top + 0.025f, 0.02f));
+            var term = Node("terminal", _root, new Vector3(0.13f, top, 0.06f));
             term.transform.localRotation = Quaternion.Euler(0, -8f, 0);
-            Box(term.transform, "Body", Vector3.zero, new Vector3(0.08f, 0.045f, 0.19f), "PlasticDark");
-            Box(term.transform, "Screen", new Vector3(0, 0.0235f, -0.045f), new Vector3(0.055f, 0.002f, 0.038f), "Screen");
-            Box(term.transform, "Keys", new Vector3(0, 0.0235f, 0.025f), new Vector3(0.06f, 0.002f, 0.07f), "PanelDark");
-            var card = Box(_root, "CashierCard", new Vector3(-0.05f, top + 0.001f, -0.02f), new Vector3(0.054f, 0.001f, 0.086f), "White", false);
+            var tt = term.transform;
+            Box(tt, "Body", new Vector3(0, 0.016f, 0), new Vector3(0.082f, 0.032f, 0.19f), "TermBody", true, 0.009f);
+            Box(tt, "PrinterHump", new Vector3(0, 0.028f, 0.06f), new Vector3(0.082f, 0.056f, 0.075f), "TermBody", true, 0.012f);
+            Box(tt, "PaperCover", new Vector3(0, 0.0565f, 0.062f), new Vector3(0.068f, 0.002f, 0.06f), "PlasticBlack", false, 0.0008f);
+            Box(tt, "Paper", new Vector3(0, 0.0575f, 0.03f), new Vector3(0.056f, 0.002f, 0.012f), "Paper", false, 0.0004f);
+            Decal(tt, "Face", new Vector3(0, 0.0322f, -0.03f), new Vector2(0.07f, 0.125f), "T_TerminalTop", Quaternion.Euler(90, 0, 0));
+            Box(tt, "CardSlot", new Vector3(0, 0.012f, -0.0952f), new Vector3(0.06f, 0.004f, 0.001f), "PlasticBlack", false, 0.0005f);
+            Cyl(tt, "Cable", new Vector3(0, 0.02f, 0.1f), new Vector3(0.008f, 0.03f, 0.008f), "Rubber", Quaternion.Euler(90, 0, 0));
+            var card = Box(_root, "CashierCard", new Vector3(-0.05f, top + 0.0005f, -0.02f), new Vector3(0.054f, 0.001f, 0.086f), "White", false, 0.0004f);
             card.transform.localRotation = Quaternion.Euler(0, 12f, 0);
         }
 
@@ -450,14 +583,14 @@ namespace Adm.EditorTools
         {
             var go = new GameObject("ScreenText");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(-0.034f, 0.044f, -0.0052f);
+            go.transform.localPosition = new Vector3(-0.035f, 0.0505f, -0.0025f);
             var tm = go.AddComponent<TextMesh>();
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.font = font;
             go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            tm.fontSize = 48; tm.characterSize = 0.0011f; tm.lineSpacing = 0.86f;
+            tm.fontSize = 48; tm.characterSize = 0.00085f; tm.lineSpacing = 0.9f;
             tm.anchor = TextAnchor.UpperLeft;
-            tm.color = new Color(0.08f, 0.15f, 0.55f);
+            tm.color = new Color(0.06f, 0.10f, 0.40f);
             tm.text = "";
             var ds = parent.gameObject.AddComponent<DisplayScreen>();
             ds.machine = _root.GetComponent<AdmMachine>();
@@ -471,6 +604,8 @@ namespace Adm.EditorTools
             camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.02f;
+            cam.fieldOfView = 45f;
+            cam.allowMSAA = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.12f, 0.13f, 0.15f);
             camGo.AddComponent<AudioListener>();
@@ -514,15 +649,41 @@ namespace Adm.EditorTools
             s.bit = bit; s.watchId = watchId; s.watch = watch; s.line = line; s.invert = invert;
         }
 
-        static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 size, string mat, bool collider = true)
+        /// <summary>Скруглённый параллелепипед. radius &lt; 0 — автоматически по наименьшей стороне.</summary>
+        static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 size, string mat, bool collider = true, float radius = -1f)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            float min = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
+            float r = radius >= 0 ? radius : Mathf.Min(0.004f, 0.22f * min);
+            var go = MeshObj(parent, name, AdmMeshKit.RoundedBox(size, r), pos, Quaternion.identity, mat, false);
+            if (collider) { var bc = go.AddComponent<BoxCollider>(); bc.center = Vector3.zero; bc.size = size; }
+            return go;
+        }
+
+        static GameObject MeshObj(Transform parent, string name, Mesh mesh, Vector3 pos, Quaternion rot, string mat, bool collider)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Mat(mat);
+            if (collider) { var bc = go.AddComponent<BoxCollider>(); bc.center = mesh.bounds.center; bc.size = mesh.bounds.size; }
+            return go;
+        }
+
+        /// <summary>Наклейка/надпись: плоский квад с текстурой, лицом в −Z локально (если не задан поворот).</summary>
+        static GameObject Decal(Transform parent, string name, Vector3 pos, Vector2 size, string tex, Quaternion? rot = null, bool cutout = false)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             go.name = name;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
-            go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = Mat(mat);
-            if (!collider) UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.localRotation = rot ?? Quaternion.identity;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = TexMat(tex, cutout);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go;
         }
 
@@ -540,6 +701,64 @@ namespace Adm.EditorTools
             return go;
         }
 
+        // ================================================================ текстуры и материалы
+
+        const string TexDir = "Assets/ADM/Textures";
+
+        static void ConfigureTextures()
+        {
+            AssetDatabase.Refresh();
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { TexDir }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
+                string n = System.IO.Path.GetFileNameWithoutExtension(path);
+                bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile";
+                var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                var wrap = tiled ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                if (ti.textureType == type && ti.wrapMode == wrap && ti.anisoLevel == 4) continue;
+                ti.textureType = type;
+                ti.wrapMode = wrap;
+                ti.anisoLevel = 4;
+                ti.mipmapEnabled = true;
+                ti.alphaIsTransparency = !normal;
+                ti.SaveAndReimport();
+            }
+        }
+
+        static Texture2D Tex(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{name}.png");
+
+        static Material TexMat(string tex, bool cutout, float smooth = 0.2f)
+        {
+            string key = "Tex_" + tex;
+            if (Mats.TryGetValue(key, out var m)) return m;
+            var path = $"{MatDir}/M_{key}.mat";
+            m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(_shader); AssetDatabase.CreateAsset(m, path); }
+            m.SetColor("_Color", Color.white);
+            m.SetTexture("_MainTex", Tex(tex));
+            m.SetFloat("_Glossiness", smooth);
+            m.SetFloat("_Metallic", 0f);
+            if (cutout)
+            {
+                m.SetFloat("_Mode", 1f); m.SetFloat("_Cutoff", 0.5f);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
+            else
+            {
+                m.SetFloat("_Mode", 0f); m.DisableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", ""); m.renderQueue = -1;
+            }
+            m.SetColor("_EmissionColor", Color.black);
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(m);
+            Mats[key] = m;
+            return m;
+        }
+
         static Material Mat(string key)
         {
             if (Mats.TryGetValue(key, out var m)) return m;
@@ -547,45 +766,61 @@ namespace Adm.EditorTools
             m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(_shader); AssetDatabase.CreateAsset(m, path); }
             Color c; float metal = 0f, smooth = 0.35f; Color emit = Color.black;
+            string albedo = null, bump = null; float bumpScale = 1f; Vector2 tiling = Vector2.one;
             switch (key)
             {
-                case "Tile": c = new Color(0.80f, 0.78f, 0.73f); smooth = 0.5f; break;
-                case "Wall": c = new Color(0.88f, 0.88f, 0.86f); break;
-                case "Steel": c = new Color(0.07f, 0.07f, 0.08f); smooth = 0.45f; break;
-                case "Panel": c = new Color(0.62f, 0.66f, 0.73f); smooth = 0.3f; break;
-                case "PanelDark": c = new Color(0.45f, 0.48f, 0.54f); break;
-                case "PlasticDark": c = new Color(0.10f, 0.10f, 0.11f); break;
-                case "ValidatorBlack": c = new Color(0.13f, 0.13f, 0.14f); smooth = 0.5f; break;
-                case "Chrome": c = new Color(0.85f, 0.86f, 0.88f); metal = 1f; smooth = 0.9f; break;
-                case "Zinc": c = new Color(0.66f, 0.67f, 0.68f); metal = 0.8f; smooth = 0.5f; break;
+                case "Tile": c = Color.white; smooth = 0.55f; albedo = "T_FloorTile"; tiling = new Vector2(1f / 6f, 1f / 6f); break;
+                case "Wall": c = new Color(0.86f, 0.86f, 0.84f); smooth = 0.1f; break;
+                case "Skirting": c = new Color(0.55f, 0.53f, 0.50f); smooth = 0.3f; break;
+                case "Steel": c = new Color(0.055f, 0.055f, 0.06f); smooth = 0.42f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
+                case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
+                case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
+                case "Panel": c = new Color(0.60f, 0.63f, 0.68f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
+                case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
+                case "PanelLight": c = new Color(0.78f, 0.80f, 0.83f); smooth = 0.3f; break;
+                case "PanelDark": c = new Color(0.42f, 0.45f, 0.50f); break;
+                case "PlasticDark": c = new Color(0.10f, 0.10f, 0.11f); smooth = 0.3f; break;
+                case "PlasticBlack": c = new Color(0.03f, 0.03f, 0.035f); smooth = 0.4f; break;
+                case "PlasticClear": c = new Color(0.75f, 0.78f, 0.8f); smooth = 0.85f; break;
+                case "ValidatorBlack": c = new Color(0.11f, 0.11f, 0.12f); smooth = 0.5f; break;
+                case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
+                case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
+                case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
+                case "Zinc": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.85f; smooth = 0.55f; break;
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
-                case "Rail": c = new Color(0.62f, 0.63f, 0.64f); metal = 0.3f; break;
-                case "Rubber": c = new Color(0.05f, 0.05f, 0.05f); smooth = 0.1f; break;
-                case "Cloth": c = new Color(0.06f, 0.06f, 0.07f); smooth = 0.05f; break;
-                case "Green": c = new Color(0.12f, 0.62f, 0.25f); break;
-                case "Red": c = new Color(0.82f, 0.12f, 0.10f); break;
+                case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;
+                case "Rubber": c = new Color(0.04f, 0.04f, 0.04f); smooth = 0.1f; break;
+                case "Cloth": c = new Color(0.05f, 0.05f, 0.06f); smooth = 0.05f; bump = "T_PowderCoat_N"; bumpScale = 1.5f; break;
+                case "Green": c = new Color(0.12f, 0.62f, 0.25f); smooth = 0.4f; break;
+                case "Red": c = new Color(0.82f, 0.12f, 0.10f); smooth = 0.4f; break;
                 case "Orange": c = new Color(0.95f, 0.55f, 0.15f); break;
-                case "Yellow": c = new Color(0.95f, 0.80f, 0.10f); break;
+                case "Yellow": c = new Color(0.95f, 0.80f, 0.10f); emit = new Color(0.4f, 0.3f, 0f); break;
+                case "LedGreen": c = new Color(0.2f, 0.95f, 0.3f); emit = new Color(0.1f, 0.8f, 0.2f); break;
                 case "Cyan": c = new Color(0.30f, 0.75f, 0.90f); break;
                 case "Blue": c = new Color(0.15f, 0.35f, 0.80f); break;
-                case "White": c = new Color(0.92f, 0.92f, 0.92f); break;
-                case "UpsBlack": c = new Color(0.08f, 0.08f, 0.09f); break;
-                case "Mesh": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.6f; break;
+                case "White": c = new Color(0.92f, 0.92f, 0.92f); smooth = 0.3f; break;
+                case "UpsBlack": c = new Color(0.08f, 0.08f, 0.09f); smooth = 0.35f; break;
+                case "Mesh": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.7f; smooth = 0.45f; break;
                 case "PcbPurple": c = new Color(0.42f, 0.20f, 0.62f); smooth = 0.6f; break;
                 case "PcbBlack": c = new Color(0.05f, 0.05f, 0.06f); break;
                 case "PcbGreen": c = new Color(0.10f, 0.45f, 0.20f); break;
-                case "Screen": c = new Color(0.80f, 0.92f, 0.98f); emit = c * 0.5f; break;
-                case "ButtonPink": c = new Color(0.98f, 0.90f, 0.95f); emit = new Color(0.25f, 0.18f, 0.22f); break;
+                case "Hologram": c = new Color(0.55f, 0.75f, 0.25f); metal = 0.6f; smooth = 0.8f; break;
+                case "Screen": c = new Color(0.80f, 0.92f, 0.98f); emit = c * 0.5f; smooth = 0.8f; break;
                 case "Wood": c = new Color(0.55f, 0.42f, 0.30f); break;
                 default: c = Color.gray; break;
             }
-            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smooth);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            m.SetColor("_Color", c);
+            m.SetFloat("_Metallic", metal);
+            m.SetFloat("_Glossiness", smooth);
+            m.SetTexture("_MainTex", albedo != null ? Tex(albedo) : null);
+            m.SetTextureScale("_MainTex", tiling);
+            if (bump != null)
+            {
+                m.SetTexture("_BumpMap", Tex(bump)); m.SetFloat("_BumpScale", bumpScale); m.EnableKeyword("_NORMALMAP");
+            }
+            else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
             m.EnableKeyword("_EMISSION");
-            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", emit);
+            m.SetColor("_EmissionColor", emit);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             EditorUtility.SetDirty(m);
             Mats[key] = m;
