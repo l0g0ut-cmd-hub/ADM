@@ -1,0 +1,2693 @@
+    0 Error(s)
+== df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        72G   36G   36G  50% /
+Downloading game-ci CLI v0.1.72 from https://github.com/game-ci/cli/releases/download/v0.1.72/game-ci-linux-x64.tar.gz
+Checksum verified (SHA256) for game-ci-linux-x64.tar.gz
+/home/runner/work/_temp/game-ci/bin/game-ci
+[INFO] Versioning strategy: None
+[INFO] Version of this build: none
+[INFO] Versioning strategy is set to none, so android version code should not be applied.
+[INFO] linux Android 6000.0.36f1
+::group::Unity build
+[WARN] running docker process for linux (linux)
+Unable to find image 'unityci/editor:ubuntu-6000.0.36f1-android-3' locally
+ubuntu-6000.0.36f1-android-3: Pulling from unityci/editor
+4f4fb700ef54: Pulling fs layer
+46805e80f2d7: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+dc7a969c82d9: Pulling fs layer
+8e578c7fd715: Pulling fs layer
+a1ff4bc3f481: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+a636358af2c8: Pulling fs layer
+39cd9db1617e: Pulling fs layer
+bef3b93c3984: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+d3a5feebe29b: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+8d5d2a3e6b0f: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+7bcf62982864: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+e1e0763b8b7f: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+96c832531c38: Pulling fs layer
+9a4d47d5aa13: Pulling fs layer
+4f4fb700ef54: Download complete
+8e578c7fd715: Download complete
+e1e0763b8b7f: Download complete
+dc7a969c82d9: Download complete
+7bcf62982864: Download complete
+a1ff4bc3f481: Download complete
+39cd9db1617e: Download complete
+bef3b93c3984: Download complete
+46805e80f2d7: Download complete
+a636358af2c8: Download complete
+d3a5feebe29b: Download complete
+9a4d47d5aa13: Download complete
+54e8aef068c6: Download complete
+96c832531c38: Download complete
+9a4d47d5aa13: Pull complete
+96c832531c38: Pull complete
+46805e80f2d7: Pull complete
+dc7a969c82d9: Pull complete
+a1ff4bc3f481: Pull complete
+a636358af2c8: Pull complete
+bef3b93c3984: Pull complete
+d3a5feebe29b: Pull complete
+8d5d2a3e6b0f: Download complete
+8d5d2a3e6b0f: Pull complete
+7bcf62982864: Pull complete
+e1e0763b8b7f: Pull complete
+8e578c7fd715: Pull complete
+39cd9db1617e: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:3c18892b45bbe8448d64330521b029a8bf7b733f2038ddf45b47440273c1f22a
+Status: Downloaded newer image for unityci/editor:ubuntu-6000.0.36f1-android-3
+Updating Android SDK with auto detected target API version
+grep: /github/workspace/./ProjectSettings/ProjectSettings.asset: No such file or directory
+Loading package information...                                                  
+Loading local repository...                                                     
+[                                       ] 3% Loading local repository...        
+[                                       ] 3% Fetch remote repository...         
+[=                                      ] 3% Fetch remote repository...         
+[=                                      ] 4% Fetch remote repository...         
+[=                                      ] 5% Fetch remote repository...         
+[==                                     ] 5% Fetch remote repository...         
+[==                                     ] 6% Fetch remote repository...         
+[==                                     ] 7% Fetch remote repository...         
+[==                                     ] 7% Computing updates...               
+[===                                    ] 8% Computing updates...               
+[===                                    ] 10% Computing updates...              
+                                                                                
+[===                                    ] 10% Computing updates...              
+Warning: Failed to find package 'platforms;android-'
+Updated Android SDK.
+Running as root
+GIT_CONFIG_EXTENSIONS unset skipping
+---------- git config --list -------------
+filter.lfs.clean=git-lfs clean -- %f
+filter.lfs.smudge=git-lfs smudge -- %f
+filter.lfs.process=git-lfs filter-process
+filter.lfs.required=true
+---------- git config --list --show-origin -------------
+file:/etc/gitconfig	filter.lfs.clean=git-lfs clean -- %f
+file:/etc/gitconfig	filter.lfs.smudge=git-lfs smudge -- %f
+file:/etc/gitconfig	filter.lfs.process=git-lfs filter-process
+file:/etc/gitconfig	filter.lfs.required=true
+GIT_PRIVATE_TOKEN unset skipping
+---------- git config --list -------------
+filter.lfs.clean=git-lfs clean -- %f
+filter.lfs.smudge=git-lfs smudge -- %f
+filter.lfs.process=git-lfs filter-process
+filter.lfs.required=true
+---------- git config --list --show-origin -------------
+file:/etc/gitconfig	filter.lfs.clean=git-lfs clean -- %f
+file:/etc/gitconfig	filter.lfs.smudge=git-lfs smudge -- %f
+file:/etc/gitconfig	filter.lfs.process=git-lfs filter-process
+file:/etc/gitconfig	filter.lfs.required=true
+Changing to "/github/workspace/_activate-license~" directory.
+/github/workspace/_activate-license~ /github/workspace
+Licensing method: personal
+Requesting activation (personal license via Unity account)
+Trying to activate all seats ...
+Activation processed successfully.
+
+Seat ID: 5774143681452-UnityPersonal
+Status: [200] ASSIGN_SEAT
+
+
+Trying to update entitlement license file ...
+Successfully updated UnityEntitlementLicense.xml!
+Activation complete.
+/github/workspace
+Using project path "/github/workspace/.".
+Using build name "ADMTrainer".
+Using build target "Android".
+Doing a default "Android" platform build.
+Using build path "build/Android" to save file "ADMTrainer.apk".
+Using build method "Adm.EditorTools.AdmCiBuild.BuildAndroid".
+
+###########################
+#    Custom parameters    #
+###########################
+
+
+
+###########################
+#    Current build dir    #
+###########################
+
+Creating "/github/workspace/build/Android" if it does not exist.
+total 8.0K
+drwxr-xr-x 2 root root 4.0K Dec 14 19:37 .
+drwxr-xr-x 3 root root 4.0K Dec 14 19:37 ..
+
+###########################
+#    Project directory    #
+###########################
+
+total 56K
+drwxr-xr-x 12 1001 1001 4.0K Dec 14 19:37 .
+drwxr-xr-x  3 root root 4.0K Dec 14 19:37 ..
+drwxr-xr-x  7 1001 1001 4.0K Dec 14 19:30 .git
+drwxr-xr-x  3 1001 1001 4.0K Dec 14 19:30 .github
+-rw-r--r--  1 1001 1001  352 Dec 14 19:30 .gitignore
+drwxr-xr-x  3 1001 1001 4.0K Dec 14 19:30 Assets
+drwxr-xr-x 13 1001 1001 4.0K Dec 14 19:28 Library
+drwxr-xr-x  2 1001 1001 4.0K Dec 14 19:30 Packages
+drwxr-xr-x  2 1001 1001 4.0K Dec 14 19:30 ProjectSettings
+-rw-r--r--  1 1001 1001 3.4K Dec 14 19:30 README.md
+drwxr-xr-x  2 root root 4.0K Dec 14 19:37 _activate-license~
+drwxr-xr-x  3 root root 4.0K Dec 14 19:37 build
+drwxr-xr-x  4 1001 1001 4.0K Dec 14 19:30 docs
+drwxr-xr-x  4 1001 1001 4.0K Dec 14 19:30 tools
+
+###########################
+#    Building project     #
+###########################
+
+[UnityConnectServicesConfig] Local config successfully read: "/usr/share/unity3d/config/services-config.json"
+[UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+[UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+[UnityConnectServicesConfig] Service configuration:
+    "servicesConfigBaseUrl": "",
+    "disableServicesWindow": false,
+    "disableUserLogin": false,
+    "entitlementCacheTimeoutInSeconds": 60,
+    "clientConnectTimeoutSec": 5,
+    "clientHandshakeTimeoutSec": 10,
+    "clientResolveEntitlementsTimeoutSec": 30,
+    "clientUpdateLicenseTimeoutSec": 30,
+    "licensingServiceBaseUrl": "",
+    "enableProxyAutoconfig": "false"
+
+Unity Editor version:    6000.0.36f1 (9fe3b5f71dbb)
+Branch:                  6000.0/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026
+Kernel version:          7.0.0-1020-azure
+Architecture:            x86_64
+Available memory:        7930 MB
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 159)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-14T19:37:56.094167Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              eb18c06073aa49fca8f1822a6e6bd6cd
+  Correlation Id:          9f0ff235f4c0adecc9d98bc523c59581
+  External correlation Id: 8916362096835431207
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.57s, validation: 0.16s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-14T19:37:56.253851Z"
+[Licensing::Module] Connected to LicensingClient (PId: 159, launch time: 0.00, total connection time: 0.73s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Error: Code 500 while processing request (status: Unable to update licenses. Errors: No ULF license found.,Token not found in cache)
+[Licensing::Client] Error: Code 500 while updating license in client (status: Unable to update licenses. Errors: No ULF license found.,Token not found in cache)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "5774143681452-UnityPersXXXX"
+Pro License: NO
+The selected window backend is (null) 
+Desktop is 1280 x 1024 @ 60 Hz
+Initialize udev device monitor.
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-logfile
+/dev/stdout
+-quit
+-customBuildName
+ADMTrainer
+-projectPath
+/github/workspace/.
+-buildTarget
+Android
+-customBuildTarget
+Android
+-customBuildPath
+/github/workspace/build/Android/ADMTrainer.apk
+-customBuildProfile
+
+-executeMethod
+Adm.EditorTools.AdmCiBuild.BuildAndroid
+-buildVersion
+none
+-androidVersionCode
+0
+-androidKeystoreName
+
+-androidKeystorePass
+
+-androidKeyaliasName
+
+-androidKeyaliasPass
+
+-androidTargetSdkVersion
+
+-androidExportType
+androidPackage
+-androidSymbolType
+none
+Successfully changed project path to: /github/workspace/.
+
+(Unity:155): Gtk-CRITICAL **: 19:37:56.638: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
+
+(Unity:155): Gtk-CRITICAL **: 19:37:56.639: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
+/github/workspace
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [135256625177920]  Target information:
+
+Player connection [135256625177920]  * "[IP] 172.17.0.2 [Port] 55504 [Flags] 2 [Guid] 1709844077 [EditorId] 1709844077 [Version] 1048832 [Id] LinuxEditor(16,172.17.0.2) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+
+Player connection [135256625177920] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [135256625177920] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-155" after 0.2 seconds.
+Library Redirect Path: Library/
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 9 packages:
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.androidjni)
+    com.unity.modules.audio@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.audio)
+    com.unity.modules.imageconversion@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.uielements)
+    com.unity.modules.hierarchycore@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.hierarchycore)
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Unable to load player prefs
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.05 seconds
+[Package Manager] Done resolving packages in 0.71 seconds
+[Package Manager] Lock file was created
+[Package Manager] Registered 9 packages:
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.androidjni)
+    com.unity.modules.audio@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.audio)
+    com.unity.modules.imageconversion@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.uielements)
+    com.unity.modules.hierarchycore@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.hierarchycore)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.00 seconds
+Artifact Garbage Collection - Removed 1 unused hashed content files[Licensing::Client] Successfully resolved entitlement details
+Targeting platform: Android
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.0.36f1 (9fe3b5f71dbb)
+[Subsystems] Discovering subsystems at path /opt/unity/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /github/workspace/Assets
+kGfxThreadingModeNonThreaded is not supported on OpenGL Core. Reverting to kGfxThreadingModeDirect instead.
+GfxDevice: creating device client; kGfxThreadingModeDirect
+GLX Extensions: GLX_ARB_context_flush_control GLX_ARB_create_context GLX_ARB_create_context_no_error GLX_ARB_create_context_profile GLX_ARB_fbconfig_float GLX_ARB_framebuffer_sRGB GLX_ARB_get_proc_address GLX_ARB_multisample GLX_EXT_create_context_es2_profile GLX_EXT_create_context_es_profile GLX_EXT_fbconfig_packed_float GLX_EXT_framebuffer_sRGB GLX_EXT_no_config_context GLX_EXT_texture_from_pixmap GLX_EXT_visual_info GLX_EXT_visual_rating GLX_MESA_copy_sub_buffer GLX_MESA_query_renderer GLX_OML_swap_method GLX_SGIS_multisample GLX_SGIX_fbconfig GLX_SGIX_pbuffer GLX_SGIX_visual_select_group GLX_SGI_make_current_read 
+Renderer: llvmpipe (LLVM 15.0.7, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.3
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_ARB_texture_compression_bptc 
+GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend_equation_separate GL_ATI_me
+minfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_sno
+rm GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_MESA_ycbcr_texture GL_NVX_gpu_memory_info GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle -508885456
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = '/opt/unity/Editor/Data/Managed'
+Mono path[1] = '/opt/unity/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
+Mono config path = '/opt/unity/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56155
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
+Registered in 0.006628 seconds.
+- Loaded All Assemblies, in  0.633 seconds
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+Android Extension - Scanning For ADB Devices 151 ms
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.789 seconds
+Domain Reload Profiling: 1427ms
+	BeginReloadAssembly (269ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (2ms)
+	RebuildCommonClasses (55ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (75ms)
+	LoadAllAssembliesAndSetupDomain (222ms)
+		LoadAssemblies (271ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (215ms)
+			TypeCache.Refresh (212ms)
+				TypeCache.ScanAssembly (184ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (795ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (727ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (288ms)
+			SetLoadedEditorAssemblies (6ms)
+			BeforeProcessingInitializeOnLoad (88ms)
+			ProcessInitializeOnLoadAttributes (227ms)
+			ProcessInitializeOnLoadMethodAttributes (117ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://unix:/tmp/ilpp.sock-f07a9074cf124f978827f2e08a2ba3a4
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Content root path: /github/workspace/
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 60.0822ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1300b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /github/workspace
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 6s230ms
+[134/140    4s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp.dll (+2 others)
+[137/140    0s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[138/140    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[139/140    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+*** Tundra build success (6.19 seconds), 4 items updated, 140 evaluated
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0132081
+AssetDatabase: script compilation time: 7.077291s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.528 seconds
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '3818115a6c8b0dcf01bc7a2570adbc81') in 0.030585253 seconds
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) (LibraryAssetImporter) -> (artifact id: '1923232d45cb936aef47cec131f33975') in 0.004469796 seconds
+Start importing Assets/ADM using Guid(bd41e595a87d644d783c77619b30de3f) (DefaultImporter) -> (artifact id: '4896bbc8d295bc7d1ea92e81dbbf8a70') in 0.010480362 seconds
+Start importing Assets/ADM/Scripts using Guid(db303256bf0e1e0e98b4958289eeb5c7) (DefaultImporter) -> (artifact id: 'a2669da761bcf201a0f26db5bf3cea80') in 0.001413602 seconds
+Start importing Assets/ADM/Resources using Guid(3d92cba598f54a8b1aad5601fd3ee0b8) (DefaultImporter) -> (artifact id: 'd5423a05b1ffc2209489e1bd847c657d') in 0.00235688 seconds
+Start importing Assets/ADM/Scripts/Editor using Guid(102762154f436a065be932689abf9d9e) (DefaultImporter) -> (artifact id: '06e8ccf0414e42d09c11bee16fd0cb35') in 0.001158493 seconds
+Start importing Assets/ADM/Scripts/Faults using Guid(a237769e4ec8e55eb934b693231235c5) (DefaultImporter) -> (artifact id: '3cecd0d24baf417fc4b1bca778c5ec77') in 0.000966044 seconds
+Start importing Assets/ADM/Scripts/Core using Guid(544381105aae11eeda7f0fc0507fc7fa) (DefaultImporter) -> (artifact id: '10f9c6bef2748251725a64032c5418eb') in 0.003010476 seconds
+Start importing Assets/ADM/Scripts/Interaction using Guid(260cd684a94c78c68b2924c952942865) (DefaultImporter) -> (artifact id: '11166740115e6716155ccc6550f7f9fe') in 0.001466439 seconds
+Start importing Assets/ADM/Scripts/Procedures using Guid(e97e515b720a77edfa670e234e75a541) (DefaultImporter) -> (artifact id: 'ba85d4e0a661b8cbff44c759c82f0bb2') in 0.00178899 seconds
+Start importing Assets/ADM/Scripts/UI using Guid(f92b8f86364ca19c4a9f4e4837ff244f) (DefaultImporter) -> (artifact id: '348addc704ffb4d0f918c0d57d53ba0f') in 0.002717943 seconds
+Start importing Assets/ADM/Scripts/Data using Guid(ab7df6f3cc88b5424ace67b8480beefb) (DefaultImporter) -> (artifact id: 'e4ab18c9952eb3671890750726287abd') in 0.001226136 seconds
+Start importing Assets/ADM/Scripts/Training using Guid(0f13c4fd9a65d9656a6fb8ce2e3bcac8) (DefaultImporter) -> (artifact id: '4279ac882047e012638b0384af65573e') in 0.001579846 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.914 seconds
+Domain Reload Profiling: 1445ms
+	BeginReloadAssembly (381ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (13ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (70ms)
+	RebuildCommonClasses (47ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (29ms)
+	LoadAllAssembliesAndSetupDomain (62ms)
+		LoadAssemblies (266ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (50ms)
+			TypeCache.Refresh (45ms)
+				TypeCache.ScanAssembly (19ms)
+			BuildScriptInfoCaches (1ms)
+			ResolveRequiredComponents (2ms)
+	FinalizeReload (914ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (619ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (80ms)
+			SetLoadedEditorAssemblies (10ms)
+			BeforeProcessingInitializeOnLoad (211ms)
+			ProcessInitializeOnLoadAttributes (258ms)
+			ProcessInitializeOnLoadMethodAttributes (49ms)
+			AfterProcessingInitializeOnLoad (10ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (19ms)
+Start importing Assets/ADM/Resources/BuildInfo.txt using Guid(cd1b7403a48f58aa9af8b049c2697e86) (TextScriptImporter) -> (artifact id: '8c872204c538de7f6865945df2fb46fa') in 0.024582321 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b2fdfbe29ed33c4984978dfa38728a6): Total: 8.973 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=14 (actual=14, local cache=0, cache server=0)
+		Asset DB Process Time: managed=8 ms, native=1200 ms
+		Asset DB Callback time: managed=132 ms, native=8 ms
+		Scripting: domain reloads=1, domain reload time=535 ms, compile time=7082 ms, other=4 ms
+		Project Asset Count: scripts=50, non-scripts=11
+		Asset File Changes: new=0, changed=35, moved=0, deleted=85
+		Scan Filter Count: 1
+	InvokeCustomDependenciesCallbacks: 0.003ms
+	InvokePackagesCallback: 1.862ms
+	ApplyChangesToAssetFolders: 0.111ms
+	Scan: 88.677ms
+	OnSourceAssetsModified: 1.326ms
+	CategorizeAssetsWithTransientArtifact: 0.342ms
+	ProcessAssetsWithTransientArtifactChanges: 1.532ms
+	UnregisterDeletedAssets: 0.014ms
+	CategorizeAssets: 0.545ms
+	ImportOutOfDateAssets: 1032.760ms (-6157.805ms without children)
+		ImportManagerImport: 107.636ms (15.228ms without children)
+			ImportInProcess: 92.329ms
+			UpdateCategorizedAssets: 0.079ms
+		CompileScripts: 7082.077ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.350ms
+		ReloadImportedAssets: 0.003ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.026ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.462ms
+	PostProcessAllAssets: 137.036ms
+	Hotreload: 1.683ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 0.233ms
+	PersistCurrentRevisions: 0.470ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 0.001ms
+	Untracked: 7706.259ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 0.191ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+UpdateMenuTitleForLanguage: 10
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-workspace
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 35 unused Assets / (318.2 KB). Loaded Objects now: 552.
+Memory consumption went from 72.3 MB to 72.0 MB.
+Total: 10.323917 ms (FindLiveObjects: 0.054013 ms CreateObjectMapping: 0.007487 ms MarkObjects: 9.849230 ms  DeleteObjects: 0.411796 ms)
+
+Asset Pipeline Refresh (id=5e471e0f581ff919c9cf1d159be390ef): Total: 0.020 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler after 0.03 seconds
+Start importing Assets/ADM/Data using Guid(c4b1657924736e945badbca09efd2864) (DefaultImporter) -> (artifact id: '6d8d781ea7a21b59efa6c0d83182ca6d') in 0.004570878 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=15e492e7b49812c3d8c5f21ac57d8fbe): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Data/Components using Guid(a139667aa49bd9876929edae98c3e4a7) (DefaultImporter) -> (artifact id: '37c7e8b745a954a5f9d1bd9fdd973c74') in 0.003708005 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=196cd5854125bfe1bad7d9fe45ae87f4): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials using Guid(d82168ec2fc1a1c159dbbd27043cbcac) (DefaultImporter) -> (artifact id: 'bf5f095907261c8f492e2377c6dcca5e') in 0.001689753 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b74033a29a6b6ad22b07b2f88eb16f4a): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Scenes using Guid(22fdc3abadbd5e31d95bd62090b1e280) (DefaultImporter) -> (artifact id: 'e2b7d8250e9b8ac4b4e0014394bde470') in 0.001582892 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=977bafd3b08df0418a4d82253dff75d5): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ccefd723c869a3cc8be284863bccbcc2): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=76298960c06c4df479e544b39a9a1771): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=cbb734aa985a4fc34a62639fb5551309): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0a4eb6e1349a12103ba3f1304265105a): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6382d9e20e7802f88813c775effae4ed): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bc87f0235324bf37f8e72b1d45451417): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6a8a67d9c6fa2d91193b78dfbb8cf92a): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c714d7c3c792d1d249b6446719745c2f): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c0cc6856ce3e08d3a873a8e5c01a77ce): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=49b8782cdae4d61d69dcde8890aa4f90): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=5adcb6b728cd914a5b1fe729cf4526a4): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=551a57c684e6e36469243d5246adfdc9): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=98d304566d4854b4ca1850b005dedde5): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=412b6a86cecfee21ca2f6ee33eadb869): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=cdcdd23a125ed6e65968e2d64e553c20): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1e250b355a5231f7a8824e60344ce492): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=cca97bb54329e41468ce0f24f43b2038): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7cba1d044cfb38b878899cd66e3fd105): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e85f1b7f521ec0c588eabb3915217490): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=33aca51ba4ddb9d8184968f83d080f8c): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=2465d424a7542bf46833ea438af52a4d): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=512a5736cd5fbf6d38f187d264d5a963): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=b70027983556fd3149477581fc34af75): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a37310dd6d1426a19ac540d980df1605): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=9b5d34583ba54c04d96d47dcc71aa6ea): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e691f6583b1bcc8688c0b651fc7407fb): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=4caac913b3316715db980de5aad3e27f): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f9d19d91fe6a36308ade10944b8725ef): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=9302cb08dca26505d8a1fb0b7b13f1fe): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b6f16d3ba676ca4cb8d6a315d7209d47): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=aa57c622e05760ccc8c145323bacb21c): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=246489944a4d7e5e4a080f3ae02fb4df): Total: 0.016 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=deecd9e09cca71e329baffb94bf80465): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=20df30068225a4202af014fd10b3fb78): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=20434b0a9f2926f0ba5246e0186d11bb): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d63c76f1aafd8f61897c01c8b09e4c5a): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=996f1e19ec68a10a3ad54faba66b4535): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3e92c1bf14b8d4222be51ae0e6677b9b): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e07b048ba052f296ca40ea833cc71eb5): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=36bb1f18d1b60539783a7c82700b63f2): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=f7d19be1e23d95860b0432974ddac539): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0566e3f6f4ef6f6989ae0ca74e7d91db): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=49136266db51f830087aa065039b67ad): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d23ac1d9740ac63f09f384d00bfeb197): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=eed418d4036fabc2eac9b31d9b6394a8): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=91a6e113057f88f21922a2b2bb6ddb16): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=cd3f2041df672c48fa2f27a4b2cf6733): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=12feba3070d539724846d4c95aa6c31e): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=395840ad9847688729e22fcc8f44e132): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=084610b49ca3404fd97bae4db4508581): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=df5a7f6671fd7fc3aa89adf4f8970a5b): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a4a513a433cc50ca2950b97646f9eb7c): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=f7d8205eefe74dabf99616b1805aace3): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ded58369a8585b5baa242581f6f36d28): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=934244e02d0792d6a8bdb0ee70053eda): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e47a6da2fb86d0bbab37d88b9e7c4eb5): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=0a36831c98677eca4b669bf39c21a63e): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f15b0bc062e98f9b7bdf901b22d40137): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c9690aa7cf4e9005094f91177a90b60e): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a0645c1587eceac5187db7c907e6d657): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3a8ce7a6e83576ce08747700cd03c95f): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=302c3c2367ea3ad299af7270a1b6652b): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Data/Faults using Guid(3774bf47f3e08d15fb5ca402b9b56d96) (DefaultImporter) -> (artifact id: '55feb1671481252bf9f444cb613dcd19') in 0.005160566 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=32bf752445af4b1abb9595437b3fcfdd): Total: 0.021 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7c0d7331d662b811995c2db894a73294): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a6a9d5037ad409c7ea3a8c95dca75b6e): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Data/Faults/FLT_end_plate_sensor.asset using Guid(7540500de8424f1e6a3150e9f92c26ca) (NativeFormatImporter) -> (artifact id: '7079fd050a6f496bdc693758810087c9') in 0.005867976 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1cfbab386f790495f996b8c895a097d2): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d5e71265a7dd60af7adaa3c7572a37b9): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e03b4187633171153b22e2676b61e52b): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1a809e55fc9259e958fbce16ef2e4cf8): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d99022e3a86498bfeb8c395d14d9675f): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bbab18cadc66253a3972234b1769e994): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a435273c66ea6fc32b5d27aa2c7144b7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3f5ea07f8aa8562b699e35f1df4db8a0): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a0b0fbdc7a2ecea7facb26fbc3ef2a06): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3f0db39f796c97d39a62cd42a2e6fde4): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1f522b63c826d9958a35425214078f00): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ef30b6ae4fb8a0c7087acde19814efcd): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=143a08c1f68d6f5acaa09803f538bde4): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9fb9041cf066d28c99fdc505ae625340): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=04d604246d61367adba124714ca27ff3): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3c8b0664e897e2b969474edb36389e18): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=36a27e221bd021ac38aa016dfdfeb281): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a7a3a20f3a0eb5d1b98707bcb23c2718): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c18ed6aa5c73a986a9dfcb94de77660d): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '12a7a09f75b7a330f549176b891ad672') in 0.005275252 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3a6fe8de1550643fd96d645f616a69b0): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 23 unused Assets / (12.2 KB). Loaded Objects now: 610.
+Memory consumption went from 70.5 MB to 70.4 MB.
+Total: 18.293964 ms (FindLiveObjects: 0.051075 ms CreateObjectMapping: 0.006682 ms MarkObjects: 18.161769 ms  DeleteObjects: 0.073152 ms)
+
+Start importing Assets/ADM/Materials/M_Tile.mat using Guid(9b11e6e2a3a4dea9180b04fe353e69da) (NativeFormatImporter) -> (artifact id: '02105a221a33e9b7391f864e31936767') in 0.001743716 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=eabb68f8c3156c3328f98fe219104d51): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Wall.mat using Guid(094a7c40381e7ab7691665b9b3d81c0c) (NativeFormatImporter) -> (artifact id: 'af1b0826bdaccfd855e880fd3d7156d9') in 0.002897085 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7ff828c2b1285ace48979f7c8d553562): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Steel.mat using Guid(2c0546819863a7081848b533cc7a5eb0) (NativeFormatImporter) -> (artifact id: 'f537f60b1962434c55e3152a0d64a0c6') in 0.002278061 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=264e1868c7b0ce9eabdc305fcc048bfe): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Rubber.mat using Guid(0ff773c327cd552bc934744507ace87a) (NativeFormatImporter) -> (artifact id: '59676c2d8a4397054b979a4c4df00d24') in 0.002624459 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5cf8abd8cb3798a90a1d92fff75ab08a): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Rail.mat using Guid(6b1594bfb0b1e14eabbe153e31092c3e) (NativeFormatImporter) -> (artifact id: 'a13de4d540dd36b46f1dd08b530d5a70') in 0.001407546 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e26f4cdd04d6ae28ebd6f8b6d14f5759): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PlasticDark.mat using Guid(c83c39e1c7683b41084fa4ac48fe6b20) (NativeFormatImporter) -> (artifact id: '4ac774dfcaa38d9ecdf35ae91c184eb4') in 0.002941081 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=217e0cd7256ba103b8da7b99cfdf7bf9): Total: 0.016 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Green.mat using Guid(1413aa3545a42f0c98cacdb1bcd8a409) (NativeFormatImporter) -> (artifact id: 'a5582ad2873062fbc308304de5397b72') in 0.002512975 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=df0437211e27b3c798cf63c32163cc58): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Cloth.mat using Guid(c5128b394c770dfbf942861a3ccd41e3) (NativeFormatImporter) -> (artifact id: '78b153658e003b7b78c6550ce6a3495a') in 0.003141632 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5cc7e0d2adcf783288b516ea2a967cce): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Blue.mat using Guid(1f18d70b00f177f8b92a77e97a40e80d) (NativeFormatImporter) -> (artifact id: '9983ba2d5bff17e90bf3d1b6c42a9a1b') in 0.001746784 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=164316286617ede46827fb59c42e7bb7): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_White.mat using Guid(7517c7cf69c90239c982c6ad1cc0d6f6) (NativeFormatImporter) -> (artifact id: 'd08281c329d578463c5c743128d0b665') in 0.001764109 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=38d35b66c05c192a5abca289fc209855): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Red.mat using Guid(c2f650a0c87ccf574be5b87c2b092350) (NativeFormatImporter) -> (artifact id: '316eceb880c330270bda37ae5f5b8569') in 0.00154049 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c8f9a499e0a980f6bb05d567c2cf855e): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Chrome.mat using Guid(13398e935f7971c0686c59a8a9dcb721) (NativeFormatImporter) -> (artifact id: '61dcdc732c2fa40f1a286894f5b815bc') in 0.001523577 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d9dd34a7f299b64bfa97cb1444aa03a8): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Orange.mat using Guid(956224fd22273587eb71433d1b7f5ec9) (NativeFormatImporter) -> (artifact id: '8cd6827d9020cb0ffb532d5322dc49ca') in 0.001500353 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e557249f8c8eb9449a276b6c5e7ed8f6): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Zinc.mat using Guid(c449a1861a4d6e360b5ac2b3a8ba591f) (NativeFormatImporter) -> (artifact id: '0012454916ae589fb427e90aa09ce6f8') in 0.001412909 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6cfaa1a70f72f174cad5a0b7d5483f55): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Beige.mat using Guid(36dbe072b1b4fd98c81a3ce091cd0e01) (NativeFormatImporter) -> (artifact id: '07bc9687c995d429f76c9e2338323738') in 0.001298686 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=14397007f357b4dab98b2f498db45d2b): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Cyan.mat using Guid(88cf3a678268193b5bf7aa7636a8da40) (NativeFormatImporter) -> (artifact id: '04731f3095545ede6d351ac06842f1de') in 0.003768975 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=43bcbf1485d3b3c5a9c70c61b5f14ccf): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PcbBlack.mat using Guid(3eb2768ff372ae0b09c7954304d126b5) (NativeFormatImporter) -> (artifact id: '2fe436878083eac04fd5306b659634bc') in 0.003178959 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9d7558568c4d3fe66bd573f98be4971d): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Panel.mat using Guid(ac64e1c833d1fad2b8860748010344cf) (NativeFormatImporter) -> (artifact id: 'b6e53e2eea86c51a06354312706df0bb') in 0.003840531 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=98f4841cfba41a184b51cbc3df296df8): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_UpsBlack.mat using Guid(e9de0caf5f7650fd9a726be67834f331) (NativeFormatImporter) -> (artifact id: '04a2d2ce39ccd7d26d27102fbb8e1a69') in 0.003697071 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=185cc011f85aa42048c97de275a53c0c): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Yellow.mat using Guid(4de71ba05dc0fc02ea0f50b4be409bd0) (NativeFormatImporter) -> (artifact id: 'e3532c373609b9c67ffe1718a3cf4d3c') in 0.003732312 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2aaadd094f6ab3efeb1d8a479b1ab178): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Mesh.mat using Guid(6964b923b231a30e3a315d04cbc4c3b5) (NativeFormatImporter) -> (artifact id: 'fe87ba29742b749a887115d5589208a2') in 0.003870086 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=86118e9f7984556328ff6bee968acf80): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PcbPurple.mat using Guid(ca8b9ae08ca614951a398320774d76c4) (NativeFormatImporter) -> (artifact id: '548ad2584f91d3dfd5caa770886712db') in 0.004669284 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9f24b94b05bf1c803a1c2c337c5857b2): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PanelDark.mat using Guid(7ec6e005c59e548498bac2a1a4c25030) (NativeFormatImporter) -> (artifact id: '06054c2b4a43e20c24b6a52f4ad05098') in 0.003348647 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bbbbf915660fd3543aa60287403a6f39): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Screen.mat using Guid(0f75e9c0f22b099f3a4946a87c873b8d) (NativeFormatImporter) -> (artifact id: '26461b7497b24129e205d292f27a2f68') in 0.005831902 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fdd9c8c7d7836b144b1d1c1c95014ef3): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_ButtonPink.mat using Guid(c73963cd583fc6284a0486422c21b7e0) (NativeFormatImporter) -> (artifact id: '1c02a4fe7e7a0b8a6ea24b6ee38075a9') in 0.003469375 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=13fccc159e6e3d7ed951ee2478762235): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_ValidatorBlack.mat using Guid(91c9a9870dabe0e1798f5e584c2d5c76) (NativeFormatImporter) -> (artifact id: '52a9ae0fdf7e77529996a6edae6d31ef') in 0.003562896 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=57508508edc92c68481f4a47d489e963): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PcbGreen.mat using Guid(8cd7000770d78ed558f8f5a3a52a8014) (NativeFormatImporter) -> (artifact id: 'd40c91bb88e4b9da1df175c68463aaf0') in 0.001840862 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f972ae73c49ebdac5be141f486bf60b4): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_ValidatorBlack.mat using Guid(91c9a9870dabe0e1798f5e584c2d5c76) (NativeFormatImporter) -> (artifact id: '320920dae0404170746208f7db293e48') in 0.003364553 seconds
+Start importing Assets/ADM/Materials/M_Red.mat using Guid(c2f650a0c87ccf574be5b87c2b092350) (NativeFormatImporter) -> (artifact id: 'fc25f8333a113f390613e4ea18f4b815') in 0.002387163 seconds
+Start importing Assets/ADM/Materials/M_Chrome.mat using Guid(13398e935f7971c0686c59a8a9dcb721) (NativeFormatImporter) -> (artifact id: '3476896e9bf6e330e01601aed0e6ce5d') in 0.002666985 seconds
+Start importing Assets/ADM/Materials/M_Green.mat using Guid(1413aa3545a42f0c98cacdb1bcd8a409) (NativeFormatImporter) -> (artifact id: '7826c281e9f8c701f8599104794ecc0c') in 0.001853351 seconds
+Start importing Assets/ADM/Materials/M_Zinc.mat using Guid(c449a1861a4d6e360b5ac2b3a8ba591f) (NativeFormatImporter) -> (artifact id: '619529a762fea1ace41627db7a4c28c7') in 0.001143534 seconds
+Start importing Assets/ADM/Materials/M_White.mat using Guid(7517c7cf69c90239c982c6ad1cc0d6f6) (NativeFormatImporter) -> (artifact id: 'a3f9bf4b7d7f9e3e8ab9b89723deee03') in 0.002639707 seconds
+Start importing Assets/ADM/Materials/M_Orange.mat using Guid(956224fd22273587eb71433d1b7f5ec9) (NativeFormatImporter) -> (artifact id: 'a4051e5e8af05398844cb772995f9e84') in 0.001698859 seconds
+Start importing Assets/ADM/Materials/M_Cloth.mat using Guid(c5128b394c770dfbf942861a3ccd41e3) (NativeFormatImporter) -> (artifact id: '6164c672934d205f665faab4e1ef9583') in 0.001143287 seconds
+Start importing Assets/ADM/Materials/M_Beige.mat using Guid(36dbe072b1b4fd98c81a3ce091cd0e01) (NativeFormatImporter) -> (artifact id: '1ce91ad59a5cf0cf70656345dbfc3dd4') in 0.001128141 seconds
+Start importing Assets/ADM/Materials/M_ButtonPink.mat using Guid(c73963cd583fc6284a0486422c21b7e0) (NativeFormatImporter) -> (artifact id: 'd2d3dfba4ddb12ea3a7836380d7fd16c') in 0.003163096 seconds
+Start importing Assets/ADM/Materials/M_Cyan.mat using Guid(88cf3a678268193b5bf7aa7636a8da40) (NativeFormatImporter) -> (artifact id: '5c21a153576b0f26224c95350515b59a') in 0.001991074 seconds
+Start importing Assets/ADM/Materials/M_PlasticDark.mat using Guid(c83c39e1c7683b41084fa4ac48fe6b20) (NativeFormatImporter) -> (artifact id: 'ece33a8c739a6686eb99203f59e97bcd') in 0.003332353 seconds
+Start importing Assets/ADM/Materials/M_Wall.mat using Guid(094a7c40381e7ab7691665b9b3d81c0c) (NativeFormatImporter) -> (artifact id: '3b9fcccb8b950478f94fafa716fed4fd') in 0.002196233 seconds
+Start importing Assets/ADM/Materials/M_Mesh.mat using Guid(6964b923b231a30e3a315d04cbc4c3b5) (NativeFormatImporter) -> (artifact id: '6c25162b020713ddbe991722c5b3a6b7') in 0.003072098 seconds
+Start importing Assets/ADM/Materials/M_UpsBlack.mat using Guid(e9de0caf5f7650fd9a726be67834f331) (NativeFormatImporter) -> (artifact id: '09ae52fe7b6eece82f212d675644b729') in 0.002448087 seconds
+Start importing Assets/ADM/Materials/M_PcbPurple.mat using Guid(ca8b9ae08ca614951a398320774d76c4) (NativeFormatImporter) -> (artifact id: 'db44909f8103e129fe8ead992b1394e6') in 0.00288767 seconds
+Start importing Assets/ADM/Materials/M_Rail.mat using Guid(6b1594bfb0b1e14eabbe153e31092c3e) (NativeFormatImporter) -> (artifact id: '9cb6d46effa41e18589361fb7de27743') in 0.001143202 seconds
+Start importing Assets/ADM/Materials/M_Tile.mat using Guid(9b11e6e2a3a4dea9180b04fe353e69da) (NativeFormatImporter) -> (artifact id: 'c1b443c3872b70a431fb989a74960ad4') in 0.001465956 seconds
+Start importing Assets/ADM/Materials/M_Steel.mat using Guid(2c0546819863a7081848b533cc7a5eb0) (NativeFormatImporter) -> (artifact id: '5ee9bd67cb2e62b319a46808ebd24841') in 0.002605684 seconds
+Start importing Assets/ADM/Materials/M_PcbGreen.mat using Guid(8cd7000770d78ed558f8f5a3a52a8014) (NativeFormatImporter) -> (artifact id: '53b6c6a4314e8b8a44c26cdde674fb0d') in 0.001007661 seconds
+Start importing Assets/ADM/Materials/M_Panel.mat using Guid(ac64e1c833d1fad2b8860748010344cf) (NativeFormatImporter) -> (artifact id: '08731f9d57eb427b111fbd3a2df71993') in 0.002605202 seconds
+Start importing Assets/ADM/Materials/M_Yellow.mat using Guid(4de71ba05dc0fc02ea0f50b4be409bd0) (NativeFormatImporter) -> (artifact id: '126b410c976fd32c56dc7d70dd36bbef') in 0.00217235 seconds
+Start importing Assets/ADM/Materials/M_PcbBlack.mat using Guid(3eb2768ff372ae0b09c7954304d126b5) (NativeFormatImporter) -> (artifact id: 'f9068bd87ec9fabfccf252e1a7ac1f47') in 0.00116171 seconds
+Start importing Assets/ADM/Materials/M_PanelDark.mat using Guid(7ec6e005c59e548498bac2a1a4c25030) (NativeFormatImporter) -> (artifact id: 'cf80eba2daccbd27a86a48504fcab8e0') in 0.00114286 seconds
+Start importing Assets/ADM/Materials/M_Screen.mat using Guid(0f75e9c0f22b099f3a4946a87c873b8d) (NativeFormatImporter) -> (artifact id: '597a4a0601c44c6dbe07e5aa5e5479e9') in 0.00182493 seconds
+Start importing Assets/ADM/Materials/M_Rubber.mat using Guid(0ff773c327cd552bc934744507ace87a) (NativeFormatImporter) -> (artifact id: '34f3e40671d80c96e9a699fdeddba647') in 0.001080718 seconds
+Start importing Assets/ADM/Materials/M_Blue.mat using Guid(1f18d70b00f177f8b92a77e97a40e80d) (NativeFormatImporter) -> (artifact id: '9c4dd988a9da624eea6fbf151712d6fa') in 0.003060052 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=85ca4ce74ba73f162ad66aa6295af4ac): Total: 0.106 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Scenes/Main.unity using Guid(90fce3661be703e219009a8d513454c7) (DefaultImporter) -> (artifact id: '8da3405133c13341fe4ecf654202278f') in 0.002924068 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5445963179ca40c99b4e4bb5df54da4a): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Opening scene 'Assets/ADM/Scenes/Main.unity'
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/ADM/Scenes/Main.unity'
+	Deserialize:            11.865 ms
+	Integration:            10.814 ms
+	Integration of assets:  0.007 ms
+	Thread Wait Time:       0.003 ms
+	Total Operation Time:   22.689 ms
+Unloading 29 unused Assets / (16.3 KB). Loaded Objects now: 1347.
+Memory consumption went from 71.9 MB to 71.9 MB.
+Total: 16.490002 ms (FindLiveObjects: 0.148125 ms CreateObjectMapping: 0.012366 ms MarkObjects: 16.265328 ms  DeleteObjects: 0.063331 ms)
+
+PROBE|version|0.1.3 code 3
+PROBE|kb|skip ups_beeping/uzo_off: состояние Off не поддерживается
+PROBE|kb|skip ups_beeping/plug_out: узел power_cord не смоделирован
+PROBE|kb|skip ups_beeping/wiring: линия DF-PI-03 не смоделирована
+PROBE|kb|skip fault ups_beeping: нет поддерживаемых причин
+PROBE|kb|skip lock_no_power/contacts: узел battery_box не смоделирован
+PROBE|kb|skip buttons_swapped/cables_swapped: линия XP2=swapped_with_XP3 не поддерживается
+PROBE|kb|skip buttons_swapped/display_side: линия display.XP8=swapped_with_XP9 не поддерживается
+PROBE|kb|skip validator_misalignment/not_pushed: состояние NotLatched не поддерживается
+PROBE|kb|импорт: неисправностей 21, причин 60, пропущено причин 7
+PROBE|scene|АДМ v5: узлов 31, неисправностей в каталоге 21
+PROBE|logic|каталог: 21, пустых ссылок 0
+PROBE|screen|исправна: EM / ГОТОВ К РАБОТЕ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ » | маска 0670 флаги 0
+PROBE|screen|после карты инженера: А 4 И000 0000 0 0 / В 4 00 / Т 0           F 0 / 0000 0110 0111 0000 / 4 00 0 3 VB=3.05 / M1: -7, 5, 1, 21, 10 / M2: 1, 5, 0, 2, 3, 0 / ОТКРОЙТЕ ЗОНУ СЕРВИСА
+PROBE|screen|сервисный режим: А 4 И000 0670 0 0 | В 4 00 | Т 0           F 0 | 0000 0110 0011 0000 | 4 00 0 3 VB=3.05 | M1: -7, 5, 1, 21, 10 | M2: 1, 5, 0, 2, 3, 64 | В2: 159, 161, 224, 86
+PROBE|screen|после выхода: EM / ГОТОВ К РАБОТЕ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ »
+PROBE|fault|FAIL bag_sensor/switch_dead | симптом: EM / ДАТЧИК! И020 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Remove→bag: Нужен доступ к сейфу: вызовите инкассатора; Replace→sens_bag: Нужен доступ к сейфу: вызовите инкассатора; Install→bag: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ДАТЧИК! И020 (код -9, блок 0, маска 0650); событие «устранено» не пришло
+PROBE|fault|FAIL bag_sensor/bracket | симптом: EM / ДАТЧИК! И020 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Remove→bag: Нужен доступ к сейфу: вызовите инкассатора; Adjust→sens_bag: Нужен доступ к сейфу: вызовите инкассатора; Install→bag: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ДАТЧИК! И020 (код -9, блок 0, маска 0650); событие «устранено» не пришло
+PROBE|fault|FAIL bag_sensor/cable | симптом: EM / ДАТЧИК! И020 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто
+PROBE|fault|OK   validator_no_link/cable_unplugged | симптом: EM / -5 ПОТЕРЯ СВЯЗИ / С В-ОМ
+PROBE|fault|OK   validator_no_link/switches | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 0
+PROBE|fault|OK   validator_no_link/validator_dead | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 0
+PROBE|fault|OK   validator_misalignment/latch_position | симптом: EM / ЗАБЛОКИРОВАНО: 17 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   validator_loader/glitch | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 6
+PROBE|fault|OK   validator_loader/validator_dead | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 6
+PROBE|fault|OK   ups_not_ready/com_cable | симптом: EM / ИБП НЕ ГОТОВ
+PROBE|fault|OK   ups_not_ready/board | симптом: EM / ИБП НЕ ГОТОВ
+PROBE|fault|OK   ups_not_ready/ups_dead | симптом: EM / ИБП НЕ ГОТОВ
+PROBE|fault|OK   terminal_no_8v/cable_df_pi_06 | симптом: EM / ТЕРМИНАЛ НЕ ГОТОВ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ »
+PROBE|fault|OK   terminal_no_8v/converter | симптом: EM / ТЕРМИНАЛ НЕ ГОТОВ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ »
+PROBE|fault|OK   service_zone_unauthorized/key_left | симптом: EM / ЗАБЛОКИРОВАНО: 6 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   service_zone_unauthorized/latch_sensor | симптом: EM / ЗАБЛОКИРОВАНО: 6 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|FAIL safe_door_sensor/switch_dead | симптом: EM / ДАТЧИК! И010 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Remove→bag: Нужен доступ к сейфу: вызовите инкассатора; Replace→sens_safe_door: Нужен доступ к сейфу: вызовите инкассатора; Install→bag: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ДАТЧИК! И010 (код -6, блок 0, маска 0660); событие «устранено» не пришло
+PROBE|fault|FAIL safe_door_sensor/bracket | симптом: EM / ДАТЧИК! И010 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Remove→bag: Нужен доступ к сейфу: вызовите инкассатора; Adjust→sens_safe_door: Нужен доступ к сейфу: вызовите инкассатора; Install→bag: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ДАТЧИК! И010 (код -6, блок 0, маска 0660); событие «устранено» не пришло
+PROBE|fault|FAIL safe_door_sensor/cable | симптом: EM / ДАТЧИК! И010 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто
+PROBE|fault|FAIL safe_door_sensor/board_input | симптом: EM / ДАТЧИК! И010 | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто
+PROBE|fault|OK   psu_out_of_range/psu_5v_low | симптом: НЕТ (машина готова)
+PROBE|fault|OK   psu_out_of_range/psu_24v_high | симптом: НЕТ (машина готова)
+PROBE|fault|OK   validator_selftest/switches | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   validator_selftest/contact | симптом: EM / -5 ПОТЕРЯ СВЯЗИ / С В-ОМ
+PROBE|fault|OK   validator_selftest/st2_weak | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   validator_selftest/needs_calibration | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   validator_selftest/cis_dead | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|FAIL lock_sensor/switch_dead | симптом: EM / ОТК. ЗАМОК СЕЙФА | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Replace→sens_lock: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ОТК. ЗАМОК СЕЙФА (код -8, блок 0, маска 0470); событие «устранено» не пришло
+PROBE|fault|FAIL lock_sensor/bracket | симптом: EM / ОТК. ЗАМОК СЕЙФА | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Adjust→sens_lock: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ОТК. ЗАМОК СЕЙФА (код -8, блок 0, маска 0470); событие «устранено» не пришло
+PROBE|fault|FAIL lock_sensor/cable | симптом: EM / ОТК. ЗАМОК СЕЙФА | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто
+PROBE|fault|FAIL lock_no_power/krona_dead | симптом: НЕТ (машина готова) | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Replace→krona: Нужен доступ к сейфу: вызовите инкассатора; событие «устранено» не пришло
+PROBE|fault|OK   jam_validator/foreign_object | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/rear_cover_cracked | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/rollers_off | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/uv_glass_cracked | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/dirty_rollers | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|FAIL jam_pedestal/bag_problem | симптом: EM / ЗАМЯТИЕ В МЕШКЕ / ОБРАТИТЕСЬ В СЕРВИС | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; ClearJam→bag: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / ЗАМЯТИЕ В МЕШКЕ / ОБРАТИТЕСЬ В СЕРВИС (код -11, блок 0, маска 06F0); событие «устранено» не пришло
+PROBE|fault|OK   jam_pedestal/pedestal_tooth | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/carriage_latch | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/carriage_deformed | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/rollers_springs | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/overrunning_clutch | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/misalignment | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   flash_degraded/flash_ok | симптом: EM / ЗАБЛОКИРОВАНО: 3 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   flash_degraded/flash_bad | симптом: EM / ЗАБЛОКИРОВАНО: 3 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/sensor_dead | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/sensor_sensitive | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/sensor_short | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/cable_xs20 | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   cr2032_low/battery | симптом: EM / ЗАБЛОКИРОВАНО: 10 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   buttons_swapped/display_dead | симптом: 
+PROBE|fault|FAIL bag_stuck/shutter_half | симптом: EM / МЕШОК ОТКРЫТ / НЕ ДО КОНЦА | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; ClearJam→bag_shutter: Нужен доступ к сейфу: вызовите инкассатора; не «ГОТОВ К РАБОТЕ»: EM / МЕШОК ОТКРЫТ / НЕ ДО КОНЦА (код -10, блок 0, маска 0E70); событие «устранено» не пришло
+PROBE|fault|FAIL bag_stuck/emergency_new | симптом: НЕТ (машина готова) | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Replace→bag_shutter: Нужен доступ к сейфу: вызовите инкассатора; событие «устранено» не пришло
+PROBE|fault|FAIL lock_not_fixing/lock_mechanism | симптом: НЕТ (машина готова) | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Replace→safe_lock: Нужен доступ к сейфу: вызовите инкассатора; событие «устранено» не пришло
+PROBE|fault|FAIL lock_not_fixing/encryption_board | симптом: НЕТ (машина готова) | Replace→encryption_board: Нужен доступ к сейфу: вызовите инкассатора; Lock→safe_door: Замок сейфа закрывает инкассатор; не «ГОТОВ К РАБОТЕ»: EM / ОТК. ЗАМОК СЕЙФА (код -8, блок 0, маска 0470); событие «устранено» не пришло
+PROBE|fault|FAIL lock_not_fixing/rigel_obstacle | симптом: НЕТ (машина готова) | Unlock→safe_door: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора; Open→safe_door: Заперто; Adjust→safe_door: Регулировка не предусмотрена; событие «устранено» не пришло
+PROBE|fault|OK   validator_zone_open/bracket | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|fault|OK   validator_zone_open/switch_dead | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|fault|OK   validator_zone_open/cable | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|fault|OK   validator_zone_open/board_input | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|safety|OK   замена платы под напряжением: «Главная плата ADM MAIN 1.4 (GD32F450)»: работы только при выключенной АДМ
+PROBE|safety|OK   CR2032 на обесточенной плате: Заменено НА ОБЕСТОЧЕННОЙ плате — запрещено: потеря резервной памяти
+PROBE|safety|OK   зона без карты → EM / ЗАБЛОКИРОВАНО: 6 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|safety|OK   сейф без инкассатора: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора
+PROBE|logic|итог: причин 60, провалов 17, без видимого симптома 7
+PROBE|shots|01_front
+PROBE|shots|02_three_quarter
+PROBE|shots|03_side
+PROBE|shots|04_back
+PROBE|shots|05_display_close
+PROBE|shots|06_drawers_open
+PROBE|shots|07_service_zone_top
+PROBE|shots|08_safe_open
+PROBE|shots|09_safe_inside
+PROBE|shots|10_parts_out
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Adm.EditorTools.AdmCiBuild:BuildAndroid () (at Assets/ADM/Scripts/Editor/AdmCiBuild.cs:39)
+
+(Filename: Assets/ADM/Scripts/Editor/AdmCiBuild.cs Line: 39)
+
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) (LibraryAssetImporter) -> (artifact id: 'f7fd49f7e539d0a90f9671ddde7ae790') in 0.00178275 seconds
+Start importing ProjectSettings/UnityConnectSettings.asset using Guid(0000000000000000a100000000000000) (LibraryAssetImporter) -> (artifact id: '8277d23a0264aed63c0c1f77e8749aad') in 0.001579246 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dd683e8ac5762049dbb82be4c5793adb): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+DisplayProgressbar: Checking prerequisites
+Android PostProcess task "Checking prerequisites" took 24.3012 ms
+DisplayProgressbar: Detect Java Development Kit (JDK)
+Android PostProcess task "Detect Java Development Kit (JDK)" took 105.253 ms
+DisplayProgressbar: Detecting Android SDK
+AndroidSDKTools:
+
+	root          : /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK
+	cmdline-tools : /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/cmdline-tools/6.0
+	platform-tools: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools
+	build-tools   : /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools/34.0.0
+
+	adb           : /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb
+
+Android PostProcess task "Detecting Android SDK" took 3254.9955 ms
+DisplayProgressbar: Detect Android NDK
+Android PostProcess task "Detect Android NDK" took 2.6512 ms
+Android PostProcess task "Trying to find a suitable Android device" took 0.557 ms
+DisplayProgressbar: Check resources
+Android PostProcess task "Check resources" took 0.2766 ms
+DisplayProgressbar: Check Android Player Settings
+Android PostProcess task "Check Android Player Settings" took 0.4976 ms
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 8.1545ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1300b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: /github/workspace
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s125ms
+*** Tundra build success (0.08 seconds), 0 items updated, 3 evaluated
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0099439
+Asset Pipeline Refresh (id=5201ee4603ac29df1bc0d2311bb6e527): Total: 0.007 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
+BuildPlayer: start building target 13
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.8550ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1300b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: /github/workspace
+ExitCode: 0 Duration: 0s482ms
+[50/55      0s] Csc Library/Bee/artifacts/1300b0aP.dag/Assembly-CSharp.dll (+2 others)
+[51/55      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
+[52/55      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
+*** Tundra build success (0.46 seconds), 3 items updated, 55 evaluated
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0005650
+Rebuilding Data files because Assets/ADM/Scenes/Main.unity is dirty (hash)
+Opening scene 'Assets/ADM/Scenes/Main.unity'
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/ADM/Scenes/Main.unity'
+	Deserialize:            10.018 ms
+	Integration:            7.735 ms
+	Integration of assets:  0.007 ms
+	Thread Wait Time:       0.004 ms
+	Total Operation Time:   17.765 ms
+Unloading 21 unused Assets / (390.5 KB). Loaded Objects now: 1356.
+Memory consumption went from 75.4 MB to 75.0 MB.
+Total: 11.172825 ms (FindLiveObjects: 0.107233 ms CreateObjectMapping: 0.012194 ms MarkObjects: 10.545429 ms  DeleteObjects: 0.506718 ms)
+
+Created GICache directory at /root/.cache/unity3d/GiCache. Took: 0.009s, timestamps: [24.979 - 24.988]
+
+
+Mono dependencies included in the build
+Dependency assembly - System.Net.Http.dll
+Dependency assembly - System.Resources.ResourceManager.dll
+Dependency assembly - I18N.Rare.dll
+Dependency assembly - System.Security.Cryptography.ProtectedData.dll
+Dependency assembly - System.Net.Ping.dll
+Dependency assembly - System.Runtime.CompilerServices.VisualC.dll
+Dependency assembly - System.Linq.dll
+Dependency assembly - I18N.MidEast.dll
+Dependency assembly - System.Net.Mail.dll
+Dependency assembly - I18N.dll
+Dependency assembly - System.Collections.Specialized.dll
+Dependency assembly - System.Net.Http.WebRequest.dll
+Dependency assembly - System.Web.ApplicationServices.dll
+Dependency assembly - System.IO.FileSystem.DriveInfo.dll
+Dependency assembly - System.DirectoryServices.Protocols.dll
+Dependency assembly - System.Reflection.Extensions.dll
+Dependency assembly - System.Runtime.InteropServices.RuntimeInformation.dll
+Dependency assembly - I18N.West.dll
+Dependency assembly - System.Threading.ThreadPool.dll
+Dependency assembly - System.Data.OracleClient.dll
+Dependency assembly - System.Data.DataSetExtensions.dll
+Dependency assembly - System.Linq.Expressions.dll
+Dependency assembly - System.Xml.XPath.dll
+Dependency assembly - System.Xml.dll
+Dependency assembly - System.Numerics.Vectors.dll
+Dependency assembly - System.Security.Cryptography.X509Certificates.dll
+Dependency assembly - System.Threading.Tasks.dll
+Dependency assembly - System.Net.HttpListener.dll
+Dependency assembly - System.ServiceModel.Web.dll
+Dependency assembly - System.Reflection.Primitives.dll
+Dependency assembly - System.Security.AccessControl.dll
+Dependency assembly - System.ServiceModel.Primitives.dll
+Dependency assembly - System.Data.SqlClient.dll
+Dependency assembly - System.Linq.Parallel.dll
+Dependency assembly - System.ObjectModel.dll
+Dependency assembly - System.Security.Cryptography.OpenSsl.dll
+Dependency assembly - Assembly-CSharp.dll
+Dependency assembly - System.Data.Common.dll
+Dependency assembly - System.Security.SecureString.dll
+Dependency assembly - System.Web.DynamicData.dll
+Dependency assembly - System.Reflection.Emit.dll
+Dependency assembly - System.IO.Pipes.dll
+Dependency assembly - System.Runtime.Caching.dll
+Dependency assembly - System.Web.Extensions.Design.dll
+Dependency assembly - System.Diagnostics.StackTrace.dll
+Dependency assembly - System.Security.Cryptography.Encryption.dll
+Dependency assembly - System.Runtime.InteropServices.WindowsRuntime.dll
+Dependency assembly - System.Runtime.Serialization.Formatters.dll
+Dependency assembly - System.Security.Cryptography.Hashing.Algorithms.dll
+Dependency assembly - System.ComponentModel.DataAnnotations.dll
+Dependency assembly - System.Reflection.DispatchProxy.dll
+Dependency assembly - I18N.CJK.dll
+Dependency assembly - System.IO.Compression.FileSystem.dll
+Dependency assembly - Mono.Security.dll
+Dependency assembly - System.Text.Encoding.dll
+Dependency assembly - System.AppContext.dll
+Dependency assembly - System.ComponentModel.EventBasedAsync.dll
+Dependency assembly - Microsoft.Win32.Primitives.dll
+Dependency assembly - System.IO.FileSystem.Watcher.dll
+Dependency assembly - Accessibility.dll
+Dependency assembly - System.Threading.Tasks.Extensions.dll
+Dependency assembly - System.Runtime.Numerics.dll
+Dependency assembly - System.Transactions.dll
+Dependency assembly - System.Runtime.DurableInstancing.dll
+Dependency assembly - System.Threading.Timer.dll
+Dependency assembly - System.IO.dll
+Dependency assembly - Mono.Data.Tds.dll
+Dependency assembly - System.Xml.XDocument.dll
+Dependency assembly - System.Text.Encoding.Extensions.dll
+Dependency assembly - System.Globalization.dll
+Dependency assembly - System.Net.Utilities.dll
+Dependency assembly - System.Security.Principal.dll
+Dependency assembly - System.Xml.XPath.XDocument.dll
+Dependency assembly - System.Xaml.dll
+Dependency assembly - System.Collections.dll
+Dependency assembly - System.Diagnostics.Tracing.dll
+Dependency assembly - System.Security.Cryptography.Primitives.dll
+Dependency assembly - System.ServiceModel.NetTcp.dll
+Dependency assembly - System.Security.Cryptography.Pkcs.dll
+Dependency assembly - System.EnterpriseServices.dll
+Dependency assembly - System.dll
+Dependency assembly - System.Diagnostics.Contracts.dll
+Dependency assembly - System.Net.Requests.dll
+Dependency assembly - System.Dynamic.Runtime.dll
+Dependency assembly - System.Xml.Xsl.Primitives.dll
+Dependency assembly - System.ComponentModel.Primitives.dll
+Dependency assembly - System.ServiceProcess.ServiceController.dll
+Dependency assembly - System.Security.Cryptography.Csp.dll
+Dependency assembly - System.Windows.Forms.DataVisualization.dll
+Dependency assembly - System.Threading.dll
+Dependency assembly - System.ComponentModel.dll
+Dependency assembly - System.Diagnostics.FileVersionInfo.dll
+Dependency assembly - System.Drawing.Primitives.dll
+Dependency assembly - System.Web.Services.dll
+Dependency assembly - System.Security.Cryptography.Cng.dll
+Dependency assembly - System.Xml.Serialization.dll
+Dependency assembly - System.ServiceModel.Routing.dll
+Dependency assembly - System.Security.Cryptography.Encryption.Aes.dll
+Dependency assembly - System.Design.dll
+Dependency assembly - System.ServiceModel.Activation.dll
+Dependency assembly - System.Reflection.TypeExtensions.dll
+Dependency assembly - System.Data.Linq.dll
+Dependency assembly - System.Diagnostics.TraceSource.dll
+Dependency assembly - System.Security.Cryptography.Hashing.dll
+Dependency assembly - System.Runtime.Serialization.Primitives.dll
+Dependency assembly - System.Text.Encoding.CodePages.dll
+Dependency assembly - System.Resources.Reader.dll
+Dependency assembly - System.Data.Entity.dll
+Dependency assembly - System.Reflection.Emit.ILGeneration.dll
+Dependency assembly - System.Drawing.dll
+Dependency assembly - System.Security.Claims.dll
+Dependency assembly - System.ServiceModel.dll
+Dependency assembly - System.Net.WebHeaderCollection.dll
+Dependency assembly - System.ServiceModel.Internals.dll
+Dependency assembly - System.Net.dll
+Dependency assembly - Microsoft.Win32.Registry.AccessControl.dll
+Dependency assembly - System.IO.MemoryMappedFiles.dll
+Dependency assembly - System.IO.FileSystem.Primitives.dll
+Dependency assembly - System.IO.Compression.dll
+Dependency assembly - System.Diagnostics.TraceEvent.dll
+Dependency assembly - System.Net.Security.dll
+Dependency assembly - System.IO.Compression.ZipFile.dll
+Dependency assembly - System.Security.Cryptography.DeriveBytes.dll
+Dependency assembly - System.Management.dll
+Dependency assembly - System.Data.dll
+Dependency assembly - System.Threading.Tasks.Parallel.dll
+Dependency assembly - System.Threading.AccessControl.dll
+Dependency assembly - System.Linq.Queryable.dll
+Dependency assembly - System.IdentityModel.Selectors.dll
+Dependency assembly - System.Collections.Concurrent.dll
+Dependency assembly - System.Memory.dll
+Dependency assembly - System.Resources.Writer.dll
+Dependency assembly - System.Windows.Forms.dll
+Dependency assembly - System.Collections.NonGeneric.dll
+Dependency assembly - System.Net.Sockets.dll
+Dependency assembly - System.Runtime.Serialization.dll
+Dependency assembly - System.Numerics.dll
+Dependency assembly - System.Net.AuthenticationManager.dll
+Dependency assembly - System.IO.UnmanagedMemoryStream.dll
+Dependency assembly - System.Console.dll
+Dependency assembly - System.Globalization.Calendars.dll
+Dependency assembly - System.IO.FileSystem.AccessControl.dll
+Dependency assembly - Microsoft.Win32.Registry.dll
+Dependency assembly - System.Core.dll
+Dependency assembly - System.Security.Cryptography.Encryption.ECDsa.dll
+Dependency assembly - Microsoft.CSharp.dll
+Dependency assembly - System.Runtime.Serialization.Xml.dll
+Dependency assembly - System.Net.NameResolution.dll
+Dependency assembly - System.ServiceModel.Http.dll
+Dependency assembly - System.Runtime.Remoting.dll
+Dependency assembly - System.Security.Cryptography.Encoding.dll
+Dependency assembly - System.Net.Cache.dll
+Dependency assembly - System.Runtime.InteropServices.dll
+Dependency assembly - System.Runtime.Serialization.Formatters.Soap.dll
+Dependency assembly - System.Net.ServicePoint.dll
+Dependency assembly - System.ServiceModel.Discovery.dll
+Dependency assembly - System.Security.Cryptography.Encryption.ECDiffieHellman.dll
+Dependency assembly - System.Security.Cryptography.RSA.dll
+Dependency assembly - System.ServiceModel.Duplex.dll
+Dependency assembly - System.Buffers.dll
+Dependency assembly - System.Diagnostics.Tools.dll
+Dependency assembly - Mono.Data.Sqlite.dll
+Dependency assembly - System.Json.dll
+Dependency assembly - System.Text.RegularExpressions.dll
+Dependency assembly - System.Security.dll
+Dependency assembly - System.Security.Cryptography.Algorithms.dll
+Dependency assembly - System.Runtime.dll
+Dependency assembly - System.Messaging.dll
+Dependency assembly - System.Diagnostics.Process.dll
+Dependency assembly - System.Reflection.dll
+Dependency assembly - System.Resources.ReaderWriter.dll
+Dependency assembly - System.Xml.ReaderWriter.dll
+Dependency assembly - System.Diagnostics.Debug.dll
+Dependency assembly - System.Reflection.Context.dll
+Dependency assembly - System.Drawing.Design.dll
+Dependency assembly - System.Windows.dll
+Dependency assembly - System.Data.Services.Client.dll
+Dependency assembly - System.Runtime.Loader.dll
+Dependency assembly - System.Security.Principal.Windows.dll
+Dependency assembly - System.IO.FileSystem.dll
+Dependency assembly - System.Net.NetworkInformation.dll
+Dependency assembly - System.ServiceModel.Security.dll
+Dependency assembly - System.Web.RegularExpressions.dll
+Dependency assembly - System.Xml.XPath.XmlDocument.dll
+Dependency assembly - System.ValueTuple.dll
+Dependency assembly - System.Net.WebSockets.dll
+Dependency assembly - System.Net.Primitives.dll
+Dependency assembly - System.Web.Extensions.dll
+Dependency assembly - System.Reflection.Emit.Lightweight.dll
+Dependency assembly - System.Threading.Thread.dll
+Dependency assembly - netstandard.dll
+Dependency assembly - System.Threading.Overlapped.dll
+Dependency assembly - System.Runtime.Serialization.Json.dll
+Dependency assembly - System.Security.Cryptography.RandomNumberGenerator.dll
+Dependency assembly - System.ComponentModel.Annotations.dll
+Dependency assembly - System.Diagnostics.TextWriterTraceListener.dll
+Dependency assembly - mscorlib.dll
+Dependency assembly - System.Runtime.Handles.dll
+Dependency assembly - System.Web.dll
+Dependency assembly - System.Xml.XmlDocument.dll
+Dependency assembly - System.IO.IsolatedStorage.dll
+Dependency assembly - System.Configuration.Install.dll
+Dependency assembly - System.Configuration.dll
+Dependency assembly - I18N.Other.dll
+Dependency assembly - System.ComponentModel.TypeConverter.dll
+Dependency assembly - System.Runtime.Extensions.dll
+Dependency assembly - System.ServiceProcess.dll
+Dependency assembly - System.Globalization.Extensions.dll
+Dependency assembly - System.Data.Services.dll
+Dependency assembly - System.Net.WebSockets.Client.dll
+Dependency assembly - System.DirectoryServices.dll
+Dependency assembly - System.Xml.XmlSerializer.dll
+Dependency assembly - System.IdentityModel.dll
+Dependency assembly - System.Xml.Linq.dll
+Dependency assembly - System.ComponentModel.Composition.dll
+
+DisplayProgressbar: Fetching assembly references
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 18 unused Assets / (439.7 KB). Loaded Objects now: 677.
+Memory consumption went from 75.9 MB to 75.5 MB.
+Total: 10.085770 ms (FindLiveObjects: 0.054819 ms CreateObjectMapping: 0.011033 ms MarkObjects: 9.581835 ms  DeleteObjects: 0.436978 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 677.
+Memory consumption went from 75.5 MB to 75.5 MB.
+Total: 10.798957 ms (FindLiveObjects: 0.067859 ms CreateObjectMapping: 0.008114 ms MarkObjects: 10.717064 ms  DeleteObjects: 0.004864 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 167 unused Assets / (137.6 MB). Loaded Objects now: 677.
+Memory consumption went from 214.0 MB to 76.5 MB.
+Total: 28.802800 ms (FindLiveObjects: 0.057489 ms CreateObjectMapping: 0.014537 ms MarkObjects: 11.650281 ms  DeleteObjects: 17.079683 ms)
+
+Compiling shader "Standard" pass "FORWARD" (vp)
+    Full variant space:         2656
+    After settings filtering:   2656
+    After built-in stripping:   96
+    After scriptable stripping: 96
+    Processed in 0.01 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 96 (0.03s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Standard" pass "FORWARD_DELTA" (vp)
+    Full variant space:         376
+    After settings filtering:   376
+    After built-in stripping:   78
+    After scriptable stripping: 78
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 78 (0.02s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Standard" pass "ShadowCaster" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Standard" pass "DEFERRED" (vp)
+    Full variant space:         304
+    After settings filtering:   304
+    After built-in stripping:   48
+    After scriptable stripping: 48
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 48 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Standard" pass "FORWARD" (vp)
+    Full variant space:         832
+    After settings filtering:   832
+    After built-in stripping:   96
+    After scriptable stripping: 96
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.02 seconds. Local cache hits 96 (0.03s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Standard" pass "FORWARD_DELTA" (vp)
+    Full variant space:         280
+    After settings filtering:   280
+    After built-in stripping:   60
+    After scriptable stripping: 60
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 60 (0.02s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Standard" pass "ShadowCaster" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Standard in 0.00s
+    gles3 (total internal programs: 201, unique: 84)
+    vulkan (total internal programs: 201, unique: 84)
+Compiling shader "Skybox/Procedural" pass "" (vp)
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   18
+    After scriptable stripping: 18
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 18 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Skybox/Procedural in 0.00s
+    gles3 (total internal programs: 9, unique: 3)
+    vulkan (total internal programs: 9, unique: 3)
+Compiling shader "Legacy Shaders/VertexLit" pass "" (vp)
+    Full variant space:         24
+    After settings filtering:   24
+    After built-in stripping:   18
+    After scriptable stripping: 18
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 18 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/VertexLit" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/VertexLit" pass "ShadowCaster" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/VertexLit in 0.00s
+    gles3 (total internal programs: 18, unique: 6)
+    vulkan (total internal programs: 18, unique: 6)
+Compiling shader "Legacy Shaders/Diffuse" pass "FORWARD" (vp)
+    Full variant space:         1328
+    After settings filtering:   1328
+    After built-in stripping:   48
+    After scriptable stripping: 48
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 48 (0.03s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/Diffuse" pass "FORWARD" (vp)
+    Full variant space:         40
+    After settings filtering:   40
+    After built-in stripping:   30
+    After scriptable stripping: 30
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 30 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Legacy Shaders/Diffuse" pass "DEFERRED" (vp)
+    Full variant space:         152
+    After settings filtering:   152
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/Diffuse in 0.00s
+    gles3 (total internal programs: 51, unique: 17)
+    vulkan (total internal programs: 51, unique: 17)
+Compiling shader "Hidden/Internal-StencilWrite" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-StencilWrite in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DepthNormalsTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DepthNormalsTexture in 0.00s
+    gles3 (total internal programs: 30, unique: 10)
+    vulkan (total internal programs: 30, unique: 10)
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ScreenSpaceShadows" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ScreenSpaceShadows in 0.00s
+    gles3 (total internal programs: 48, unique: 16)
+    vulkan (total internal programs: 48, unique: 16)
+Compiling shader "Hidden/Internal-CombineDepthNormals" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CombineDepthNormals in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/BlitCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopy in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/BlitCopyDepth" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyDepth in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/ConvertTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/ConvertTexture in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/Internal-DeferredShading" pass "" (vp)
+    Full variant space:         188
+    After settings filtering:   188
+    After built-in stripping:   156
+    After scriptable stripping: 156
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.03 seconds. Local cache hits 156 (0.05s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DeferredShading" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredShading in 0.00s
+    gles3 (total internal programs: 81, unique: 53)
+    vulkan (total internal programs: 81, unique: 53)
+Compiling shader "Hidden/Internal-DeferredReflections" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DeferredReflections" pass "" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredReflections in 0.00s
+    gles3 (total internal programs: 9, unique: 4)
+    vulkan (total internal programs: 9, unique: 4)
+Compiling shader "Hidden/Internal-MotionVectors" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-MotionVectors" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-MotionVectors" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-MotionVectors in 0.00s
+    gles3 (total internal programs: 9, unique: 3)
+    vulkan (total internal programs: 9, unique: 3)
+Compiling shader "Hidden/Internal-Flare" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Flare in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/Internal-Halo" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Halo in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/BlitCopyWithDepth" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyWithDepth in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/BlitToDepth" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/BlitToDepth_MSAA" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth_MSAA in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/BlitCopyHDRTonemap" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyHDRTonemap in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/Internal-DebugPattern" pass "Target Color and DepthStencil" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DebugPattern" pass "Target only Color" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-DebugPattern" pass "Target only DepthStencil" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DebugPattern in 0.00s
+    gles3 (total internal programs: 9, unique: 3)
+    vulkan (total internal programs: 9, unique: 3)
+Compiling shader "Hidden/Internal-GUITextureClip" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITextureClip" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClip in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureClipText" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITextureClipText" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 6 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClipText in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/Internal-GUITexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITexture in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureBlit" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUITextureBlit" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureBlit in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRect" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUIRoundedRect" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRect in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRectWithColorPerBorder" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-GUIRoundedRectWithColorPerBorder" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRectWithColorPerBorder in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/Internal-UIRDefault" pass "" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRDefault in 0.00s
+    gles3 (total internal programs: 6, unique: 2)
+    vulkan (total internal programs: 6, unique: 2)
+Compiling shader "Hidden/Internal-UIRAtlasBlitCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRAtlasBlitCopy in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/Internal-UIRDefaultWorld" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRDefaultWorld in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Sprites/Default" pass "" (vp)
+    Full variant space:         16
+    After settings filtering:   16
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Default in 0.00s
+    gles3 (total internal programs: 12, unique: 4)
+    vulkan (total internal programs: 12, unique: 4)
+Compiling shader "Sprites/Mask" pass "" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Mask in 0.00s
+    gles3 (total internal programs: 12, unique: 4)
+    vulkan (total internal programs: 12, unique: 4)
+Compiling shader "UI/Default" pass "Default" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/Default in 0.00s
+    gles3 (total internal programs: 12, unique: 4)
+    vulkan (total internal programs: 12, unique: 4)
+Compiling shader "UI/DefaultETC1" pass "Default" (vp)
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.01 seconds. Local cache hits 24 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/DefaultETC1 in 0.00s
+    gles3 (total internal programs: 12, unique: 4)
+    vulkan (total internal programs: 12, unique: 4)
+Compiling shader "Hidden/CubeBlur" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/CubeBlur" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlur in 0.00s
+    gles3 (total internal programs: 6, unique: 2)
+    vulkan (total internal programs: 6, unique: 2)
+Compiling shader "Hidden/CubeCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/CubeCopy" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeCopy in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/CubeBlend" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/CubeBlend" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlend in 0.00s
+    gles3 (total internal programs: 6, unique: 1)
+    vulkan (total internal programs: 6, unique: 1)
+Compiling shader "Hidden/VR/BlitTexArraySlice" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitTexArraySlice in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/Internal-ODSWorldTexture" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ODSWorldTexture in 0.00s
+    gles3 (total internal programs: 30, unique: 9)
+    vulkan (total internal programs: 30, unique: 9)
+Compiling shader "Hidden/Internal-CubemapToEquirect" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CubemapToEquirect in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/VR/BlitFromTex2DToTexArraySlice" pass "" (vp)
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   3
+    After scriptable stripping: 3
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 3 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VR/BlitFromTex2DToTexArraySlice" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitFromTex2DToTexArraySlice in 0.00s
+    gles3 (total internal programs: 6, unique: 2)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/VideoComposite" pass "Default" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoComposite in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+Compiling shader "Hidden/VideoDecode" pass "YCbCr_To_RGB1" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "YCbCrA_To_RGBAFull" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.01s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "YCbCrA_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_RGBA_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_RGBASplit_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_NV12_To_RGB1" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_NV12_To_RGBA" (vp)
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 12 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecode" pass "Flip_P010_To_RGB1" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoDecode in 0.00s
+    gles3 (total internal programs: 45, unique: 15)
+    vulkan (total internal programs: 45, unique: 15)
+Compiling shader "Hidden/VideoDecodeAndroid" pass "RGBAExternal_To_RGBA" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Compiling shader "Hidden/VideoDecodeAndroid" pass "RGBASplitExternal_To_RGBA" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoDecodeAndroid in 0.00s
+    gles3 (total internal programs: 12, unique: 12)
+    vulkan (total internal programs: 0, unique: 0)
+Compiling shader "Hidden/TextCore/Distance Field SSD" pass "" (vp)
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+    starting compilation...
+    finished in 0.00 seconds. Local cache hits 6 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/TextCore/Distance Field SSD in 0.00s
+    gles3 (total internal programs: 3, unique: 1)
+    vulkan (total internal programs: 3, unique: 1)
+DisplayProgressbar: Initializing
+Android PostProcess task "Initializing" took 1.583 ms
+DisplayProgressbar: Check gradle project collisions
+Android PostProcess task "Check gradle project collisions" took 0.3236 ms
+DisplayProgressbar: Preparing banner
+Android PostProcess task "Preparing banner" took 0.4733 ms
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.2842ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --dagfile="Library/Bee/Player0857283b.dag" --profile="Library/Bee/backend1.traceevents" Player
+WorkingDir: /github/workspace
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/Player0857283b-inputdata.json
+*** Tundra requires additional run (0.03 seconds), 0 items updated, 0 evaluated
+Starting: /opt/unity/Editor/Data/Tools/netcorerun/netcorerun "/opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/AndroidPlayerBuildProgram.exe" "/opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/Bee:/opt/unity/Editor/Data/Tools/BuildPipeline" "Library/Bee/Player0857283b.dag.json" "Library/Bee/Player0857283b-inputdata.json" "Library/Bee/buildprogram0.traceevents"
+WorkingDir: /github/workspace
+ExitCode: 4 Duration: 0s111ms
+DisplayProgressbar: Incremental Player Build
+ExitCode: 0 Duration: 0s828ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --dagfile="Library/Bee/Player0857283b.dag" --dagfilejson="Library/Bee/Player0857283b.dag.json" --profile="Library/Bee/backend2.traceevents" Player
+WorkingDir: /github/workspace
+Finished compiling graph: 557 nodes, 1425 flattened edges (1421 ToBuild, 4 ToUse), maximum node priority 298
+[158/363    0s] WriteText Library/Bee/artifacts/csharpactions/IntermediateFiles.txt_ri9j.info
+[171/363    0s] SplitFile Library/Bee/artifacts/Android/Split/globalgamemanagers.assets
+[172/363    0s] SplitFile Library/Bee/artifacts/Android/Split/level0
+[173/363    0s] SplitFile Library/Bee/artifacts/Android/Split/sharedassets0.assets
+[174/363    0s] ActionGenerateProjectFiles Library/Bee/artifacts/Android/IntermediateFiles.txt (+46 others)
+[183/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/sharedassets0.assets
+[191/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/globalgamemanagers.assets.split0
+[192/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/globalgamemanagers.assets.split1
+[197/363    0s] AddBootConfigGUID Library/Bee/artifacts/Android/boot.config
+[198/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/globalgamemanagers.assets.split2
+[210/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/level0
+[301/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/boot.config
+[326/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/Resources/unity_builtin_extra
+[335/363    0s] GuidGenerator /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/unity_app_guid
+[345/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/cd1b7403a48f58aa9af8b049c2697e86
+[346/363    0s] CopyFiles /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/bin/Data/globalgamemanagers
+[362/363    0s] ModifyAndroidProjectCallback /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/src/main/AndroidManifest.xml (+8 others)
+*** Tundra build success (1.06 seconds), 17 items updated, 363 evaluated
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0052363
+DisplayProgressbar: Calling IPostGenerateGradleAndroidProject callbacks
+Calling IPostGenerateGradleAndroidProject callbacks on '/github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary':
+Android PostProcess task "Calling IPostGenerateGradleAndroidProject callbacks" took 2.8299 ms
+DisplayProgressbar: Validate Gradle Project
+Android PostProcess task "Validate Gradle Project" took 1.0818 ms
+Android PostProcess task "Cloud Diagnostics Symbol Upload" took 0.3921 ms
+DisplayProgressbar: Building Gradle project
+Starting: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin/java -classpath "/opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/Tools/gradle/lib/gradle-launcher-8.4.jar" org.gradle.launcher.GradleMain "-Dorg.gradle.jvmargs=-Xmx4096m" "assembleRelease" 
+WorkingDir: /github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/launcher
+ExitCode: 0 Duration: 1s182ms
+Android PostProcess task "Building Gradle project" took 137328.0654 ms
+DisplayProgressbar: Building Gradle Symbols
+Android PostProcess task "Building Gradle Symbols" took 0.2647 ms
+DisplayProgressbar: Processing Mapping File
+Android PostProcess task "Processing Mapping File" took 0.7619 ms
+DisplayProgressbar: Moving output package(s)
+Copy '/github/workspace/Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/outputs/apk/release/launcher-release.apk' -> 
+ '/github/workspace/build/Android/ADMTrainer.apk'
+Android PostProcess task "Moving output package(s)" took 15.1549 ms
+Android PostProcess task "Checking Symbols size" took 1.0706 ms
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+
+-------------------------------------------------------------------------------
+Build Report
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               3.2 mb	 93.5% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                157.2 kb	 4.5% 
+Other Assets           63.8 kb	 1.8% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.9 kb	 0.1% 
+Total User Assets      3.4 mb	 100.0% 
+Complete build size    129.4 mb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 2.7 mb	 2.1% Built-in Texture2D: Splash Screen Unity Logo
+ 669.9 kb	 0.5% Resources/unity_builtin_extra
+ 3.1 kb	 0.0% Assets/ADM/Data/Faults/FLT_jam_pedestal.asset
+ 2.8 kb	 0.0% Assets/ADM/Data/Faults/FLT_jam_validator.asset
+ 2.8 kb	 0.0% Assets/ADM/Data/Faults/FLT_end_plate_sensor.asset
+ 2.1 kb	 0.0% Assets/ADM/Data/Faults/FLT_validator_selftest.asset
+ 1.9 kb	 0.0% Assets/ADM/Data/Faults/FLT_validator_zone_open.asset
+ 1.7 kb	 0.0% Assets/ADM/Data/Faults/FLT_lock_not_fixing.asset
+ 1.6 kb	 0.0% Assets/ADM/Data/Faults/FLT_safe_door_sensor.asset
+ 1.5 kb	 0.0% Assets/ADM/Data/Faults/FLT_flash_degraded.asset
+ 1.2 kb	 0.0% Assets/ADM/Data/Faults/FLT_ups_not_ready.asset
+ 1.1 kb	 0.0% Assets/ADM/Data/Faults/FLT_bag_stuck.asset
+ 1.1 kb	 0.0% Assets/ADM/Data/Faults/FLT_bag_sensor.asset
+ 1.0 kb	 0.0% Assets/ADM/Data/Faults/FLT_validator_no_link.asset
+ 1.0 kb	 0.0% Assets/ADM/Data/Faults/FLT_cr2032_low.asset
+ 0.9 kb	 0.0% Assets/ADM/Data/Faults/FLT_validator_misalignment.asset
+ 0.9 kb	 0.0% Assets/ADM/Data/Faults/FLT_psu_out_of_range.asset
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_ValidatorBlack.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_PlasticDark.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_UpsBlack.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_PcbPurple.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_PcbGreen.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_PcbBlack.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_PanelDark.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_ButtonPink.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Zinc.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Yellow.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_White.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Wall.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Tile.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Steel.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Screen.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Rubber.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Red.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Rail.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Panel.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Orange.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Mesh.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Green.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Cyan.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Cloth.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Chrome.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Blue.mat
+ 0.9 kb	 0.0% Assets/ADM/Materials/M_Beige.mat
+ 0.9 kb	 0.0% Assets/ADM/Data/Faults/FLT_service_zone_unauthorized.asset
+ 0.9 kb	 0.0% Assets/ADM/Data/Faults/FLT_terminal_no_8v.asset
+ 0.8 kb	 0.0% Assets/ADM/Data/Faults/FLT_validator_loader.asset
+ 0.8 kb	 0.0% Assets/ADM/Data/Faults/FLT_buttons_swapped.asset
+ 0.8 kb	 0.0% Assets/ADM/Data/Faults/FLT_lock_sensor.asset
+ 0.6 kb	 0.0% Assets/ADM/Data/Faults/FLT_lock_no_power.asset
+ 0.4 kb	 0.0% Built-in Sprite: 
+ 0.4 kb	 0.0% Assets/ADM/Data/Components/CMP_pedestal.asset
+ 0.4 kb	 0.0% Assets/ADM/Data/Components/CMP_service_drawer.asset
+ 0.4 kb	 0.0% Assets/ADM/Data/Components/CMP_ups.asset
+ 0.4 kb	 0.0% Assets/ADM/Data/Components/CMP_sens_safe_door.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_top_cover.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_validator.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_mainboard.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_validator_drawer.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_display_module.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_bag_shutter.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_sens_validator_pos.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_safe_door.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_sens_bag.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_end_plate.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_validator_rear_cover.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_sens_service_zone.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_cr2032.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_main_cable.asset
+ 0.3 kb	 0.0% Assets/ADM/Data/Components/CMP_sens_bag_shutter.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_safe_lock.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_encryption_board.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_df_pi_06.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_ups_cable.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_carriage.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_krona.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_safe_keypad.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_uzo.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_terminal.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_psu.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_bag.asset
+ 0.2 kb	 0.0% Assets/ADM/Data/Components/CMP_sens_lock.asset
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Data/ProcedureDefinition.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Data/ComponentDefinition.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/UI/DisplayScreen.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Training/TrainingSession.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Procedures/ProcedureRunner.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Data/FaultDefinition.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Interaction/OrbitCamera.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Faults/FaultManager.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Core/AdmSensor.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Core/AdmMachine.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Core/AdmEvents.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Core/AdmComponent.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Core/AdmTypes.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/UI/DebugHud.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Interaction/Selector.cs
+ 0.1 kb	 0.0% Assets/ADM/Scripts/Data/MiniJson.cs
+ 0.0 kb	 0.0% Assets/ADM/Resources/BuildInfo.txt
+-------------------------------------------------------------------------------
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 21 unused Assets / (389.8 KB). Loaded Objects now: 683.
+Memory consumption went from 76.6 MB to 76.3 MB.
+Total: 15.207773 ms (FindLiveObjects: 0.078520 ms CreateObjectMapping: 0.013223 ms MarkObjects: 14.419344 ms  DeleteObjects: 0.694830 ms)
+
+Build Finished, Result: Success.
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1797277241405,"processId":155,"steps":[{"description":"Preprocess Player","duration":7},{"description":"Prepare For Build","duration":3405},{"description":"ProducePlayerScriptAssemblies","duration":843},{"description":"Verify Build setup","duration":16},{"description":"Prepare assets for target platform","duration":0},{"description":"Prepare splash screen","duration":8},{"description":"Building scenes","duration":82},{"description":"Build scripts DLLs","duration":18},{"description":"Build GlobalGameManagers file","duration":163},{"description":"Writing asset files","duration":166},{"description":"Building Resources/unity_builtin_extra","duration":358},{"description":"Write data build dirty tracking information","duration":10},{"description":"Postprocess built player","duration":139552}],"duration":144628}
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            5.728 ms
+	Integration:            9.763 ms
+	Integration of assets:  0.010 ms
+	Thread Wait Time:       0.647 ms
+	Total Operation Time:   16.149 ms
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 1362.
+Memory consumption went from 76.4 MB to 76.4 MB.
+Total: 10.951914 ms (FindLiveObjects: 0.132156 ms CreateObjectMapping: 0.014471 ms MarkObjects: 10.790529 ms  DeleteObjects: 0.013593 ms)
+
+ADM: результат=Succeeded, ошибок=0, размер=135733789 байт
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Adm.EditorTools.AdmCiBuild:BuildAndroid () (at Assets/ADM/Scripts/Editor/AdmCiBuild.cs:51)
+
+(Filename: Assets/ADM/Scripts/Editor/AdmCiBuild.cs Line: 51)
+
+Build succeeded!
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Adm.EditorTools.AdmCiBuild:BuildAndroid () (at Assets/ADM/Scripts/Editor/AdmCiBuild.cs:54)
+
+(Filename: Assets/ADM/Scripts/Editor/AdmCiBuild.cs Line: 54)
+
+Starting: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin/java -classpath "/opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/Tools/gradle/lib/gradle-launcher-8.4.jar" org.gradle.launcher.GradleMain "-Dorg.gradle.jvmargs=-Xmx4096m" "--stop" 
+WorkingDir: 
+Killing ADB server in 0.029432 seconds.
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] License Notification channel disconnected successfully.
+[Licensing::IpcConnector] License Client channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 36
+[Package Manager] Server process was shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797277244724,"processId":155,"allocatedMemory":6720658,"memoryLabels":[{"Default":21357},{"Permanent":16080},{"Thread":1084616},{"Manager":16610},{"VertexData":8},{"Geometry":408},{"Texture":160},{"Shader":79227},{"Material":24},{"GfxDevice":36080},{"Animation":392},{"Audio":4032},{"FontEngine":320},{"Physics":929},{"Serialization":752},{"Input":26752},{"JobScheduler":36536},{"TextLib":32},{"Mono":32},{"ScriptingNativeRuntime":155096},{"BaseObject":1622448},{"Resource":1032},{"Renderer":2928},{"Transform":4678},{"File":3749},{"WebCam":80},{"Culling":32},{"Terrain":11298},{"Wind":24},{"String":15783},{"DynamicArray":81383},{"HashMap":79314},{"Utility":2657904},{"PoolAlloc":1568},{"AI":72},{"TypeTree":5005},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7448},{"Director":8208},{"CloudService":8352},{"WebRequest":808},{"VR":45681},{"SceneManager":528},{"Video":64},{"LazyScriptCache":32},{"NativeArray":8},{"Camera":17},{"Secure":9945},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":816},{"Hierarchy":832},{"Gui":80},{"EditorUtility":17930},{"VersionControl":4},{"Undo":944},{"AssetDatabase":248522},{"EditorGi":328},{"UnityConnect":24792},{"Upm":1812},{"DrivenProperties":72},{"LocalIPC":196},{"ProfilerEditor":9738},{"CoreBusinessMetrics":14184},{"Licensing":3512},{"AssetReference":32},{"IPCStream":32}]}
+Build succeeded
+
+###########################
+#       Build output      #
+###########################
+
+total 14M
+drwxr-xr-x 2 root root 4.0K Dec 14 19:40 .
+drwxr-xr-x 4 root root 4.0K Dec 14 19:38 ..
+-rw-r--r-- 1 root root  14M Dec 14 19:40 ADMTrainer.apk
+Changing to "/github/workspace/_activate-license~" directory.
+/github/workspace/_activate-license~ /github/workspace
+Returning personal license seat
+An error occured while trying to return the ULF license. Ulf license file not found (/root/.local/share/unity3d/Unity/Unity_lic.ulf) (1404)
+No ULF license file to return - this seat is entitlement-based; returning it through the editor instead.
+[UnityConnectServicesConfig] Local config successfully read: "/usr/share/unity3d/config/services-config.json"
+[UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+[UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+[UnityConnectServicesConfig] Service configuration:
+    "servicesConfigBaseUrl": "",
+    "disableServicesWindow": false,
+    "disableUserLogin": false,
+    "entitlementCacheTimeoutInSeconds": 60,
+    "clientConnectTimeoutSec": 5,
+    "clientHandshakeTimeoutSec": 10,
+    "clientResolveEntitlementsTimeoutSec": 30,
+    "clientUpdateLicenseTimeoutSec": 30,
+    "licensingServiceBaseUrl": "",
+    "enableProxyAutoconfig": "false"
+
+Unity Editor version:    6000.0.36f1 (9fe3b5f71dbb)
+Branch:                  6000.0/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026
+Kernel version:          7.0.0-1020-azure
+Architecture:            x86_64
+Available memory:        7930 MB
+User *** logged in successfully
+[UnityConnect::TryLogin] Request Succeeded.
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 962)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-14T19:40:47.300536Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              48ec5daf86a14c0aa20b0a8ca11b98e1
+  Correlation Id:          e8bb0298b4410f2065a336942aa0773f
+  External correlation Id: 618800499724215395
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.57s, validation: 0.15s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-14T19:40:47.44838Z"
+[Licensing::Module] Connected to LicensingClient (PId: 962, launch time: 0.00, total connection time: 0.72s)
+[Licensing::Client] Successfully updated the access token
+[Licensing::Module] Successfully updated the access token bGoss4CJEZ...
+[Licensing::Client] Successfully processed license management request
+[Licensing::Module] Successfully returned the entitlement license
+[Licensing::Client] Successfully queried for the EntitlementGroupsDetails
+[Licensing::Module] Error: Serial number unavailable for ULF return; skipping operation
+/github/workspace
+::endgroup::
+[INFO] Build done.
