@@ -506,35 +506,41 @@ namespace Adm.EditorTools
             vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
             var v = vd.transform;
             Box(v, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(ValW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
-            const float TW = 0.105f;
-            float L = -ValW / 2f + 0.002f, EW = ValW - TW - 0.006f, ex = L + EW / 2f;
-            // низкий фронт с логотипом
-            MeshObj(v, "EntryLip", AdmMeshKit.Prism("entry_lip", new[] {
-                new Vector2(F, -0.012f), new Vector2(F, 0.05f), new Vector2(F + 0.004f, 0.057f), new Vector2(F + 0.012f, 0.061f),
-                new Vector2(F + 0.03f, 0.061f), new Vector2(F + 0.03f, -0.012f) }, EW), new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            // наклонный лоток приёма купюр между щёчками
-            MeshObj(v, "EntryTray", AdmMeshKit.Prism("entry_tray", new[] {
-                new Vector2(F + 0.012f, 0.054f), new Vector2(F + 0.072f, 0.1f), new Vector2(F + 0.072f, 0.03f), new Vector2(F + 0.012f, 0.03f) }, EW - 0.024f),
-                new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", true);
-            foreach (int sg in new[] { -1, 1 })
-                MeshObj(v, "EntryCheek", AdmMeshKit.Prism("entry_cheek", SlopedProfile(F), 0.012f), new Vector3(ex + sg * (EW / 2f - 0.006f), 0, 0), Quaternion.identity, "Panel", true);
-            MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
-                new Vector2(F + 0.07f, -0.012f), new Vector2(F + 0.07f, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, EW),
+            // Корпус панели — тот же ломаный профиль, что у левой. Слева в него утоплен карман купюроприёмника
+            // (скошенные щёчки, дно с изломом и стрелкой, щель под широкой ручкой), справа — экран с кнопками
+            // на наклонной грани и клавиатура на нижнем поясе.
+            const float EW = 0.14f, CW = 0.02f;
+            float L = -ValW / 2f + 0.002f, ex = L + EW / 2f, PW = EW - 2 * CW;
+            float RW = ValW - 0.004f - EW, xd = L + EW + RW / 2f;
+            MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", SlopedProfile(F), RW, 0.004f), new Vector3(xd, 0, 0), Quaternion.identity, "Panel", true);
+            MeshObj(v, "EntryBand", AdmMeshKit.Prism("entry_band", new[] {
+                new Vector2(F, -0.012f), new Vector2(F, 0.048f), new Vector2(F + 0.004f, 0.055f), new Vector2(F + 0.07f, 0.055f), new Vector2(F + 0.07f, -0.012f) }, EW, 0.004f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            Box(v, "BanknoteSlot", new Vector3(ex, 0.103f, F + 0.0695f), new Vector3(EW - 0.03f, 0.006f, 0.003f), "PlasticBlack", false, 0.001f);
-            Box(v, "Handle", new Vector3(ex - 0.004f, HeadH - 0.006f, F + 0.078f), new Vector3(0.098f, 0.03f, 0.05f), "Panel", true, 0.007f);
-            Decal(v, "InsertArrow", new Vector3(ex, 0.0778f, F + 0.0416f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(52.5f, 0, 0), true);
-            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.02f, F - 0.0006f), new Vector2(0.125f, 0.0156f), "T_Logo", null, true);
+            MeshObj(v, "PocketFloorFront", AdmMeshKit.Prism("pocket_floor1", new[] {
+                new Vector2(F + 0.004f, 0.055f), new Vector2(F + 0.05f, 0.072f), new Vector2(F + 0.05f, 0.054f) }, PW, 0.0005f),
+                new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
+            MeshObj(v, "PocketFloorBack", AdmMeshKit.Prism("pocket_floor2", new[] {
+                new Vector2(F + 0.05f, 0.072f), new Vector2(F + 0.069f, 0.104f), new Vector2(F + 0.069f, 0.054f), new Vector2(F + 0.05f, 0.054f) }, PW, 0.0005f),
+                new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
+            foreach (int sg in new[] { -1, 1 })
+                MeshObj(v, "PocketCheek", AdmMeshKit.Prism("pocket_cheek", SlopedProfile(F), CW, 0.003f), new Vector3(ex + sg * (EW / 2f - CW / 2f), 0, 0), Quaternion.identity, "Panel", true);
+            MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
+                new Vector2(F + 0.068f, -0.012f), new Vector2(F + 0.068f, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, EW, 0.002f),
+                new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
+            Box(v, "BanknoteSlot", new Vector3(ex, 0.108f, F + 0.0675f), new Vector3(PW - 0.01f, 0.005f, 0.002f), "PlasticBlack", false, 0.0008f);
+            MeshObj(v, "Handle", AdmMeshKit.Prism("entry_handle", new[] {
+                new Vector2(F + 0.052f, HeadH - 0.022f), new Vector2(F + 0.046f, HeadH - 0.006f), new Vector2(F + 0.05f, HeadH + 0.004f),
+                new Vector2(F + 0.058f, HeadH + 0.008f), new Vector2(F + PanelD - 0.004f, HeadH + 0.008f), new Vector2(F + PanelD - 0.004f, HeadH - 0.022f) }, PW - 0.006f, 0.005f),
+                new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
+            Decal(v, "InsertArrow", new Vector3(ex, 0.0638f, F + 0.0268f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(69f, 0, 0), true);
+            Decal(v, "Logo", new Vector3(ex + 0.002f, 0.019f, F - 0.0006f), new Vector2(0.125f, 0.0156f), "T_Logo", null, true);
+            Decal(v, "Keypad", new Vector3(xd, 0.0185f, F - 0.0006f), new Vector2(RW - 0.014f, 0.05f), "T_KeypadV5");
 
-            // дисплейная башня: наклонный фронт с экраном, 4 кнопками и клавиатурой
-            float xT = ValW / 2f - 0.002f - TW / 2f;
-            MeshObj(v, "DisplayTower", AdmMeshKit.Prism("display_tower", new[] {
-                new Vector2(F, -0.012f), new Vector2(F + 0.016f, 0.118f), new Vector2(F + 0.022f, 0.128f), new Vector2(F + 0.032f, HeadH),
-                new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, TW), new Vector3(xT, 0, 0), Quaternion.identity, "Panel", true);
-            var disp = Node("display_module", v, new Vector3(xT, 0.053f, F + 0.0085f));
-            disp.transform.localRotation = Quaternion.Euler(7f, 0, 0);
-            Decal(disp.transform, "Keypad", new Vector3(0, 0, -0.0009f), new Vector2(0.092f, 0.121f), "T_DisplayPlate");
-            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.0355f, -0.0016f), new Vector3(0.074f, 0.033f, 0.0014f), "Screen", false, 0.0005f);
+            // экран и кнопки — на наклонной грани (≈31° от вертикали)
+            var disp = Node("display_module", v, new Vector3(xd, 0.0883f, F + 0.0221f));
+            disp.transform.localRotation = Quaternion.Euler(31f, 0, 0);
+            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(RW - 0.014f, 0.07f), "T_ScreenPanel");
+            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.0102f, -0.0012f), new Vector3(0.074f, 0.033f, 0.0012f), "Screen", false, 0.0005f);
             AddScreenText(disp.transform, screen.GetComponent<Renderer>());
 
             var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.05f));
@@ -591,7 +597,7 @@ namespace Adm.EditorTools
         {
             var go = new GameObject("ScreenText");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(-0.035f, 0.0505f, -0.0025f);
+            go.transform.localPosition = new Vector3(-0.035f, 0.0255f, -0.002f);
             var tm = go.AddComponent<TextMesh>();
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.font = font;

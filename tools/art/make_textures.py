@@ -48,37 +48,43 @@ def logo():
 logo()
 
 # --- лицевая панель дисплейной башни: рамка экрана, 4 белые кнопки, клавиатура 4×3
-def display_plate():
-    W, H = 640, 842; im = Image.new("RGB", (W, H), (150, 156, 166)); d = ImageDraw.Draw(im)
-    rr(d, (14, 14, W-14, H-14), 26, fill=(140, 146, 157))
-    rr(d, (40, 40, W-40, 300), 14, fill=(40, 44, 50))           # рамка экрана (сам экран — отдельный объект)
-    icons = ["play", "stop", "lt", "gt"]
-    bw = (W - 80 - 3*20) / 4
-    for i, ic in enumerate(icons):
-        x0 = 40 + i*(bw+20); y0 = 322
-        rr(d, (x0+3, y0+5, x0+bw+3, y0+62+5), 12, fill=(110, 114, 122))
-        rr(d, (x0, y0, x0+bw, y0+62), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
-        cx, cy = x0+bw/2, y0+31; c = (95, 100, 110)
+def screen_panel():
+    """Наклонная грань правой панели: рамка экрана (сам экран — отдельный объект) и 4 белые кнопки."""
+    W, H = 640, 482; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
+    rr(d, (40, 32, W-40, 312), 16, fill=(182, 186, 193))
+    rr(d, (62, 52, W-62, 292), 6, fill=(36, 40, 46))
+    bw = (W - 120 - 3*24) / 4
+    for i, ic in enumerate(["play", "stop", "lt", "gt"]):
+        x0 = 60 + i*(bw+24); y0 = 346
+        rr(d, (x0+3, y0+6, x0+bw+3, y0+70+6), 12, fill=(112, 116, 124))
+        rr(d, (x0, y0, x0+bw, y0+70), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
+        cx, cy = x0+bw/2, y0+35; c = (95, 100, 110)
         if ic == "play": d.polygon([(cx-11, cy-15), (cx-11, cy+15), (cx+15, cy)], fill=c)
         elif ic == "stop": d.rectangle((cx-13, cy-13, cx+13, cy+13), fill=c)
         elif ic == "lt": d.line([(cx+8, cy-16), (cx-8, cy), (cx+8, cy+16)], fill=c, width=5)
         else: d.line([(cx-8, cy-16), (cx+8, cy), (cx-8, cy+16)], fill=c, width=5)
-    keys = [("1", "QZ."), ("2", "ABC"), ("3", "DEF"), ("▲", ""),
-            ("4", "GHI"), ("5", "JKL"), ("6", "MNO"), ("▼", ""),
-            ("7", "PRS"), ("8", "TUV"), ("9", "WXY"), ("0", "")]
-    kw, kh, gx, gy = (W-80-3*22)/4, 118, 22, 16
+    im.save(os.path.join(OUT, "T_ScreenPanel.png"))
+screen_panel()
+
+def keypad_v5():
+    """Клавиатура 4×3 на тёмной вставке нижнего пояса правой панели."""
+    W, H = 640, 344; im = Image.new("RGB", (W, H), (118, 123, 133)); d = ImageDraw.Draw(im)
+    keys = [("1", "QZ."), ("2", "ABC"), ("3", "DEF"), ("^", "F1"),
+            ("4", "GHI"), ("5", "JKL"), ("6", "MNO"), ("v", "F2"),
+            ("7", "PRS"), ("8", "TUV"), ("9", "WXY"), ("0", "F3")]
+    kw, kh, gx, gy = (W-40-3*22)/4, 90, 22, 18
     for i, (k, s) in enumerate(keys):
-        r, c = divmod(i, 4); x0 = 40 + c*(kw+gx); y0 = 412 + r*(kh+gy)
-        rr(d, (x0+3, y0+6, x0+kw+3, y0+kh+6), 14, fill=(105, 110, 118))
-        rr(d, (x0, y0, x0+kw, y0+kh), 14, fill=(214, 216, 220), outline=(185, 188, 194), width=2)
-        if k in "▲▼":
-            cx, cy = x0+kw/2, y0+kh/2+4; s2 = 1 if k == "▲" else -1
-            d.line([(cx-18, cy+10*s2), (cx, cy-10*s2), (cx+18, cy+10*s2)], fill=(70, 74, 82), width=6)
+        r, c = divmod(i, 4); x0 = 20 + c*(kw+gx); y0 = 26 + r*(kh+gy)
+        rr(d, (x0+3, y0+6, x0+kw+3, y0+kh+6), 12, fill=(80, 84, 92))
+        rr(d, (x0, y0, x0+kw, y0+kh), 12, fill=(216, 218, 222), outline=(185, 188, 194), width=2)
+        if k in "^v":
+            cx, cy = x0+kw/2-6, y0+kh/2+6; s2 = 1 if k == "^" else -1
+            d.line([(cx-18, cy+9*s2), (cx, cy-9*s2), (cx+18, cy+9*s2)], fill=(60, 64, 72), width=6)
         else:
-            d.text((x0+14, y0+30), k, font=F(70, False), fill=(60, 64, 72))
-            if s: d.text((x0+kw-62, y0+10), s, font=F(26, False), fill=(60, 64, 72))
-    im.save(os.path.join(OUT, "T_DisplayPlate.png"))
-display_plate()
+            d.text((x0+14, y0+22), k, font=F(58, False), fill=(55, 58, 66))
+        d.text((x0+kw-52, y0+6), s, font=F(22, False), fill=(55, 58, 66))
+    im.save(os.path.join(OUT, "T_KeypadV5.png"))
+keypad_v5()
 
 # --- стрелка «вставьте купюру» на лотке
 def arrow():
