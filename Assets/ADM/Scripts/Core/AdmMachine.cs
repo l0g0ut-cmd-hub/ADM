@@ -20,6 +20,8 @@ namespace Adm
             PsuId = "psu", PedestalId = "pedestal", CarriageId = "carriage";
 
         public FaultManager faults;
+        /// <summary>Клиентское меню панели управления (кнопки ▶ ■ « » и клавиатура).</summary>
+        public readonly ClientMenu Menu = new ClientMenu();
         public float bootSeconds = 2f;
         public float servicePendingSeconds = 5f;
         public string firmwareVersion = "33.103.145";
@@ -115,6 +117,7 @@ namespace Adm
             _lines.Clear(); _overrides.Clear(); _overrideClearOn.Clear();
             Powered = false; CollectorPresent = false; _collectorOpenedSafe = false; Block = 0; AutoEnd = 0; ServiceScreen = 1;
             _flashResult = null; _timer = 0f; _backupPower = false; _serviceSession = false;
+            Menu.OnPowerCycle();
             SetMode(FirmwareMode.Off);
             Evaluate();
         }
@@ -135,6 +138,8 @@ namespace Adm
         public void Tick(float dt)
         {
             if (_buttonFlash > 0f) { _buttonFlash -= dt; if (_buttonFlash <= 0f) _buttonBits = 0; }
+            Menu.Tick(dt);
+            if (Menu.State != ClientMenu.Sub.None && !MenuAvailable) Menu.Reset(); // неисправность или режим сменились посреди операции
             if (Mode == FirmwareMode.Booting)
             {
                 _timer -= dt;
@@ -162,6 +167,43 @@ namespace Adm
             if (ServiceZoneOpen && _serviceSession) SetMode(FirmwareMode.Service);
             else if (ServiceZoneOpen && Block == 0) Block = 6;
             Evaluate();
+        }
+
+        bool MenuAvailable => Powered && Mode == FirmwareMode.Ready && (StateCode == 1 || StateCode == -3);
+
+        /// <summary>
+        /// Нажатие клавиши панели управления на 3D-модели: play/stop/left/right (биты 0–3 маски), up/down, 0–9.
+        /// В режиме работы — клиентское меню; в сервисном режиме экраном управляют кнопки платы SW2–SW4.
+        /// </summary>
+        public ActionResult PressPanel(string key)
+        {
+            ActionResult r;
+            var disp = Get(DisplayId);
+            if (!Powered || Mode == FirmwareMode.Off) r = ActionResult.Fail("Экран не горит: АДМ выключена");
+            else if (disp != null && (disp.Condition == ComponentCondition.Damaged || !LineOk("XP15"))) r = ActionResult.Fail("Кнопки и экран не реагируют");
+            else
+            {
+                int bit = key == "play" ? 0 : key == "stop" ? 1 : key == "left" ? 2 : key == "right" ? 3 : -1;
+                if (bit >= 0) { _buttonBits = 1 << bit; _buttonFlash = 0.3f; }
+                if (key == "note") { var vd = Get(ValidatorDrawerId); return vd != null ? Perform(vd, ActionType.InsertBanknote) : ActionResult.Fail("Нет купюроприёмника"); }
+                if (Mode == FirmwareMode.Booting) r = ActionResult.Ok("Идёт загрузка");
+                else if (MenuAvailable) r = ActionResult.Ok(Menu.Press(key, this, StateCode == 1));
+                else if (Mode == FirmwareMode.Service || Mode == FirmwareMode.Deposit) r = ActionResult.Ok("В сервисном режиме экраны листаются кнопками платы SW2/SW3");
+                else r = ActionResult.Ok("Меню недоступно: на экране сообщение об ошибке");
+            }
+            LastMessage = r.Message;
+            Evaluate();
+            AdmEvents.RaisePanel(key, r.Message);
+            return r;
+        }
+
+        /// <summary>Вход в сервис по паролю с клавиатуры АДМ (аналог карты инженера на терминале).</summary>
+        public string AuthServiceByPassword()
+        {
+            if (Block == 6 || Block == 11) Block = 0;
+            if (ServiceZoneOpen) { SetMode(FirmwareMode.Service); return "Пароль принят. Сервисный режим"; }
+            SetMode(FirmwareMode.Deposit); _timer = servicePendingSeconds;
+            return "Пароль принят. ОТКРОЙТЕ ЗОНУ СЕРВИСА (5 с)";
         }
 
         bool Bit(int n) => (Mask & (1 << n)) != 0;
@@ -293,7 +335,10 @@ namespace Adm
             switch (c.Id)
             {
                 case UpsId: l.Add(Powered ? ActionType.PowerOff : ActionType.PowerOn); break;
-                case TerminalId: l.Add(ActionType.AuthService); if (!CollectorPresent) l.Add(ActionType.CallCollector); break;
+                case TerminalId:
+                    if (Menu.AwaitingCashier) l.Add(ActionType.AuthCashier);
+                    l.Add(ActionType.AuthService); if (!CollectorPresent) l.Add(ActionType.CallCollector); break;
+                case ValidatorDrawerId: if (Menu.Depositing) l.Add(ActionType.InsertBanknote); break;
                 case BoardId: l.Add(ActionType.BoardPlus); l.Add(ActionType.BoardMinus); l.Add(ActionType.BoardSet); l.Add(ActionType.Connect); break;
                 case CableId: l.Add(ActionType.Ring); break;
                 case ValidatorId: l.Add(ActionType.ClearJam); l.Add(GetLine("XP21") == LineState.Unplugged ? ActionType.Connect : ActionType.Disconnect); break;
@@ -328,6 +373,7 @@ namespace Adm
                 {
                     if (Powered) return ActionResult.Fail("Уже включено");
                     Powered = true;
+                    Menu.OnPowerCycle();
                     ClearOverridesOn("power_cycle");
                     if (bootSeconds <= 0f) FinishBoot();
                     else { SetMode(FirmwareMode.Booting); _timer = bootSeconds; }
@@ -346,6 +392,21 @@ namespace Adm
                     if (ServiceZoneOpen) { SetMode(FirmwareMode.Service); return ActionResult.Ok("Сервисный режим"); }
                     SetMode(FirmwareMode.Deposit); _timer = servicePendingSeconds;
                     return ActionResult.Ok("Карта инженера вставлена в терминал, ПИН введён. ОТКРОЙТЕ ЗОНУ СЕРВИСА (5 с)");
+
+                case ActionType.AuthCashier:
+                    if (!Menu.AwaitingCashier) return ActionResult.Fail("АДМ не ждёт авторизации кассира: нажмите ▶ на экране «ГОТОВ К РАБОТЕ»");
+                    Menu.CashierAuthorized();
+                    return ActionResult.Ok("Карта кассира вставлена, ПИН введён. Вносите банкноты по одной");
+
+                case ActionType.InsertBanknote:
+                {
+                    if (!Menu.Depositing) return ActionResult.Fail("Внесение не начато");
+                    var vd = Get(ValidatorDrawerId);
+                    if (vd != null && vd.IsOpen) return ActionResult.Fail("Купюроприёмник выдвинут — банкнота не принята");
+                    if (ValidatorState != 4) return ActionResult.Fail("Банкнота возвращена: валидатор не готов (" + ValidatorState + ")");
+                    Menu.InsertNote(out int note);
+                    return ActionResult.Ok($"Банкнота {note} руб. принята. Всего {Menu.Count} шт. на {Menu.Sum} руб.");
+                }
 
                 case ActionType.CallCollector:
                 case ActionType.AuthCollector:
@@ -569,9 +630,9 @@ namespace Adm
             if (SafeError > 0) { l[2] = "ДАТЧИК! И" + SafeError.ToString("000"); return l; }
             switch (StateCode)
             {
-                case 1: l[2] = "ГОТОВ К РАБОТЕ"; l[4] = "СТАРТ ▶"; l[5] = "ДЛЯ ВЫБОРА: « ИЛИ »"; break;
+                case 1: Menu.Fill(l, this, null); break;
                 case -2: l[2] = "ИБП НЕ ГОТОВ"; break;
-                case -3: l[2] = "ТЕРМИНАЛ НЕ ГОТОВ"; l[4] = "СТАРТ ▶"; l[5] = "ДЛЯ ВЫБОРА: « ИЛИ »"; break;
+                case -3: Menu.Fill(l, this, "ТЕРМИНАЛ НЕ ГОТОВ"); break;
                 case -5: l[2] = "ОТК. ЗОНА ВАЛИДАТОРА"; break;
                 case -6: l[2] = "ОТК. ЗОНА СЕЙФА"; break;
                 case -8: l[2] = "ОТК. ЗАМОК СЕЙФА"; break;
@@ -675,6 +736,8 @@ namespace Adm
                 case ActionType.BoardPlus: return "SW2 «+»";
                 case ActionType.BoardMinus: return "SW3 «–»";
                 case ActionType.BoardSet: return "SW4 «SET» (удерживать)";
+                case ActionType.AuthCashier: return "Карта кассира + ПИН";
+                case ActionType.InsertBanknote: return "Внести банкноту";
             }
             return a.ToString();
         }

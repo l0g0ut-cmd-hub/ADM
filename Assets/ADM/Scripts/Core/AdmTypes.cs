@@ -7,7 +7,8 @@ namespace Adm
         Clean, ClearJam, Replace, Adjust, Connect, Disconnect,
         PowerOn, PowerOff, Measure, Ring,
         AuthService, AuthCollector, CallCollector,
-        BoardPlus, BoardMinus, BoardSet
+        BoardPlus, BoardMinus, BoardSet,
+        AuthCashier, InsertBanknote
     }
 
     /// <summary>Техническое состояние узла.</summary>

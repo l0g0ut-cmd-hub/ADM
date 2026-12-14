@@ -796,6 +796,33 @@ namespace Adm.EditorTools
             screen.GetComponent<Renderer>().sharedMaterial = Mat("Screen");
             screen.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             AddScreen(disp.transform, screen.GetComponent<Renderer>());
+            // клавиши панели: 4 белые кнопки на грани под экраном (утапливаются при нажатии) и цифровая клавиатура на поясе
+            var mach = _root.GetComponent<AdmMachine>();
+            string[] bk = { "play", "stop", "left", "right" }, bi = { "play", "stop", "lt", "gt" };
+            float[] bx = { -0.0286f, -0.0093f, 0.0100f, 0.0293f };
+            for (int i = 0; i < 4; i++)
+            {
+                var cap = Box(disp.transform, "Btn_" + bk[i], new Vector3(bx[i], -0.0212f, -0.0027f), new Vector3(0.0158f, 0.0102f, 0.004f), "White", true, 0.0018f);
+                Decal(cap.transform, "Icon", new Vector3(0, 0, -0.00205f), new Vector2(0.0075f, 0.0075f), "T_Btn_" + bi[i], null, true);
+                var pb = cap.AddComponent<PanelButton>(); pb.machine = mach; pb.key = bk[i]; pb.cap = cap.transform;
+            }
+            string[,] keys = { { "1", "2", "3", "up" }, { "4", "5", "6", "down" }, { "7", "8", "9", "0" } };
+            float[] kxs = { -0.0324f, -0.0108f, 0.0108f, 0.0324f }, kys = { 0.01233f, -0.00085f, -0.01404f };
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 4; c++)
+                {
+                    var kgo = new GameObject("Key_" + keys[r, c]);
+                    kgo.transform.SetParent(v, false);
+                    kgo.transform.localPosition = new Vector3(xd - Cut / 2f + kxs[c], 0.0245f + kys[r], F - 0.002f);
+                    var kc = kgo.AddComponent<BoxCollider>(); kc.size = new Vector3(0.018f, 0.011f, 0.004f);
+                    var kb = kgo.AddComponent<PanelButton>(); kb.machine = mach; kb.key = keys[r, c];
+                }
+            // приёмник купюр: тап по карману при внесении — банкнота
+            var noteGo = new GameObject("BanknoteEntry");
+            noteGo.transform.SetParent(v, false);
+            noteGo.transform.localPosition = new Vector3(ex, LipH + 0.02f, F + 0.035f);
+            noteGo.AddComponent<BoxCollider>().size = new Vector3(PW, 0.04f, 0.05f);
+            var nb = noteGo.AddComponent<PanelButton>(); nb.machine = mach; nb.key = "note";
 
             var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.05f));
             val.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.22f, -0.1f);
@@ -857,6 +884,15 @@ namespace Adm.EditorTools
             var term = Node("terminal", _root, new Vector3(0.13f, top, 0.06f));
             term.transform.localRotation = Quaternion.Euler(0, -8f, 0);
             var tt = term.transform;
+            // модель Ingenico iCT220 из Meshy (по двум фото заказчика); нет файла — процедурная
+            if (PlaceModel("ingenico_ict220", tt, Vector3.zero, Quaternion.identity, 0.19f, 2) != null)
+            {
+                var hit = new GameObject("Hitbox"); hit.transform.SetParent(tt, false);
+                hit.transform.localPosition = new Vector3(0, 0.03f, 0);
+                hit.AddComponent<BoxCollider>().size = new Vector3(0.085f, 0.06f, 0.19f);
+            }
+            else
+            {
             Box(tt, "Body", new Vector3(0, 0.016f, 0), new Vector3(0.082f, 0.032f, 0.19f), "TermBody", true, 0.009f);
             Box(tt, "PrinterHump", new Vector3(0, 0.028f, 0.06f), new Vector3(0.082f, 0.056f, 0.075f), "TermBody", true, 0.012f);
             Box(tt, "PaperCover", new Vector3(0, 0.0565f, 0.062f), new Vector3(0.068f, 0.002f, 0.06f), "PlasticBlack", false, 0.0008f);
@@ -864,6 +900,7 @@ namespace Adm.EditorTools
             Decal(tt, "Face", new Vector3(0, 0.0322f, -0.03f), new Vector2(0.07f, 0.125f), "T_TerminalTop", Quaternion.Euler(90, 0, 0));
             Box(tt, "CardSlot", new Vector3(0, 0.012f, -0.0952f), new Vector3(0.06f, 0.004f, 0.001f), "PlasticBlack", false, 0.0005f);
             Cyl(tt, "Cable", new Vector3(0, 0.02f, 0.1f), new Vector3(0.008f, 0.03f, 0.008f), "Rubber", Quaternion.Euler(90, 0, 0));
+            }
             // сервисная карта инженера (ID-1 85.6×54×0.76 мм) лежит на крышке рядом с терминалом, как на фото: чип и магнитная полоса
             var card = Group(_root, "EngineerCard");
             card.localPosition = new Vector3(0.02f, top + 0.0004f, 0.0f);

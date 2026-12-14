@@ -65,16 +65,11 @@ def screen_panel():
     W, H = 640, 472; im = Image.new("RGB", (W, H), (152, 157, 166)); d = ImageDraw.Draw(im)
     rr(d, (52, 30, W-52, 280), 10, fill=(124, 129, 138))
     rr(d, (64, 41, W-64, 269), 4, fill=(110, 116, 126))
+    # кнопки — отдельные 3D-клавиши (PanelButton); здесь только углубления под ними
     bw = (W - 140 - 3*22) / 4
-    for i, ic in enumerate(["play", "stop", "lt", "gt"]):
+    for i in range(4):
         x0 = 70 + i*(bw+22); y0 = 344
-        rr(d, (x0+3, y0+5, x0+bw+3, y0+70+5), 12, fill=(112, 116, 124))
-        rr(d, (x0, y0, x0+bw, y0+70), 12, fill=(246, 246, 248), outline=(205, 205, 210), width=2)
-        cx, cy = x0+bw/2, y0+35; c = (95, 100, 110)
-        if ic == "play": d.polygon([(cx-11, cy-15), (cx-11, cy+15), (cx+15, cy)], fill=c)
-        elif ic == "stop": d.rectangle((cx-13, cy-13, cx+13, cy+13), fill=c)
-        elif ic == "lt": d.line([(cx+8, cy-16), (cx-8, cy), (cx+8, cy+16)], fill=c, width=5)
-        else: d.line([(cx-8, cy-16), (cx+8, cy), (cx-8, cy+16)], fill=c, width=5)
+        rr(d, (x0-3, y0-3, x0+bw+3, y0+70+3), 14, fill=(118, 122, 130))
     im.save(os.path.join(OUT, "T_ScreenPanel.png"))
 screen_panel()
 
@@ -259,3 +254,14 @@ def engineer_card():
     for img, name in ((im, "T_EngineerCardFront.png"), (b, "T_EngineerCardBack.png")):
         rgba = img.convert("RGBA"); rgba.putalpha(mask); rgba.save(os.path.join(OUT, name))
 engineer_card()
+
+# --- значки на белых клавишах панели (▶ ■ < >), прозрачный фон
+def button_icons():
+    for ic in ("play", "stop", "lt", "gt"):
+        S = 128; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = (90, 95, 105, 255); cx = cy = S / 2
+        if ic == "play": d.polygon([(cx-18, cy-26), (cx-18, cy+26), (cx+26, cy)], fill=c)
+        elif ic == "stop": d.rectangle((cx-22, cy-22, cx+22, cy+22), fill=c)
+        elif ic == "lt": d.line([(cx+14, cy-28), (cx-14, cy), (cx+14, cy+28)], fill=c, width=10)
+        else: d.line([(cx-14, cy-28), (cx+14, cy), (cx-14, cy+28)], fill=c, width=10)
+        im.save(os.path.join(OUT, f"T_Btn_{ic}.png"))
+button_icons()

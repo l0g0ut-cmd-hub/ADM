@@ -50,14 +50,18 @@ namespace Adm
         void OnEnable()
         {
             AdmEvents.ActionPerformed += OnAction;
+            AdmEvents.PanelPressed += OnPanel;
             if (session != null) session.Finished += OnFinished;
         }
 
         void OnDisable()
         {
             AdmEvents.ActionPerformed -= OnAction;
+            AdmEvents.PanelPressed -= OnPanel;
             if (session != null) session.Finished -= OnFinished;
         }
+
+        void OnPanel(string key, string msg) { _message = msg; _messageUnsafe = false; }
 
         void OnAction(AdmComponent c, ActionType a, ActionResult r)
         {

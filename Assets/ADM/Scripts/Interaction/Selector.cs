@@ -59,7 +59,12 @@ namespace Adm
             var ray = cam.ScreenPointToRay(screenPos);
             AdmComponent hit = null;
             if (Physics.Raycast(ray, out var info, 20f))
+            {
+                // клавиши панели управления нажимаются сразу, выбор узла не меняется
+                var btn = info.collider.GetComponent<PanelButton>();
+                if (btn != null) { btn.Press(); return; }
                 hit = info.collider.GetComponentInParent<AdmComponent>();
+            }
             Select(hit);
         }
 
