@@ -1,4 +1,5 @@
 name: Build Android APK
+run-name: ${{ (github.event.inputs.mode == 'preview' || github.ref == 'refs/heads/preview') && 'Макет для согласования (без APK)' || 'Сборка APK (после согласования)' }}
 
 # Порядок работы: изменения копятся → макет (кадры без APK) → согласование с заказчиком → APK.
 #   Макет: push в ветку preview (или запуск вручную с mode=preview) → кадры и проверка логики в ветке preview-out.
