@@ -22,7 +22,7 @@ namespace Adm.EditorTools
 
         // ---- габариты (м)
         const float SafeW = 0.485f, SafeH = 0.545f, SafeD = 0.45f, Wall = 0.03f;
-        const float HeadW = 0.50f, HeadH = 0.135f, HeadFront = -0.30f; // лицевые панели выступают за дверь (по фото)
+        const float HeadW = 0.50f, HeadH = 0.135f, HeadFront = -0.361f; // габарит по глубине 587 мм (moniron.com, PNR) при сейфе 450 → голова выступает на 136 мм
         const float PanelD = 0.10f; // глубина пластиковых лицевых панелей
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
         const float DoorT = 0.06f;
