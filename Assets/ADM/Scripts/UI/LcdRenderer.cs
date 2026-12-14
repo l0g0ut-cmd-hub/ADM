@@ -13,7 +13,7 @@ namespace Adm
         public const int PixW = Cols * 6 + Margin * 2, PixH = Rows * 8 + Margin * 2;
         public static readonly Color32 Back = new Color32(196, 218, 252, 255);
         public static readonly Color32 DotOff = new Color32(184, 206, 244, 255);
-        public static readonly Color32 DotOn = new Color32(28, 36, 120, 255);
+        public static readonly Color32 DotOn = new Color32(14, 20, 96, 255);
         public static readonly Color32 Dark = new Color32(44, 52, 58, 255);
 
         static Dictionary<char, int> _index;
@@ -21,8 +21,8 @@ namespace Adm
 
         public static Texture2D Create()
         {
-            var t = new Texture2D(PixW * Dot, PixH * Dot, TextureFormat.RGBA32, false)
-            { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "ADM LCD" };
+            var t = new Texture2D(PixW * Dot, PixH * Dot, TextureFormat.RGBA32, true)
+            { filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp, name = "ADM LCD" };
             Render(t, null, false);
             return t;
         }
@@ -66,7 +66,7 @@ namespace Adm
                     }
                 }
             tex.SetPixels32(_buf);
-            tex.Apply(false);
+            tex.Apply(true); // мипмапы: при уменьшении точки не «теряются», текст остаётся чётким
         }
 
         // точка ЖК (px, py от левого верхнего угла) → блок Dot×Dot текселей, последний ряд/столбец — зазор

@@ -48,7 +48,7 @@ namespace Adm
                 _mpb.SetTexture(MainTexId, _tex);
                 _mpb.SetTexture(EmissionMapId, _tex);
                 _mpb.SetColor(ColorId, Color.white);
-                _mpb.SetColor(EmissionId, on ? new Color(0.55f, 0.55f, 0.55f) : Color.black);
+                _mpb.SetColor(EmissionId, on ? new Color(0.32f, 0.32f, 0.32f) : Color.black);
                 backlight.SetPropertyBlock(_mpb);
             }
         }
