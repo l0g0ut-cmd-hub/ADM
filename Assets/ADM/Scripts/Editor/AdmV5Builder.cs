@@ -26,7 +26,7 @@ namespace Adm.EditorTools
         const float PanelD = 0.10f; // глубина пластиковых лицевых панелей
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
         const float DoorT = 0.06f;
-        const float SvcW = 0.232f, ValW = 0.255f;
+        const float SvcW = 0.241f, ValW = 0.255f; // ширины панелей по фронтальному рендеру v5 (PNR_mestov5)
 
         static Shader _shader;
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
@@ -417,12 +417,18 @@ namespace Adm.EditorTools
             new Vector2(f + 0.024f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, -0.012f),
         };
 
-        // профиль левой панели (по фото v5): нижний вертикальный пояс с замком, выше — грань с наклейкой,
-        // заваленная назад ≈31°, узкий скруглённый верх
+        // Профили лицевых панелей v5 (по фронтальному рендеру и изометрии PNR_mestov5 + фото заказчика):
+        // панели стоят на сейфе, высота 135 мм. Левая: вертикальный фронт ≈95 мм, выше скос ≈45° до верха.
         static Vector2[] SlopedProfile(float f) => new[]
         {
-            new Vector2(f, -0.012f), new Vector2(f, 0.048f), new Vector2(f + 0.003f, 0.056f), new Vector2(f + 0.042f, 0.12f),
-            new Vector2(f + 0.048f, 0.129f), new Vector2(f + 0.058f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, -0.012f),
+            new Vector2(f, 0f), new Vector2(f, 0.095f), new Vector2(f + 0.004f, 0.101f), new Vector2(f + 0.031f, 0.13f),
+            new Vector2(f + 0.038f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
+        };
+        // Дисплейная часть правой панели: вертикальный пояс ≈80 мм (логотип, клавиатура), выше грань ≈40° с экраном и кнопками
+        static Vector2[] DisplayProfile(float f) => new[]
+        {
+            new Vector2(f, 0f), new Vector2(f, 0.078f), new Vector2(f + 0.004f, 0.084f), new Vector2(f + 0.042f, 0.13f),
+            new Vector2(f + 0.05f, HeadH), new Vector2(f + PanelD, HeadH), new Vector2(f + PanelD, 0f),
         };
 
         static void BuildHead()
@@ -450,21 +456,23 @@ namespace Adm.EditorTools
             sdc.motion = MotionKind.Slide; sdc.axis = Vector3.back; sdc.amount = 0.42f;
             var s = sd.transform;
             Box(s, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(SvcW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
-            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", SlopedProfile(F), SvcW - 0.004f, 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
-            Decal(s, "CashierSticker", new Vector3(0.0f, 0.0883f, F + 0.0221f), new Vector2(0.209f, 0.066f), "T_CashierSticker", Quaternion.Euler(31f, 0, 0));
-            // встроенный чековый принтер: слева внизу панели, выступает вперёд
+            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Prism("svc_panel", SlopedProfile(F), SvcW - 0.002f, 0.004f), Vector3.zero, Quaternion.identity, "Panel", true);
+            float pl = -SvcW / 2f + 0.001f; // левая кромка панели
+            Decal(s, "CashierSticker", new Vector3(pl + 0.136f, 0.064f, F - 0.0006f), new Vector2(0.18f, 0.057f), "T_CashierSticker");
+            // встроенный чековый принтер: у левой кромки, снизу, выступает вперёд
             var prn = Group(s, "ReceiptPrinter");
-            float px = -SvcW / 2f + 0.002f + 0.041f, pz = F - 0.012f, py = 0.024f;
-            Box(prn, "Bezel", new Vector3(px, py, pz), new Vector3(0.082f, 0.074f, 0.03f), "Panel", true, 0.004f);
-            Box(prn, "Face", new Vector3(px - 0.002f, py - 0.001f, pz - 0.0145f), new Vector3(0.068f, 0.064f, 0.003f), "PlasticBlack", true, 0.003f);
-            Box(prn, "Lid", new Vector3(px - 0.002f, py - 0.012f, pz - 0.0165f), new Vector3(0.046f, 0.03f, 0.002f), "PlasticDark", false, 0.004f);
-            Box(prn, "PaperSlot", new Vector3(px - 0.002f, py + 0.022f, pz - 0.0163f), new Vector3(0.056f, 0.0022f, 0.001f), "Rubber", false, 0.0004f);
-            Cyl(prn, "Led", new Vector3(px + 0.028f, py + 0.03f, pz - 0.016f), new Vector3(0.004f, 0.002f, 0.004f), "LedGreen", Quaternion.Euler(90, 0, 0));
-            Box(prn, "Latch", new Vector3(px + 0.044f, py + 0.002f, pz - 0.006f), new Vector3(0.008f, 0.034f, 0.014f), "PanelLight", false, 0.003f);
+            float px = pl + 0.006f + 0.0425f, pz = F - 0.013f, py = 0.041f;
+            Box(prn, "Bezel", new Vector3(px, py, pz), new Vector3(0.085f, 0.08f, 0.03f), "Panel", true, 0.004f);
+            Box(prn, "Face", new Vector3(px - 0.002f, py - 0.002f, pz - 0.0145f), new Vector3(0.07f, 0.068f, 0.003f), "PlasticBlack", true, 0.003f);
+            Box(prn, "Lid", new Vector3(px - 0.002f, py - 0.014f, pz - 0.0165f), new Vector3(0.048f, 0.032f, 0.002f), "PlasticDark", false, 0.004f);
+            Box(prn, "PaperSlot", new Vector3(px - 0.002f, py + 0.024f, pz - 0.0163f), new Vector3(0.058f, 0.0022f, 0.001f), "Rubber", false, 0.0004f);
+            Cyl(prn, "Led", new Vector3(px + 0.03f, py + 0.032f, pz - 0.016f), new Vector3(0.004f, 0.002f, 0.004f), "LedGreen", Quaternion.Euler(90, 0, 0));
+            Box(prn, "Latch", new Vector3(px + 0.0465f, py + 0.002f, pz - 0.004f), new Vector3(0.008f, 0.036f, 0.014f), "PanelLight", false, 0.003f);
             // замок сервисной зоны (ключ «30»)
-            Cyl(s, "KeyCylinder", new Vector3(-0.017f, 0.022f, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Cyl(s, "KeyFace", new Vector3(-0.017f, 0.022f, F - 0.0042f), new Vector3(0.016f, 0.001f, 0.016f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
-            Box(s, "Keyway", new Vector3(-0.017f, 0.022f, F - 0.0048f), new Vector3(0.0025f, 0.011f, 0.001f), "Zinc", false, 0.0003f);
+            float kx = pl + 0.147f, ky = 0.026f;
+            Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
+            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0042f), new Vector3(0.016f, 0.001f, 0.016f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+            Box(s, "Keyway", new Vector3(kx, ky, F - 0.0048f), new Vector3(0.0025f, 0.011f, 0.001f), "Zinc", false, 0.0003f);
             Box(s, "CableChain", new Vector3(0.078f, 0.03f, 0.1f), new Vector3(0.018f, 0.025f, 0.25f), "PlasticDark");
 
             var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, -0.09f));
@@ -506,41 +514,49 @@ namespace Adm.EditorTools
             vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
             var v = vd.transform;
             Box(v, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(ValW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
-            // Корпус панели — тот же ломаный профиль, что у левой. Слева в него утоплен карман купюроприёмника
-            // (скошенные щёчки, дно с изломом и стрелкой, щель под широкой ручкой), справа — экран с кнопками
-            // на наклонной грани и клавиатура на нижнем поясе.
-            const float EW = 0.14f, CW = 0.02f;
+            // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
+            // внутрь стенками, губой на высоте ≈60 мм и ручкой ≈97 мм на уровне верха; под карманом паз под пальцы.
+            // Справа — дисплейная часть: пояс ≈80 мм с клавиатурой, грань ≈40° с экраном и кнопками; логотип — на поясе.
+            const float EW = 0.146f, CW = 0.008f, LipH = 0.06f, PB = 0.068f; // PB — глубина кармана до задней стенки
             float L = -ValW / 2f + 0.002f, ex = L + EW / 2f, PW = EW - 2 * CW;
             float RW = ValW - 0.004f - EW, xd = L + EW + RW / 2f;
-            MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", SlopedProfile(F), RW, 0.004f), new Vector3(xd, 0, 0), Quaternion.identity, "Panel", true);
+            MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", DisplayProfile(F), RW, 0.004f), new Vector3(xd, 0, 0), Quaternion.identity, "Panel", true);
             MeshObj(v, "EntryBand", AdmMeshKit.Prism("entry_band", new[] {
-                new Vector2(F, -0.012f), new Vector2(F, 0.048f), new Vector2(F + 0.004f, 0.055f), new Vector2(F + 0.07f, 0.055f), new Vector2(F + 0.07f, -0.012f) }, EW, 0.004f),
+                new Vector2(F, 0f), new Vector2(F, LipH - 0.006f), new Vector2(F + 0.004f, LipH), new Vector2(F + PB, LipH), new Vector2(F + PB, 0f) }, EW, 0.004f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
             MeshObj(v, "PocketFloorFront", AdmMeshKit.Prism("pocket_floor1", new[] {
-                new Vector2(F + 0.004f, 0.055f), new Vector2(F + 0.05f, 0.072f), new Vector2(F + 0.05f, 0.054f) }, PW, 0.0005f),
+                new Vector2(F + 0.004f, LipH), new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
             MeshObj(v, "PocketFloorBack", AdmMeshKit.Prism("pocket_floor2", new[] {
-                new Vector2(F + 0.05f, 0.072f), new Vector2(F + 0.069f, 0.104f), new Vector2(F + 0.069f, 0.054f), new Vector2(F + 0.05f, 0.054f) }, PW, 0.0005f),
+                new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + PB + 0.001f, LipH + 0.045f), new Vector2(F + PB + 0.001f, LipH - 0.001f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
             foreach (int sg in new[] { -1, 1 })
-                MeshObj(v, "PocketCheek", AdmMeshKit.Prism("pocket_cheek", SlopedProfile(F), CW, 0.003f), new Vector3(ex + sg * (EW / 2f - CW / 2f), 0, 0), Quaternion.identity, "Panel", true);
+            {
+                float xr = ex + sg * (EW / 2f - CW / 2f);
+                MeshObj(v, "PocketRim", AdmMeshKit.Prism("pocket_rim", SlopedProfile(F), CW, 0.002f), new Vector3(xr, 0, 0), Quaternion.identity, "Panel", true);
+                // скошенная внутрь стенка кармана: клин вдоль глубины (профиль в плоскости X–Y)
+                MeshObj(v, "PocketWall", AdmMeshKit.Prism("pocket_wall", new[] {
+                    new Vector2(0f, LipH), new Vector2(0f, 0.098f), new Vector2(0.028f, LipH) }, PB - 0.004f, 0.0005f),
+                    new Vector3(xr - sg * CW / 2f, 0, F + 0.004f + (PB - 0.004f) / 2f), Quaternion.Euler(0, sg > 0 ? -90 : 90, 0), "Panel", false);
+            }
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
-                new Vector2(F + 0.068f, -0.012f), new Vector2(F + 0.068f, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, -0.012f) }, EW, 0.002f),
+                new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH), new Vector2(F + PanelD, HeadH), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            Box(v, "BanknoteSlot", new Vector3(ex, 0.108f, F + 0.0675f), new Vector3(PW - 0.01f, 0.005f, 0.002f), "PlasticBlack", false, 0.0008f);
+            Box(v, "BanknoteSlot", new Vector3(ex, LipH + 0.047f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
             MeshObj(v, "Handle", AdmMeshKit.Prism("entry_handle", new[] {
-                new Vector2(F + 0.052f, HeadH - 0.022f), new Vector2(F + 0.046f, HeadH - 0.006f), new Vector2(F + 0.05f, HeadH + 0.004f),
-                new Vector2(F + 0.058f, HeadH + 0.008f), new Vector2(F + PanelD - 0.004f, HeadH + 0.008f), new Vector2(F + PanelD - 0.004f, HeadH - 0.022f) }, PW - 0.006f, 0.005f),
+                new Vector2(F + PB - 0.012f, HeadH - 0.024f), new Vector2(F + PB - 0.018f, HeadH - 0.008f), new Vector2(F + PB - 0.014f, HeadH + 0.002f),
+                new Vector2(F + PB - 0.006f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH - 0.024f) }, 0.097f, 0.005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            Decal(v, "InsertArrow", new Vector3(ex, 0.0638f, F + 0.0268f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(69f, 0, 0), true);
-            Decal(v, "Logo", new Vector3(ex + 0.002f, 0.019f, F - 0.0006f), new Vector2(0.125f, 0.0156f), "T_Logo", null, true);
-            Decal(v, "Keypad", new Vector3(xd, 0.0185f, F - 0.0006f), new Vector2(RW - 0.014f, 0.05f), "T_KeypadV5");
+            Box(v, "FingerPull", new Vector3(ex - 0.004f, 0.0055f, F + 0.004f), new Vector3(0.105f, 0.011f, 0.012f), "PlasticBlack", false, 0.002f);
+            Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
+            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.03f, F - 0.0006f), new Vector2(0.13f, 0.0162f), "T_Logo", null, true);
+            Decal(v, "Keypad", new Vector3(xd, 0.041f, F - 0.0006f), new Vector2(RW - 0.012f, 0.056f), "T_KeypadV5");
 
-            // экран и кнопки — на наклонной грани (≈31° от вертикали)
-            var disp = Node("display_module", v, new Vector3(xd, 0.0883f, F + 0.0221f));
-            disp.transform.localRotation = Quaternion.Euler(31f, 0, 0);
-            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(RW - 0.014f, 0.07f), "T_ScreenPanel");
-            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.0102f, -0.0012f), new Vector3(0.074f, 0.033f, 0.0012f), "Screen", false, 0.0005f);
+            // экран и кнопки — на грани ≈40°
+            var disp = Node("display_module", v, new Vector3(xd, 0.107f, F + 0.023f));
+            disp.transform.localRotation = Quaternion.Euler(39.6f, 0, 0);
+            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(RW - 0.012f, 0.058f), "T_ScreenPanel");
+            var screen = Box(disp.transform, "Screen", new Vector3(0, 0.0094f, -0.0012f), new Vector3(0.074f, 0.026f, 0.0012f), "Screen", false, 0.0005f);
             AddScreenText(disp.transform, screen.GetComponent<Renderer>());
 
             var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.05f));
@@ -597,12 +613,12 @@ namespace Adm.EditorTools
         {
             var go = new GameObject("ScreenText");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(-0.035f, 0.0255f, -0.002f);
+            go.transform.localPosition = new Vector3(-0.0355f, 0.0215f, -0.002f);
             var tm = go.AddComponent<TextMesh>();
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.font = font;
             go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            tm.fontSize = 48; tm.characterSize = 0.00085f; tm.lineSpacing = 0.9f;
+            tm.fontSize = 48; tm.characterSize = 0.00068f; tm.lineSpacing = 0.9f;
             tm.anchor = TextAnchor.UpperLeft;
             tm.color = new Color(0.06f, 0.10f, 0.40f);
             tm.text = "";

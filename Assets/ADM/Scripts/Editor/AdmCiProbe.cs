@@ -248,6 +248,7 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "04_back", 200, 20, 1.6f, log);
             Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.32f, log, new Vector3(0.19f, 0.61f, -0.35f));
             Shot(cam, orbit, dir, "11_head_close", 18, 18, 0.85f, log, new Vector3(0.0f, 0.60f, -0.36f));
+            Shot(cam, orbit, dir, "13_head_front", 0, 0, 0.75f, log, new Vector3(0.0f, 0.61f, -0.36f));
             Shot(cam, orbit, dir, "12_lock_close", 12, 6, 0.42f, log, new Vector3(0.05f, 0.30f, -0.26f));
 
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
