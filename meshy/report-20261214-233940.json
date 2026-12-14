@@ -1,0 +1,23 @@
+{
+ "desk": {
+  "stage": "done",
+  "task": "01a276ec-4c8e-7722-ab09-c3e90c7ee9a7",
+  "preview": "01a276eb-b962-7779-8590-e72a244876b8",
+  "preview_credits": 20,
+  "refine_credits": 10
+ },
+ "office_chair": {
+  "stage": "done",
+  "task": "01a276ec-5512-75b9-881c-6a5fdffc13a3",
+  "preview": "01a276eb-c2ae-74be-a01d-d10fad3d752c",
+  "preview_credits": 20,
+  "refine_credits": 10
+ },
+ "ingenico_ict220": {
+  "stage": "done",
+  "task": "01a276ec-5dd3-72f5-a1c1-37c766fb9094",
+  "preview": "01a276eb-cb5b-7217-8865-528f5cac677d",
+  "preview_credits": 20,
+  "refine_credits": 10
+ }
+}

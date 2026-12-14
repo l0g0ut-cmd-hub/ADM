@@ -1,0 +1,10 @@
+{
+ "id": "ingenico_ict220",
+ "preview": "01a276eb-cb5b-7217-8865-528f5cac677d",
+ "refine": "01a276ec-5dd3-72f5-a1c1-37c766fb9094",
+ "prompt": "Ingenico iCT220 countertop card payment terminal with built-in thermal receipt printer, dark grey plastic body, small monochrome LCD screen, numeric keypad with red yellow green keys at bottom, receipt paper roll compartment at the back, chip card slot in front, realistic product model",
+ "texture_prompt": "dark charcoal grey plastic, black rubber keys with white digits, red yellow green function keys, greenish LCD",
+ "polycount": 20000,
+ "credits": 30,
+ "glb_bytes": 7032228
+}

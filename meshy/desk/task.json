@@ -1,0 +1,10 @@
+{
+ "id": "desk",
+ "preview": "01a276eb-b962-7779-8590-e72a244876b8",
+ "refine": "01a276ec-4c8e-7722-ab09-c3e90c7ee9a7",
+ "prompt": "simple modern office desk, rectangular light oak wood tabletop 120 x 60 cm, four thin straight grey metal legs, modesty panel, realistic product model",
+ "texture_prompt": "light oak wood veneer top, matte grey powder coated steel legs",
+ "polycount": 12000,
+ "credits": 30,
+ "glb_bytes": 8867960
+}

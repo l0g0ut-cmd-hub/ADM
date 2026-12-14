@@ -1,0 +1,10 @@
+{
+ "id": "office_chair",
+ "preview": "01a276eb-c2ae-74be-a01d-d10fad3d752c",
+ "refine": "01a276ec-5512-75b9-881c-6a5fdffc13a3",
+ "prompt": "office visitor chair, dark grey fabric upholstered seat and backrest, black steel four-leg frame, no armrests, realistic product model",
+ "texture_prompt": "dark grey woven fabric, black matte steel",
+ "polycount": 15000,
+ "credits": 30,
+ "glb_bytes": 5778196
+}
