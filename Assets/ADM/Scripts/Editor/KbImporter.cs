@@ -23,6 +23,7 @@ namespace Adm.EditorTools
         static readonly Dictionary<string, string> Alias = new Dictionary<string, string>
         {
             { "service_latch", "sens_service_zone" },
+            { "sens_end_plate", "end_plate" },
             { "validator.ST2", "validator" },
             { "validator.switches", "validator" },
         };

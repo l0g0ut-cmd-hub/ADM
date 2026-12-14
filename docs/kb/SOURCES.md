@@ -98,3 +98,5 @@
 | `APrzCFJpVGY.jpg` | Терминал PAX Q25 (Альфа-Банк) с картой инженера, шильдик Ver.5 → `reference/terminal_pax_engineer_card.jpg` |
 | `uOKoQzVOCZA.jpg` | Вид сверху: зоны приоткрыты, УЗО спереди справа, дверь открыта → `reference/top_view_open.jpg` |
 | `bzrDSmynHBY.jpg` | Безтерминальная АДМ Ver.5.1 со встроенным принтером → `reference/no_terminal_v5_1.jpg` |
+| `kE-5P-Q7U7c.jpg`, `TxnbhpuegZo.jpg`, `sa5MiSwxDAQ.jpg`, `LOhwaM2i3vc.jpg`, `bmrZ4xqeM1o.jpg` | Дверь v2–3, голова без крышки v3, рама мешка, MagicBox PAX, чековый принтер → `reference/` |
+| `IMG_20261214_2225…2229` (8 фото) | Версия 5: плата 1.4 на месте, зоны выдвинуты, ИБП/БП, принтер, ригели, вид сверху, общий вид с PAX → `reference/v5_*.jpg`, `mainboard_1_4_installed.jpg` |

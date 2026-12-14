@@ -67,13 +67,20 @@ namespace Adm.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.25f, 0.24f, 0.22f);
             BuildRoom();
             var adm = BuildMachine();
-            adm.GetComponent<FaultManager>().catalog.AddRange(faults);
+            // Ассеты перечитываются из базы: ссылки, созданные до NewScene, могли выгрузиться
+            var fmc = adm.GetComponent<FaultManager>();
+            foreach (var guid in AssetDatabase.FindAssets("t:FaultDefinition", new[] { KbImporter.OutDir }))
+            {
+                var fd = AssetDatabase.LoadAssetAtPath<FaultDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (fd != null) fmc.catalog.Add(fd);
+            }
+            fmc.catalog.Sort((a, b) => faults.FindIndex(x => x != null && x.id == a.id).CompareTo(faults.FindIndex(x => x != null && x.id == b.id)));
             BuildCameraAndUi(adm);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            report.Append($"PROBE|scene|АДМ v5: узлов {Defs.Count}, неисправностей {faults.Count}\n");
+            report.Append($"PROBE|scene|АДМ v5: узлов {Defs.Count}, неисправностей в каталоге {fmc.catalog.Count}\n");
         }
 
         // ================================================================ описание узлов

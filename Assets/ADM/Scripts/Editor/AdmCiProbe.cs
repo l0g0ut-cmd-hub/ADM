@@ -48,8 +48,12 @@ namespace Adm.EditorTools
             L = log;
             M = UnityEngine.Object.FindAnyObjectByType<AdmMachine>();
             if (M == null) { L.Append("PROBE|logic|FAIL нет AdmMachine в сцене\n"); return 1; }
-            F = M.faults;
+            F = M.faults != null ? M.faults : M.GetComponent<FaultManager>();
+            M.faults = F;
+            if (F != null) F.machine = M;
             M.bootSeconds = 0f;
+            L.Append($"PROBE|logic|каталог: {(F == null ? -1 : F.catalog.Count)}, пустых ссылок {(F == null ? 0 : F.catalog.Count(x => x == null))}\n");
+            if (F != null) F.catalog.RemoveAll(x => x == null);
             M.Init();
 
             // ---- экраны
