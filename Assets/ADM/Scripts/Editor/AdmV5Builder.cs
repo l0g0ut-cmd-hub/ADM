@@ -844,7 +844,7 @@ namespace Adm.EditorTools
                 case "PcbBlack": c = new Color(0.05f, 0.05f, 0.06f); break;
                 case "PcbGreen": c = new Color(0.10f, 0.45f, 0.20f); break;
                 case "Hologram": c = new Color(0.55f, 0.75f, 0.25f); metal = 0.6f; smooth = 0.8f; break;
-                case "Screen": c = Color.white; emit = new Color(0.55f, 0.55f, 0.55f); smooth = 0.75f; break;
+                case "Screen": c = Color.white; emit = new Color(0.22f, 0.22f, 0.22f); smooth = 0.15f; break;
                 case "Wood": c = new Color(0.55f, 0.42f, 0.30f); break;
                 default: c = Color.gray; break;
             }

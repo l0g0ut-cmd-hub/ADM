@@ -9,7 +9,7 @@ namespace Adm
     /// </summary>
     public static class LcdRenderer
     {
-        public const int Cols = 23, Rows = 8, Margin = 2, Dot = 4; // 4 текселя на точку ЖК (3 + зазор)
+        public const int Cols = 23, Rows = 8, Margin = 2, Dot = 5; // 5 текселей на точку ЖК (4 + зазор): точки плотные, как на реальном экране
         public const int PixW = Cols * 6 + Margin * 2, PixH = Rows * 8 + Margin * 2;
         public static readonly Color32 Back = new Color32(196, 218, 252, 255);
         public static readonly Color32 DotOff = new Color32(184, 206, 244, 255);
