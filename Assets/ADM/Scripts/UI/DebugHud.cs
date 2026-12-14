@@ -105,6 +105,19 @@ namespace Adm
             _msg = new GUIStyle(_text) { fontSize = 11, alignment = TextAnchor.MiddleLeft };
         }
 
+        // Высота считается заранее по ширине — длинные надписи переносятся и целиком помещаются в кнопку/строку
+        bool Btn(string text, float width)
+        {
+            float h = Mathf.Max(26f, _btn.CalcHeight(new GUIContent(text), width) + 2f);
+            return GUILayout.Button(text, _btn, GUILayout.Width(width), GUILayout.Height(h));
+        }
+
+        void Lbl(string text, GUIStyle st, float width)
+        {
+            float h = st.CalcHeight(new GUIContent(text), width);
+            GUILayout.Label(text, st, GUILayout.Width(width), GUILayout.Height(h));
+        }
+
         Rect Panel(Rect r)
         {
             _rects.Add(r);
@@ -163,7 +176,7 @@ namespace Adm
             GUILayout.BeginArea(new Rect(a.x, y, a.width, a.yMax - y));
             _actScroll = GUILayout.BeginScrollView(_actScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
             foreach (var act in actions)
-                if (GUILayout.Button(AdmMachine.ActionLabel(c, act), _btn, GUILayout.Width(a.width - 14), GUILayout.MinHeight(24)))
+                if (Btn(AdmMachine.ActionLabel(c, act), a.width - 14))
                     machine.Perform(c, act);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
@@ -188,15 +201,15 @@ namespace Adm
             GUILayout.BeginArea(a);
             if (session.InProgress)
             {
-                GUILayout.Label("Заявка: " + session.Scenario.title, _title);
-                GUILayout.Label($"Режим: {ModeName(session.mode)} · ошибок {session.Mistakes} · ТБ {session.SafetyViolations} · лишних замен {session.WastedParts}", _small);
+                Lbl("Заявка: " + session.Scenario.title, _title, a.width);
+                Lbl($"Режим: {ModeName(session.mode)} · ошибок {session.Mistakes} · ТБ {session.SafetyViolations} · лишних замен {session.WastedParts}", _small, a.width);
                 GUILayout.BeginHorizontal();
                 if (session.mode == TrainingMode.Practice && GUILayout.Button("Подсказка", _btnTop)) _hints = session.Hints(true);
                 if (GUILayout.Button("Прервать", _btnTop)) { session.Abort(); _hints.Clear(); }
                 GUILayout.EndHorizontal();
                 if (session.mode == TrainingMode.Learn && _hints.Count == 0) _hints = session.Hints(false);
                 _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
-                foreach (var s in _hints) GUILayout.Label("- " + s, _text, GUILayout.Width(a.width - 14));
+                foreach (var s in _hints) Lbl("- " + s, _text, a.width - 14);
                 GUILayout.EndScrollView();
             }
             else
@@ -204,10 +217,10 @@ namespace Adm
                 if (_result.HasValue)
                 {
                     var r = _result.Value;
-                    GUILayout.Label($"Устранено: {r.score}/100", _title);
-                    GUILayout.Label($"Причина: {r.causeTitle}\nВремя {r.seconds:0} с · ошибок {r.mistakes} · ТБ {r.safetyViolations} · лишних замен {r.wastedParts} · подсказок {r.hints}", _small);
+                    Lbl($"Устранено: {r.score}/100", _title, a.width);
+                    Lbl($"Причина: {r.causeTitle}\nВремя {r.seconds:0} с · ошибок {r.mistakes} · ТБ {r.safetyViolations} · лишних замен {r.wastedParts} · подсказок {r.hints}", _small, a.width);
                 }
-                GUILayout.Label("Выберите заявку — причина скрыта и выбирается случайно", _small);
+                Lbl("Выберите заявку — причина скрыта и выбирается случайно", _small, a.width);
                 GUILayout.BeginHorizontal();
                 var names = new[] { "Обучение", "Тренировка", "Экзамен" };
                 for (int i = 0; i < 3; i++)
@@ -219,14 +232,14 @@ namespace Adm
                 {
                     var f = fm.catalog[i];
                     if (f == null) continue;
-                    if (GUILayout.Button(f.title, _btn, GUILayout.Width(a.width - 14), GUILayout.MinHeight(24)))
+                    if (Btn(f.title, a.width - 14))
                     {
                         session.Begin(f, session.mode);
                         _message = ""; _result = null;
                         _hints = session.Hints(false);
                     }
                 }
-                if (GUILayout.Button("Исправная машина (свободная работа)", _btn, GUILayout.Width(a.width - 14), GUILayout.MinHeight(24)))
+                if (Btn("Исправная машина (свободная работа)", a.width - 14))
                 { session.Abort(); machine.ResetAll(); machine.PowerOnImmediate(); _result = null; _showList = false; }
                 GUILayout.EndScrollView();
             }
@@ -252,10 +265,10 @@ namespace Adm
             float x = LW + 16, lw = Mathf.Max(160, w - x - RW - 16);
             var a = Panel(new Rect(x, 8, lw, h * 0.55f));
             GUILayout.BeginArea(a);
-            GUILayout.Label("Журнал действий", _title);
+            Lbl("Журнал действий", _title, a.width);
             _logScroll = GUILayout.BeginScrollView(_logScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
-            foreach (var l in session.Log) GUILayout.Label(l, _small, GUILayout.Width(a.width - 14));
-            foreach (var p in session.PartsUsed) GUILayout.Label("ЗИП: " + p, _small, GUILayout.Width(a.width - 14));
+            foreach (var l in session.Log) Lbl(l, _small, a.width - 14);
+            foreach (var p in session.PartsUsed) Lbl("ЗИП: " + p, _small, a.width - 14);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

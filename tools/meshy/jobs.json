@@ -1,12 +1,31 @@
 {
- "_comment": "Пример. Положите фото АДМ в tools/meshy/refs/ и снимите skip. Запуск — push в ветку meshy.",
+ "_comment": "Обстановка комнаты и терминалы. Запуск — push в ветку meshy; результат — ветка meshy-out.",
  "jobs": [
   {
-   "id": "adm6_shell",
-   "skip": true,
-   "photos": ["refs/adm6_front.jpg", "refs/adm6_side.jpg", "refs/adm6_back.jpg"],
-   "polycount": 30000,
-   "texture_prompt": "Industrial cash deposit machine, painted steel body, matte finish"
+   "id": "desk",
+   "prompt": "simple modern office desk, rectangular light oak wood tabletop 120 x 60 cm, four thin straight grey metal legs, modesty panel, realistic product model",
+   "texture_prompt": "light oak wood veneer top, matte grey powder coated steel legs",
+   "polycount": 12000
+  },
+  {
+   "id": "office_chair",
+   "prompt": "office visitor chair, dark grey fabric upholstered seat and backrest, black steel four-leg frame, no armrests, realistic product model",
+   "texture_prompt": "dark grey woven fabric, black matte steel",
+   "polycount": 15000
+  },
+  {
+   "id": "ingenico_ict220",
+   "prompt": "Ingenico iCT220 countertop card payment terminal with built-in thermal receipt printer, dark grey plastic body, small monochrome LCD screen, numeric keypad with red yellow green keys at bottom, receipt paper roll compartment at the back, chip card slot in front, realistic product model",
+   "texture_prompt": "dark charcoal grey plastic, black rubber keys with white digits, red yellow green function keys, greenish LCD",
+   "polycount": 20000
+  },
+  {
+   "id": "pax_q25",
+   "photos": [
+    "refs/pax_q25.jpg"
+   ],
+   "texture_prompt": "PAX payment PIN pad terminal, glossy red plastic body, black color screen, black keypad with white digits, red yellow green function keys, card inserted at the bottom",
+   "polycount": 20000
   }
  ]
 }

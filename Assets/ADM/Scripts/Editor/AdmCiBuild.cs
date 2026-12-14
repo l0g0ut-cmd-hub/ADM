@@ -69,6 +69,35 @@ namespace Adm.EditorTools
             }
         }
 
+        /// <summary>
+        /// Макет для согласования (без APK): сцена → проверка логики → кадры в build/shots. APK собирается
+        /// только после согласования — отдельным запуском BuildAndroid.
+        /// </summary>
+        public static void Preview()
+        {
+            var probe = new StringBuilder();
+            string buildDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../build"));
+            Directory.CreateDirectory(buildDir);
+            try
+            {
+                AdmProjectSetup.ConfigurePlayer();
+                AdmV5Builder.Build(probe);
+                try { AdmCiProbe.RunLogic(probe); } catch (Exception e) { probe.Append("PROBE|logic|fatal " + e + "\n"); }
+                try { AdmCiProbe.Shots(Path.Combine(buildDir, "shots"), probe); } catch (Exception e) { probe.Append("PROBE|shots|fatal " + e + "\n"); }
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                Debug.Log(probe.ToString());
+                Debug.Log("Build succeeded!");
+                EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                probe.Append("PROBE|preview|fatal " + e + "\n");
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                Debug.LogError("ADM: исключение в макете: " + e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         /// <summary>Версия из Assets/ADM/Resources/BuildInfo.txt (его пишет CI).</summary>
         static void ApplyVersion(StringBuilder probe)
         {

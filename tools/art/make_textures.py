@@ -218,3 +218,31 @@ def window_view():
         x += bw + int(rng.integers(4, 30))
     im.save(os.path.join(OUT, "T_WindowView.png"))
 window_view()
+
+# --- сервисная карта инженера (ISO ID-1 85.6×54 мм): лицевая с чипом EMV, оборотная с магнитной полосой
+def engineer_card():
+    W, H = 856, 540
+    im = Image.new("RGB", (W, H), (250, 250, 250)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 120), fill=(236, 238, 242))
+    lg = Image.open(os.path.join(OUT, "T_Logo.png")).convert("RGBA").resize((360, 45), Image.LANCZOS)
+    im.paste(lg, (40, 38), lg)
+    # чип EMV
+    cx, cy = 70, 215
+    rr(d, (cx, cy, cx + 120, cy + 92), 16, fill=(214, 178, 92), outline=(160, 125, 50), width=3)
+    for yy in (cy + 30, cy + 62): d.line([(cx, yy), (cx + 120, yy)], fill=(160, 125, 50), width=3)
+    d.line([(cx + 60, cy), (cx + 60, cy + 30)], fill=(160, 125, 50), width=3)
+    d.line([(cx + 60, cy + 62), (cx + 60, cy + 92)], fill=(160, 125, 50), width=3)
+    rr(d, (cx + 40, cy + 30, cx + 80, cy + 62), 6, outline=(160, 125, 50), width=3)
+    d.text((40, 360), "СЕРВИСНАЯ КАРТА", font=F(52), fill=(30, 34, 44))
+    d.text((40, 420), "ИНЖЕНЕРА", font=F(52), fill=(30, 34, 44))
+    d.text((W - 190, 450), "0317", font=F(48, False), fill=(60, 64, 76))
+    d.rectangle((0, 0, W - 1, H - 1), outline=(200, 202, 208), width=3)
+    im.save(os.path.join(OUT, "T_EngineerCardFront.png"))
+    b = Image.new("RGB", (W, H), (246, 246, 246)); d = ImageDraw.Draw(b)
+    d.rectangle((0, 60, W, 160), fill=(18, 18, 20))                          # магнитная полоса
+    d.rectangle((40, 210, 560, 280), fill=(255, 255, 255), outline=(180, 180, 186), width=2)
+    for i in range(0, 520, 14): d.line([(40 + i, 210), (40 + i + 30, 280)], fill=(225, 228, 235), width=2)
+    for i, t in enumerate(["Карта является собственностью сервисной службы.", "Нашедшего просим вернуть. Не сгибать."]):
+        d.text((40, 330 + i * 40), t, font=F(26, False), fill=(90, 94, 104))
+    b.save(os.path.join(OUT, "T_EngineerCardBack.png"))
+engineer_card()

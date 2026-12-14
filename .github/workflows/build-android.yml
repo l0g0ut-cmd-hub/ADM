@@ -1,5 +1,9 @@
 name: Build Android APK
 
+# Порядок работы: изменения копятся → макет (кадры без APK) → согласование с заказчиком → APK.
+#   Макет: push в ветку preview (или запуск вручную с mode=preview) → кадры и проверка логики в ветке preview-out.
+#   APK:   только запуском вручную (workflow_dispatch, mode=apk) после согласования → ветка apk-latest.
+
 # Конвейер перенят из Bee-game / Sky (GameCI CLI + Unity 6000.0.36f1).
 # Нужны секреты репозитория UNITY_EMAIL и UNITY_PASSWORD (Settings → Secrets and variables → Actions).
 # Результаты забираются через git, без доступа к странице Actions:
@@ -7,13 +11,12 @@ name: Build Android APK
 #   ветка ci-logs    — лог сборки с вырезанными секретами
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "apk — сборка APK, preview — только макет (кадры)"
+        default: apk
   push:
-    branches: [main]
-    paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
-      - '.github/workflows/build-android.yml'
+    branches: [preview]
 
 # Одна сборка за раз: Personal-лицензия Unity — одно место.
 # ВНИМАНИЕ: та же лицензия используется сборками игр (Sky, Bee-game) — не запускать одновременно.
@@ -31,6 +34,7 @@ jobs:
     env:
       UNITY_VERSION: 6000.0.36f1
       GAMECI_VERSION: v0.1.72
+      MODE: ${{ github.event.inputs.mode || (github.ref == 'refs/heads/preview' && 'preview' || 'apk') }}
     steps:
       - name: Check Unity secrets
         env:
@@ -111,7 +115,7 @@ jobs:
             --android-export-type androidPackage \
             --build-name ADMTrainer \
             --versioning-strategy None \
-            --build-method Adm.EditorTools.AdmCiBuild.BuildAndroid 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+            --build-method "Adm.EditorTools.AdmCiBuild.$([ "$MODE" = preview ] && echo Preview || echo BuildAndroid)" 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
 
       - name: Upload APK
         if: always()
@@ -127,16 +131,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          BR=$([ "$MODE" = preview ] && echo preview-out || echo apk-latest)
           D="$RUNNER_TEMP/apkdrop"; rm -rf "$D"; mkdir -p "$D"; cd "$D"
-          git init -q; git checkout -q -b apk-latest
+          git init -q; git checkout -q -b "$BR"
           if ls "$GITHUB_WORKSPACE"/build/Android/*.apk >/dev/null 2>&1; then sudo cp "$GITHUB_WORKSPACE"/build/Android/*.apk ./ADMTrainer.apk; fi
           if [ -f "$GITHUB_WORKSPACE/build/probe.txt" ]; then sudo cp "$GITHUB_WORKSPACE/build/probe.txt" ./probe.txt; fi
           if ls "$GITHUB_WORKSPACE"/build/shots/*.png >/dev/null 2>&1; then mkdir -p shots; sudo cp "$GITHUB_WORKSPACE"/build/shots/*.png shots/; fi
           sudo chown -R "$(id -u)" .
-          echo "run ${GITHUB_RUN_NUMBER} sha ${GITHUB_SHA} status ${{ job.status }}" > info.txt
+          echo "run ${GITHUB_RUN_NUMBER} mode ${MODE} sha ${GITHUB_SHA} status ${{ job.status }}" > info.txt
           git -c user.name=ci -c user.email=ci@local add -A
           git -c user.name=ci -c user.email=ci@local commit -qm "apk run ${GITHUB_RUN_NUMBER}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-latest
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
 
       - name: Publish scrubbed log to ci-logs
         if: always()

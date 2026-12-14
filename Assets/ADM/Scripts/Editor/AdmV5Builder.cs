@@ -591,11 +591,22 @@ namespace Adm.EditorTools
             float iecZ = SafeBack - 0.15f, rjZ = SafeBack - 0.10f;
             Box(conn, "IEC_Inlet", new Vector3(cxp + 0.003f, y0 + 0.055f, iecZ), new Vector3(0.006f, 0.03f, 0.036f), "PlasticBlack", false, 0.002f);
             Box(conn, "IEC_Plug", new Vector3(cxp + 0.022f, y0 + 0.055f, iecZ), new Vector3(0.034f, 0.034f, 0.042f), "PlasticBlack", false, 0.005f);
-            Box(conn, "RJ45_Jack", new Vector3(cxp + 0.003f, y0 + 0.095f, rjZ), new Vector3(0.006f, 0.017f, 0.018f), "PlasticBlack", false, 0.001f);
-            Box(conn, "RJ45_Plug", new Vector3(cxp + 0.016f, y0 + 0.095f, rjZ), new Vector3(0.024f, 0.013f, 0.015f), "PlasticClear", false, 0.002f);
+            // Ethernet: из ниши выходит провод с розеткой RJ45 («мама»), в неё вставлен кабель клиента
+            Cyl(conn, "EthGland", new Vector3(cxp + 0.004f, y0 + 0.095f, rjZ), new Vector3(0.014f, 0.008f, 0.014f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
+            MeshObj(conn, "EthPigtail", AdmMeshKit.Tube("eth_pigtail", new[] {
+                new Vector3(cxp + 0.008f, y0 + 0.095f, rjZ), new Vector3(hw + 0.015f, y0 + 0.09f, rjZ + 0.002f),
+                new Vector3(hw + 0.035f, y0 + 0.06f, rjZ + 0.006f), new Vector3(hw + 0.042f, y0 + 0.035f, rjZ + 0.01f) }, 0.0028f),
+                Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+            Box(conn, "EthCoupler", new Vector3(hw + 0.043f, y0 + 0.02f, rjZ + 0.012f), new Vector3(0.018f, 0.034f, 0.02f), "PlasticBlack", false, 0.003f);
+            Box(conn, "EthPlug", new Vector3(hw + 0.043f, y0 - 0.006f, rjZ + 0.012f), new Vector3(0.014f, 0.022f, 0.016f), "PlasticClear", false, 0.002f);
+            // PAX MagicBox — внутри головы у задней стенки под крышкой (фото magicbox_pax_rear): прозрачный корпус, зелёный индикатор
+            var pax = Group(head, "PaxMagicBox");
+            Box(pax, "Case", new Vector3(hw - 0.09f, y0 + 0.05f, SafeBack - 0.035f), new Vector3(0.07f, 0.06f, 0.04f), "PlasticClear", true, 0.004f);
+            Cyl(pax, "Led", new Vector3(hw - 0.105f, y0 + 0.07f, SafeBack - 0.0555f), new Vector3(0.005f, 0.002f, 0.005f), "LedGreen", Quaternion.Euler(90, 0, 0));
+            Box(pax, "UsbCable", new Vector3(hw - 0.05f, y0 + 0.05f, SafeBack - 0.035f), new Vector3(0.02f, 0.008f, 0.01f), "PlasticBlack", false, 0.002f);
             Cyl(conn, "GroundScrew", new Vector3(cxp + 0.002f, y0 + 0.03f, rjZ), new Vector3(0.008f, 0.003f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
-            // кронштейн «мэджикбокс» PAX на борту сзади (по фото и изометрии: выступает вправо, два отверстия сверху)
-            var mbx = Group(head, "MagicBoxBracket");
+            // короб ввода кабелей на борту сзади (по фото и изометрии: выступает вправо, два отверстия сверху)
+            var mbx = Group(head, "CableEntryBox");
             Box(mbx, "Box", new Vector3(hw + 0.026f, y0 + HeadH - 0.036f, SafeBack - 0.03f), new Vector3(0.052f, 0.064f, 0.06f), "PlasticBlack", true, 0.004f);
             foreach (float dz in new[] { -0.012f, 0.012f })
                 Cyl(mbx, "Hole", new Vector3(hw + 0.026f, y0 + HeadH - 0.0035f, SafeBack - 0.03f + dz), new Vector3(0.012f, 0.002f, 0.012f), "Rubber");
@@ -781,7 +792,7 @@ namespace Adm.EditorTools
             MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", power, 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
-                new Vector3(hw + 0.028f, y0 + 0.095f, rjZ), new Vector3(hw + 0.05f, y0 + 0.092f, rjZ + 0.004f), new Vector3(hw + 0.066f, y0 - 0.05f, rjZ + 0.03f),
+                new Vector3(hw + 0.043f, y0 - 0.016f, rjZ + 0.012f), new Vector3(hw + 0.048f, y0 - 0.05f, rjZ + 0.02f), new Vector3(hw + 0.066f, y0 - 0.12f, rjZ + 0.04f),
                 new Vector3(hw + 0.07f, 0.2f, rjZ + 0.09f), new Vector3(hw + 0.072f, 0.01f, rjZ + 0.18f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
             MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", lan, 0.0028f), Vector3.zero, Quaternion.identity, "LanBlue", false);
@@ -803,8 +814,13 @@ namespace Adm.EditorTools
             Decal(tt, "Face", new Vector3(0, 0.0322f, -0.03f), new Vector2(0.07f, 0.125f), "T_TerminalTop", Quaternion.Euler(90, 0, 0));
             Box(tt, "CardSlot", new Vector3(0, 0.012f, -0.0952f), new Vector3(0.06f, 0.004f, 0.001f), "PlasticBlack", false, 0.0005f);
             Cyl(tt, "Cable", new Vector3(0, 0.02f, 0.1f), new Vector3(0.008f, 0.03f, 0.008f), "Rubber", Quaternion.Euler(90, 0, 0));
-            var card = Box(_root, "CashierCard", new Vector3(-0.05f, top + 0.0005f, -0.02f), new Vector3(0.054f, 0.001f, 0.086f), "White", false, 0.0004f);
-            card.transform.localRotation = Quaternion.Euler(0, 12f, 0);
+            // сервисная карта инженера (ID-1 85.6×54×0.76 мм) лежит на крышке рядом с терминалом, как на фото: чип и магнитная полоса
+            var card = Group(_root, "EngineerCard");
+            card.localPosition = new Vector3(0.02f, top + 0.0004f, 0.0f);
+            card.localRotation = Quaternion.Euler(0, -78f, 0);
+            Box(card, "Body", Vector3.zero, new Vector3(0.0856f, 0.00076f, 0.054f), "White", true, 0.00035f);
+            Decal(card, "Front", new Vector3(0, 0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardFront", Quaternion.Euler(90, 0, 0));
+            Decal(card, "Back", new Vector3(0, -0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardBack", Quaternion.Euler(-90, 0, 0));
         }
 
         static void AddScreen(Transform parent, Renderer backlight)
