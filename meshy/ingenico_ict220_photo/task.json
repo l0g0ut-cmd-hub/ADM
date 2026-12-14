@@ -1,0 +1,11 @@
+{
+ "id": "ingenico_ict220_photo",
+ "photos": [
+  "refs/ingenico_ict220_b.jpg",
+  "refs/ingenico_ict220.jpg"
+ ],
+ "model": "01a276f0-3a27-7673-93be-3d84ed9aacb5",
+ "credits": 30,
+ "glb_bytes": 7326628,
+ "stage": "done"
+}
