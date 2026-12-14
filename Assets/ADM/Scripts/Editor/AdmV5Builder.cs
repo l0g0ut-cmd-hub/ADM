@@ -272,6 +272,21 @@ namespace Adm.EditorTools
 
         static void BuildFurniture(Transform room)
         {
+            // модели из Meshy (стол, стул); если файлов нет — простые процедурные
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ADM/Models/desk.glb") != null)
+            {
+                var dg = Group(room, "Desk");
+                dg.position = new Vector3(-1.8f, 0, 1.0f);
+                var desk = PlaceModel("desk", dg, Vector3.zero, Quaternion.identity, 1.2f, 0);
+                float topY = 0.75f;
+                if (desk != null) { var rs = desk.GetComponentsInChildren<Renderer>(); var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); topY = bb.max.y; }
+                Box(dg, "Papers", new Vector3(0.25f, topY + 0.002f, -0.05f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
+                var cg = Group(room, "Chair");
+                cg.position = new Vector3(-1.75f, 0, 0.38f);
+                cg.rotation = Quaternion.Euler(0, 12f, 0);
+                PlaceModel("office_chair", cg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 0.86f, 1);
+                return;
+            }
             // стол и стул в дальнем левом углу у окна
             var t = Group(room, "Desk");
             float tx = -1.8f, tz = 1.0f;
@@ -289,6 +304,37 @@ namespace Adm.EditorTools
                 Box(c, "Leg", new Vector3(p.x, 0.215f, p.y), new Vector3(0.025f, 0.43f, 0.025f), "MetalGrey", false, 0.005f);
             Box(c, "BackPost_L", new Vector3(-0.19f, 0.62f, -0.21f), new Vector3(0.022f, 0.36f, 0.022f), "MetalGrey", false, 0.005f);
             Box(c, "BackPost_R", new Vector3(0.19f, 0.62f, -0.21f), new Vector3(0.022f, 0.36f, 0.022f), "MetalGrey", false, 0.005f);
+        }
+
+        /// <summary>
+        /// Модель из Meshy (GLB, импорт glTFast) в Assets/ADM/Models: масштаб — по целевому размеру вдоль оси fitAxis
+        /// (0 — X, 1 — Y, 2 — Z, -1 — по наибольшей стороне), низ модели ставится в pos.y. Нет файла — null (остаётся процедурная).
+        /// </summary>
+        static GameObject PlaceModel(string name, Transform parent, Vector3 pos, Quaternion rot, float size, int fitAxis, StringBuilder report = null)
+        {
+            string path = $"Assets/ADM/Models/{name}.glb";
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (src == null) { report?.Append($"PROBE|scene|модель {name}: нет ({path})\n"); return null; }
+            var go = (GameObject)UnityEngine.Object.Instantiate(src);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localRotation = rot;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localScale = Vector3.one;
+            var rs = go.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { UnityEngine.Object.DestroyImmediate(go); return null; }
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            var ext = parent.InverseTransformVector(b.size);
+            ext = new Vector3(Mathf.Abs(ext.x), Mathf.Abs(ext.y), Mathf.Abs(ext.z));
+            float cur = fitAxis >= 0 ? ext[fitAxis] : Mathf.Max(ext.x, Mathf.Max(ext.y, ext.z));
+            float k = cur > 1e-5f ? size / cur : 1f;
+            go.transform.localScale = Vector3.one * k;
+            b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            var bottomCenter = parent.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z));
+            go.transform.localPosition = pos - bottomCenter;
+            foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            report?.Append($"PROBE|scene|модель {name}: масштаб {k:0.###}\n");
+            return go;
         }
 
         static Material SkyMat()
