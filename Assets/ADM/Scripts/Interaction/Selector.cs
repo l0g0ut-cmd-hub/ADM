@@ -58,12 +58,19 @@ namespace Adm
         {
             var ray = cam.ScreenPointToRay(screenPos);
             AdmComponent hit = null;
-            if (Physics.Raycast(ray, out var info, 20f))
+            var hits = Physics.RaycastAll(ray, 20f);
+            if (hits.Length > 0)
             {
-                // клавиши панели управления нажимаются сразу, выбор узла не меняется
-                var btn = info.collider.GetComponent<PanelButton>();
-                if (btn != null) { btn.Press(); return; }
-                hit = info.collider.GetComponentInParent<AdmComponent>();
+                System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+                // клавиши панели управления нажимаются сразу, выбор узла не меняется; кнопка в пределах 2 см
+                // за первой поверхностью тоже считается нажатой (тонкие наклейки, кромки панели)
+                foreach (var h in hits)
+                {
+                    if (h.distance > hits[0].distance + 0.02f) break;
+                    var btn = h.collider.GetComponent<PanelButton>();
+                    if (btn != null) { btn.Press(); return; }
+                }
+                hit = hits[0].collider.GetComponentInParent<AdmComponent>();
             }
             Select(hit);
         }

@@ -388,7 +388,7 @@ namespace Adm
         const string Choose = "ДЛЯ ВЫБОРА: « ИЛИ »";
 
         /// <summary>
-        /// Строки экрана по видео с реальной АДМ: 0 — «33.103.140,97.61,34EM» (заполняет прошивка), 2 — заголовок,
+        /// Строки экрана по видео с реальной АДМ: 0 — «EM» справа (в новом ПО 33.103.2xx версия — только на «СЕРВИС»), 2 — заголовок,
         /// 5 — «СТАРТ ▶», 6 — «ОТМЕНА ■», 7 — «ДЛЯ ВЫБОРА: « ИЛИ »».
         /// </summary>
         public void Fill(string[] l, AdmMachine m, string notReadyText)
@@ -439,6 +439,7 @@ namespace Adm
                     l[0] = Title(Current); l[2] = "С/Н:"; l[3] = SerialNumber; l[4] = "ТИД:"; l[5] = Tid; l[7] = Choose;
                     QrRows = Current == Page.Ident ? QrIdent : QrRequest; break;
                 default:
+                    if (Current == Page.Service) l[0] = m.VersionLine; // версия ПО — только на экране «СЕРВИС»
                     l[2] = Title(Current); l[5] = "СТАРТ ▶"; l[6] = "ОТМЕНА ■"; l[7] = Choose; break;
             }
         }

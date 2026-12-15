@@ -24,8 +24,10 @@ namespace Adm
         public readonly ClientMenu Menu = new ClientMenu();
         public float bootSeconds = 2f;
         public float servicePendingSeconds = 5f;
-        public string firmwareVersion = "33.103.145";
-        public string validatorVersion = "97.8.8";
+        public string firmwareVersion = "33.103.204";   // актуальная версия ПО контроллера (заказчик, 15.12.2026)
+        public string validatorVersion = "97.78";       // ПО валидатора 97.78, третье поле строки версии — 39
+        /// <summary>Строка версий — в новом ПО только на экране «СЕРВИС» клиентского меню.</summary>
+        public string VersionLine => $"{firmwareVersion},{validatorVersion},39" + (LineOk("XP6") ? "EM" : "");
 
         public FirmwareMode Mode { get; private set; } = FirmwareMode.Off;
         public bool Powered { get; private set; }
@@ -752,8 +754,8 @@ namespace Adm
             if (Mode == FirmwareMode.Service || Mode == FirmwareMode.Deposit) return ServiceLines(Mode == FirmwareMode.Deposit);
 
             // Как на фото реальной АДМ v5: в строке 1 справа «EM» (есть сеть, есть мониторинг)
-            // как на видео с реальной АДМ: «33.103.140,97.61,34EM» (ПО АДМ, ПО валидатора, …, EM — есть сеть и мониторинг)
-            l[0] = firmwareVersion + ",97.61,34" + (LineOk("XP6") ? "EM" : "");
+            // новое ПО (33.103.2xx, фото заказчика): на экранах только «EM» в правом верхнем углу (есть сеть и мониторинг)
+            l[0] = LineOk("XP6") ? "                     EM" : "";
             if (Mode == FirmwareMode.Collection) { if (!Menu.FillCollection(l)) l[2] = "РЕЖИМ ИНКАССАЦИИ"; return l; }
             if (StateCode == -15)
             {

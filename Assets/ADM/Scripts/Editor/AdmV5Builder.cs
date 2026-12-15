@@ -1149,7 +1149,8 @@ namespace Adm.EditorTools
             go.transform.localRotation = rot;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = Mat(mat);
-            if (collider) { var bc = go.AddComponent<BoxCollider>(); bc.center = mesh.bounds.center; bc.size = mesh.bounds.size; }
+            // коллайдер точно по форме: коробка по габаритам у наклонных панелей выступала вперёд и перекрывала кнопки
+            if (collider) go.AddComponent<MeshCollider>().sharedMesh = mesh;
             return go;
         }
 
