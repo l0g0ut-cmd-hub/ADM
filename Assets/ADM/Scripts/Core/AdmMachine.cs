@@ -243,6 +243,7 @@ namespace Adm
             {
                 CollectorPresent = false;
                 _collectorOpenedSafe = false;
+                Menu.CollectionDone(); // мешок сменён — счётчик «печать внесения» с нуля
                 if (Mode == FirmwareMode.Collection) SetMode(FirmwareMode.Ready);
             }
 
@@ -336,6 +337,7 @@ namespace Adm
             {
                 case UpsId: l.Add(Powered ? ActionType.PowerOff : ActionType.PowerOn); break;
                 case TerminalId:
+                    if (Menu.AwaitingCollector) l.Add(ActionType.AuthCollector);
                     l.Add(ActionType.AuthService); if (!CollectorPresent) l.Add(ActionType.CallCollector); break;
                 case ValidatorDrawerId: if (Menu.Depositing) l.Add(ActionType.InsertBanknote); break;
                 case BoardId: l.Add(ActionType.BoardPlus); l.Add(ActionType.BoardMinus); l.Add(ActionType.BoardSet); l.Add(ActionType.Connect); break;
@@ -411,6 +413,7 @@ namespace Adm
                 case ActionType.AuthCollector:
                     if (CollectorPresent) return ActionResult.Fail("Инкассатор уже на месте");
                     CollectorPresent = true;
+                    Menu.Reset();
                     if (Mode == FirmwareMode.Ready) SetMode(FirmwareMode.Collection);
                     return ActionResult.Ok("Инкассатор авторизовался и готов ввести код замка сейфа");
 
@@ -611,6 +614,7 @@ namespace Adm
         {
             var l = new string[8];
             for (int i = 0; i < 8; i++) l[i] = "";
+            Menu.ClearQr(); // QR рисуется, только если ниже экран заполняет меню «ИДЕНТИФИКАТОР АДМ»
             var disp = Get(DisplayId);
             if (!Powered || Mode == FirmwareMode.Off) return l;
             if (disp != null && (disp.Condition == ComponentCondition.Damaged || !LineOk("XP15"))) return l;

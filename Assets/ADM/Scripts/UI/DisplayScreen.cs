@@ -40,7 +40,7 @@ namespace Adm
             string[] lines = machine != null ? machine.DisplayLines() : null;
             bool on = false;
             if (lines != null) foreach (var l in lines) if (!string.IsNullOrEmpty(l)) { on = true; break; }
-            LcdRenderer.Render(_tex, lines, on);
+            LcdRenderer.Render(_tex, lines, on, machine != null && machine.Menu.ShowQr ? ClientMenu.Qr : null);
             if (backlight != null)
             {
                 if (_mpb == null) _mpb = new MaterialPropertyBlock();

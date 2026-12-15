@@ -40,7 +40,10 @@ namespace Adm
         }
 
         /// <summary>lines == null или on == false — подсветка выключена, экран тёмный.</summary>
-        public static void Render(Texture2D tex, string[] lines, bool on)
+        public static void Render(Texture2D tex, string[] lines, bool on) => Render(tex, lines, on, null);
+
+        /// <summary>qr — строки модулей QR-кода ('1' — тёмный), рисуется справа по 2 точки ЖК на модуль.</summary>
+        public static void Render(Texture2D tex, string[] lines, bool on, string[] qr)
         {
             int w = PixW * Dot, h = PixH * Dot;
             if (_buf == null || _buf.Length != w * h) _buf = new Color32[w * h];
@@ -65,6 +68,15 @@ namespace Adm
                         }
                     }
                 }
+            if (on && qr != null)
+            {
+                int n = qr.Length, x0 = PixW - Margin - 2 * n - 2, y0 = 12;
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < qr[y].Length; x++)
+                        if (qr[y][x] == '1')
+                            for (int dy = 0; dy < 2; dy++)
+                                for (int dx = 0; dx < 2; dx++) Fill(x0 + 2 * x + dx, y0 + 2 * y + dy, w, h, DotOn, DotOn);
+            }
             tex.SetPixels32(_buf);
             tex.Apply(true); // мипмапы: при уменьшении точки не «теряются», текст остаётся чётким
         }

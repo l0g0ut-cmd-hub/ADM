@@ -256,6 +256,8 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "17_menu_deposit", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
             M.PressPanel("play"); M.PressPanel("note"); M.PressPanel("note");
             Shot(cam, orbit, dir, "18_menu_depositing", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
+            M.Menu.Reset(); M.PressPanel("left");
+            Shot(cam, orbit, dir, "19_menu_ident_qr", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
             M.Menu.Reset();
             Shot(cam, orbit, dir, "12_lock_close", 12, 6, 0.42f, log, new Vector3(0.05f, 0.30f, -0.26f));
 
