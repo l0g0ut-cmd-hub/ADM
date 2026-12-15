@@ -143,9 +143,11 @@ namespace Adm.EditorTools
                 new D { id = DOOR, name = "Дверь сейфа", zone = AdmZone.Safe, open = true, lck = true, clean = true, coll = true,
                         desc = "Сейф Valberg, класс 1 по ГОСТ Р 50862. Ригели: 4 на кромке замка, 2 сверху" },
                 N("safe_keypad", "Клавиатура замка PS 300 (E31)", "T-06573", AdmZone.Safe),
+                new D { id = "door_cover", name = "Кожух двери сейфа (4 вытяжные заклёпки)", zone = AdmZone.Safe, rem = true, coll = true, reqOpen = new[] { DOOR },
+                        desc = "Закрывает междверное пространство: замок PS310, тяги ригелей, плата шифрования. Снять — высверлить 4 заклёпки (сверло 5), установить — заклёпочник, вытяжные заклёпки 4×10" },
                 new D { id = "krona", name = "Батарея «Крона» 9 В в замке", pn = "T-06280", zone = AdmZone.Safe, repl = true, meas = true, coll = true, reqOpen = new[] { DOOR } },
-                new D { id = "safe_lock", name = "Замок Promet PS310 с ригельной системой", pn = "T-06729", zone = AdmZone.Safe, repl = true, coll = true, reqOpen = new[] { DOOR } },
-                new D { id = "encryption_board", name = "Плата шифрования замка KEY LOCK2", pn = "T-07210", zone = AdmZone.Safe, repl = true, pOff = true, coll = true, reqOpen = new[] { DOOR } },
+                new D { id = "safe_lock", name = "Замок Promet PS310 с ригельной системой", pn = "T-06729", zone = AdmZone.Safe, repl = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
+                new D { id = "encryption_board", name = "Плата шифрования замка KEY LOCK2", pn = "T-07210", zone = AdmZone.Safe, repl = true, pOff = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
                 new D { id = "bag", name = "Денежный мешок с рамой", zone = AdmZone.Safe, rem = true, coll = true, reqOpen = new[] { DOOR } },
                 new D { id = "bag_shutter", name = "Затвор (шторка) мешка", zone = AdmZone.Safe, repl = true, coll = true, reqOpen = new[] { DOOR },
                         desc = "Заменить = аварийное извлечение мешка (Manual_Bag_jam)" },
@@ -588,7 +590,6 @@ namespace Adm.EditorTools
             float cx = x0 + w / 2f;
             Box(t, "Outer", new Vector3(cx, 0, zf + 0.007f), new Vector3(w, h, 0.014f), "Steel", true, 0.004f);
             Box(t, "Inner", new Vector3(cx + 0.004f, 0, zf + 0.014f + (DoorT - 0.016f) / 2f), new Vector3(w - 0.03f, h - 0.03f, DoorT - 0.016f), "Steel", true, 0.004f);
-            Box(t, "Shroud", new Vector3(cx + 0.01f, 0.005f, zb - 0.001f), new Vector3(w - 0.09f, h - 0.09f, 0.004f), "Steel", true, 0.002f);
             // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
             foreach (int s in new[] { 1, -1 })
             {
@@ -621,8 +622,6 @@ namespace Adm.EditorTools
                 Decal(t, "EdgeWarning" + i, new Vector3(x0 + w - 0.0148f, h / 2f - 0.14f - i * 0.2f, zf + 0.035f), new Vector2(0.07f, 0.03f), "T_Warning", Quaternion.Euler(0, -90, 90));
             // наклейки
             Decal(t, "QrSticker", new Vector3(x0 + 0.075f, h / 2f - 0.07f, zf - 0.0005f), new Vector2(0.056f, 0.068f), "T_QrVer5");
-            Decal(t, "InfoLabel", new Vector3(x0 + 0.09f, h / 2f - 0.11f, zb + 0.0012f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
-            Decal(t, "StopScrewLabel", new Vector3(x0 + 0.09f, -h / 2f + 0.08f, zb + 0.0012f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
 
             // Клавиатура электронного замка PROMET PS 310/E31 — по рис. 1.1 «Краткого руководства» на замок и фото заказчика:
             // 1 — клавиатура 4×3 (1–9, On, 0, Enter: серебристые колпачки с буквами), 2 — складная поворотная рукоятка
@@ -670,12 +669,40 @@ namespace Adm.EditorTools
             Box(lk.transform, "LockBody", Vector3.zero, new Vector3(0.14f, 0.075f, 0.022f), "Zinc", true, 0.003f);
             Box(lk.transform, "Rod_Top", new Vector3(-0.02f, 0.10f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
             Box(lk.transform, "Rod_Bottom", new Vector3(-0.02f, -0.12f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
-            var kr = Node("krona", t, new Vector3(lx + 0.065f, ly + 0.04f, zb + 0.027f));
-            Box(kr.transform, "Battery", Vector3.zero, new Vector3(0.026f, 0.048f, 0.017f), "Cyan", true, 0.002f);
-            Box(kr.transform, "Snap", new Vector3(0, 0.026f, 0), new Vector3(0.018f, 0.006f, 0.01f), "Rubber");
+            // батарейный бокс «Кроны» — вверху двери, вынимается сверху без снятия кожуха (Manual_lock_keyboard, п. 2–3)
+            var kr = Node("krona", t, new Vector3(cx, h / 2f - 0.045f, zb + 0.018f));
+            kr.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.09f, 0.03f);
+            Box(kr.transform, "Battery", new Vector3(0, 0, 0), new Vector3(0.048f, 0.026f, 0.017f), "Cyan", true, 0.002f);
+            Box(kr.transform, "Snap", new Vector3(0.027f, 0, 0), new Vector3(0.006f, 0.018f, 0.01f), "Rubber");
+            Box(kr.transform, "BoxTab", new Vector3(0, 0.008f, 0.0175f), new Vector3(0.07f, 0.03f, 0.003f), "White", true, 0.002f);
             var enc = Node("encryption_board", t, new Vector3(Mathf.Min(lx + 0.115f, x0 + w - 0.05f), ly + 0.06f, zb + 0.01f));
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
+
+            // Кожух двери (по фото v5): стальная «ванна» на внутренней стороне двери на 4 вытяжных заклёпках, под ней —
+            // замок PS310, тяги ригелей и плата шифрования. Батарейный бокс выходит через вырез вверху кожуха.
+            const float CovD = 0.034f;
+            float cw = w - 0.05f, ch = h - 0.05f, ccx = cx + 0.004f;
+            var cov = Node("door_cover", t, new Vector3(ccx, 0, zb));
+            cov.GetComponent<AdmComponent>().removedOffset = new Vector3(0.0f, -0.05f, 0.32f);
+            var ct = cov.transform;
+            float slotW = 0.08f, slotY = h / 2f - 0.045f;
+            // лицевой лист с вырезом под батарейный бокс
+            Box(ct, "CoverFace_Bottom", new Vector3(0, (-ch / 2f + slotY - 0.02f) / 2f, CovD), new Vector3(cw, slotY - 0.02f + ch / 2f, 0.0015f), "Steel", true, 0.001f);
+            Box(ct, "CoverFace_Top", new Vector3(0, (slotY + 0.02f + ch / 2f) / 2f, CovD), new Vector3(cw, ch / 2f - slotY - 0.02f, 0.0015f), "Steel", true, 0.001f);
+            Box(ct, "CoverFace_L", new Vector3(-(cw + slotW) / 4f, slotY, CovD), new Vector3((cw - slotW) / 2f, 0.04f, 0.0015f), "Steel", true, 0.001f);
+            Box(ct, "CoverFace_R", new Vector3((cw + slotW) / 4f, slotY, CovD), new Vector3((cw - slotW) / 2f, 0.04f, 0.0015f), "Steel", true, 0.001f);
+            // борта «ванны»
+            Box(ct, "CoverSide_L", new Vector3(-cw / 2f + 0.00075f, 0, CovD / 2f), new Vector3(0.0015f, ch, CovD), "Steel", false, 0.0005f);
+            Box(ct, "CoverSide_R", new Vector3(cw / 2f - 0.00075f, 0, CovD / 2f), new Vector3(0.0015f, ch, CovD), "Steel", false, 0.0005f);
+            Box(ct, "CoverSide_T", new Vector3(0, ch / 2f - 0.00075f, CovD / 2f), new Vector3(cw, 0.0015f, CovD), "Steel", false, 0.0005f);
+            Box(ct, "CoverSide_B", new Vector3(0, -ch / 2f + 0.00075f, CovD / 2f), new Vector3(cw, 0.0015f, CovD), "Steel", false, 0.0005f);
+            // 4 вытяжные заклёпки по углам
+            foreach (var rp in new[] { new Vector2(-1, 1), new Vector2(1, 1), new Vector2(-1, -1), new Vector2(1, -1) })
+                Cyl(ct, "Rivet", new Vector3(rp.x * (cw / 2f - 0.018f), rp.y * (ch / 2f - 0.018f), CovD + 0.0011f), new Vector3(0.0095f, 0.0014f, 0.0095f), "Zinc", Quaternion.Euler(90, 0, 0));
+            // наклейки на кожухе (как на фото)
+            Decal(ct, "InfoLabel", new Vector3(-cw / 2f + 0.07f, ch / 2f - 0.11f, CovD + 0.0009f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
+            Decal(ct, "StopScrewLabel", new Vector3(-cw / 2f + 0.07f, -ch / 2f + 0.07f, CovD + 0.0009f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
         }
 
         // Профиль лицевых панелей v5 с принтером и клавиатурой (по фото заказчика: наклейка кассира лежит на наклонной

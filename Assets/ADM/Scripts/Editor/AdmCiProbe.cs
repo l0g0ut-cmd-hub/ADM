@@ -272,7 +272,7 @@ namespace Adm.EditorTools
             C("top_cover").ForceInstalled(false); C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
-            C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); Pose();
+            C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
         }
 
