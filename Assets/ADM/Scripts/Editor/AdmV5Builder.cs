@@ -608,7 +608,7 @@ namespace Adm.EditorTools
                 int row = i / 3, col = i % 3;
                 var kpos = new Vector3((col - 1) * 0.018f, rowY[row], -0.0115f);
                 Box(kt, "Key_" + keyNames[i], kpos, new Vector3(0.0155f, 0.0098f, 0.002f), "KeySilver", false, 0.0015f);
-                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.00105f), new Vector2(0.0147f, 0.0098f), "T_LockKey_" + keyNames[i], null, true);
+                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.0014f), new Vector2(0.0147f, 0.0098f), "T_LockKey_" + keyNames[i], null, true);
             }
             // складная поворотная рукоятка: хромированное кольцо на двух шарнирах — слева и справа, чуть ниже центра
             var handle = MeshObj(kt, "Handle", AdmMeshKit.Torus(0.0405f, 0.0032f), new Vector3(0, 0, -0.0105f), Quaternion.identity, "Chrome", true);
