@@ -71,7 +71,7 @@ namespace Adm.EditorTools
             RenderSettings.ambientSkyColor = new Color(0.50f, 0.52f, 0.56f);
             RenderSettings.ambientEquatorColor = new Color(0.40f, 0.39f, 0.37f);
             RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.25f);
-            BuildRoom();
+            BuildRoom(report);
             var adm = BuildMachine();
             // Ассеты перечитываются из базы: ссылки, созданные до NewScene, могли выгрузиться
             var fmc = adm.GetComponent<FaultManager>();
@@ -188,7 +188,7 @@ namespace Adm.EditorTools
 
         // ================================================================ помещение
 
-        static void BuildRoom()
+        static void BuildRoom(StringBuilder report)
         {
             var room = new GameObject("Room").transform;
             Box(room, "Floor", new Vector3(0, -0.05f, 0), new Vector3(5, 0.1f, 5), "Tile", false, 0.002f);
@@ -214,7 +214,7 @@ namespace Adm.EditorTools
             // розетка 220 В на стене за АДМ (кабель питания идёт к нише на правом борту)
             Box(room, "Socket", new Vector3(0.45f, 0.32f, 1.342f), new Vector3(0.075f, 0.075f, 0.02f), "White", false);
             BuildFurniture(room);
-            BuildWoman(room);
+            BuildWoman(room, report);
             // светильник на потолке
             Box(room, "CeilingLamp", new Vector3(-0.3f, 2.99f, -0.5f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
 
@@ -1291,17 +1291,15 @@ namespace Adm.EditorTools
         }
 
         /// <summary>
-        /// Фигура в комнате (модель заказчика из Meshy «Executive Elegance»): сетка 100 000 треугольников без упрощения,
-        /// текстуры из исходного GLB байт в байт (цвет 8192², нормали 4096²), металл-шероховатость переложены в формат Standard
-        /// (R — металл, A — гладкость = 1 − шероховатость). Стоит между окном и АДМ, лицом к автомату.
+        /// Фигура в комнате (модель заказчика из Meshy «Executive Poise» со скелетом Mixamo и анимацией Walking_Woman):
+        /// сетка как у риггинга Meshy (30 000 треугольников), текстуры из GLB байт в байт (цвет 8192², нормали 4096²),
+        /// металл-шероховатость переложены в формат Standard. Медленно ходит по петле вдоль окна (WomanWalker).
         /// </summary>
-        static void BuildWoman(Transform room)
+        static void BuildWoman(Transform room, StringBuilder report)
         {
             var g = new GameObject("Woman").transform;
             g.SetParent(room, false);
-            g.position = new Vector3(-1.05f, 0, -1.05f);
-            g.rotation = Quaternion.Euler(0, 45f, 0); // модель смотрит в +Z — разворот к АДМ
-            var w = PlaceModel("woman", g, Vector3.zero, Quaternion.identity, 1.80f, 1);
+            var w = PlaceModel("woman", g, Vector3.zero, Quaternion.identity, 1.80f, 1, report);
             if (w == null) return;
             var path = $"{MatDir}/M_Woman.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -1320,8 +1318,28 @@ namespace Adm.EditorTools
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++) mats[i] = m;
                 r.sharedMaterials = mats;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (r is SkinnedMeshRenderer sk) sk.updateWhenOffscreen = true;
             }
+            // анимация: легаси-клипы из glTFast; если компонента нет — добавить и подключить клипы из ассета
+            var anim = w.GetComponentInChildren<Animation>();
+            var clips = new List<AnimationClip>();
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/ADM/Models/woman.glb"))
+                if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips.Add(c);
+            if (anim == null && clips.Count > 0)
+            {
+                anim = w.AddComponent<Animation>();
+                foreach (var c in clips) if (c.legacy) anim.AddClip(c, c.name);
+            }
+            if (anim != null)
+            {
+                foreach (var c in clips) if (c.name.Contains("Walking_Woman") && c.legacy) anim.clip = c;
+                anim.playAutomatically = true;
+                anim.cullingType = AnimationCullingType.AlwaysAnimate;
+            }
+            report?.Append("PROBE|woman|клипы: " + string.Join(", ", clips.ConvertAll(c => c.name + (c.legacy ? "(legacy)" : "(mecanim)")))
+                           + "; Animation=" + (anim != null) + "\n");
+            var walker = g.gameObject.AddComponent<Adm.WomanWalker>();
+            g.position = walker.path[0];
         }
 
         static Texture2D Tex(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{name}.png");
