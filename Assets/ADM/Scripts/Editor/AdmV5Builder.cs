@@ -993,7 +993,9 @@ namespace Adm.EditorTools
             MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", power, 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
-                new Vector3(hw + 0.035f, y0 - 0.082f, rjZ), new Vector3(hw + 0.037f, y0 - 0.12f, rjZ + 0.005f), new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
+                // кабель клиента выходит из нижнего торца вилки RJ45 (вилка: y0 − 0.151…−0.129), не сквозь коннектор
+                new Vector3(hw + 0.034f, y0 - 0.151f, rjZ), new Vector3(hw + 0.034f, y0 - 0.175f, rjZ + 0.001f), new Vector3(hw + 0.038f, y0 - 0.23f, rjZ + 0.012f),
+                new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
                 new Vector3(hw + 0.05f, 0.01f, rjZ + 0.16f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
             MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", lan, 0.0028f), Vector3.zero, Quaternion.identity, "LanBlue", false);
