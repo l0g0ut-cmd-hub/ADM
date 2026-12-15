@@ -262,6 +262,8 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "20_menu_collection", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
             M.Menu.HardReset();
             Shot(cam, orbit, dir, "12_lock_close", 12, 6, 0.42f, log, new Vector3(0.05f, 0.30f, -0.26f));
+            Shot(cam, orbit, dir, "21_hinge_top", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.43f, -0.237f));
+            Shot(cam, orbit, dir, "22_hinge_bottom", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.10f, -0.237f));
 
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);

@@ -532,7 +532,8 @@ namespace Adm.EditorTools
             // неподвижные половины петель на корпусе
             foreach (int s in new[] { 1, -1 })
             {
-                float y = DoorCY + s * (DoorH / 2f - 0.075f) - 0.045f;
+                // цилиндр корпуса — вплотную под цилиндром двери (низ дверного = y_петли − 16 мм), шов 0,5 мм, без пустот
+                float y = DoorCY + s * (DoorH / 2f - 0.075f) - 0.016f - 0.0005f - 0.017f;
                 Cyl(body, "HingeBarrelBody", new Vector3(-hw + HingeX, y, SafeFront - HingeZ), new Vector3(0.022f, 0.034f, 0.022f), "SteelSatin");
                 Box(body, "HingeLeafBody", new Vector3(-hw + 0.009f, y, SafeFront - 0.006f), new Vector3(0.018f, 0.032f, 0.012f), "SteelSatin", false, 0.003f);
             }
