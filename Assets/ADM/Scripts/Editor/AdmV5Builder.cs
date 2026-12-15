@@ -25,6 +25,8 @@ namespace Adm.EditorTools
         const float HeadW = 0.492f, HeadH = 0.135f, HeadFront = -0.361f; // габарит по глубине 587 мм (moniron.com, PNR) при сейфе 450 → голова выступает на 136 мм
         const float PanelD = 0.10f; // глубина пластиковых лицевых панелей
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
+        // паз подключения на правом борту головы (изометрия руководства): глубина 49 мм, от 180 до 400 мм от передней кромки
+        const float NicheD = 0.049f, NicheZ0 = HeadFront + 0.18f, NicheZ1 = HeadFront + 0.40f;
         const float DoorT = 0.06f;
         const float SvcW = 0.232f, ValW = 0.249f; // ширины панелей по фронтальному чертежу v5 (PNR_mestov5 008-037), зазор 7 мм
 
@@ -651,45 +653,66 @@ namespace Adm.EditorTools
             // стальной корпус головы за пластиковыми панелями
             Box(head, "Floor", new Vector3(0, y0 + 0.005f, zc), new Vector3(HeadW, 0.01f, depth), "Steel", true, 0.003f);
             Box(head, "SideL", new Vector3(-hw + 0.005f, y0 + (HeadH - 0.008f) / 2, zc), new Vector3(0.01f, HeadH - 0.008f, depth), "Steel", true, 0.003f);
-            // правый борт с нишей подключения у задней кромки (изометрия PNR_mestov5 004-014 и фото): ввод 220 В, RJ45 клиента
-            float nz0 = SafeBack - 0.20f, nz1 = SafeBack - 0.055f, sh = HeadH - 0.008f;
-            Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nz0) / 2f), new Vector3(0.01f, sh, nz0 - hz0), "Steel", true, 0.003f);
-            Box(head, "SideR_Rear", new Vector3(hw - 0.005f, y0 + sh / 2, (nz1 + SafeBack) / 2f), new Vector3(0.01f, sh, SafeBack - nz1), "Steel", true, 0.003f);
-            Box(head, "NicheBack", new Vector3(hw - 0.032f, y0 + sh / 2, (nz0 + nz1) / 2f), new Vector3(0.004f, sh, nz1 - nz0), "Steel", true, 0.001f);
-            Box(head, "NicheFront", new Vector3(hw - 0.017f, y0 + sh / 2, nz0 + 0.002f), new Vector3(0.03f, sh, 0.004f), "Steel", false, 0.001f);
-            Box(head, "NicheRear", new Vector3(hw - 0.017f, y0 + sh / 2, nz1 - 0.002f), new Vector3(0.03f, sh, 0.004f), "Steel", false, 0.001f);
+            // Правый борт — по изометрии руководства (docs/kb/reference/manual/v5_isometric.png) и пометкам заказчика 15.12.2026:
+            // паз подключения, открытый сверху и сбоку, глубиной ≈49 мм на всю высоту головы, от ≈180 до ≈400 мм от передней
+            // кромки. В заднем торце паза — привинченная пластина (смотрит вперёд): круглое отверстие — провод к терминалу,
+            // прямоугольное — провод Ethernet с розеткой RJ45 («мама») на конце. Шнур 220 В выходит из отверстия внизу у
+            // переднего края паза. За пластиной — сплошная часть борта с двумя отверстиями сверху.
+            float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
+            Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nzA) / 2f), new Vector3(0.01f, sh, nzA - hz0), "Steel", true, 0.003f);
+            Box(head, "SideR_Rear", new Vector3(hw - 0.005f, y0 + sh / 2, (nzB + SafeBack) / 2f), new Vector3(0.01f, sh, SafeBack - nzB), "Steel", true, 0.003f);
+            Box(head, "NicheFront", new Vector3(hw - nd / 2f, y0 + HeadH / 2f, nzA - 0.0015f), new Vector3(nd, HeadH, 0.003f), "Steel", false, 0.001f);
+            Box(head, "NicheInner", new Vector3(xi - 0.0015f, y0 + HeadH / 2f, (nzA + nzB) / 2f), new Vector3(0.003f, HeadH, nzB - nzA), "Steel", true, 0.001f);
+            Box(head, "NicheFloor", new Vector3(hw - nd / 2f, y0 + 0.006f, (nzA + nzB) / 2f), new Vector3(nd, 0.003f, nzB - nzA), "Steel", false, 0.001f);
+            Box(head, "NicheSlot", new Vector3(xi - 0.0001f, y0 + 0.075f, (nzA + nzB) / 2f + 0.03f), new Vector3(0.0012f, 0.004f, 0.022f), "PlasticBlack", false, 0.0015f);
+            // отверстие выхода шнура 220 В: внутренняя стенка паза, внизу у переднего края
+            float pwY = y0 + 0.02f, pwZ = nzA + 0.014f;
+            Cyl(head, "PowerGrommet", new Vector3(xi + 0.0005f, pwY, pwZ), new Vector3(0.014f, 0.002f, 0.014f), "Rubber", Quaternion.Euler(0, 0, 90));
+            // привинченная пластина в заднем торце паза (с отбортовкой и винтами)
             var conn = Group(head, "ConnectionPanel");
-            float cxp = hw - 0.03f;
-            float iecZ = SafeBack - 0.15f, rjZ = SafeBack - 0.10f;
-            Box(conn, "IEC_Inlet", new Vector3(cxp + 0.003f, y0 + 0.055f, iecZ), new Vector3(0.006f, 0.03f, 0.036f), "PlasticBlack", false, 0.002f);
-            Box(conn, "IEC_Plug", new Vector3(cxp + 0.022f, y0 + 0.055f, iecZ), new Vector3(0.034f, 0.034f, 0.042f), "PlasticBlack", false, 0.005f);
-            // Ethernet: из ниши выходит провод с розеткой RJ45 («мама»), в неё вставлен кабель клиента
-            Cyl(conn, "EthGland", new Vector3(cxp + 0.004f, y0 + 0.095f, rjZ), new Vector3(0.014f, 0.008f, 0.014f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
-            MeshObj(conn, "EthPigtail", AdmMeshKit.Tube("eth_pigtail", new[] {
-                new Vector3(cxp + 0.008f, y0 + 0.095f, rjZ), new Vector3(hw + 0.015f, y0 + 0.09f, rjZ + 0.002f),
-                new Vector3(hw + 0.035f, y0 + 0.06f, rjZ + 0.006f), new Vector3(hw + 0.042f, y0 + 0.035f, rjZ + 0.01f) }, 0.0028f),
+            float pz = nzB - 0.0015f, cx = hw - nd / 2f;
+            Box(conn, "Plate", new Vector3(cx, y0 + HeadH / 2f, pz), new Vector3(nd - 0.002f, HeadH - 0.004f, 0.003f), "Steel", true, 0.001f);
+            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + HeadH / 2f, pz + 0.004f), new Vector3(0.004f, HeadH - 0.004f, 0.008f), "Steel", false, 0.001f);
+            foreach (float sy in new[] { 0.014f, 0.07f, HeadH - 0.014f })
+                Cyl(conn, "Screw", new Vector3(cx - 0.004f, y0 + sy, pz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
+            // круглое отверстие (выше) — провод к терминалу
+            float tmY = y0 + 0.088f, rjY = y0 + 0.048f;
+            Cyl(conn, "TermGrommet", new Vector3(cx, tmY, pz - 0.002f), new Vector3(0.015f, 0.003f, 0.015f), "Rubber", Quaternion.Euler(90, 0, 0));
+            // прямоугольное отверстие (ниже) — провод Ethernet с «мамой» RJ45 на конце
+            Box(conn, "EthWindow", new Vector3(cx, rjY, pz - 0.0018f), new Vector3(0.012f, 0.02f, 0.001f), "Rubber", false, 0.001f);
+            MeshObj(conn, "EthCable", AdmMeshKit.Tube("eth_pigtail", new[] {
+                new Vector3(cx, rjY, pz - 0.002f), new Vector3(cx + 0.004f, rjY - 0.006f, pz - 0.025f),
+                new Vector3(hw + 0.01f, y0 + 0.012f, pz - 0.045f), new Vector3(hw + 0.028f, y0 - 0.04f, pz - 0.05f), new Vector3(hw + 0.034f, y0 - 0.1f, pz - 0.052f) }, 0.0028f),
                 Vector3.zero, Quaternion.identity, "PlasticBlack", false);
-            Box(conn, "EthCoupler", new Vector3(hw + 0.043f, y0 + 0.02f, rjZ + 0.012f), new Vector3(0.018f, 0.034f, 0.02f), "PlasticBlack", false, 0.003f);
-            Box(conn, "EthPlug", new Vector3(hw + 0.043f, y0 - 0.006f, rjZ + 0.012f), new Vector3(0.014f, 0.022f, 0.016f), "PlasticClear", false, 0.002f);
-            // PAX MagicBox — внутри головы у задней стенки под крышкой (фото magicbox_pax_rear): прозрачный корпус, зелёный индикатор
+            float rjZ = pz - 0.052f;
+            Box(conn, "EthCoupler", new Vector3(hw + 0.034f, y0 - 0.115f, rjZ), new Vector3(0.018f, 0.032f, 0.02f), "PlasticBlack", false, 0.003f);
+            Box(conn, "EthPlug", new Vector3(hw + 0.034f, y0 - 0.14f, rjZ), new Vector3(0.014f, 0.022f, 0.016f), "PlasticClear", false, 0.002f);
+            float iecZ = pwZ, iecY = pwY;
+            // PAX MagicBox — лежит в пазу у внутренней стенки (прозрачный корпус, зелёный индикатор)
             var pax = Group(head, "PaxMagicBox");
-            Box(pax, "Case", new Vector3(hw - 0.09f, y0 + 0.05f, SafeBack - 0.035f), new Vector3(0.07f, 0.06f, 0.04f), "PlasticClear", true, 0.004f);
-            Cyl(pax, "Led", new Vector3(hw - 0.105f, y0 + 0.07f, SafeBack - 0.0555f), new Vector3(0.005f, 0.002f, 0.005f), "LedGreen", Quaternion.Euler(90, 0, 0));
-            Box(pax, "UsbCable", new Vector3(hw - 0.05f, y0 + 0.05f, SafeBack - 0.035f), new Vector3(0.02f, 0.008f, 0.01f), "PlasticBlack", false, 0.002f);
-            Cyl(conn, "GroundScrew", new Vector3(cxp + 0.002f, y0 + 0.03f, rjZ), new Vector3(0.008f, 0.003f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
-            // короб ввода кабелей на борту сзади (по фото и изометрии: выступает вправо, два отверстия сверху)
-            var mbx = Group(head, "CableEntryBox");
-            Box(mbx, "Box", new Vector3(hw + 0.026f, y0 + HeadH - 0.036f, SafeBack - 0.03f), new Vector3(0.052f, 0.064f, 0.06f), "PlasticBlack", true, 0.004f);
-            foreach (float dz in new[] { -0.012f, 0.012f })
-                Cyl(mbx, "Hole", new Vector3(hw + 0.026f, y0 + HeadH - 0.0035f, SafeBack - 0.03f + dz), new Vector3(0.012f, 0.002f, 0.012f), "Rubber");
-            BuildCables(hw, y0, iecZ, rjZ);
+            float mz = (nzA + nzB) / 2f - 0.03f;
+            Box(pax, "Case", new Vector3(xi + 0.016f, y0 + 0.0075f + 0.018f, mz), new Vector3(0.03f, 0.036f, 0.07f), "PlasticClear", true, 0.004f);
+            Cyl(pax, "Led", new Vector3(xi + 0.0315f, y0 + 0.035f, mz - 0.02f), new Vector3(0.004f, 0.001f, 0.004f), "LedGreen", Quaternion.Euler(0, 0, 90));
+            MeshObj(pax, "UsbCable", AdmMeshKit.Tube("magicbox_usb", new[] {
+                new Vector3(xi + 0.016f, y0 + 0.03f, mz + 0.035f), new Vector3(xi + 0.012f, y0 + 0.045f, mz + 0.05f),
+                new Vector3(xi + 0.004f, y0 + 0.075f, (nzA + nzB) / 2f + 0.03f) }, 0.002f), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+            // два отверстия сверху на сплошной задней части борта
+            foreach (float hz in new[] { nzB + 0.026f, nzB + 0.078f })
+                Cyl(head, "TopHole", new Vector3(hw - 0.024f, y0 + HeadH + 0.0002f, hz), new Vector3(0.012f, 0.001f, 0.012f), "Rubber");
+            BuildCables(hw, y0, iecZ, rjZ, xi, iecY, cx, tmY, pz);
             Box(head, "Back", new Vector3(0, y0 + (HeadH - 0.008f) / 2, SafeBack - 0.005f), new Vector3(HeadW, HeadH - 0.008f, 0.01f), "Steel", true, 0.003f);
             Box(head, "Divider", new Vector3(-hw + SvcW + 0.006f, y0 + HeadH / 2, zc + 0.02f), new Vector3(0.004f, HeadH - 0.01f, depth - 0.06f), "Steel");
 
             float tz0 = F + PanelD + 0.0005f, tdep = SafeBack + 0.003f - tz0;
             var top = Node("top_cover", _root, new Vector3(0, y0 + HeadH - 0.004f, tz0 + tdep / 2f));
             top.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.25f, 0.25f);
-            Box(top.transform, "Plate", Vector3.zero, new Vector3(HeadW + 0.004f, 0.008f, tdep), "Steel", true, 0.003f);
+            // крышка с вырезом над пазом подключения справа
+            {
+                float zc0 = tz0 + tdep / 2f, za = NicheZ0 - zc0, zb2 = NicheZ1 - zc0, zt0 = -tdep / 2f, zt1 = tdep / 2f, wN = HeadW + 0.004f - NicheD;
+                Box(top.transform, "PlateFront", new Vector3(0, 0, (zt0 + za) / 2f), new Vector3(HeadW + 0.004f, 0.008f, za - zt0), "Steel", true, 0.003f);
+                Box(top.transform, "PlateMid", new Vector3(-NicheD / 2f, 0, (za + zb2) / 2f), new Vector3(wN, 0.008f, zb2 - za), "Steel", true, 0.003f);
+                Box(top.transform, "PlateRear", new Vector3(0, 0, (zb2 + zt1) / 2f), new Vector3(HeadW + 0.004f, 0.008f, zt1 - zb2), "Steel", true, 0.003f);
+            }
             Decal(top.transform, "ServiceSticker", new Vector3(0.17f, 0.0042f, -tdep / 2 + 0.03f), new Vector2(0.11f, 0.035f), "T_InfoLabel", Quaternion.Euler(90, 0, 0));
 
             // ---- сервисная зона (левый ящик): выдвигается вперёд на 420 мм
@@ -880,20 +903,28 @@ namespace Adm.EditorTools
         }
 
         /// <summary>Кабели клиента: 220 В от ввода в нише правого борта к розетке за АДМ, витая пара — к сетевой розетке.</summary>
-        static void BuildCables(float hw, float y0, float iecZ, float rjZ)
+        static void BuildCables(float hw, float y0, float iecZ, float rjZ, float iecX, float iecY, float tmX, float tmY, float tmZ)
         {
             var g = Group(_root, "Cables");
             // розетки на задней стене (в координатах машины: стена z = 1.35 − 0.6)
             float wall = 0.742f;
+            // шнур 220 В: из отверстия внизу у переднего края паза, по дну паза наружу через открытый борт, вниз и по полу к розетке
             var power = new[] {
-                new Vector3(hw + 0.039f, y0 + 0.055f, iecZ), new Vector3(hw + 0.06f, y0 + 0.05f, iecZ + 0.005f), new Vector3(hw + 0.075f, y0 - 0.06f, iecZ + 0.03f),
-                new Vector3(hw + 0.08f, 0.25f, iecZ + 0.08f), new Vector3(hw + 0.085f, 0.012f, iecZ + 0.16f), new Vector3(0.36f, 0.007f, 0.45f),
-                new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f), new Vector3(0.45f, 0.297f, wall - 0.02f) };
+                new Vector3(iecX, iecY, iecZ), new Vector3(iecX + 0.02f, iecY - 0.004f, iecZ + 0.004f), new Vector3(hw + 0.008f, y0 + 0.008f, iecZ + 0.01f),
+                new Vector3(hw + 0.03f, y0 - 0.05f, iecZ + 0.02f), new Vector3(hw + 0.045f, 0.25f, iecZ + 0.08f), new Vector3(hw + 0.055f, 0.012f, iecZ + 0.2f),
+                new Vector3(0.36f, 0.007f, 0.42f), new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f),
+                new Vector3(0.45f, 0.297f, wall - 0.02f) };
+            // провод терминала: из круглого отверстия пластины вперёд и вверх из паза, по крышке к терминалу (вход сзади, у принтера)
+            float top = SafeH + HeadH;
+            var term = new[] {
+                new Vector3(tmX, tmY, tmZ - 0.002f), new Vector3(tmX - 0.004f, tmY + 0.01f, tmZ - 0.03f), new Vector3(tmX - 0.012f, top + 0.012f, tmZ - 0.04f),
+                new Vector3(hw - NicheD - 0.02f, top + 0.005f, tmZ - 0.02f), new Vector3(0.17f, top + 0.004f, 0.09f), new Vector3(0.15f, top + 0.012f, 0.15f) };
+            MeshObj(g, "TerminalCable", AdmMeshKit.Tube("term_cable", term, 0.0025f), Vector3.zero, Quaternion.identity, "Rubber", false);
             MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", power, 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
-                new Vector3(hw + 0.043f, y0 - 0.016f, rjZ + 0.012f), new Vector3(hw + 0.048f, y0 - 0.05f, rjZ + 0.02f), new Vector3(hw + 0.066f, y0 - 0.12f, rjZ + 0.04f),
-                new Vector3(hw + 0.07f, 0.2f, rjZ + 0.09f), new Vector3(hw + 0.072f, 0.01f, rjZ + 0.18f), new Vector3(0.45f, 0.006f, 0.5f),
+                new Vector3(hw + 0.035f, y0 - 0.082f, rjZ), new Vector3(hw + 0.037f, y0 - 0.12f, rjZ + 0.005f), new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
+                new Vector3(hw + 0.05f, 0.01f, rjZ + 0.16f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
             MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", lan, 0.0028f), Vector3.zero, Quaternion.identity, "LanBlue", false);
             Box(g, "LanWallJack", new Vector3(0.62f, 0.32f, wall - 0.004f), new Vector3(0.07f, 0.07f, 0.018f), "White", false, 0.004f);
@@ -908,7 +939,8 @@ namespace Adm.EditorTools
             term.transform.localRotation = Quaternion.Euler(0, -8f, 0);
             var tt = term.transform;
             // модель Ingenico iCT220 из Meshy (по двум фото заказчика); нет файла — процедурная
-            if (PlaceModel("ingenico_ict220", tt, Vector3.zero, Quaternion.identity, 0.19f, 2) != null)
+            // модель Meshy смотрит клавиатурой в +Z (к стене) — разворот на 180°: клавиатура к пользователю, принтер к стене
+            if (PlaceModel("ingenico_ict220", tt, Vector3.zero, Quaternion.Euler(0, 180f, 0), 0.19f, 2) != null)
             {
                 var hit = new GameObject("Hitbox"); hit.transform.SetParent(tt, false);
                 hit.transform.localPosition = new Vector3(0, 0.03f, 0);
