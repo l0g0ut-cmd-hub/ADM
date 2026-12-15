@@ -121,6 +121,34 @@ def lock_keypad():
     im.save(os.path.join(OUT, "T_LockKeypad.png"))
 lock_keypad()
 
+# --- клавиатура замка сейфа как на фото (docs/kb/reference/safe_keypad_closeup.jpg) и рис. руководства инкассатора:
+#     чёрное лицо, вверху — овальная крышка разъёма резервного питания между индикаторами G и R, внизу — арка под пальцы;
+#     клавиши — отдельные объёмные колпачки, на каждом своя надпись (T_LockKey_*)
+def lock_face():
+    S = 512; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, S-1, S-1), fill=(14, 14, 16, 255))
+    d.ellipse((10, 10, S-11, S-11), outline=(40, 40, 44, 255), width=3)
+    d.ellipse((60, 60, S-61, S-61), fill=(20, 20, 23, 255))                    # приподнятая площадка клавиш
+    rr(d, (176, 70, 336, 112), 21, fill=(6, 6, 7, 255), outline=(52, 52, 56, 255), width=3)   # крышка резервного питания
+    d.ellipse((244, 84, 268, 98), fill=(30, 30, 33, 255))
+    d.chord((110, 400, 402, 630), 200, 340, fill=(4, 4, 5, 255))                 # арка под пальцы (ниже клавиш)
+    d.arc((110, 400, 402, 630), 200, 340, fill=(60, 60, 64, 255), width=4)
+    im.save(os.path.join(OUT, "T_LockFace.png"))
+lock_face()
+
+def lock_keys():
+    keys = [("1", "ABC"), ("2", "DEF"), ("3", "GHI"), ("4", "JK"), ("5", "LM"), ("6", "NO"),
+            ("7", "PQ"), ("8", "RST"), ("9", "UVW"), ("On", ""), ("0", "XYZ"), ("Enter", "")]
+    for k, sub in keys:
+        W, H = 192, 96; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        if sub:
+            ctext(d, (W/2, 38), k, F(52, False), (25, 25, 30, 255))
+            ctext(d, (W/2, 80), sub, F(20, False), (55, 55, 62, 255))
+        else:
+            ctext(d, (W/2, H/2), k, F(46 if k == "On" else 40, False), (25, 25, 30, 255))
+        im.save(os.path.join(OUT, f"T_LockKey_{k}.png"))
+lock_keys()
+
 # --- предупреждающая жёлтая наклейка (кромка двери)
 def warning():
     W, H = 512, 160; im = Image.new("RGB", (W, H), (236, 186, 40)); d = ImageDraw.Draw(im)

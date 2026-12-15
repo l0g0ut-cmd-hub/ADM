@@ -586,13 +586,36 @@ namespace Adm.EditorTools
             Decal(t, "InfoLabel", new Vector3(x0 + 0.09f, h / 2f - 0.11f, zb + 0.0012f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
             Decal(t, "StopScrewLabel", new Vector3(x0 + 0.09f, -h / 2f + 0.08f, zb + 0.0012f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
 
-            // клавиатура электронного замка с хромированным кольцом-ручкой: центр ≈299 мм от левого края корпуса, на высоте ≈271 мм
+            // Клавиатура электронного замка — по фото docs/kb/reference/safe_keypad_closeup.jpg и рис. руководства инкассатора:
+            // 1 — клавиатура (1–9, On, 0, Enter: серебристые колпачки с буквами), 2 — складная поворотная рукоятка (хромированное
+            // кольцо на двух шарнирах), 3/4 — индикаторы G/R, 5 — крышка разъёма резервного питания; чёрная резиновая подложка.
+            // Центр ≈299 мм от левого края корпуса, высота ≈271 мм; Ø рукоятки ≈88 мм.
             var kp = Node("safe_keypad", t, new Vector3(-hw + 0.299f - (-hw + HingeX), 0.271f - DoorCY, zf));
             var kt = kp.transform;
-            MeshObj(kt, "Flange", AdmMeshKit.Disc(0.054f, 0.04f), new Vector3(0, 0, -0.0008f), Quaternion.identity, "Chrome", false);
-            MeshObj(kt, "Ring", AdmMeshKit.Torus(0.048f, 0.0055f), new Vector3(0, 0, -0.008f), Quaternion.identity, "Chrome", true);
-            Cyl(kt, "Housing", new Vector3(0, 0, -0.004f), new Vector3(0.086f, 0.007f, 0.086f), "PlasticDark", Quaternion.Euler(90, 0, 0));
-            Decal(kt, "Keys", new Vector3(0, 0, -0.0081f), new Vector2(0.082f, 0.082f), "T_LockKeypad", null, true);
+            Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.002f), new Vector3(0.094f, 0.004f, 0.094f), "Rubber", Quaternion.Euler(90, 0, 0));
+            Cyl(kt, "Housing", new Vector3(0, 0, -0.0065f), new Vector3(0.084f, 0.006f, 0.084f), "Chrome", Quaternion.Euler(90, 0, 0));
+            Cyl(kt, "Face", new Vector3(0, 0, -0.0095f), new Vector3(0.074f, 0.002f, 0.074f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+            Decal(kt, "FacePrint", new Vector3(0, 0, -0.01055f), new Vector2(0.074f, 0.074f), "T_LockFace", null, true);
+            // индикаторы по бокам крышки резервного питания: зелёный [G] слева, красный [R] справа
+            Cyl(kt, "Led_G", new Vector3(-0.0215f, 0.0255f, -0.0106f), new Vector3(0.003f, 0.0006f, 0.003f), "Green", Quaternion.Euler(90, 0, 0));
+            Cyl(kt, "Led_R", new Vector3(0.0215f, 0.0255f, -0.0106f), new Vector3(0.003f, 0.0006f, 0.003f), "Red", Quaternion.Euler(90, 0, 0));
+            string[] keyNames = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "On", "0", "Enter" };
+            for (int i = 0; i < 12; i++)
+            {
+                int row = i / 3, col = i % 3;
+                var kpos = new Vector3((col - 1) * 0.0175f, 0.0145f - row * 0.0098f, -0.0115f);
+                Box(kt, "Key_" + keyNames[i], kpos, new Vector3(0.0155f, 0.0078f, 0.002f), "KeySilver", false, 0.0012f);
+                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.00105f), new Vector2(0.0150f, 0.0075f), "T_LockKey_" + keyNames[i], null, true);
+            }
+            // складная поворотная рукоятка: плоское хромированное кольцо-обод на двух шарнирах (≈ «10 и 2 часа»)
+            var handle = MeshObj(kt, "Handle", AdmMeshKit.Torus(0.0405f, 0.0032f), new Vector3(0, 0, -0.0105f), Quaternion.identity, "Chrome", true);
+            handle.transform.localScale = new Vector3(1f, 1f, 2.2f);
+            for (int sgn = -1; sgn <= 1; sgn += 2)
+            {
+                float a = (90f - sgn * 58f) * Mathf.Deg2Rad;
+                var hp = new Vector3(Mathf.Cos(a) * 0.0405f, Mathf.Sin(a) * 0.0405f, -0.0105f);
+                Cyl(kt, sgn < 0 ? "HandleHinge_L" : "HandleHinge_R", hp, new Vector3(0.0075f, 0.012f, 0.0075f), "Chrome", Quaternion.Euler(0, 0, 90f));
+            }
 
             // внутри двери: замок PS310 с «Кроной», плата шифрования (позиции относительно центра замка)
             float lx = kp.transform.localPosition.x, ly = kp.transform.localPosition.y;
@@ -1125,6 +1148,7 @@ namespace Adm.EditorTools
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
                 case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
                 case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
+                case "KeySilver": c = new Color(0.80f, 0.81f, 0.83f); metal = 0.6f; smooth = 0.55f; break;
                 case "Zinc": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.85f; smooth = 0.55f; break;
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
                 case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;
