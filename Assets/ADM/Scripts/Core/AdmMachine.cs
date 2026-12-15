@@ -433,8 +433,8 @@ namespace Adm
                 if (c.Id == ValidatorId && a == ActionType.Disconnect) return "Отсоединить кабель валидатора";
                 if (c.Id == ValidatorId && a == ActionType.Adjust) return "Переключатели: 1-OFF 2-ON 3-OFF 4-ON";
                 if (c.Id == "bag_shutter" && a == ActionType.ClearJam) return "Расправить мешок, открыть шторку";
-                if (c.Id == "door_cover" && a == ActionType.Remove) return "Высверлить 4 заклёпки и снять кожух";
-                if (c.Id == "door_cover" && a == ActionType.Install) return "Установить кожух на 4 вытяжные заклёпки";
+                if (c.Id == "door_cover" && a == ActionType.Remove) return "Открутить винты и снять кожух";
+                if (c.Id == "door_cover" && a == ActionType.Install) return "Установить кожух и закрутить винты";
                 if (c.Id == SafeDoorId && a == ActionType.Lock) return "Повернуть рукоятку замка против часовой (ригели выдвинуть)";
                 if (c.Id == SafeDoorId && a == ActionType.Unlock) return "Код замка [ON]-код-[Enter], рукоятку по часовой";
                 if (c.motion == MotionKind.Slide && a == ActionType.Open) return "Выдвинуть";

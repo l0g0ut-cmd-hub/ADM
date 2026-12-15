@@ -143,8 +143,8 @@ namespace Adm.EditorTools
                 new D { id = DOOR, name = "Дверь сейфа", zone = AdmZone.Safe, open = true, lck = true, clean = true, coll = true,
                         desc = "Сейф Valberg, класс 1 по ГОСТ Р 50862. Ригели: 4 на кромке замка, 2 сверху" },
                 N("safe_keypad", "Клавиатура замка PS 300 (E31)", "T-06573", AdmZone.Safe),
-                new D { id = "door_cover", name = "Кожух двери сейфа (4 вытяжные заклёпки)", zone = AdmZone.Safe, rem = true, coll = true, reqOpen = new[] { DOOR },
-                        desc = "Закрывает междверное пространство: замок PS310, тяги ригелей, плата шифрования. Снять — высверлить 4 заклёпки (сверло 5), установить — заклёпочник, вытяжные заклёпки 4×10" },
+                new D { id = "door_cover", name = "Кожух двери сейфа (на винтах)", zone = AdmZone.Safe, rem = true, coll = true, reqOpen = new[] { DOOR },
+                        desc = "Закрывает междверное пространство: замок PS310, тяги ригелей, плата шифрования. На АДМ v5 кожух на винтах (заказчик, 15.12.2026): снять — открутить винты, установить — закрутить" },
                 new D { id = "krona", name = "Батарея «Крона» 9 В в замке", pn = "T-06280", zone = AdmZone.Safe, repl = true, meas = true, coll = true, reqOpen = new[] { DOOR } },
                 new D { id = "safe_lock", name = "Замок Promet PS310 с ригельной системой", pn = "T-06729", zone = AdmZone.Safe, repl = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
                 new D { id = "encryption_board", name = "Плата шифрования замка KEY LOCK2", pn = "T-07210", zone = AdmZone.Safe, repl = true, pOff = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
@@ -679,7 +679,7 @@ namespace Adm.EditorTools
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
 
-            // Кожух двери (по фото v5): стальная «ванна» на внутренней стороне двери на 4 вытяжных заклёпках, под ней —
+            // Кожух двери (по фото v5): стальная «ванна» на внутренней стороне двери на винтах (не заклёпках — заказчик), под ней —
             // замок PS310, тяги ригелей и плата шифрования. Батарейный бокс выходит через вырез вверху кожуха.
             const float CovD = 0.034f;
             float cw = w - 0.05f, ch = h - 0.05f, ccx = cx + 0.004f;
@@ -697,9 +697,14 @@ namespace Adm.EditorTools
             Box(ct, "CoverSide_R", new Vector3(cw / 2f - 0.00075f, 0, CovD / 2f), new Vector3(0.0015f, ch, CovD), "Steel", false, 0.0005f);
             Box(ct, "CoverSide_T", new Vector3(0, ch / 2f - 0.00075f, CovD / 2f), new Vector3(cw, 0.0015f, CovD), "Steel", false, 0.0005f);
             Box(ct, "CoverSide_B", new Vector3(0, -ch / 2f + 0.00075f, CovD / 2f), new Vector3(cw, 0.0015f, CovD), "Steel", false, 0.0005f);
-            // 4 вытяжные заклёпки по углам
+            // винты крепления по углам: полукруглая головка с крестовым шлицем
             foreach (var rp in new[] { new Vector2(-1, 1), new Vector2(1, 1), new Vector2(-1, -1), new Vector2(1, -1) })
-                Cyl(ct, "Rivet", new Vector3(rp.x * (cw / 2f - 0.018f), rp.y * (ch / 2f - 0.018f), CovD + 0.0011f), new Vector3(0.0095f, 0.0014f, 0.0095f), "Zinc", Quaternion.Euler(90, 0, 0));
+            {
+                var sp = new Vector3(rp.x * (cw / 2f - 0.018f), rp.y * (ch / 2f - 0.018f), CovD + 0.0013f);
+                Cyl(ct, "Screw", sp, new Vector3(0.0085f, 0.0018f, 0.0085f), "Zinc", Quaternion.Euler(90, 0, 0));
+                Box(ct, "ScrewSlotH", sp + new Vector3(0, 0, 0.0019f), new Vector3(0.0055f, 0.0009f, 0.0006f), "Rubber", false, 0.0002f);
+                Box(ct, "ScrewSlotV", sp + new Vector3(0, 0, 0.0019f), new Vector3(0.0009f, 0.0055f, 0.0006f), "Rubber", false, 0.0002f);
+            }
             // наклейки на кожухе (как на фото)
             Decal(ct, "InfoLabel", new Vector3(-cw / 2f + 0.07f, ch / 2f - 0.11f, CovD + 0.0009f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
             Decal(ct, "StopScrewLabel", new Vector3(-cw / 2f + 0.07f, -ch / 2f + 0.07f, CovD + 0.0009f), new Vector2(0.09f, 0.028f), "T_Warning", Quaternion.Euler(0, 180, 0));
