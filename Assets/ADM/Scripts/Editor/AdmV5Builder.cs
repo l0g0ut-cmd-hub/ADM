@@ -593,7 +593,9 @@ namespace Adm.EditorTools
             float zb = zf + DoorT;                      // внутренняя плоскость
             float cx = x0 + w / 2f;
             Box(t, "Outer", new Vector3(cx, 0, zf + 0.007f), new Vector3(w, h, 0.014f), "Steel", true, 0.004f);
-            Box(t, "Inner", new Vector3(cx + 0.004f, 0, zf + 0.014f + (DoorT - 0.016f) / 2f), new Vector3(w - 0.03f, h - 0.03f, DoorT - 0.016f), "Steel", true, 0.004f);
+            // внутренний короб двери: со стороны замка и сверху — заподлицо с кромкой наружного листа (ригели выходят из торца),
+            // со стороны петель и снизу — отступ 15 мм
+            Box(t, "Inner", new Vector3(x0 + w / 2f + 0.0065f, 0.007f, zf + 0.014f + (DoorT - 0.016f) / 2f), new Vector3(w - 0.015f, h - 0.016f, DoorT - 0.016f), "Steel", true, 0.003f);
             // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
             foreach (int s in new[] { 1, -1 })
             {
@@ -611,14 +613,16 @@ namespace Adm.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 float y = h / 2f - 0.09f - i * (h - 0.18f) / 3f;
-                var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.018f, y, zr), new Vector3(0.022f, 0.032f, 0.022f), "Chrome", Quaternion.Euler(0, 0, 90));
-                rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.018f, y, zr)); ext.Add(new Vector3(x0 + w + 0.012f, y, zr));
+                // ригель Ø22 × 30 мм: отперто — целиком в торце, заперто — выходит на 14 мм
+                var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.017f, y, zr), new Vector3(0.022f, 0.03f, 0.022f), "Chrome", Quaternion.Euler(0, 0, 90));
+                rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.017f, y, zr)); ext.Add(new Vector3(x0 + w - 0.003f, y, zr));
             }
             for (int i = 0; i < 2; i++)
             {
                 float x = x0 + 0.12f + i * 0.19f;
-                var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.018f, zr), new Vector3(0.022f, 0.032f, 0.022f), "Chrome");
-                rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.018f, zr)); ext.Add(new Vector3(x, h / 2f + 0.012f, zr));
+                // верхние выходят на 10 мм: при открытой двери не задевают принтер (низ принтера ≈12 мм над дверью)
+                var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.017f, zr), new Vector3(0.022f, 0.03f, 0.022f), "Chrome");
+                rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.017f, zr)); ext.Add(new Vector3(x, h / 2f - 0.006f, zr));
             }
             drv.rigels = rig.ToArray(); drv.retracted = ret.ToArray(); drv.extended = ext.ToArray();
             // жёлтые предупреждения на кромке двери (между ригелями)
