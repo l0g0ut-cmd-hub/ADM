@@ -155,7 +155,7 @@ namespace Adm.EditorTools
                         desc = "Вверху левой стенки сейфа, под кожухом на 4 винтах" },
                 new D { id = "sens_bag", name = "Датчик мешка (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" },
                         desc = "На кронштейне (направляющей) мешка" },
-                new D { id = "sens_lock", name = "Датчик замка", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR } },
+                new D { id = "sens_lock", name = "Датчик замка (концевик в двери под кожухом)", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
                 new D { id = "sens_bag_shutter", name = "Датчик шторки мешка (КВМ н.з.)", pn = "T-06568", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" } },
 
                 // Снаружи
@@ -516,7 +516,9 @@ namespace Adm.EditorTools
             Box(sBag.transform, "Body", Vector3.zero, new Vector3(0.035f, 0.02f, 0.025f), "White");
             Sensor(sBag, 5, "bag", SensorWatch.Installed, "XP1.3-4");
 
+            // датчик замка — белый концевик в двери под кожухом (фото safe_door_bolts.jpg); в BuildDoor переносится в дверь
             var sLock = Node("sens_lock", _root, new Vector3(hw - Wall - 0.012f, 0.32f, SafeFront + 0.025f));
+            _sensLock = sLock;
             Box(sLock.transform, "Body", Vector3.zero, new Vector3(0.02f, 0.035f, 0.025f), "White");
             Sensor(sLock, 9, AdmMachine.SafeDoorId, SensorWatch.Locked, "XP4.1-2");
 
@@ -575,6 +577,8 @@ namespace Adm.EditorTools
                 Box(body, "HingeLeafBody", new Vector3(-hw + 0.009f, y, SafeFront - 0.006f), new Vector3(0.018f, 0.032f, 0.012f), "SteelSatin", false, 0.003f);
             }
         }
+
+        static GameObject _sensLock;
 
         static void BuildDoor()
         {
@@ -675,6 +679,13 @@ namespace Adm.EditorTools
             Box(kr.transform, "Battery", new Vector3(0, 0, 0), new Vector3(0.048f, 0.026f, 0.017f), "Cyan", true, 0.002f);
             Box(kr.transform, "Snap", new Vector3(0.027f, 0, 0), new Vector3(0.006f, 0.018f, 0.01f), "Rubber");
             Box(kr.transform, "BoxTab", new Vector3(0, 0.008f, 0.0175f), new Vector3(0.07f, 0.03f, 0.003f), "White", true, 0.002f);
+            // концевик датчика замка — у торца корпуса замка, под кожухом
+            if (_sensLock != null)
+            {
+                _sensLock.transform.SetParent(t, false);
+                _sensLock.transform.localPosition = new Vector3(lx + 0.068f, ly + 0.005f, zb + 0.014f);
+                _sensLock.transform.localRotation = Quaternion.identity;
+            }
             var enc = Node("encryption_board", t, new Vector3(Mathf.Min(lx + 0.115f, x0 + w - 0.05f), ly + 0.06f, zb + 0.01f));
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
