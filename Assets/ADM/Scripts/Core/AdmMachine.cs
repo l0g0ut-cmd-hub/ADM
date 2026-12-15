@@ -838,6 +838,13 @@ namespace Adm
             return l;
         }
 
+        static string Bin(int v)
+        {
+            var sb = new StringBuilder();
+            for (int i = 15; i >= 0; i--) { sb.Append(((v >> i) & 1) == 1 ? '1' : '0'); if (i % 4 == 0 && i > 0) sb.Append(' '); }
+            return sb.ToString();
+        }
+
         /// <summary>Флаги инициализации (строка M2, поле 6) — docs/kb/codes.json → init_flags.</summary>
         public int InitFlags()
         {
