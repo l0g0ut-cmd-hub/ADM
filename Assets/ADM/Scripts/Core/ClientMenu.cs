@@ -1,21 +1,29 @@
 namespace Adm
 {
     /// <summary>
-    /// Клиентское меню АДМ на панели управления (кнопки ▶ ■ « » и цифровая клавиатура) — по инструкции для клиентов
-    /// (внесение) и «Описанию сервисного режима АДМ MONIRON 6» (рис. 5, 58–62), ПНР («ТЕСТ СВЯЗИ»):
-    ///   ГОТОВ К РАБОТЕ → ▶ → режим «ВНЕСЕНИЕ БАНКНОТ» (СТАРТ ▶ / ОТМЕНА ■ / ВЫБОР РЕЖИМА « ИЛИ »);
-    ///   режимы листаются « и »: ВНЕСЕНИЕ БАНКНОТ, СЕРВИС, ИДЕНТИФИКАТОР АДМ, ТЕСТ СВЯЗИ; ■ — назад.
-    /// Внесение: ▶ → «НОМИНАЛ / СУММА / ДЛЯ ЗАВЕРШЕНИЯ НАЖМИТЕ ■» → банкноты по одной → ■ → операция на терминале → чек.
-    /// Пароль сервиса — последние шесть цифр С/Н АДМ (допускается инструкцией); 3 ошибки — блок до перезагрузки.
+    /// Клиентское меню АДМ на панели управления (кнопки ▶ ■ « » и цифровая клавиатура). Источники:
+    ///  • «Краткая инструкция для кассира» — экраны ГОТОВ К РАБОТЕ, ВНЕСЕНИЕ БАНКНОТ, НОМИНАЛ/СУММА, ПОВТОР ЧЕКА,
+    ///    ПЕЧАТЬ ВНЕСЕНИЯ, ПОВТОР ЧЕКА СМЕНЫ, ТЕСТ СВЯЗИ, ПЕРЕЗАГРУЗКА, ЗАКРЫТИЕ СМЕНЫ, ОПЕРАЦИЯ НЕ ЗАВЕРШЕНА,
+    ///    ЗАКРОЙТЕ БЛОК ПРИЕМА!;
+    ///  • «Руководство … в режиме инкассации», п. 5.2–5.11 (вариант Б) — ИНКАССАЦИЯ СЕЙФА → ВСТАВЬТЕ КАРТУ →
+    ///    ИНКАССАТОР ПОДТВЕРЖДЕН / РАЗБЛОКИРОВКА ЗАМКА → … / ОТКР. ЗАМОК СЕЙФА → смена мешка → ■ → «Сверка итогов»;
+    ///  • «Описание сервисного режима» (рис. 5, 58–62) — СЕРВИС (пароль), ИДЕНТИФИКАТОР АДМ.
+    /// Раскладка строк — как на рис. 2 руководства инкассатора: 1 — версия/EM, 2 — режим, 4 — СТАРТ ▶, 5 — ОТМЕНА ■,
+    /// 6 — ВЫБОР РЕЖИМА: « ИЛИ ». Порядок листания режимов в документах не приведён — допущение тренажёра.
     /// </summary>
     public class ClientMenu
     {
-        // Режимы клиентского меню (порядок листания « » — допущение тренажёра, состав — по словам заказчика 15.12.2026)
-        public enum Page { Ready, Deposit, Collection, ReceiptCopy, ShiftCopy, DepositReport, CommTest, Service, Ident }
+        public enum Page
+        {
+            Ready, Deposit, Collection, ReceiptCopy, DepositReport, ShiftCopy, ShiftClose, CommTest, Reboot, Service, Ident
+        }
         const Page FirstMode = Page.Deposit, LastMode = Page.Ident;
-        public enum Sub { None, CashierAuth, Depositing, Printing, TakeReceipt, Password, PasswordLocked, CommTesting, CommDone, Cancelled,
-                          CollectorAuth, Reprint, NoData }
-        public int LastNote { get; private set; }
+
+        public enum Sub
+        {
+            None, CashierAuth, Depositing, Printing, TakeReceipt, Password, PasswordLocked, CommTesting, CommDone, Cancelled,
+            CollectorAuth, CollectorUnlocking, CollectorOpen, NoData, Rebooting
+        }
 
         public const string SerialNumber = "2600000151313";
         public const string Tid = "00317001";
@@ -25,24 +33,26 @@ namespace Adm
         public Sub State { get; private set; } = Sub.None;
         public int Count { get; private set; }
         public int Sum { get; private set; }
-        public int SessionTotal { get; private set; }
-        float _timer;
-        readonly char[] _pwd = "000000".ToCharArray();
-        int _cursor;            // 0..5 — цифры, 6 — символ подтверждения
-        int _wrong;
-        readonly System.Random _rnd = new System.Random(7);
-
-        public bool AwaitingCashier => State == Sub.CashierAuth;
-        public bool AwaitingCollector => State == Sub.CollectorAuth;
-        /// <summary>На экране «ИДЕНТИФИКАТОР АДМ» справа выводится QR-код (С/Н АДМ).</summary>
-        public bool ShowQr { get; private set; }
+        public int LastNote { get; private set; }
+        public int SessionTotal { get; private set; }      // внесено за текущую «виртуальную смену»
+        public int LastShiftTotal { get; private set; }    // итог последней закрытой смены (для «Повтор чека смены»)
         public int LastDepositSum { get; private set; }
         public int LastDepositCount { get; private set; }
         public int SinceCollectionSum { get; private set; }
         public int SinceCollectionCount { get; private set; }
-        string _printTitle = "";
+        /// <summary>Внесение прервано (питание, ошибка, выдвинут купюроприёмник) — «ОПЕРАЦИЯ НЕ ЗАВЕРШЕНА».</summary>
+        public bool Unfinished { get; private set; }
+        /// <summary>Инкассация идёт через меню — завершается кнопкой ■ после закрытия двери (п. 5.11).</summary>
+        public bool CollectionViaMenu => State == Sub.CollectorUnlocking || State == Sub.CollectorOpen;
+        public bool AwaitingCashier => State == Sub.CashierAuth;
+        public bool AwaitingCollector => State == Sub.CollectorAuth;
+        /// <summary>Пока на экране «РАЗБЛОКИРОВКА ЗАМКА», вводить ПИН на замке нельзя (п. 5.6).</summary>
+        public bool LockStillBlocked => State == Sub.CollectorUnlocking;
+        public bool Depositing => State == Sub.Depositing;
+        /// <summary>На экране «ИДЕНТИФИКАТОР АДМ» справа выводится QR-код (С/Н АДМ).</summary>
+        public bool ShowQr { get; private set; }
 
-        /// <summary>QR-код (версия 1, 21×21) с С/Н АДМ, построен tools/art (OpenCV QRCodeEncoder). 1 — тёмный модуль.</summary>
+        /// <summary>QR-код (версия 1, 21×21) с С/Н АДМ, построен OpenCV QRCodeEncoder. 1 — тёмный модуль.</summary>
         public static readonly string[] Qr =
         {
             "111111101100101111111",
@@ -68,15 +78,32 @@ namespace Adm
             "111111101111100010110",
         };
 
+        float _timer;
+        string _printTitle = "", _printLine = "";
+        Page _afterPrint = Page.Ready;
+        readonly char[] _pwd = "000000".ToCharArray();
+        int _cursor;            // 0..5 — цифры, 6 — символ подтверждения
+        int _wrong;
+        readonly System.Random _rnd = new System.Random(7);
+
         public void ClearQr() => ShowQr = false;
         public void CollectionDone() { SinceCollectionSum = 0; SinceCollectionCount = 0; }
-        public bool Depositing => State == Sub.Depositing;
 
         public void Reset()
         {
-            Current = Page.Ready; State = Sub.None; Count = 0; Sum = 0; LastNote = 0; _timer = 0;
+            if (State == Sub.Depositing && Count > 0) Unfinished = true;   // деньги в сейфе, а чека нет
+            Current = Page.Ready; State = Sub.None; _timer = 0;
+            if (!Unfinished) { Count = 0; Sum = 0; LastNote = 0; }
             for (int i = 0; i < 6; i++) _pwd[i] = '0';
             _cursor = 0;
+        }
+
+        /// <summary>Начало сценария: исправная АДМ без истории операций.</summary>
+        public void HardReset()
+        {
+            State = Sub.None; Unfinished = false; Count = 0; Sum = 0; LastNote = 0; SessionTotal = 0; LastShiftTotal = 0;
+            LastDepositSum = 0; LastDepositCount = 0; SinceCollectionSum = 0; SinceCollectionCount = 0; _wrong = 0;
+            Reset();
         }
 
         /// <summary>После перезагрузки по питанию блок пароля снимается (инструкция, п. 4.3).</summary>
@@ -89,13 +116,18 @@ namespace Adm
             if (_timer > 0f) return;
             switch (State)
             {
-                case Sub.CashierAuth: State = Sub.Cancelled; _timer = 2f; break;        // тайм-аут авторизации
+                case Sub.CashierAuth: case Sub.CollectorAuth: State = Sub.Cancelled; _timer = 2f; break;   // тайм-аут карты
+                case Sub.CollectorUnlocking: State = Sub.CollectorOpen; break;  // предчек напечатан, карту забрали
                 case Sub.Printing: State = Sub.TakeReceipt; _timer = 3f; break;
                 case Sub.CommTesting: State = Sub.CommDone; _timer = 4f; break;
-                case Sub.Reprint: State = Sub.TakeReceipt; _timer = 3f; break;
-                case Sub.CollectorAuth: State = Sub.Cancelled; _timer = 2f; break;
-                case Sub.TakeReceipt: case Sub.CommDone: case Sub.Cancelled: case Sub.NoData: State = Sub.None; Current = Page.Ready; break;
+                case Sub.TakeReceipt: case Sub.CommDone: case Sub.Cancelled: case Sub.NoData:
+                    State = Sub.None; Current = _afterPrint; _afterPrint = Page.Ready; break;
             }
+        }
+
+        void Print(string title, string line, float seconds = 3f)
+        {
+            State = Sub.Printing; _printTitle = title; _printLine = line; _timer = seconds;
         }
 
         /// <summary>Нажатие клавиши панели. key: play, stop, left, right, up, down, 0–9. Возвращает сообщение для журнала.</summary>
@@ -104,69 +136,108 @@ namespace Adm
             switch (State)
             {
                 case Sub.CashierAuth:
-                    if (key == "stop") { State = Sub.Cancelled; _timer = 2f; return "Внесение отменено"; }
-                    return "Ожидание карты кассира и ПИН-кода на терминале";
+                case Sub.CollectorAuth:
+                    if (key == "stop") { State = Sub.Cancelled; _timer = 2f; return "Операция отменена"; }
+                    return State == Sub.CollectorAuth ? "Вставьте карту инкассатора в терминал и введите ПИН-код"
+                                                      : "Следуйте командам на терминале";
                 case Sub.Depositing:
                     if (key == "stop")
                     {
                         if (Count == 0) { State = Sub.Cancelled; _timer = 2f; return "Внесение отменено: банкнот нет"; }
-                        State = Sub.Printing; _timer = 3f; SessionTotal += Sum;
-                        LastDepositSum = Sum; LastDepositCount = Count; SinceCollectionSum += Sum; SinceCollectionCount += Count;
-                        return $"Внесение завершено: {Count} шт. на {Sum} руб. Операция на терминале, затем заберите чек";
+                        return FinishDeposit();
                     }
                     return "Вносите банкноты по одной в купюроприёмник, завершение — ■";
+                case Sub.CollectorUnlocking:
+                    return "Идёт разблокировка замка: ПИН на замке сейфа пока не вводить";
+                case Sub.CollectorOpen:
+                    if (key != "stop") return "Откройте сейф кодом, смените мешок, закройте дверь и нажмите ■";
+                    if (!m.SafeClosedAndLocked) return "Сначала закройте дверь сейфа и поверните ручку замка";
+                    m.FinishCollection();
+                    CollectionDone();
+                    Print("ИНКАССАЦИЯ", "СВЕРКА ИТОГОВ", 3f);
+                    return "Инкассация завершена: терминал печатает чек «Сверка итогов». Заберите карту";
                 case Sub.Password: return PasswordKey(key, m);
                 case Sub.PasswordLocked:
                     if (key == "stop") { State = Sub.None; Current = Page.Ready; }
                     return "Пароль заблокирован: перезагрузите АДМ по питанию и подождите 4 минуты";
-                case Sub.CollectorAuth:
-                    if (key == "stop") { State = Sub.Cancelled; _timer = 2f; return "Инкассация отменена"; }
-                    return "Ожидание карты инкассатора в терминале";
-                case Sub.Printing: case Sub.TakeReceipt: case Sub.CommTesting: case Sub.CommDone: case Sub.Cancelled: case Sub.Reprint: case Sub.NoData:
-                    return "Дождитесь окончания операции";
+                case Sub.None: break;
+                default: return "Дождитесь окончания операции";
             }
 
-            // выбор режима: « » листают режимы (1..4), ■ — на главный экран
+            // Незавершённое внесение: ▶ — довести операцию на терминале и напечатать чек
+            if (Unfinished && Current == Page.Ready && key == "play")
+            {
+                Unfinished = false;
+                return FinishDeposit();
+            }
+
             switch (key)
             {
                 case "left": Current = Current <= FirstMode ? LastMode : Current - 1; return "Режим: " + Title(Current);
-                case "right": Current = Current >= LastMode ? FirstMode : Current + 1; return "Режим: " + Title(Current);
-                case "stop": Current = Page.Ready; return "Отмена";
-                case "play":
-                    switch (Current)
-                    {
-                        case Page.Ready:
-                            Current = Page.Deposit;
-                            return "Режим «ВНЕСЕНИЕ БАНКНОТ». Для продолжения нажмите ▶";
-                        case Page.Deposit:
-                            if (!startAllowed) return "Внесение невозможно: АДМ не готова";
-                            State = Sub.Depositing; Count = 0; Sum = 0; LastNote = 0;
-                            return "АДМ в режиме приёма банкнот: вносите по одной, для завершения нажмите ■";
-                        case Page.Collection:
-                            State = Sub.CollectorAuth; _timer = 60f;
-                            return "Инкассация: инкассатор вставляет карту в терминал";
-                        case Page.ReceiptCopy:
-                            if (LastDepositCount == 0) { State = Sub.NoData; _timer = 2f; return "Повтор чека: операций нет"; }
-                            State = Sub.Reprint; _timer = 2.5f; _printTitle = "ПОВТОР ЧЕКА";
-                            return $"Повтор чека последнего внесения: {LastDepositSum} руб.";
-                        case Page.ShiftCopy:
-                            if (SessionTotal == 0) { State = Sub.NoData; _timer = 2f; return "Повтор чека смены: операций нет"; }
-                            State = Sub.Reprint; _timer = 2.5f; _printTitle = "ПОВТОР ЧЕКА СМЕНЫ";
-                            return $"Повтор чека смены: {SessionTotal} руб.";
-                        case Page.DepositReport:
-                            State = Sub.Reprint; _timer = 2.5f; _printTitle = "ПЕЧАТЬ ВНЕСЕНИЯ";
-                            return $"Печать внесения с последней инкассации: {SinceCollectionCount} шт. на {SinceCollectionSum} руб.";
-                        case Page.Service:
-                            State = Sub.Password; _cursor = 0; for (int i = 0; i < 6; i++) _pwd[i] = '0';
-                            return "Ввод пароля инженера (ключ № 1)";
-                        case Page.CommTest:
-                            State = Sub.CommTesting; _timer = 2.5f;
-                            return "Тест связи с банком и мониторингом MONIRON MOST";
-                        default: return "На этом экране ▶ не используется";
-                    }
+                case "right": Current = Current >= LastMode || Current == Page.Ready ? FirstMode : Current + 1; return "Режим: " + Title(Current);
+                case "stop": Current = Page.Ready; return "Отмена, главный экран";
+                case "play": return Start(m, startAllowed);
             }
             return "Клавиша на этом экране не используется";
         }
+
+        string Start(AdmMachine m, bool startAllowed)
+        {
+            switch (Current)
+            {
+                case Page.Ready:
+                    Current = Page.Deposit;
+                    return "Режим «ВНЕСЕНИЕ БАНКНОТ». Для начала внесения нажмите ▶";
+                case Page.Deposit:
+                    if (!startAllowed) return "Внесение невозможно: терминал не готов";
+                    State = Sub.Depositing; Count = 0; Sum = 0; LastNote = 0;
+                    return "Следуйте командам на терминале. Вносите банкноты по одной, для завершения нажмите ■";
+                case Page.Collection:
+                    State = Sub.CollectorAuth; _timer = 90f;
+                    return "Инкассация: вставьте карту инкассатора в терминал и введите ПИН-код";
+                case Page.ReceiptCopy:
+                    if (LastDepositCount == 0) return NoData();
+                    _afterPrint = Page.ReceiptCopy;
+                    Print("ПОВТОР ЧЕКА", "СУММА: " + LastDepositSum);
+                    return $"Дубликат чека внесения: {LastDepositSum} руб.";
+                case Page.DepositReport:
+                    if (LastDepositCount == 0) return NoData();
+                    _afterPrint = Page.DepositReport;
+                    Print("ПЕЧАТЬ ВНЕСЕНИЯ", $"{LastDepositCount} ШТ. {LastDepositSum} РУБ.");
+                    return $"Дубликат последнего чека АДМ с разбивкой по номиналам: {LastDepositCount} шт. на {LastDepositSum} руб.";
+                case Page.ShiftCopy:
+                    _afterPrint = Page.ShiftCopy;
+                    Print("ПОВТОР ЧЕКА СМЕНЫ", "СУММА: " + LastShiftTotal);
+                    return $"Дубликат чека открытия/закрытия виртуальной смены: {LastShiftTotal} руб.";
+                case Page.ShiftClose:
+                    LastShiftTotal = SessionTotal; SessionTotal = 0;
+                    Print("ЗАКРЫТИЕ СМЕНЫ", "СУММА: " + LastShiftTotal);
+                    return $"Виртуальная смена закрыта, чек: {LastShiftTotal} руб.";
+                case Page.CommTest:
+                    State = Sub.CommTesting; _timer = 2.5f; _afterPrint = Page.CommTest;
+                    return "Тест связи: результат будет напечатан на терминале";
+                case Page.Reboot:
+                    State = Sub.None; Current = Page.Ready;
+                    return m.RebootFromMenu();
+                case Page.Service:
+                    State = Sub.Password; _cursor = 0; for (int i = 0; i < 6; i++) _pwd[i] = '0';
+                    return "Ввод пароля инженера (ключ № 1)";
+                default: return "На этом экране ▶ не используется";
+            }
+        }
+
+        string NoData() { State = Sub.NoData; _timer = 2f; _afterPrint = Current; return Title(Current) + ": операций нет"; }
+
+        string FinishDeposit()
+        {
+            SessionTotal += Sum; LastDepositSum = Sum; LastDepositCount = Count;
+            SinceCollectionSum += Sum; SinceCollectionCount += Count;
+            Print("ВНЕСЕНИЕ", "СУММА: " + Sum);
+            return $"Внесение завершено: {Count} шт. на {Sum} руб. Следуйте командам на терминале, заберите чек";
+        }
+
+        /// <summary>Терминал принял карту инкассатора и ПИН (п. 5.5–5.6).</summary>
+        public void CollectorConfirmed() { State = Sub.CollectorUnlocking; _timer = 4f; }
 
         string PasswordKey(string key, AdmMachine m)
         {
@@ -209,80 +280,81 @@ namespace Adm
             {
                 case Page.Ready: return "ГОТОВ К РАБОТЕ";
                 case Page.Deposit: return "ВНЕСЕНИЕ БАНКНОТ";
-                case Page.Collection: return "ИНКАССАЦИЯ СЕЙФА АДМ";
+                case Page.Collection: return "ИНКАССАЦИЯ СЕЙФА";
                 case Page.ReceiptCopy: return "ПОВТОР ЧЕКА";
-                case Page.ShiftCopy: return "ПОВТОР ЧЕКА СМЕНЫ";
                 case Page.DepositReport: return "ПЕЧАТЬ ВНЕСЕНИЯ";
+                case Page.ShiftCopy: return "ПОВТОР ЧЕКА СМЕНЫ";
+                case Page.ShiftClose: return "ЗАКРЫТИЕ СМЕНЫ";
                 case Page.CommTest: return "ТЕСТ СВЯЗИ";
+                case Page.Reboot: return "ПЕРЕЗАГРУЗКА";
                 case Page.Service: return "СЕРВИС";
                 default: return "ИДЕНТИФИКАТОР АДМ";
             }
         }
 
-        /// <summary>Строки 2–8 экрана (строка 1 — «EM» — заполняет прошивка).</summary>
+        /// <summary>Экраны инкассации (режим прошивки «Инкассация»).</summary>
+        public bool FillCollection(string[] l)
+        {
+            switch (State)
+            {
+                case Sub.CollectorUnlocking: l[1] = "ИНКАССАТОР"; l[2] = "ПОДТВЕРЖДЕН"; l[3] = "РАЗБЛОКИРОВКА ЗАМКА"; return true;
+                case Sub.CollectorOpen: l[1] = "ИНКАССАТОР"; l[2] = "ПОДТВЕРЖДЕН"; l[3] = "ОТКР. ЗАМОК СЕЙФА"; return true;
+            }
+            return false;
+        }
+
+        /// <summary>Строки 2–8 экрана (строка 1 — версия/«EM» — заполняет прошивка).</summary>
         public void Fill(string[] l, AdmMachine m, string notReadyText)
         {
             ShowQr = false;
             switch (State)
             {
                 case Sub.CollectorAuth:
-                    l[2] = "ИНКАССАЦИЯ"; l[3] = "ВСТАВЬТЕ КАРТУ"; l[4] = "ИНКАССАТОРА"; l[5] = "В ТЕРМИНАЛ"; l[7] = "ОТМЕНА ■"; return;
-                case Sub.Reprint:
-                    l[2] = _printTitle; l[4] = "ПЕЧАТЬ ЧЕКА..."; return;
-                case Sub.NoData:
-                    l[2] = Title(Current); l[4] = "НЕТ ОПЕРАЦИЙ"; return;
+                    l[1] = "ВСТАВЬТЕ КАРТУ"; l[4] = "ОТМЕНА ■"; return;
                 case Sub.CashierAuth:
-                    l[2] = "АВТОРИЗАЦИЯ"; l[3] = "ВСТАВЬТЕ КАРТУ"; l[4] = "В ТЕРМИНАЛ И"; l[5] = "ВВЕДИТЕ ПИН-КОД"; l[7] = "ОТМЕНА ■"; return;
+                    l[1] = "СЛЕДУЙТЕ КОМАНДАМ"; l[2] = "НА ТЕРМИНАЛЕ"; l[4] = "ОТМЕНА ■"; return;
+                case Sub.NoData:
+                    l[1] = Title(Current); l[3] = "НЕТ ОПЕРАЦИЙ"; return;
                 case Sub.Depositing:
-                    // как в инструкции для клиентов: НОМИНАЛ / СУММА / ДЛЯ ЗАВЕРШЕНИЯ НАЖМИТЕ ■
-                    l[2] = "НОМИНАЛ: " + (LastNote > 0 ? LastNote.ToString() : "***");
-                    l[3] = "СУММА: " + (Sum > 0 ? Sum.ToString() : "***");
-                    l[4] = "ДЛЯ ЗАВЕРШЕНИЯ"; l[5] = "НАЖМИТЕ ■"; return;
+                    // как в инструкции для кассира: НОМИНАЛ / СУММА / ДЛЯ ЗАВЕРШЕНИЯ / НАЖМИТЕ ■
+                    l[1] = "НОМИНАЛ: " + (LastNote > 0 ? LastNote.ToString() : "***");
+                    l[2] = "СУММА: " + (Sum > 0 ? Sum.ToString() : "***");
+                    l[3] = "ДЛЯ ЗАВЕРШЕНИЯ"; l[4] = "НАЖМИТЕ ■"; return;
                 case Sub.Printing:
-                    l[2] = "СУММА: " + Sum; l[4] = "ОПЕРАЦИЯ"; l[5] = "НА ТЕРМИНАЛЕ..."; return;
+                    l[1] = _printTitle; l[2] = _printLine; l[4] = "СЛЕДУЙТЕ КОМАНДАМ"; l[5] = "НА ТЕРМИНАЛЕ"; return;
                 case Sub.TakeReceipt:
-                    l[2] = "СУММА: " + Sum; l[4] = "ЗАБЕРИТЕ ЧЕК"; l[5] = "НА ТЕРМИНАЛЕ"; return;
+                    l[1] = _printTitle; l[2] = _printLine; l[4] = "ЗАБЕРИТЕ ЧЕК"; return;
                 case Sub.Cancelled:
-                    l[2] = "ОПЕРАЦИЯ ОТМЕНЕНА"; return;
+                    l[1] = "ОПЕРАЦИЯ ОТМЕНЕНА"; return;
                 case Sub.Password:
-                {
                     l[1] = "КЛЮЧ № 1";
                     l[2] = new string(_pwd) + "  OK";
                     l[3] = _cursor < 6 ? new string(' ', _cursor) + "_" : "        __";
                     l[5] = "ВЫБОР ВВОД ▶";
                     l[6] = "СМЕНА ПОЗИЦИИ « ИЛИ »";
                     return;
-                }
                 case Sub.PasswordLocked:
-                    l[2] = "ПАРОЛЬ ЗАБЛОКИРОВАН"; l[3] = "ПЕРЕЗАГРУЗИТЕ АДМ"; return;
+                    l[1] = "ПАРОЛЬ ЗАБЛОКИРОВАН"; l[2] = "ПЕРЕЗАГРУЗИТЕ АДМ"; return;
                 case Sub.CommTesting:
-                    l[2] = "ТЕСТ СВЯЗИ"; l[4] = "ПОДКЛЮЧЕНИЕ..."; return;
+                    l[1] = "ТЕСТ СВЯЗИ"; l[3] = "ПРОВЕРКА..."; return;
                 case Sub.CommDone:
-                {
-                    bool net = m.LineOk("XP6");
-                    l[2] = "ТЕСТ СВЯЗИ";
-                    l[3] = net ? "БАНК: ОК" : "БАНК: НЕТ СВЯЗИ";
-                    l[4] = net ? "МОНИТОРИНГ: ОК" : "МОНИТОРИНГ: НЕТ СВЯЗИ";
-                    l[6] = "ЧЕК НАПЕЧАТАН";
-                    return;
-                }
+                    // результат печатается на терминале: «Проверка связи — Успешно / Ошибка»
+                    l[1] = "ТЕСТ СВЯЗИ"; l[3] = m.LineOk("XP6") ? "УСПЕШНО" : "ОШИБКА"; l[4] = "ЗАБЕРИТЕ ЧЕК"; return;
             }
             switch (Current)
             {
                 case Page.Ready:
-                    l[2] = notReadyText ?? "ГОТОВ К РАБОТЕ"; l[4] = "СТАРТ ▶"; l[5] = "ДЛЯ ВЫБОРА: « ИЛИ »"; break;
-                case Page.Deposit:
-                    l[2] = "ВНЕСЕНИЕ БАНКНОТ"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
-                case Page.Service:
-                    l[2] = "СЕРВИС"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
+                    if (Unfinished && notReadyText == null)
+                    {
+                        l[1] = "ОПЕРАЦИЯ НЕ ЗАВЕРШЕНА"; l[3] = "СТАРТ ▶"; l[5] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
+                    }
+                    l[1] = notReadyText ?? "ГОТОВ К РАБОТЕ"; l[3] = "СТАРТ ▶"; l[5] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
                 case Page.Ident:
-                    // слева С/Н и ТИД, справа QR-код (рисует LcdRenderer по Qr)
+                    // слева С/Н и ТИД, справа QR-код (рисует LcdRenderer по Qr); текст слева — не шире 13 знаков
                     l[1] = "ИДЕНТИФИКАТОР"; l[2] = "С/Н:"; l[3] = SerialNumber; l[4] = "ТИД:"; l[5] = Tid; l[7] = "« ИЛИ »";
                     ShowQr = true; break;
-                case Page.Collection: case Page.ReceiptCopy: case Page.ShiftCopy: case Page.DepositReport:
-                    l[2] = Title(Current); l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
-                case Page.CommTest:
-                    l[2] = "ТЕСТ СВЯЗИ"; l[4] = "СТАРТ ▶"; l[5] = "ОТМЕНА ■"; l[6] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
+                default:
+                    l[1] = Title(Current); l[3] = "СТАРТ ▶"; l[4] = "ОТМЕНА ■"; l[5] = "ВЫБОР РЕЖИМА: « ИЛИ »"; break;
             }
         }
     }

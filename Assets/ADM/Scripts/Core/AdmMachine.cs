@@ -117,7 +117,7 @@ namespace Adm
             _lines.Clear(); _overrides.Clear(); _overrideClearOn.Clear();
             Powered = false; CollectorPresent = false; _collectorOpenedSafe = false; Block = 0; AutoEnd = 0; ServiceScreen = 1;
             _flashResult = null; _timer = 0f; _backupPower = false; _serviceSession = false;
-            Menu.OnPowerCycle();
+            Menu.HardReset();
             SetMode(FirmwareMode.Off);
             Evaluate();
         }
@@ -139,7 +139,7 @@ namespace Adm
         {
             if (_buttonFlash > 0f) { _buttonFlash -= dt; if (_buttonFlash <= 0f) _buttonBits = 0; }
             Menu.Tick(dt);
-            if (Menu.State != ClientMenu.Sub.None && !MenuAvailable) Menu.Reset(); // неисправность или режим сменились посреди операции
+            if (Menu.State != ClientMenu.Sub.None && !MenuAvailable && !(Mode == FirmwareMode.Collection && Menu.CollectionViaMenu)) Menu.Reset(); // неисправность или режим сменились посреди операции
             if (Mode == FirmwareMode.Booting)
             {
                 _timer -= dt;
@@ -187,7 +187,7 @@ namespace Adm
                 if (bit >= 0) { _buttonBits = 1 << bit; _buttonFlash = 0.3f; }
                 if (key == "note") { var vd = Get(ValidatorDrawerId); return vd != null ? Perform(vd, ActionType.InsertBanknote) : ActionResult.Fail("Нет купюроприёмника"); }
                 if (Mode == FirmwareMode.Booting) r = ActionResult.Ok("Идёт загрузка");
-                else if (MenuAvailable) r = ActionResult.Ok(Menu.Press(key, this, StateCode == 1));
+                else if (MenuAvailable || (Mode == FirmwareMode.Collection && Menu.CollectionViaMenu)) r = ActionResult.Ok(Menu.Press(key, this, StateCode == 1));
                 else if (Mode == FirmwareMode.Service || Mode == FirmwareMode.Deposit) r = ActionResult.Ok("В сервисном режиме экраны листаются кнопками платы SW2/SW3");
                 else r = ActionResult.Ok("Меню недоступно: на экране сообщение об ошибке");
             }
@@ -195,6 +195,24 @@ namespace Adm
             Evaluate();
             AdmEvents.RaisePanel(key, r.Message);
             return r;
+        }
+
+        public bool SafeClosedAndLocked { get { var d = Get(SafeDoorId); return d != null && !d.IsOpen && d.IsLocked; } }
+
+        /// <summary>Инкассатор нажал ■ после смены мешка и закрытия двери (п. 5.11): «Сверка итогов», ГОТОВ К РАБОТЕ.</summary>
+        public void FinishCollection()
+        {
+            CollectorPresent = false; _collectorOpenedSafe = false;
+            if (Mode == FirmwareMode.Collection) SetMode(FirmwareMode.Ready);
+            Evaluate();
+        }
+
+        /// <summary>Режим «ПЕРЕЗАГРУЗКА» клиентского меню: программная перезагрузка АДМ.</summary>
+        public string RebootFromMenu()
+        {
+            Menu.OnPowerCycle();
+            SetMode(FirmwareMode.Booting); _timer = 6f;
+            return "АДМ перезагружается";
         }
 
         /// <summary>Вход в сервис по паролю с клавиатуры АДМ (аналог карты инженера на терминале).</summary>
@@ -239,7 +257,8 @@ namespace Adm
             // Инкассатор уходит, когда сейф был открыт, а затем закрыт и заперт
             var door = Get(SafeDoorId);
             if (CollectorPresent && door != null && door.IsOpen) _collectorOpenedSafe = true;
-            if (CollectorPresent && _collectorOpenedSafe && door != null && door.IsLocked && !door.IsOpen)
+            // (инкассация через меню АДМ завершается кнопкой ■ — п. 5.11, см. FinishCollection)
+            if (CollectorPresent && _collectorOpenedSafe && !Menu.CollectionViaMenu && door != null && door.IsLocked && !door.IsOpen)
             {
                 CollectorPresent = false;
                 _collectorOpenedSafe = false;
@@ -412,9 +431,15 @@ namespace Adm
                 case ActionType.CallCollector:
                 case ActionType.AuthCollector:
                     if (CollectorPresent) return ActionResult.Fail("Инкассатор уже на месте");
+                    bool viaMenu = Menu.AwaitingCollector;
                     CollectorPresent = true;
                     Menu.Reset();
                     if (Mode == FirmwareMode.Ready) SetMode(FirmwareMode.Collection);
+                    if (viaMenu && a == ActionType.AuthCollector)
+                    {
+                        Menu.CollectorConfirmed();
+                        return ActionResult.Ok("ПИН-код инкассатора принят: «Инкассатор подтвержден. Разблокировка замка». Терминал печатает предчек");
+                    }
                     return ActionResult.Ok("Инкассатор авторизовался и готов ввести код замка сейфа");
 
                 case ActionType.BoardPlus:
@@ -428,6 +453,7 @@ namespace Adm
                 case ActionType.Unlock when c.Id == SafeDoorId:
                 {
                     if (!CollectorPresent) return ActionResult.Fail("Замок сейфа открывает инкассатор кодом. Вызовите инкассатора");
+                    if (Menu.LockStillBlocked) return ActionResult.Fail("На экране «Разблокировка замка» — вводить ПИН на замке сейфа нельзя. Дождитесь «Откр. замок сейфа»");
                     var k = Get(KronaId);
                     bool kronaDead = k != null && k.Condition == ComponentCondition.Damaged;
                     if (kronaDead && !_backupPower)
@@ -623,7 +649,7 @@ namespace Adm
 
             // Как на фото реальной АДМ v5: в строке 1 справа «EM» (есть сеть, есть мониторинг)
             l[0] = LineOk("XP6") ? "                   EM" : "";
-            if (Mode == FirmwareMode.Collection) { l[2] = "РЕЖИМ ИНКАССАЦИИ"; return l; }
+            if (Mode == FirmwareMode.Collection) { if (!Menu.FillCollection(l)) l[2] = "РЕЖИМ ИНКАССАЦИИ"; return l; }
             if (StateCode == -15)
             {
                 l[2] = "ЗАБЛОКИРОВАНО: " + Block;
@@ -636,7 +662,10 @@ namespace Adm
                 case 1: Menu.Fill(l, this, null); break;
                 case -2: l[2] = "ИБП НЕ ГОТОВ"; break;
                 case -3: Menu.Fill(l, this, "ТЕРМИНАЛ НЕ ГОТОВ"); break;
-                case -5: l[2] = "ОТК. ЗОНА ВАЛИДАТОРА"; break;
+                case -5:
+                    if (Menu.Unfinished) l[1] = "ЗАКРОЙТЕ БЛОК ПРИЕМА!";   // выдвинули купюроприёмник посреди внесения
+                    else l[2] = "ОТК. ЗОНА ВАЛИДАТОРА";
+                    break;
                 case -6: l[2] = "ОТК. ЗОНА СЕЙФА"; break;
                 case -8: l[2] = "ОТК. ЗАМОК СЕЙФА"; break;
                 case -9: l[2] = "ОТСУТСТВУЕТ МЕШОК"; break;
