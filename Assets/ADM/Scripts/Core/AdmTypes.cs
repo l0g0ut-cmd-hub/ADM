@@ -8,7 +8,7 @@ namespace Adm
         PowerOn, PowerOff, Measure, Ring,
         AuthService, AuthCollector, CallCollector,
         BoardPlus, BoardMinus, BoardSet,
-        AuthCashier, InsertBanknote
+        AuthCashier, InsertBanknote, TerminalRed
     }
 
     /// <summary>Техническое состояние узла.</summary>

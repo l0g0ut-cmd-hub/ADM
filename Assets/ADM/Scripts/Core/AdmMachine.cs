@@ -39,6 +39,24 @@ namespace Adm
         public int ValidatorState { get; private set; } = 4;
         public string Selftest { get; private set; } = "00";
         public int ServiceScreen { get; private set; } = 1;
+
+        // ---- сервисный режим по «Описанию сервисного режима АДМ MONIRON 6» (вер. 14, 11.11.2026)
+        bool _valActive;                    // валидатор активирован удержанием ▶ > 5 с (состояние 4 → 5)
+        int _endMiss;                       // строка 5, знач. 3: не срабатывания датчика END платформы (цикл 1…15)
+        int _autoCal = 3;                   // строка 5, знач. 4: 3 — не производилась, 2/1 — идёт, 0 — успешно
+        float _calTimer;
+        int _svcSum, _svcPending, _svcPendingCount; // сервисное внесение: с последней инкассации / ещё не напечатано
+        string _kbChar = "F";               // строка 3: последний символ цифровой клавиатуры и число нажатых клавиш (из 12)
+        readonly HashSet<string> _kbKeys = new HashSet<string>();
+        string _termMenu;                   // терминал выведен в меню из сервисного режима (до красной кнопки)
+        public string TerminalMenu => _termMenu;
+
+        void ResetVolatile()
+        {
+            _valActive = false; _endMiss = 0; _autoCal = 3; _calTimer = 0f; _kbChar = "F"; _kbKeys.Clear(); _termMenu = null;
+        }
+        void ServiceCollectionDone() { _svcSum = 0; }
+        static string Fit(string s) => s.Length <= 23 ? s : s.Replace(", ", ",");
         public string LastMessage { get; private set; } = "";
 
         readonly Dictionary<string, AdmComponent> _components = new Dictionary<string, AdmComponent>();
@@ -118,6 +136,7 @@ namespace Adm
             Powered = false; CollectorPresent = false; _collectorOpenedSafe = false; Block = 0; AutoEnd = 0; ServiceScreen = 1;
             _flashResult = null; _timer = 0f; _backupPower = false; _serviceSession = false;
             Menu.HardReset();
+            ResetVolatile(); _svcSum = 0; _svcPending = 0; _svcPendingCount = 0;
             SetMode(FirmwareMode.Off);
             Evaluate();
         }
@@ -139,6 +158,12 @@ namespace Adm
         {
             if (_buttonFlash > 0f) { _buttonFlash -= dt; if (_buttonFlash <= 0f) _buttonBits = 0; }
             Menu.Tick(dt);
+            if (_calTimer > 0f)
+            {
+                _calTimer -= dt;
+                _autoCal = _calTimer > 2f ? 2 : _calTimer > 0f ? 1 : 0;
+                if (_calTimer <= 0f) ClearOverridesOn("calibrate");
+            }
             if (Menu.State != ClientMenu.Sub.None && !MenuAvailable && !(Mode == FirmwareMode.Collection && Menu.CollectionViaMenu)) Menu.Reset(); // неисправность или режим сменились посреди операции
             if (Mode == FirmwareMode.Booting)
             {
@@ -186,9 +211,12 @@ namespace Adm
                 int bit = key == "play" ? 0 : key == "stop" ? 1 : key == "left" ? 2 : key == "right" ? 3 : -1;
                 if (bit >= 0) { _buttonBits = 1 << bit; _buttonFlash = 0.3f; }
                 if (key == "note") { var vd = Get(ValidatorDrawerId); return vd != null ? Perform(vd, ActionType.InsertBanknote) : ActionResult.Fail("Нет купюроприёмника"); }
+                // тест цифровой клавиатуры (главный экран сервиса, строка 3): символ и число нажатых клавиш, сброс — перезагрузка
+                if (bit < 0) { _kbChar = key == "up" ? "U" : key == "down" ? "D" : key; _kbKeys.Add(key); }
                 if (Mode == FirmwareMode.Booting) r = ActionResult.Ok("Идёт загрузка");
                 else if (MenuAvailable || (Mode == FirmwareMode.Collection && Menu.CollectionViaMenu)) r = ActionResult.Ok(Menu.Press(key, this, StateCode == 1));
-                else if (Mode == FirmwareMode.Service || Mode == FirmwareMode.Deposit) r = ActionResult.Ok("В сервисном режиме экраны листаются кнопками платы SW2/SW3");
+                else if (Mode == FirmwareMode.Service) r = ServicePanel(key);
+                else if (Mode == FirmwareMode.Deposit) r = ActionResult.Ok("Откройте сервисную зону в течение 5 секунд");
                 else r = ActionResult.Ok("Меню недоступно: на экране сообщение об ошибке");
             }
             LastMessage = r.Message;
@@ -202,7 +230,7 @@ namespace Adm
         /// <summary>Инкассатор нажал ■ после смены мешка и закрытия двери (п. 5.11): «Сверка итогов», ГОТОВ К РАБОТЕ.</summary>
         public void FinishCollection()
         {
-            CollectorPresent = false; _collectorOpenedSafe = false;
+            CollectorPresent = false; _collectorOpenedSafe = false; ServiceCollectionDone();
             if (Mode == FirmwareMode.Collection) SetMode(FirmwareMode.Ready);
             Evaluate();
         }
@@ -210,10 +238,28 @@ namespace Adm
         /// <summary>Режим «ПЕРЕЗАГРУЗКА» клиентского меню: программная перезагрузка АДМ.</summary>
         public string RebootFromMenu()
         {
-            Menu.OnPowerCycle();
+            Menu.OnPowerCycle(); ResetVolatile();
             SetMode(FirmwareMode.Booting); _timer = 6f;
             return "АДМ перезагружается";
         }
+
+        /// <summary>Кнопки панели в сервисном режиме: ▶ (удержание > 5 с) активирует валидатор 4 → 5; цифры — тест клавиатуры.</summary>
+        ActionResult ServicePanel(string key)
+        {
+            if (key == "play")
+            {
+                if (ServiceScreen == 4 && !ServiceDepositAllowed) return ActionResult.Fail("Сервисное внесение ЗАПРЕЩЕНО: активация валидатора в этом состоянии запрещена. SET — нулевой чек");
+                if (ServiceScreen != 1 && ServiceScreen != 4) return ActionResult.Ok("Активация валидатора — на главном экране или на экране «Сервисное внесение»");
+                if (ValidatorState == 5) return ActionResult.Ok("Валидатор уже активен (5)");
+                if (ValidatorState != 4) return ActionResult.Fail($"Активация невозможна: состояние валидатора {ValidatorState} (нужно 4)");
+                _valActive = true; Evaluate();
+                return ActionResult.Ok("▶ удерживали более 5 с: валидатор 4 → 5 (активен). Выход из активного состояния — закрыть сервисную зону или перезагрузка");
+            }
+            if (key == "stop" || key == "left" || key == "right") return ActionResult.Ok("В сервисном режиме экраны листаются кнопками платы «+» [SW2] и «–» [SW3]");
+            return ActionResult.Ok($"Тест клавиатуры: символ {_kbChar}, нажато {_kbKeys.Count} из 12");
+        }
+
+        bool ServiceDepositAllowed => !HasOverride("svc_deposit_forbidden") && (ValidatorState == 4 || ValidatorState == 5);
 
         /// <summary>Вход в сервис по паролю с клавиатуры АДМ (аналог карты инженера на терминале).</summary>
         public string AuthServiceByPassword()
@@ -262,7 +308,7 @@ namespace Adm
             {
                 CollectorPresent = false;
                 _collectorOpenedSafe = false;
-                Menu.CollectionDone(); // мешок сменён — счётчик «печать внесения» с нуля
+                Menu.CollectionDone(); ServiceCollectionDone(); // мешок сменён — счётчики с нуля
                 if (Mode == FirmwareMode.Collection) SetMode(FirmwareMode.Ready);
             }
 
@@ -283,7 +329,7 @@ namespace Adm
             if (v.Condition == ComponentCondition.Misaligned) { selftest = Ov("selftest", "5F"); return -1; }
             if (v.Condition == ComponentCondition.Damaged) { selftest = Ov("selftest", "78"); return -1; }
             if (HasOverride("selftest")) return -1;
-            return 4;
+            return _valActive && Mode == FirmwareMode.Service ? 5 : 4;
         }
 
         bool UpsReady
@@ -293,7 +339,7 @@ namespace Adm
 
         bool TerminalReady
         {
-            get { var t = Get(TerminalId); return LineOk("XP11") && LineOk("J2") && (t == null || t.Condition == ComponentCondition.Ok); }
+            get { var t = Get(TerminalId); return _termMenu == null && LineOk("XP11") && LineOk("J2") && (t == null || t.Condition == ComponentCondition.Ok); }
         }
 
         int ComputeStateCode()
@@ -332,6 +378,12 @@ namespace Adm
 
         void ExitService()
         {
+            _valActive = false;
+            if (_svcPending > 0)
+            {
+                LastMessage = $"Сервисная зона закрыта до печати чека сервисного внесения ({_svcPendingCount} шт., {_svcPending} руб.) — повторная печать НЕВОЗМОЖНА";
+                _svcPending = 0; _svcPendingCount = 0;
+            }
             SetMode(FirmwareMode.Ready);
             if (Block != 0 && Block != 6 && Block != 11 && faults != null && faults.ReadyToUnblock()) Block = 0;
         }
@@ -357,8 +409,9 @@ namespace Adm
                 case UpsId: l.Add(Powered ? ActionType.PowerOff : ActionType.PowerOn); break;
                 case TerminalId:
                     if (Menu.AwaitingCollector) l.Add(ActionType.AuthCollector);
+                    if (_termMenu != null) l.Add(ActionType.TerminalRed);
                     l.Add(ActionType.AuthService); if (!CollectorPresent) l.Add(ActionType.CallCollector); break;
-                case ValidatorDrawerId: if (Menu.Depositing) l.Add(ActionType.InsertBanknote); break;
+                case ValidatorDrawerId: if (Menu.Depositing || (Mode == FirmwareMode.Service && ValidatorState == 5)) l.Add(ActionType.InsertBanknote); break;
                 case BoardId: l.Add(ActionType.BoardPlus); l.Add(ActionType.BoardMinus); l.Add(ActionType.BoardSet); l.Add(ActionType.Connect); break;
                 case CableId: l.Add(ActionType.Ring); break;
                 case ValidatorId: l.Add(ActionType.ClearJam); l.Add(GetLine("XP21") == LineState.Unplugged ? ActionType.Connect : ActionType.Disconnect); break;
@@ -393,7 +446,7 @@ namespace Adm
                 {
                     if (Powered) return ActionResult.Fail("Уже включено");
                     Powered = true;
-                    Menu.OnPowerCycle();
+                    Menu.OnPowerCycle(); ResetVolatile();
                     ClearOverridesOn("power_cycle");
                     if (bootSeconds <= 0f) FinishBoot();
                     else { SetMode(FirmwareMode.Booting); _timer = bootSeconds; }
@@ -420,6 +473,25 @@ namespace Adm
 
                 case ActionType.InsertBanknote:
                 {
+                    if (Mode == FirmwareMode.Service)
+                    {
+                        if (ValidatorState != 5) return ActionResult.Fail("Валидатор не активен: удерживайте ▶ более 5 с (состояние 4 → 5)");
+                        int nv = new[] { 100, 200, 500, 1000, 2000, 5000 }[UnityEngine.Random.Range(0, 6)];
+                        var vdr = Get(ValidatorDrawerId);
+                        bool endBroken = HasOverride("end_fault");
+                        if (vdr != null && vdr.IsOpen)
+                        {
+                            _endMiss = _endMiss % 15 + 1;
+                            return ActionResult.Ok($"Валидатор выдвинут: банкнота {nv} руб. прошла тракт и упала на пол. Не срабатываний END: {_endMiss} (цикл 1–15 — датчик исправен, если меняется)");
+                        }
+                        if (endBroken) _endMiss = _endMiss % 15 + 1;
+                        if (ServiceScreen == 4)
+                        {
+                            _svcSum += nv; _svcPending += nv; _svcPendingCount++;
+                            return ActionResult.Ok($"Сервисное внесение: {nv} руб. в мешке. Не напечатано: {_svcPendingCount} шт. на {_svcPending} руб. — SET для чека");
+                        }
+                        return ActionResult.Ok($"Банкнота {nv} руб. прошла в мешок. Не срабатываний END: {_endMiss}" + (endBroken ? " — значение меняется при задвинутом валидаторе: датчик END заменить" : " (при задвинутом валидаторе должно быть 0)"));
+                    }
                     if (!Menu.Depositing) return ActionResult.Fail("Внесение не начато");
                     var vd = Get(ValidatorDrawerId);
                     if (vd != null && vd.IsOpen) return ActionResult.Fail("Купюроприёмник выдвинут — банкнота не принята");
@@ -427,6 +499,11 @@ namespace Adm
                     Menu.InsertNote(out int note);
                     return ActionResult.Ok($"Банкнота {note} руб. принята. Всего {Menu.Count} шт. на {Menu.Sum} руб.");
                 }
+
+                case ActionType.TerminalRed:
+                    if (_termMenu == null) return ActionResult.Ok("Терминал в режиме работы с кассой");
+                    _termMenu = null; Evaluate();
+                    return ActionResult.Ok("Красная кнопка: терминал вернулся в режим работы с кассой (АДМ)");
 
                 case ActionType.CallCollector:
                 case ActionType.AuthCollector:
@@ -599,7 +676,7 @@ namespace Adm
         public static readonly string[] ScreenTitles =
         {
             "", "ГЛАВНЫЙ ЭКРАН", "ПАРАМЕТРЫ СВЯЗИ", "ПЕЧАТЬ НАСТРОЕК", "СЕРВИСНОЕ ВНЕСЕНИЕ", "КАЛИБРОВКА",
-            "БЛОКИРОВКА НА ВНЕСЕНИЕ", "МЕНЮ СТ. КАССИРА В ТЕР.", "МЕНЮ АДМИНА В ТЕР.", "ЧТЕНИЕ КРИПТОГРАММЫ",
+            "БЛОКИРОВКА НА ВНЕСЕНИЕ", "МЕНЮ СТ. КАССИРА В ТЕР.", "МЕНЮ АДМИНА В ТЕР.", "ЧТЕНИЕ КРИПТОГРАММЫ КАРТЫ",
             "СЕССИЯ TMC", "ТЕСТОВЫЙ РЕЖИМ ВАЛИДАТОРА", "СИНХРОНИЗАЦИЯ ВРЕМЕНИ", "ТЕСТ ФЛЕШ ПАМЯТИ",
             "МЕНЮ КАССИРА В ТЕР.", "АКТИВАЦИЯ ЗАМКА СЕЙФА"
         };
@@ -617,20 +694,44 @@ namespace Adm
 
             switch (ServiceScreen)
             {
-                case 3: return ActionResult.Ok("Чек с настройками АДМ напечатан");
-                case 4: return ActionResult.Ok(ValidatorState == 4 ? "Сервисное внесение: держите «старт», валидатор 4 → 5, внесите, SET — чек" : "Активация валидатора невозможна: состояние " + ValidatorState);
+                case 1: return ActionResult.Ok("На главном экране SET не используется");
+                case 2: return ActionResult.Ok("Экран «Параметры связи» — только просмотр");
+                case 3: return ActionResult.Ok("SET 3 с: чек с настройками АДМ напечатан (АРКУС, С.Н, EVENT, сеть)");
+                case 4:
+                    if (!ServiceDepositAllowed || _svcPendingCount == 0)
+                    {
+                        string why = !ServiceDepositAllowed ? "внесение ЗАПРЕЩЕНО" : "банкнот нет";
+                        return ActionResult.Ok($"SET 3 с: напечатан нулевой чек сервисного внесения ({why}). Сфотографируйте чек, банкноты — кассиру по акту");
+                    }
+                    {
+                        string res = $"SET 3 с: чек сервисного внесения — {_svcPendingCount} шт. на {_svcPending} руб." + (_svcSum > _svcPending ? $" Внесено с последней инкассации: {_svcSum} руб." : "") + " Сфотографируйте чек, передайте кассиру";
+                        _svcPending = 0; _svcPendingCount = 0;
+                        return ActionResult.Ok(res);
+                    }
                 case 5:
-                    if (ValidatorState != 4 && Selftest != "70") return ActionResult.Fail("Калибровка не выполнена: состояние валидатора " + ValidatorState);
-                    ClearOverridesOn("calibrate");
-                    return ActionResult.Ok("Калибровка ST1, ST2, END, UV выполнена");
-                case 6: Block = 11; return ActionResult.Ok("АДМ переведена в ЗАБЛОКИРОВАНО 11");
+                    if (ValidatorState != 4 && Selftest != "70") return ActionResult.Fail("Калибровка невозможна: состояние валидатора " + ValidatorState + " (нужно 4)");
+                    if (Selftest != "00" && Selftest != "70") return ActionResult.Fail("Калибровка невозможна: ошибка самотестирования " + Selftest);
+                    _calTimer = 3f; _autoCal = 2;
+                    return ActionResult.Ok("SET 10 с: калибровка ST1, ST2, END, UV — значение автокалибровки 3 → 2 → 1 → 0");
+                case 6: Block = 11; return ActionResult.Ok("SET 3 с: АДМ переведена в ЗАБЛОКИРОВАНО 11 (блокировка на внесение по требованию)");
+                case 7: _termMenu = "МЕНЮ СТ. КАССИРА"; Evaluate(); return ActionResult.Ok("Терминал в меню старшего кассира. Возврат — красная кнопка на терминале");
+                case 8: _termMenu = "МЕНЮ АДМИНИСТРАТОРА"; Evaluate(); return ActionResult.Ok("Терминал в меню администратора. Возврат — красная кнопка на терминале");
+                case 9: _termMenu = "ЧТЕНИЕ КРИПТОГРАММЫ"; Evaluate(); return ActionResult.Ok("Терминал ждёт карту кассира (только ПО Ingenico с виртуальной картой). Возврат — красная кнопка");
+                case 10:
+                    if (!LineOk("XP6")) return ActionResult.Fail("Сессия TMS не выполнена: нет связи (Ethernet)");
+                    _termMenu = "СЕССИЯ TMS"; Evaluate(); return ActionResult.Ok("Сессия TMS: загрузка параметров на терминале. Возврат — красная кнопка");
                 case 11:
-                    if (ValidatorState != 4) return ActionResult.Fail("Валидатор не в состоянии 4");
+                    if (ValidatorState != 4) return ActionResult.Fail("Валидатор не в состоянии 4 — в USB-режим не перейдёт");
                     SetOverride("validator_state", "-5", "power_cycle");
-                    return ActionResult.Ok("Валидатор в USB-режиме (-5). Возврат — перезагрузка по питанию");
+                    return ActionResult.Ok("Валидатор в USB-режиме (-5): подключите ПК, MAI → Компоненты → Валидатор. Возврат в 4 — перезагрузка по питанию");
+                case 12:
+                    if (!LineOk("XP6")) return ActionResult.Fail("Синхронизация невозможна: нет связи с ПЦ");
+                    return ActionResult.Ok("Терминал попросил карту сервисного инженера и ПИН — время АДМ и терминала синхронизировано с ПЦ");
                 case 13:
                     _flashResult = Ov("flash", "2322,678,0,3000,2205").Split(',');
-                    return ActionResult.Ok("Тест флеш-памяти завершён (D2 мигал)");
+                    return ActionResult.Ok("Тест флеш-памяти завершён (D2 мигал). Сумма блоков должна быть 3000");
+                case 14: _termMenu = "МЕНЮ КАССИРА"; Evaluate(); return ActionResult.Ok("Терминал в меню кассира. Возврат — красная кнопка на терминале");
+                case 15: return ActionResult.Ok("Активация замка сейфа зарезервирована для будущих версий ПО");
                 default: return ActionResult.Ok("Выполнено");
             }
         }
@@ -686,43 +787,55 @@ namespace Adm
         {
             var l = new string[8];
             for (int i = 0; i < 8; i++) l[i] = "";
+            bool net = LineOk("XP6");
             string b2 = $"В2: {Ov("ST1", "159")}, {Ov("ST2", "161")}, {Ov("END", "224")}, {Ov("UV", "86")}";
+            string v5 = $"{ValidatorState} {Selftest} {_endMiss} {_autoCal} {_svcSum}";
+            string m1 = net ? "M1: -7, 5, 0, 174, 64" : "M1: -9, 0, 0, 0, 0";
+            string m2 = (net ? "M2: 1, 5, 0, 0, 3, " : "M2: 4, 5, 3, 12, 3, ") + InitFlags().ToString("X") + ", 90992";
             if (pending || ServiceScreen == 1)
             {
-                l[0] = $"А 4 И{SafeError:000} {LastMask:X4} {AutoEnd} {Block}{(UpsReady ? "" : " ИБП!")}";
+                // Главный экран (рис. 1): А <код сост.> И<ошибки сейфа> <датчики hex> <автозаверш.> <блокировка> [ИБП!]
+                l[0] = $"А {(pending ? 1 : 4)} И{SafeError:000} {LastMask:X4} {AutoEnd} {Block}{(UpsReady ? "" : " ИБП!")}";
                 l[1] = $"В {ValidatorState} {Selftest}";
-                l[2] = "Т 0           F 0";
+                l[2] = $"Т 0 {_kbChar} {_kbKeys.Count}";
                 l[3] = Bin(Mask);
-                l[4] = $"{ValidatorState} {Selftest} 0 3 VB={Ov("measure.cr2032", "3,05").Replace(',', '.')}";
-                l[5] = "M1: -7, 5, 1, 21, 10";
-                l[6] = $"M2: 1, 5, 0, 2, 3, {InitFlags()}";
+                l[4] = Fit($"{v5} VB={Ov("measure.cr2032", "3,05").Replace(',', '.')}");
+                l[5] = Fit(m1);
+                l[6] = Fit(m2);
                 if (pending || !ServiceZoneOpen) l[7] = "ОТКРОЙТЕ ЗОНУ СЕРВИСА";
                 else if (!UpsReady) l[7] = "ЗАМЕНИТЕ БАТАРЕЮ ИБП!";
-                else if (ValidatorState == 4) l[7] = b2;
+                else if (ValidatorState == 4 || ValidatorState == 5) l[7] = b2;
+                return l;
+            }
+            if (ServiceScreen == 2)
+            {
+                // «Параметры связи» (рис. 12): номер экрана, IP и порт, затем M1…M7
+                l[0] = "2: 5.200.48.157 : 17888";
+                l[1] = Fit(m1); l[2] = Fit(m2);
+                l[3] = net ? "M3: 18, 0, 0, 0" : "M3: 30, 12, 0, 0";
+                l[4] = net ? "M4: 3, 1, 1, 1, 1" : "M4: 1, 14, 0, 0, 0";
+                l[5] = net ? "M5: 452, 228, 0" : "M5: 0, 0, 3";
+                l[6] = Fit(net ? "M6: 1, 0, 236, 69, 43" : "M6: 12, 3, 0, 0, 0");
+                l[7] = net ? "M7: 1, 0, 2, 1" : "M7: 0, 0, 0, 0";
                 return l;
             }
             l[0] = ScreenTitles[ServiceScreen];
+            if (l[0].Length > 23) { int sp = l[0].LastIndexOf(' ', 23); l[1] = l[0].Substring(sp + 1); l[0] = l[0].Substring(0, sp); } // перенос длинного заголовка
             switch (ServiceScreen)
             {
-                case 2: l[1] = "2: 5.200.48.157 : 17888"; l[2] = "M1: -7, 5, 1, 21, 10"; l[3] = "M2: 1, 5, 0, 2, 3, " + InitFlags(); break;
-                case 3: l[2] = "АРКУС: 08D7B4"; l[3] = "С.Н: 2600000151313"; l[4] = "500"; l[5] = "498, 10"; break;
-                case 4: l[2] = ValidatorState == 4 ? "РАЗРЕШЕНО" : "ЗАПРЕЩЕНО!"; l[4] = $"{ValidatorState} {Selftest} 0 3 0"; break;
-                case 5: l[4] = $"{ValidatorState} {Selftest} 0 3 0"; l[5] = b2; l[7] = "УДЕРЖИВАЙТЕ СЕТ 10 СЕК."; return l;
+                case 3: l[2] = "АРКУС: 08D7B4"; l[3] = "С.Н: " + ClientMenu.SerialNumber; l[4] = "500"; l[5] = "498, 10"; break;
+                case 4: l[2] = ServiceDepositAllowed ? "РАЗРЕШЕНО" : "ЗАПРЕЩЕНО!"; l[4] = v5; break;
+                case 5: l[4] = v5; l[5] = b2; l[7] = "УДЕРЖИВАЙТЕ СЕТ 10 СЕК."; return l;
                 case 6: l[2] = "ПЕРЕВОД АДМ В СОСТОЯНИЕ"; l[3] = "ЗАБЛОКИРОВАНО 11"; break;
-                case 11: l[4] = $"{ValidatorState} {Selftest} 0 3 0"; break;
+                case 11: l[4] = v5; break;
                 case 12: l[3] = System.DateTime.Now.ToString("dd.MM.yy HH:mm:ss", CultureInfo.InvariantCulture); break;
                 case 13: l[4] = _flashResult != null ? string.Join(", ", _flashResult) : "0, 0, 0, 0, 1"; break;
                 case 15: l[2] = "СОСТ. ЗАМКА 00"; break;
             }
-            if (ServiceScreen > 2) l[7] = "УДЕРЖИВАЙТЕ СЕТ 3 СЕК.";
+            if (_termMenu != null && (ServiceScreen == 7 || ServiceScreen == 8 || ServiceScreen == 9 || ServiceScreen == 10 || ServiceScreen == 14))
+                l[5] = "ТЕРМИНАЛ В МЕНЮ";
+            l[7] = "УДЕРЖИВАЙТЕ СЕТ 3 СЕК.";
             return l;
-        }
-
-        static string Bin(int v)
-        {
-            var sb = new StringBuilder();
-            for (int i = 15; i >= 0; i--) { sb.Append(((v >> i) & 1) == 1 ? '1' : '0'); if (i % 4 == 0 && i > 0) sb.Append(' '); }
-            return sb.ToString();
         }
 
         /// <summary>Флаги инициализации (строка M2, поле 6) — docs/kb/codes.json → init_flags.</summary>
@@ -771,6 +884,7 @@ namespace Adm
                 case ActionType.BoardSet: return "SW4 «SET» (удерживать)";
                 case ActionType.AuthCashier: return "Карта кассира + ПИН";
                 case ActionType.InsertBanknote: return "Внести банкноту";
+                case ActionType.TerminalRed: return "Красная кнопка терминала (выход из меню)";
             }
             return a.ToString();
         }
