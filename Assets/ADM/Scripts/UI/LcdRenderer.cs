@@ -42,7 +42,8 @@ namespace Adm
         /// <summary>lines == null или on == false — подсветка выключена, экран тёмный.</summary>
         public static void Render(Texture2D tex, string[] lines, bool on) => Render(tex, lines, on, null);
 
-        /// <summary>qr — строки модулей QR-кода ('1' — тёмный), рисуется справа по 2 точки ЖК на модуль.</summary>
+        /// <summary>qr — строки модулей QR-кода ('1' — тёмный): справа, 1 модуль = 1 точка ЖК, строки 1–6; как на видео
+        /// с реальной АДМ заголовок (строка 0) подчёркнут, над строкой 7 слева от QR — черта.</summary>
         public static void Render(Texture2D tex, string[] lines, bool on, string[] qr)
         {
             int w = PixW * Dot, h = PixH * Dot;
@@ -70,12 +71,13 @@ namespace Adm
                 }
             if (on && qr != null)
             {
-                int n = qr.Length, x0 = PixW - Margin - 2 * n - 2, y0 = 12;
+                int n = qr.Length, x0 = PixW - Margin - n - 1, y0 = Margin + 8 + 1;
                 for (int y = 0; y < n; y++)
                     for (int x = 0; x < qr[y].Length; x++)
-                        if (qr[y][x] == '1')
-                            for (int dy = 0; dy < 2; dy++)
-                                for (int dx = 0; dx < 2; dx++) Fill(x0 + 2 * x + dx, y0 + 2 * y + dy, w, h, DotOn, DotOn);
+                        Fill(x0 + x, y0 + y, w, h, qr[y][x] == '1' ? DotOn : DotOff, Back);
+                int tl = lines[0] != null ? lines[0].Length * 6 - 1 : 0;
+                for (int x = 0; x < tl; x++) Fill(Margin + x, Margin + 7, w, h, DotOn, Back);              // подчёркивание заголовка
+                for (int x = 0; x < x0 - Margin - 3; x++) Fill(Margin + x, Margin + 6 * 8 + 7, w, h, DotOn, Back); // черта над нижней строкой
             }
             tex.SetPixels32(_buf);
             tex.Apply(true); // мипмапы: при уменьшении точки не «теряются», текст остаётся чётким

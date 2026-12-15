@@ -648,7 +648,8 @@ namespace Adm
             if (Mode == FirmwareMode.Service || Mode == FirmwareMode.Deposit) return ServiceLines(Mode == FirmwareMode.Deposit);
 
             // Как на фото реальной АДМ v5: в строке 1 справа «EM» (есть сеть, есть мониторинг)
-            l[0] = LineOk("XP6") ? "                   EM" : "";
+            // как на видео с реальной АДМ: «33.103.140,97.61,34EM» (ПО АДМ, ПО валидатора, …, EM — есть сеть и мониторинг)
+            l[0] = firmwareVersion + ",97.61,34" + (LineOk("XP6") ? "EM" : "");
             if (Mode == FirmwareMode.Collection) { if (!Menu.FillCollection(l)) l[2] = "РЕЖИМ ИНКАССАЦИИ"; return l; }
             if (StateCode == -15)
             {
@@ -663,7 +664,7 @@ namespace Adm
                 case -2: l[2] = "ИБП НЕ ГОТОВ"; break;
                 case -3: Menu.Fill(l, this, "ТЕРМИНАЛ НЕ ГОТОВ"); break;
                 case -5:
-                    if (Menu.Unfinished) l[1] = "ЗАКРОЙТЕ БЛОК ПРИЕМА!";   // выдвинули купюроприёмник посреди внесения
+                    if (Menu.Unfinished) l[2] = "ЗАКРОЙТЕ БЛОК ПРИЕМА!";   // выдвинули купюроприёмник посреди внесения
                     else l[2] = "ОТК. ЗОНА ВАЛИДАТОРА";
                     break;
                 case -6: l[2] = "ОТК. ЗОНА СЕЙФА"; break;
