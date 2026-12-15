@@ -265,6 +265,8 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "21_hinge_top", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.43f, -0.237f));
             Shot(cam, orbit, dir, "22_hinge_bottom", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.10f, -0.237f));
             Shot(cam, orbit, dir, "23_niche", -62, 28, 0.36f, log, new Vector3(0.2215f, 0.615f, -0.07f));
+            Shot(cam, orbit, dir, "24_woman_a", 225, 8, 2.4f, log, new Vector3(-1.05f, 0.95f, -1.05f));
+            Shot(cam, orbit, dir, "25_woman_b", 45, 8, 2.4f, log, new Vector3(-1.05f, 0.95f, -1.05f));
 
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);

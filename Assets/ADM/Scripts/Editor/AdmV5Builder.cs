@@ -214,6 +214,7 @@ namespace Adm.EditorTools
             // розетка 220 В на стене за АДМ (кабель питания идёт к нише на правом борту)
             Box(room, "Socket", new Vector3(0.45f, 0.32f, 1.342f), new Vector3(0.075f, 0.075f, 0.02f), "White", false);
             BuildFurniture(room);
+            BuildWoman(room);
             // светильник на потолке
             Box(room, "CeilingLamp", new Vector3(-0.3f, 2.99f, -0.5f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
 
@@ -1246,6 +1247,7 @@ namespace Adm.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { TexDir }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.Contains("/Woman/")) { ConfigureHiRes(path); continue; }
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
                 string n = System.IO.Path.GetFileNameWithoutExtension(path);
                 bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile" || n == "T_Wood";
@@ -1258,6 +1260,67 @@ namespace Adm.EditorTools
                 ti.mipmapEnabled = true;
                 ti.alphaIsTransparency = !normal;
                 ti.SaveAndReimport();
+            }
+        }
+
+        /// <summary>
+        /// Текстуры фигуры из Meshy — без потери разрешения: 8192 (цвет) / 4096 (нормали, металл-гладкость), мип-карты,
+        /// на Android — ASTC 4×4 (наивысшее качество ASTC, 8 бит/пиксель), на остальных — без сжатия.
+        /// </summary>
+        static void ConfigureHiRes(string path)
+        {
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) return;
+            string n = System.IO.Path.GetFileNameWithoutExtension(path);
+            bool normal = n.EndsWith("_N"), data = n.EndsWith("_MS");
+            var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            var android = ti.GetPlatformTextureSettings("Android");
+            if (ti.textureType == type && ti.maxTextureSize == 8192 && android.overridden && android.format == TextureImporterFormat.ASTC_4x4) return;
+            ti.textureType = type;
+            ti.sRGBTexture = !normal && !data;
+            ti.alphaSource = data ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            ti.alphaIsTransparency = false;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.mipmapEnabled = true;
+            ti.anisoLevel = 8;
+            ti.maxTextureSize = 8192;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            android.overridden = true; android.maxTextureSize = 8192; android.format = TextureImporterFormat.ASTC_4x4;
+            android.compressionQuality = 100;
+            ti.SetPlatformTextureSettings(android);
+            ti.SaveAndReimport();
+        }
+
+        /// <summary>
+        /// Фигура в комнате (модель заказчика из Meshy «Executive Elegance»): сетка 100 000 треугольников без упрощения,
+        /// текстуры из исходного GLB байт в байт (цвет 8192², нормали 4096²), металл-шероховатость переложены в формат Standard
+        /// (R — металл, A — гладкость = 1 − шероховатость). Стоит между окном и АДМ, лицом к автомату.
+        /// </summary>
+        static void BuildWoman(Transform room)
+        {
+            var g = new GameObject("Woman").transform;
+            g.SetParent(room, false);
+            g.position = new Vector3(-1.05f, 0, -1.05f);
+            g.rotation = Quaternion.Euler(0, 45f, 0); // модель смотрит в +Z — разворот к АДМ
+            var w = PlaceModel("woman", g, Vector3.zero, Quaternion.identity, 1.80f, 1);
+            if (w == null) return;
+            var path = $"{MatDir}/M_Woman.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(_shader); AssetDatabase.CreateAsset(m, path); }
+            m.SetColor("_Color", Color.white);
+            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/Woman/T_Woman_Base.png"));
+            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/Woman/T_Woman_N.png"));
+            m.SetFloat("_BumpScale", 1f);
+            m.EnableKeyword("_NORMALMAP");
+            m.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/Woman/T_Woman_MS.png"));
+            m.SetFloat("_GlossMapScale", 1f);
+            m.EnableKeyword("_METALLICGLOSSMAP");
+            EditorUtility.SetDirty(m);
+            foreach (var r in w.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = m;
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
         }
 
