@@ -979,6 +979,28 @@ namespace Adm.EditorTools
         }
 
         /// <summary>Кабели клиента: 220 В от ввода в нише правого борта к розетке за АДМ, витая пара — к сетевой розетке.</summary>
+        /// <summary>
+        /// Плотная траектория кабеля по Catmull-Rom (16 точек на участок) с ограничением снизу: кабель лежит НА плитке,
+        /// сплайн не «проваливается» под пол на спуске (низ кабеля ≥ 1 мм над полом y = 0).
+        /// </summary>
+        static Vector3[] OnFloor(Vector3[] p, float radius)
+        {
+            var o = new List<Vector3>();
+            for (int i = 0; i < p.Length - 1; i++)
+            {
+                Vector3 p0 = p[Mathf.Max(i - 1, 0)], p1 = p[i], p2 = p[i + 1], p3 = p[Mathf.Min(i + 2, p.Length - 1)];
+                for (int k = 0; k < 16; k++)
+                {
+                    float t = k / 16f, t2 = t * t, t3 = t2 * t;
+                    var q = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+                    q.y = Mathf.Max(q.y, radius + 0.001f);
+                    o.Add(q);
+                }
+            }
+            var last = p[p.Length - 1]; last.y = Mathf.Max(last.y, radius + 0.001f); o.Add(last);
+            return o.ToArray();
+        }
+
         static void BuildCables(float hw, float y0, float iecZ, float rjZ, float iecX, float iecY, float tmX, float tmY, float tmZ)
         {
             var g = Group(_root, "Cables");
@@ -990,7 +1012,7 @@ namespace Adm.EditorTools
                 new Vector3(hw + 0.028f, y0 - 0.03f, iecZ + 0.045f), new Vector3(hw + 0.045f, 0.25f, iecZ + 0.1f), new Vector3(hw + 0.055f, 0.012f, iecZ + 0.22f),
                 new Vector3(0.36f, 0.007f, 0.42f), new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f),
                 new Vector3(0.45f, 0.297f, wall - 0.02f) };
-            MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", power, 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
+            MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", OnFloor(power, 0.0035f), 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
                 // кабель клиента выходит из нижнего торца вилки RJ45 (вилка: y0 − 0.151…−0.129), не сквозь коннектор
@@ -998,7 +1020,7 @@ namespace Adm.EditorTools
                 new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
                 new Vector3(hw + 0.05f, 0.01f, rjZ + 0.16f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
-            MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", lan, 0.0028f), Vector3.zero, Quaternion.identity, "LanBlue", false);
+            MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", OnFloor(lan, 0.0028f), 0.0028f), Vector3.zero, Quaternion.identity, "LanBlue", false);
             Box(g, "LanWallJack", new Vector3(0.62f, 0.32f, wall - 0.004f), new Vector3(0.07f, 0.07f, 0.018f), "White", false, 0.004f);
             Box(g, "LanPlug", new Vector3(0.62f, 0.31f, wall - 0.018f), new Vector3(0.014f, 0.016f, 0.024f), "PlasticClear", false, 0.002f);
         }
