@@ -1056,6 +1056,15 @@ namespace Adm.EditorTools
                 new Vector3(0.36f, 0.007f, 0.42f), new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f),
                 new Vector3(0.45f, 0.297f, wall - 0.02f) };
             MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", OnFloor(power, 0.0035f), 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
+            // провод терминала (пометка заказчика): от конца витого шнура модели Ingenico (справа от терминала, над задней частью
+            // борта; ≈(0.178, верх, 0.076) с учётом разворота модели на 180° и поворота терминала −8°) по крышке к пазу,
+            // вниз через открытый верх паза и спереди в круглое отверстие пластины
+            float top = SafeH + HeadH;
+            var term = new[] {
+                new Vector3(0.178f, top + 0.003f, 0.0756f), new Vector3(0.19f, top + 0.005f, 0.066f), new Vector3(0.205f, top + 0.007f, 0.03f),
+                new Vector3(0.214f, top - 0.015f, 0.005f), new Vector3(tmX - 0.002f, tmY + 0.012f, tmZ - 0.03f), new Vector3(tmX, tmY, tmZ - 0.012f),
+                new Vector3(tmX, tmY, tmZ - 0.002f) };
+            MeshObj(g, "TerminalCable", AdmMeshKit.Tube("term_cable", term, 0.0025f), Vector3.zero, Quaternion.identity, "Rubber", false);
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
                 // кабель клиента выходит из нижнего торца вилки RJ45 (вилка: y0 − 0.151…−0.129), не сквозь коннектор
