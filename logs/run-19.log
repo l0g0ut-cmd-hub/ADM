@@ -1,0 +1,2311 @@
+    0 Error(s)
+== df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        72G   36G   36G  51% /
+Downloading game-ci CLI v0.1.72 from https://github.com/game-ci/cli/releases/download/v0.1.72/game-ci-linux-x64.tar.gz
+Checksum verified (SHA256) for game-ci-linux-x64.tar.gz
+/home/runner/work/_temp/game-ci/bin/game-ci
+[INFO] Versioning strategy: None
+[INFO] Version of this build: none
+[INFO] Versioning strategy is set to none, so android version code should not be applied.
+[INFO] linux Android 6000.0.36f1
+::group::Unity build
+[WARN] running docker process for linux (linux)
+Unable to find image 'unityci/editor:ubuntu-6000.0.36f1-android-3' locally
+ubuntu-6000.0.36f1-android-3: Pulling from unityci/editor
+4f4fb700ef54: Pulling fs layer
+96c832531c38: Pulling fs layer
+9a4d47d5aa13: Pulling fs layer
+46805e80f2d7: Pulling fs layer
+dc7a969c82d9: Pulling fs layer
+a1ff4bc3f481: Pulling fs layer
+a636358af2c8: Pulling fs layer
+bef3b93c3984: Pulling fs layer
+d3a5feebe29b: Pulling fs layer
+8d5d2a3e6b0f: Pulling fs layer
+7bcf62982864: Pulling fs layer
+e1e0763b8b7f: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+8e578c7fd715: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+39cd9db1617e: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+d3a5feebe29b: Download complete
+4f4fb700ef54: Download complete
+bef3b93c3984: Download complete
+9a4d47d5aa13: Download complete
+a1ff4bc3f481: Download complete
+e1e0763b8b7f: Download complete
+8e578c7fd715: Download complete
+a636358af2c8: Download complete
+7bcf62982864: Download complete
+54e8aef068c6: Download complete
+39cd9db1617e: Download complete
+96c832531c38: Download complete
+dc7a969c82d9: Download complete
+46805e80f2d7: Download complete
+9a4d47d5aa13: Pull complete
+96c832531c38: Pull complete
+46805e80f2d7: Pull complete
+a1ff4bc3f481: Pull complete
+dc7a969c82d9: Pull complete
+d3a5feebe29b: Pull complete
+bef3b93c3984: Pull complete
+a636358af2c8: Pull complete
+8d5d2a3e6b0f: Download complete
+e1e0763b8b7f: Pull complete
+8e578c7fd715: Pull complete
+7bcf62982864: Pull complete
+39cd9db1617e: Pull complete
+8d5d2a3e6b0f: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:3c18892b45bbe8448d64330521b029a8bf7b733f2038ddf45b47440273c1f22a
+Status: Downloaded newer image for unityci/editor:ubuntu-6000.0.36f1-android-3
+Updating Android SDK with auto detected target API version
+grep: /github/workspace/./ProjectSettings/ProjectSettings.asset: No such file or directory
+Loading package information...                                                  
+Loading local repository...                                                     
+[                                       ] 3% Loading local repository...        
+[                                       ] 3% Fetch remote repository...         
+[=                                      ] 3% Fetch remote repository...         
+[=                                      ] 4% Fetch remote repository...         
+[=                                      ] 5% Fetch remote repository...         
+[==                                     ] 5% Fetch remote repository...         
+[==                                     ] 6% Fetch remote repository...         
+[==                                     ] 7% Fetch remote repository...         
+[==                                     ] 7% Computing updates...               
+[===                                    ] 8% Computing updates...               
+[===                                    ] 10% Computing updates...              
+                                                                                
+[===                                    ] 10% Computing updates...              
+Warning: Failed to find package 'platforms;android-'
+Updated Android SDK.
+Running as root
+GIT_CONFIG_EXTENSIONS unset skipping
+---------- git config --list -------------
+filter.lfs.clean=git-lfs clean -- %f
+filter.lfs.smudge=git-lfs smudge -- %f
+filter.lfs.process=git-lfs filter-process
+filter.lfs.required=true
+---------- git config --list --show-origin -------------
+file:/etc/gitconfig	filter.lfs.clean=git-lfs clean -- %f
+file:/etc/gitconfig	filter.lfs.smudge=git-lfs smudge -- %f
+file:/etc/gitconfig	filter.lfs.process=git-lfs filter-process
+file:/etc/gitconfig	filter.lfs.required=true
+GIT_PRIVATE_TOKEN unset skipping
+---------- git config --list -------------
+filter.lfs.clean=git-lfs clean -- %f
+filter.lfs.smudge=git-lfs smudge -- %f
+filter.lfs.process=git-lfs filter-process
+filter.lfs.required=true
+---------- git config --list --show-origin -------------
+file:/etc/gitconfig	filter.lfs.clean=git-lfs clean -- %f
+file:/etc/gitconfig	filter.lfs.smudge=git-lfs smudge -- %f
+file:/etc/gitconfig	filter.lfs.process=git-lfs filter-process
+file:/etc/gitconfig	filter.lfs.required=true
+Changing to "/github/workspace/_activate-license~" directory.
+/github/workspace/_activate-license~ /github/workspace
+Licensing method: personal
+Requesting activation (personal license via Unity account)
+Trying to activate all seats ...
+Activation processed successfully.
+
+Seat ID: 5774143681452-UnityPersonal
+Status: [200] ASSIGN_SEAT
+
+
+Trying to update entitlement license file ...
+Successfully updated UnityEntitlementLicense.xml!
+Activation complete.
+/github/workspace
+Using project path "/github/workspace/.".
+Using build name "ADMTrainer".
+Using build target "Android".
+Doing a default "Android" platform build.
+Using build path "build/Android" to save file "ADMTrainer.apk".
+Using build method "Adm.EditorTools.AdmCiBuild.Preview".
+
+###########################
+#    Custom parameters    #
+###########################
+
+
+
+###########################
+#    Current build dir    #
+###########################
+
+Creating "/github/workspace/build/Android" if it does not exist.
+total 8.0K
+drwxr-xr-x 2 root root 4.0K Dec 15 00:45 .
+drwxr-xr-x 3 root root 4.0K Dec 15 00:45 ..
+
+###########################
+#    Project directory    #
+###########################
+
+total 56K
+drwxr-xr-x 12 1001 1001 4.0K Dec 15 00:45 .
+drwxr-xr-x  3 root root 4.0K Dec 15 00:44 ..
+drwxr-xr-x  7 1001 1001 4.0K Dec 15 00:40 .git
+drwxr-xr-x  3 1001 1001 4.0K Dec 15 00:40 .github
+-rw-r--r--  1 1001 1001  352 Dec 15 00:40 .gitignore
+drwxr-xr-x  3 1001 1001 4.0K Dec 15 00:40 Assets
+drwxr-xr-x 16 1001 1001 4.0K Dec 15 00:25 Library
+drwxr-xr-x  2 1001 1001 4.0K Dec 15 00:40 Packages
+drwxr-xr-x  2 1001 1001 4.0K Dec 15 00:40 ProjectSettings
+-rw-r--r--  1 1001 1001 3.4K Dec 15 00:40 README.md
+drwxr-xr-x  2 root root 4.0K Dec 15 00:44 _activate-license~
+drwxr-xr-x  3 root root 4.0K Dec 15 00:45 build
+drwxr-xr-x  4 1001 1001 4.0K Dec 15 00:40 docs
+drwxr-xr-x  5 1001 1001 4.0K Dec 15 00:40 tools
+
+###########################
+#    Building project     #
+###########################
+
+[UnityConnectServicesConfig] Local config successfully read: "/usr/share/unity3d/config/services-config.json"
+[UnityConnectServicesConfig] "clientConnectTimeoutSec" was overridden with "5"
+[UnityConnectServicesConfig] "clientHandshakeTimeoutSec" was overridden with "10"
+[UnityConnectServicesConfig] Service configuration:
+    "servicesConfigBaseUrl": "",
+    "disableServicesWindow": false,
+    "disableUserLogin": false,
+    "entitlementCacheTimeoutInSeconds": 60,
+    "clientConnectTimeoutSec": 5,
+    "clientHandshakeTimeoutSec": 10,
+    "clientResolveEntitlementsTimeoutSec": 30,
+    "clientUpdateLicenseTimeoutSec": 30,
+    "licensingServiceBaseUrl": "",
+    "enableProxyAutoconfig": "false"
+
+Unity Editor version:    6000.0.36f1 (9fe3b5f71dbb)
+Branch:                  6000.0/staging
+Build type:              Release
+Batch mode:              YES
+System name:             Linux
+Distro version:          #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026
+Kernel version:          7.0.0-1020-azure
+Architecture:            x86_64
+Available memory:        7930 MB
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Connection attempt to the License Client on channel: "LicenseClient-root" failed because channel doesn't exist; code: "0x80000002"
+[Licensing::Module] Successfully launched the LicensingClient (PId: 160)
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-root" at "2026-12-15T00:45:07.184878Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.16.2+bdef8f5
+  Session Id:              d0c611b8158e431c886077a16ace5d4f
+  Correlation Id:          4e1aac46076748d031a8822cbaa98e9d
+  External correlation Id: 2523586347868414015
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.86s, validation: 0.06s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-root-notifications" at "2026-12-15T00:45:07.249085Z"
+[Licensing::Module] Connected to LicensingClient (PId: 160, launch time: 0.00, total connection time: 0.92s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Error: Code 500 while processing request (status: Unable to update licenses. Errors: No ULF license found.,Token not found in cache)
+[Licensing::Client] Error: Code 500 while updating license in client (status: Unable to update licenses. Errors: No ULF license found.,Token not found in cache)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "5774143681452-UnityPersXXXX"
+Pro License: NO
+The selected window backend is (null) 
+Desktop is 1280 x 1024 @ 60 Hz
+Initialize udev device monitor.
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-logfile
+/dev/stdout
+-quit
+-customBuildName
+ADMTrainer
+-projectPath
+/github/workspace/.
+-buildTarget
+Android
+-customBuildTarget
+Android
+-customBuildPath
+/github/workspace/build/Android/ADMTrainer.apk
+-customBuildProfile
+
+-executeMethod
+Adm.EditorTools.AdmCiBuild.Preview
+-buildVersion
+none
+-androidVersionCode
+0
+-androidKeystoreName
+
+-androidKeystorePass
+
+-androidKeyaliasName
+
+-androidKeyaliasPass
+
+-androidTargetSdkVersion
+
+-androidExportType
+androidPackage
+-androidSymbolType
+none
+Successfully changed project path to: /github/workspace/.
+
+(Unity:156): Gtk-CRITICAL **: 00:45:07.559: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
+
+(Unity:156): Gtk-CRITICAL **: 00:45:07.561: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
+/github/workspace
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [137913981158720]  Target information:
+
+Player connection [137913981158720]  * "[IP] 172.17.0.2 [Port] 55504 [Flags] 2 [Guid] 544974410 [EditorId] 544974410 [Version] 1048832 [Id] LinuxEditor(16,172.17.0.2) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+
+Player connection [137913981158720] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [137913981158720] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-156" after 0.2 seconds.
+Library Redirect Path: Library/
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 18 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.cloud.gltfast@6.8.0 (location: /github/workspace/Library/PackageCache/com.unity.cloud.gltfast@65cad5d4a7a7)
+    com.unity.burst@1.8.18 (location: /github/workspace/Library/PackageCache/com.unity.burst@616862665d8c)
+    com.unity.collections@2.5.1 (location: /github/workspace/Library/PackageCache/com.unity.collections@56bff8827a7e)
+    com.unity.mathematics@1.3.2 (location: /github/workspace/Library/PackageCache/com.unity.mathematics@8017b507cc74)
+    com.unity.nuget.mono-cecil@1.11.4 (location: /github/workspace/Library/PackageCache/com.unity.nuget.mono-cecil@d6f9955a5d5f)
+    com.unity.test-framework@1.4.5 (location: /github/workspace/Library/PackageCache/com.unity.test-framework@0a21eb82d95c)
+    com.unity.test-framework.performance@3.0.3 (location: /github/workspace/Library/PackageCache/com.unity.test-framework.performance@fb0dc592af8b)
+    com.unity.ext.nunit@2.0.5 (location: /github/workspace/Library/PackageCache/com.unity.ext.nunit@60ef35ffd3cd)
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.androidjni)
+    com.unity.modules.audio@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.audio)
+    com.unity.modules.imageconversion@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.uielements)
+    com.unity.modules.hierarchycore@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.hierarchycore)
+    com.unity.modules.unitywebrequest@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.unitywebrequest)
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Unable to load player prefs
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.05 seconds
+[Package Manager] Done resolving packages in 11.68 seconds
+[Package Manager] Lock file was created
+[Package Manager] Registered 18 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.cloud.gltfast@6.8.0 (location: /github/workspace/Library/PackageCache/com.unity.cloud.gltfast@65cad5d4a7a7)
+    com.unity.burst@1.8.18 (location: /github/workspace/Library/PackageCache/com.unity.burst@616862665d8c)
+    com.unity.collections@2.5.1 (location: /github/workspace/Library/PackageCache/com.unity.collections@56bff8827a7e)
+    com.unity.mathematics@1.3.2 (location: /github/workspace/Library/PackageCache/com.unity.mathematics@8017b507cc74)
+    com.unity.nuget.mono-cecil@1.11.4 (location: /github/workspace/Library/PackageCache/com.unity.nuget.mono-cecil@d6f9955a5d5f)
+    com.unity.test-framework@1.4.5 (location: /github/workspace/Library/PackageCache/com.unity.test-framework@0a21eb82d95c)
+    com.unity.test-framework.performance@3.0.3 (location: /github/workspace/Library/PackageCache/com.unity.test-framework.performance@fb0dc592af8b)
+    com.unity.ext.nunit@2.0.5 (location: /github/workspace/Library/PackageCache/com.unity.ext.nunit@60ef35ffd3cd)
+  Built-in packages:
+    com.unity.modules.androidjni@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.androidjni)
+    com.unity.modules.audio@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.audio)
+    com.unity.modules.imageconversion@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.uielements)
+    com.unity.modules.hierarchycore@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.hierarchycore)
+    com.unity.modules.unitywebrequest@1.0.0 (location: /opt/unity/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.modules.unitywebrequest)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.00 seconds
+Artifact Garbage Collection - Removed 34 unused hashed content files[Licensing::Client] Successfully resolved entitlement details
+Targeting platform: Android
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.0.36f1 (9fe3b5f71dbb)
+[Subsystems] Discovering subsystems at path /opt/unity/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /github/workspace/Assets
+kGfxThreadingModeNonThreaded is not supported on OpenGL Core. Reverting to kGfxThreadingModeDirect instead.
+GfxDevice: creating device client; kGfxThreadingModeDirect
+GLX Extensions: GLX_ARB_context_flush_control GLX_ARB_create_context GLX_ARB_create_context_no_error GLX_ARB_create_context_profile GLX_ARB_fbconfig_float GLX_ARB_framebuffer_sRGB GLX_ARB_get_proc_address GLX_ARB_multisample GLX_EXT_create_context_es2_profile GLX_EXT_create_context_es_profile GLX_EXT_fbconfig_packed_float GLX_EXT_framebuffer_sRGB GLX_EXT_no_config_context GLX_EXT_texture_from_pixmap GLX_EXT_visual_info GLX_EXT_visual_rating GLX_MESA_copy_sub_buffer GLX_MESA_query_renderer GLX_OML_swap_method GLX_SGIS_multisample GLX_SGIX_fbconfig GLX_SGIX_pbuffer GLX_SGIX_visual_select_group GLX_SGI_make_current_read 
+Renderer: llvmpipe (LLVM 15.0.7, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.3
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_ARB_texture_compression_bptc 
+GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend_equation_separate GL_ATI_me
+minfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_sno
+rm GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_MESA_ycbcr_texture GL_NVX_gpu_memory_info GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 1451012608
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = '/opt/unity/Editor/Data/Managed'
+Mono path[1] = '/opt/unity/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
+Mono config path = '/opt/unity/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56156
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
+Registered in 0.007269 seconds.
+- Loaded All Assemblies, in  0.670 seconds
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+Android Extension - Scanning For ADB Devices 238 ms
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  1.026 seconds
+Domain Reload Profiling: 1699ms
+	BeginReloadAssembly (241ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (2ms)
+	RebuildCommonClasses (67ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (86ms)
+	LoadAllAssembliesAndSetupDomain (260ms)
+		LoadAssemblies (240ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (253ms)
+			TypeCache.Refresh (251ms)
+				TypeCache.ScanAssembly (228ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (1030ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (952ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (422ms)
+			SetLoadedEditorAssemblies (6ms)
+			BeforeProcessingInitializeOnLoad (105ms)
+			ProcessInitializeOnLoadAttributes (274ms)
+			ProcessInitializeOnLoadMethodAttributes (145ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://unix:/tmp/ilpp.sock-f07a9074cf124f978827f2e08a2ba3a4
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Content root path: /github/workspace/
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 76.1297ms
+Starting: /opt/unity/Editor/Data/bee_backend --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1300b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /github/workspace
+DisplayProgressbar: Compiling Scripts
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+[40m[1m[33mwarn[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "/opt/unity/Editor/Data/UnityReferenceAssemblies/unity-4.8-api/Facades/System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "/opt/unity/Editor/Data/NetStandard/Extensions/2.0.0/System.Runtime.InteropServices.WindowsRuntime.dll"
+[40m[1m[33mwarn[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "/opt/unity/Editor/Data/UnityReferenceAssemblies/unity-4.8-api/System.ComponentModel.Composition.dll" in favor of "/opt/unity/Editor/Data/NetStandard/compat/2.1.0/shims/netfx/System.ComponentModel.Composition.dll"
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil, Version=0.11.4.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library/PackageCache/com.unity.burst@616862665d8c/Unity.Burst.CodeGen/Unity.Burst.Cecil.dll
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Mono.Cecil, Version=0.11.4.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library/PackageCache/com.unity.nuget.mono-cecil@d6f9955a5d5f/Mono.Cecil.dll
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 128.5583ms
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp-Editor.dll, with 128 defines and 264 references
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Collections, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with Library/Bee/artifacts/1300b0aE.dag/Unity.Collections.dll
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEditor.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with /opt/unity/Editor/Data/Managed/UnityEngine/UnityEditor.CoreModule.dll
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with /opt/unity/Editor/Data/Managed/UnityEngine/UnityEngine.CoreModule.dll
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil.Rocks, Version=0.11.4.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library/PackageCache/com.unity.burst@616862665d8c/Unity.Burst.CodeGen/Unity.Burst.Cecil.Rocks.dll
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 1044.5263ms
+ExitCode: 0 Duration: 6s779ms
+[236/308    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[300/308    3s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp.dll (+2 others)
+[304/308    1s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[305/308    1s] ILPostProcess Library/Bee/artifacts/1300b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp-Editor.dll, with 128 defines and 264 references
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[306/308    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[307/308    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (6.73 seconds), 6 items updated, 308 evaluated
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0181678
+AssetDatabase: script compilation time: 7.575010s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  1.207 seconds
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '641c0249dad2c3ce6b62024fcf8f3436') in 0.024826445 seconds
+Start importing ProjectSettings/QualitySettings.asset using Guid(00000000000000009000000000000000) (LibraryAssetImporter) -> (artifact id: 'd061689c56213398e4149c0e09cfc3a0') in 0.00276975 seconds
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) (LibraryAssetImporter) -> (artifact id: '1923232d45cb936aef47cec131f33975') in 0.001348993 seconds
+Start importing Assets/ADM using Guid(bd41e595a87d644d783c77619b30de3f) (DefaultImporter) -> (artifact id: '4896bbc8d295bc7d1ea92e81dbbf8a70') in 0.008035618 seconds
+Start importing Assets/ADM/Textures using Guid(4065057761f0b5db899242221d1cb138) (DefaultImporter) -> (artifact id: '9bc453345b4788345a68001a7ce2b9ec') in 0.00154276 seconds
+Start importing Assets/ADM/Models using Guid(6af28aa5b7540989c935103c2b584e97) (DefaultImporter) -> (artifact id: '6e0df313a563cf160529bd4f470d90ef') in 0.001388377 seconds
+Start importing Assets/ADM/Scripts using Guid(db303256bf0e1e0e98b4958289eeb5c7) (DefaultImporter) -> (artifact id: 'a2669da761bcf201a0f26db5bf3cea80') in 0.001279214 seconds
+Start importing Assets/ADM/Resources using Guid(3d92cba598f54a8b1aad5601fd3ee0b8) (DefaultImporter) -> (artifact id: 'd5423a05b1ffc2209489e1bd847c657d') in 0.001377156 seconds
+Start importing Assets/ADM/Scripts/Editor using Guid(102762154f436a065be932689abf9d9e) (DefaultImporter) -> (artifact id: '06e8ccf0414e42d09c11bee16fd0cb35') in 0.001532451 seconds
+Start importing Assets/ADM/Scripts/Faults using Guid(a237769e4ec8e55eb934b693231235c5) (DefaultImporter) -> (artifact id: '3cecd0d24baf417fc4b1bca778c5ec77') in 0.001398989 seconds
+Start importing Assets/ADM/Scripts/Core using Guid(544381105aae11eeda7f0fc0507fc7fa) (DefaultImporter) -> (artifact id: '10f9c6bef2748251725a64032c5418eb') in 0.001622168 seconds
+Start importing Assets/ADM/Scripts/Interaction using Guid(260cd684a94c78c68b2924c952942865) (DefaultImporter) -> (artifact id: '11166740115e6716155ccc6550f7f9fe') in 0.001526793 seconds
+Start importing Assets/ADM/Scripts/Procedures using Guid(e97e515b720a77edfa670e234e75a541) (DefaultImporter) -> (artifact id: 'ba85d4e0a661b8cbff44c759c82f0bb2') in 0.002997447 seconds
+Start importing Assets/ADM/Scripts/UI using Guid(f92b8f86364ca19c4a9f4e4837ff244f) (DefaultImporter) -> (artifact id: '348addc704ffb4d0f918c0d57d53ba0f') in 0.001606063 seconds
+Start importing Assets/ADM/Scripts/Data using Guid(ab7df6f3cc88b5424ace67b8480beefb) (DefaultImporter) -> (artifact id: 'e4ab18c9952eb3671890750726287abd') in 0.001244701 seconds
+Start importing Assets/ADM/Scripts/Training using Guid(0f13c4fd9a65d9656a6fb8ce2e3bcac8) (DefaultImporter) -> (artifact id: '4279ac882047e012638b0384af65573e') in 0.001710462 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  4.832 seconds
+Domain Reload Profiling: 6042ms
+	BeginReloadAssembly (532ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (23ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (192ms)
+	RebuildCommonClasses (63ms)
+	RebuildNativeTypeToScriptingClass (16ms)
+	initialDomainReloadingComplete (41ms)
+	LoadAllAssembliesAndSetupDomain (555ms)
+		LoadAssemblies (551ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (196ms)
+			TypeCache.Refresh (158ms)
+				TypeCache.ScanAssembly (135ms)
+			BuildScriptInfoCaches (30ms)
+			ResolveRequiredComponents (4ms)
+	FinalizeReload (4835ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (4466ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (42ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (253ms)
+			ProcessInitializeOnLoadAttributes (3873ms)
+			ProcessInitializeOnLoadMethodAttributes (278ms)
+			AfterProcessingInitializeOnLoad (15ms)
+			EditorAssembliesLoaded (2ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (36ms)
+Start importing Assets/ADM/Textures/T_LockKey_8.png using Guid(20f1bd93f641d0034bf6872b37b73ae0) (TextureImporter) -> (artifact id: '654f074ac8fa3c77eb95005168bc30ee') in 0.254461577 seconds
+Start importing Assets/ADM/Textures/T_LockKey_2.png using Guid(30b009df8347fef94b5aa3457409e45b) (TextureImporter) -> (artifact id: '663488df5111760e22af23758a5866fe') in 0.22014085 seconds
+Start importing Assets/ADM/Textures/T_PowderCoat_N.png using Guid(600128ae490297bb795ed261d56c6076) (TextureImporter) -> (artifact id: 'b81fd1222a3f7bc1cba25c702592cc7b') in 0.438443706 seconds
+Start importing Assets/ADM/Textures/T_Warning.png using Guid(7011e58dfe444aee7ac6dfb4314d7ddc) (TextureImporter) -> (artifact id: '8b2531c78e2222a84a5590c2c150b295') in 0.135975324 seconds
+Start importing Assets/ADM/Textures/T_Btn_play.png using Guid(70e12f4b3c681bc549d0be88d08e1ff1) (TextureImporter) -> (artifact id: 'f603c8086714b952d9a0cc2cb2d318c6') in 0.107522882 seconds
+Start importing Assets/ADM/Textures/T_LockKey_4.png using Guid(b0a6ace796119cfd998a4df74fb44e57) (TextureImporter) -> (artifact id: '64960db78c3bd57b5ae8aab036485363') in 0.185770805 seconds
+Start importing Assets/ADM/Textures/T_FloorTile.png using Guid(71e773631e0fa46c9a92bb7459961847) (TextureImporter) -> (artifact id: '411499a4c9c12df2d0e6baf3f054594f') in 1.732272712 seconds
+Start importing Assets/ADM/Textures/T_EngineerCardFront.png using Guid(717ff85a174e1b4a9b36cb61cae8b26f) (TextureImporter) -> (artifact id: '513593a7999c19edf2a61d60de7acc85') in 2.101579419 seconds
+Start importing Assets/ADM/Textures/T_LockFace.png using Guid(d2869fc600c78d1fba754e2056a24e33) (TextureImporter) -> (artifact id: '22603f71315ced8b4b16554003e7739e') in 1.081650794 seconds
+Start importing Assets/ADM/Textures/T_WindowView.png using Guid(138e6cc24b31f77098b1922fe05bdd85) (TextureImporter) -> (artifact id: '863f9ee2b0d83ef951233194eba02e6b') in 0.844556364 seconds
+Start importing Assets/ADM/Textures/T_LockKey_6.png using Guid(4371bd5816ecf4d7a8f8458260fd3084) (TextureImporter) -> (artifact id: '49e838f068d2cf3ab0bd4ce5e93de7e7') in 0.141047168 seconds
+Start importing Assets/ADM/Textures/T_LockKey_0.png using Guid(4349bf497d2c1f6ada28a868b572f249) (TextureImporter) -> (artifact id: '1321f93d65851821f35daf9bb401c781') in 0.135824548 seconds
+Start importing Assets/ADM/Textures/T_Wood.png using Guid(44951434b200c5cbab5b71603f507d3b) (TextureImporter) -> (artifact id: '774813e04287ed232c05a77aeff984ed') in 0.35602485 seconds
+Start importing Assets/ADM/Textures/T_Btn_gt.png using Guid(e4c4da65d88e6546f8f4bf32e9bb2710) (TextureImporter) -> (artifact id: 'fba7ad69e28c50ad0bcc4376c7b35b30') in 0.063638241 seconds
+Start importing Assets/ADM/Textures/T_TerminalTop.png using Guid(079d83da16a8f9ac59162f6365da6c3b) (TextureImporter) -> (artifact id: '28e473fe46672606cc3155230f52cf69') in 0.652390252 seconds
+Start importing Assets/ADM/Textures/T_Logo.png using Guid(072f12ab54fa0d4d783176594fbd58f5) (TextureImporter) -> (artifact id: '5e1aa224ebe6f46932fc1d94d7c86090') in 0.480971451 seconds
+Start importing Assets/ADM/Textures/T_LockKey_5.png using Guid(17de3585b4df68fc28018c5146244224) (TextureImporter) -> (artifact id: '1fcaacb91866e2a5f957e262d0d2a487') in 0.128619475 seconds
+Start importing Assets/ADM/Textures/T_LockKey_On.png using Guid(27e62eab2911edcfeb2695cd5973f279) (TextureImporter) -> (artifact id: '874a1329565b54dc44f7c6d562169f64') in 0.103670875 seconds
+Start importing Assets/ADM/Textures/T_ScreenPanel.png using Guid(47a42174d41499a43b0284d16ae69b2f) (TextureImporter) -> (artifact id: 'bdebcecbd7f0aea8f8b73683955a622f') in 0.383554323 seconds
+Start importing Assets/ADM/Textures/T_LockKey_7.png using Guid(5830c35158bf306109a03aa9d2d0e0cc) (TextureImporter) -> (artifact id: 'fd50f3b23874e36dab3cf2b4aa56953d') in 0.096514663 seconds
+Start importing Assets/ADM/Textures/T_KeypadV5.png using Guid(c8ffc165e557c2e6386f630efab2346f) (TextureImporter) -> (artifact id: '362d843fd8c1275c180ef13b360e858c') in 0.178250378 seconds
+Start importing Assets/ADM/Textures/T_QrVer5.png using Guid(b98eefd903601ffe4834d86962b48e7c) (TextureImporter) -> (artifact id: '36107e5f030696197d2ac7deca279f57') in 0.180927549 seconds
+Start importing Assets/ADM/Textures/T_LockKey_Enter.png using Guid(d9819b63ea26f6d3cbb2ef1d39be1644) (TextureImporter) -> (artifact id: 'f0791ab8598d71c9a3f547686d694351') in 0.110491779 seconds
+Start importing Assets/ADM/Textures/T_LockKey_9.png using Guid(aa6516fe5498797bc8355e6c040d883d) (TextureImporter) -> (artifact id: '694899ae82a0097f30ec8152fb068737') in 0.137766551 seconds
+Start importing Assets/ADM/Textures/T_EngineerCardBack.png using Guid(8b33ade2fe04833c2bcbe574a18473a5) (TextureImporter) -> (artifact id: '5b3cb44674e8f9d80cb050100b19e692') in 1.609268063 seconds
+Start importing Assets/ADM/Textures/T_Arrow.png using Guid(0c74e0678a5d84310b055201cee0d6d4) (TextureImporter) -> (artifact id: '33a87e50c3460ea9a58a70a98487e1f3') in 0.125542305 seconds
+Start importing Assets/ADM/Textures/T_Btn_lt.png using Guid(2c8418d3f7dd04eef8678371df192038) (TextureImporter) -> (artifact id: '72e4c42863da63cf5bdce1f224d25851') in 0.067449916 seconds
+Start importing Assets/ADM/Textures/T_CashierSticker.png using Guid(6c0795940d909ec1dac757621ac0a430) (TextureImporter) -> (artifact id: '233a10c56d3f17345a0b50cb5401d758') in 0.410108154 seconds
+Start importing Assets/ADM/Textures/T_Btn_stop.png using Guid(2dfc7db35f1d08becb6e7db3b40d6fba) (TextureImporter) -> (artifact id: 'b92c1c98f38f8be377be9c4be5e78082') in 0.068364821 seconds
+Start importing Assets/ADM/Textures/T_InfoLabel.png using Guid(4d66bc9f4fc47986ea4ddf6f5e6cf498) (TextureImporter) -> (artifact id: 'ad932ba5428664fd9c168637d0dcd7d3') in 0.366270476 seconds
+Start importing Assets/ADM/Textures/T_LockKey_1.png using Guid(edb5d3cd4fdd2f4fda4bdb62e1a554bc) (TextureImporter) -> (artifact id: '3e3d63c1f7c39e81cab2a8053419330a') in 0.106137565 seconds
+Start importing Assets/ADM/Textures/T_LockKeypad.png using Guid(edce01b24a5f239f8801471ed6a9bf61) (TextureImporter) -> (artifact id: '42c3e1de0491037428d1d27dea990e19') in 0.900185056 seconds
+Start importing Assets/ADM/Textures/T_LockKey_3.png using Guid(efd5bf8cd6eb15c269fa1cda1cedccc6) (TextureImporter) -> (artifact id: '44e565c157badacde8c67b2eb6361f3f') in 0.132055265 seconds
+Start importing Assets/ADM/Models/desk.glb using Guid(7304a22649a6b887aaf4bd1b6b58f4ce) (ScriptedImporter)Launched and connected shader compiler UnityShaderCompiler after 0.03 seconds
+ -> (artifact id: '879b2a012da296dab3663dcabbca444f') in 0.844629849 seconds
+Start importing Assets/ADM/Models/office_chair.glb using Guid(24266ea7f598ad7c7880f1c551d7205c) (ScriptedImporter) -> (artifact id: 'cca6941a6785e335c9d0112f8611bf0b') in 0.529835664 seconds
+Start importing Assets/ADM/Models/pax_q25.glb using Guid(583efbc8c331c3f9cab63cb34d35ffde) (ScriptedImporter) -> (artifact id: 'dc6a1cb9b893d73300cd22320debf475') in 0.612825852 seconds
+Start importing Assets/ADM/Resources/BuildInfo.txt using Guid(cd1b7403a48f58aa9af8b049c2697e86) (TextScriptImporter) -> (artifact id: '13ee7b4b89bf98adb214135f030a1a6d') in 0.002157941 seconds
+Start importing Assets/ADM/Models/ingenico_ict220.glb using Guid(0fb445cd42548aff4a7e1649be2a3940) (ScriptedImporter) -> (artifact id: '17691450ca926313f544e7658fdfa2af') in 0.555017366 seconds
+Refreshing native plugins compatible for Editor in 0.42 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=512b9dde80df8d62691ff74c0a7ccecf): Total: 31.009 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=59 (actual=54, local cache=5, cache server=0)
+		Asset DB Process Time: managed=32 ms, native=21998 ms
+		Asset DB Callback time: managed=101 ms, native=19 ms
+		Scripting: domain reloads=1, domain reload time=1241 ms, compile time=7586 ms, other=29 ms
+		Project Asset Count: scripts=213, non-scripts=176
+		Asset File Changes: new=13, changed=81, moved=0, deleted=249
+		Scan Filter Count: 1
+	InvokeCustomDependenciesCallbacks: 0.042ms
+	InvokePackagesCallback: 3.726ms
+	ApplyChangesToAssetFolders: 0.173ms
+	Scan: 281.715ms
+	OnSourceAssetsModified: 1.616ms
+	CategorizeAssetsWithTransientArtifact: 21.851ms
+	ProcessAssetsWithTransientArtifactChanges: 19.964ms
+	UnregisterDeletedAssets: 0.043ms
+	CategorizeAssets: 11.850ms
+	ImportOutOfDateAssets: 21540.389ms (-2744.767ms without children)
+		ImportManagerImport: 16694.010ms (19.532ms without children)
+			ImportInProcess: 16674.067ms
+			UpdateCategorizedAssets: 0.411ms
+		CompileScripts: 7586.086ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 1.443ms
+		ReloadImportedAssets: 0.008ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.128ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.472ms
+	PostProcessAllAssets: 116.764ms
+	Hotreload: 2.182ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.000ms
+	UnloadStreamsBegin: 0.414ms
+	PersistCurrentRevisions: 2.413ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 5.787ms
+	Untracked: 9005.604ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 0.153ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+UpdateMenuTitleForLanguage: 10
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-workspace
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1127 unused Assets / (0.5 MB). Loaded Objects now: 1647.
+Memory consumption went from 84.4 MB to 83.8 MB.
+Total: 12.428979 ms (FindLiveObjects: 0.217668 ms CreateObjectMapping: 0.138731 ms MarkObjects: 10.537493 ms  DeleteObjects: 1.534261 ms)
+
+Start importing Assets/ADM/Textures/T_LockKey_8.png using Guid(20f1bd93f641d0034bf6872b37b73ae0) (TextureImporter) -> (artifact id: '8d60ded5d36fc656d04de063eb766f6e') in 0.131190236 seconds
+Start importing Assets/ADM/Textures/T_LockKey_2.png using Guid(30b009df8347fef94b5aa3457409e45b) (TextureImporter) -> (artifact id: 'eab7ce660046444198abeda232ab6544') in 0.138025671 seconds
+Start importing Assets/ADM/Textures/T_PowderCoat_N.png using Guid(600128ae490297bb795ed261d56c6076) (TextureImporter) -> (artifact id: 'ff878968b1681558ff2e848a7524e351') in 1.016963286 seconds
+Start importing Assets/ADM/Textures/T_Warning.png using Guid(7011e58dfe444aee7ac6dfb4314d7ddc) (TextureImporter) -> (artifact id: '3d633e9aa2fadbd9a675a93e499bdd6d') in 0.258136 seconds
+Start importing Assets/ADM/Textures/T_Btn_play.png using Guid(70e12f4b3c681bc549d0be88d08e1ff1) (TextureImporter) -> (artifact id: '4d095f2e77056792af2a5012c7c2f186') in 0.05563995 seconds
+Start importing Assets/ADM/Textures/T_LockKey_4.png using Guid(b0a6ace796119cfd998a4df74fb44e57) (TextureImporter) -> (artifact id: '5595a0ad2c742a51cbe26d7c0813dd44') in 0.101391022 seconds
+Start importing Assets/ADM/Textures/T_FloorTile.png using Guid(71e773631e0fa46c9a92bb7459961847) (TextureImporter) -> (artifact id: '090349c9ed6cdc44c7b54c93459aef25') in 2.392209268 seconds
+Start importing Assets/ADM/Textures/T_EngineerCardFront.png using Guid(717ff85a174e1b4a9b36cb61cae8b26f) (TextureImporter) -> (artifact id: '36252ff36f3382207d9fe215687cd54e') in 1.583664883 seconds
+Start importing Assets/ADM/Textures/T_LockFace.png using Guid(d2869fc600c78d1fba754e2056a24e33) (TextureImporter) -> (artifact id: '43aa9224f63b0653c5f42ca4f1b6fa40') in 0.816710855 seconds
+Start importing Assets/ADM/Textures/T_WindowView.png using Guid(138e6cc24b31f77098b1922fe05bdd85) (TextureImporter) -> (artifact id: '19208fb7937a6dea2286e7d74cc3bb56') in 1.425843976 seconds
+Start importing Assets/ADM/Textures/T_LockKey_6.png using Guid(4371bd5816ecf4d7a8f8458260fd3084) (TextureImporter) -> (artifact id: '394b2063faf1b02cc4468306fdb66d68') in 0.137311295 seconds
+Start importing Assets/ADM/Textures/T_LockKey_0.png using Guid(4349bf497d2c1f6ada28a868b572f249) (TextureImporter) -> (artifact id: '5eea61754087b4bacc90dc8b0232d78d') in 0.12469739 seconds
+Start importing Assets/ADM/Textures/T_Wood.png using Guid(44951434b200c5cbab5b71603f507d3b) (TextureImporter) -> (artifact id: '721d9fe38d11388aa54063471bbeac72') in 0.650141559 seconds
+Start importing Assets/ADM/Textures/T_Btn_gt.png using Guid(e4c4da65d88e6546f8f4bf32e9bb2710) (TextureImporter) -> (artifact id: 'c24c5230fecc60c72a0337e7e5f3cb9a') in 0.0675138 seconds
+Start importing Assets/ADM/Textures/T_TerminalTop.png using Guid(079d83da16a8f9ac59162f6365da6c3b) (TextureImporter) -> (artifact id: 'ebdefb55e53381c2d817fec3e2f998a9') in 1.507403603 seconds
+Start importing Assets/ADM/Textures/T_Logo.png using Guid(072f12ab54fa0d4d783176594fbd58f5) (TextureImporter) -> (artifact id: 'a9d2d235fdaf7575443c798b47bd5e3a') in 0.454900086 seconds
+Start importing Assets/ADM/Textures/T_LockKey_5.png using Guid(17de3585b4df68fc28018c5146244224) (TextureImporter) -> (artifact id: 'bceccfd9e0e5a309f08fc7d414550a13') in 0.124534767 seconds
+Start importing Assets/ADM/Textures/T_LockKey_On.png using Guid(27e62eab2911edcfeb2695cd5973f279) (TextureImporter) -> (artifact id: 'b95e376b409c37f1f92f65dc8440f658') in 0.123329144 seconds
+Start importing Assets/ADM/Textures/T_ScreenPanel.png using Guid(47a42174d41499a43b0284d16ae69b2f) (TextureImporter) -> (artifact id: '0146c450441eae3144cb2981a75ea5c8') in 0.784499341 seconds
+Start importing Assets/ADM/Textures/T_LockKey_7.png using Guid(5830c35158bf306109a03aa9d2d0e0cc) (TextureImporter) -> (artifact id: '376f88789254b30acc405a5411745cf7') in 0.114086997 seconds
+Start importing Assets/ADM/Textures/T_KeypadV5.png using Guid(c8ffc165e557c2e6386f630efab2346f) (TextureImporter) -> (artifact id: '8438786bcfa9682540ccb6c441237c1f') in 0.4211245 seconds
+Start importing Assets/ADM/Textures/T_QrVer5.png using Guid(b98eefd903601ffe4834d86962b48e7c) (TextureImporter) -> (artifact id: 'f8fab47ddbbdd69762c76c17aaeea544') in 0.357184486 seconds
+Start importing Assets/ADM/Textures/T_LockKey_Enter.png using Guid(d9819b63ea26f6d3cbb2ef1d39be1644) (TextureImporter) -> (artifact id: '564352903a99e289c207237511599afa') in 0.133435941 seconds
+Start importing Assets/ADM/Textures/T_LockKey_9.png using Guid(aa6516fe5498797bc8355e6c040d883d) (TextureImporter) -> (artifact id: 'a08e734b9bed3a1c582d8ad573a536f2') in 0.135458276 seconds
+Start importing Assets/ADM/Textures/T_EngineerCardBack.png using Guid(8b33ade2fe04833c2bcbe574a18473a5) (TextureImporter) -> (artifact id: '4e65e22f11a7fc81d2b68f90e915b273') in 1.682100097 seconds
+Start importing Assets/ADM/Textures/T_Arrow.png using Guid(0c74e0678a5d84310b055201cee0d6d4) (TextureImporter) -> (artifact id: '6da2a289a9027804d85dc698555516f4') in 0.135831824 seconds
+Start importing Assets/ADM/Textures/T_Btn_lt.png using Guid(2c8418d3f7dd04eef8678371df192038) (TextureImporter) -> (artifact id: '688baf27f69a043bd8d0fe3dc0531f73') in 0.067291921 seconds
+Start importing Assets/ADM/Textures/T_CashierSticker.png using Guid(6c0795940d909ec1dac757621ac0a430) (TextureImporter) -> (artifact id: '8d21bdc4e42e3112627db0d7755e64cd') in 0.643686673 seconds
+Start importing Assets/ADM/Textures/T_Btn_stop.png using Guid(2dfc7db35f1d08becb6e7db3b40d6fba) (TextureImporter) -> (artifact id: '84327fe0bf4f6a06570ac1f322f147e1') in 0.064803648 seconds
+Start importing Assets/ADM/Textures/T_InfoLabel.png using Guid(4d66bc9f4fc47986ea4ddf6f5e6cf498) (TextureImporter) -> (artifact id: '23e7a4b4ec8289b8585b5835d01a98aa') in 1.185044951 seconds
+Start importing Assets/ADM/Textures/T_LockKey_1.png using Guid(edb5d3cd4fdd2f4fda4bdb62e1a554bc) (TextureImporter) -> (artifact id: 'c7fb0bc68b94bce654dcb728e34ece46') in 0.130107883 seconds
+Start importing Assets/ADM/Textures/T_LockKeypad.png using Guid(edce01b24a5f239f8801471ed6a9bf61) (TextureImporter) -> (artifact id: '1b43fcbfe8914a8dc8ab9919b3c653af') in 0.874212382 seconds
+Start importing Assets/ADM/Textures/T_LockKey_3.png using Guid(efd5bf8cd6eb15c269fa1cda1cedccc6) (TextureImporter) -> (artifact id: '01c8444106fe44d390f8a5c7d0978b69') in 0.15115001 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f01a0f1c65526ede8b4c7032e18d8d13): Total: 18.084 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=43 (actual=33, local cache=10, cache server=0)
+		Asset DB Process Time: managed=4 ms, native=18073 ms
+		Asset DB Callback time: managed=3 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=213, non-scripts=176
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 1
+	InvokeCustomDependenciesCallbacks: 0.003ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.093ms
+	Scan: 60.722ms
+	OnSourceAssetsModified: 0.001ms
+	CategorizeAssetsWithTransientArtifact: 0.002ms
+	ProcessAssetsWithTransientArtifactChanges: 0.060ms
+	CategorizeAssets: 2.074ms
+	ImportOutOfDateAssets: 18008.560ms (0.079ms without children)
+		ImportManagerImport: 18007.349ms (1.427ms without children)
+			ImportInProcess: 18005.683ms
+			UpdateCategorizedAssets: 0.239ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.231ms
+		ReloadImportedAssets: 0.008ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.060ms
+		InitializingProgressBar: 0.005ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 0.826ms
+	PostProcessAllAssets: 4.842ms
+	Hotreload: 0.336ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.067ms
+	UnloadStreamsBegin: 1.880ms
+	PersistCurrentRevisions: 0.334ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 4.917ms
+
+Start importing Assets/ADM/Data using Guid(c4b1657924736e945badbca09efd2864) (DefaultImporter) -> (artifact id: '6d8d781ea7a21b59efa6c0d83182ca6d') in 0.001518904 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b8f16810c06ed2e46b5a4f1dc963db67): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Data/Components using Guid(a139667aa49bd9876929edae98c3e4a7) (DefaultImporter) -> (artifact id: '37c7e8b745a954a5f9d1bd9fdd973c74') in 0.001245043 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7b744fff99910dcc7978a8ee86174705): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials using Guid(d82168ec2fc1a1c159dbbd27043cbcac) (DefaultImporter) -> (artifact id: 'bf5f095907261c8f492e2377c6dcca5e') in 0.00121274 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e7f9858513c078c1a8c0b7b3c5be8141): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Scenes using Guid(22fdc3abadbd5e31d95bd62090b1e280) (DefaultImporter) -> (artifact id: 'e2b7d8250e9b8ac4b4e0014394bde470') in 0.001329418 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18a9c609e4639dcc1a0d099dff7776cc): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Meshes using Guid(a02f2ff3a18b01b4cb6ae5408ba31c8e) (DefaultImporter) -> (artifact id: 'b01aca0e7f82e02a8c817d704fbd782a') in 0.001199373 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1bc169cf341429133977330726a56351): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=8d88cc9e61a06af5a95aabfe8118c6a3): Total: 0.029 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_Arrow.png using Guid(0c74e0678a5d84310b055201cee0d6d4) (TextureImporter) -> (artifact id: 'd2d31e768fc7341de06657b88f6ce646') in 0.129648438 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=249e4c150cbda891a8bf2fc04d287f69): Total: 0.144 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_Btn_gt.png using Guid(e4c4da65d88e6546f8f4bf32e9bb2710) (TextureImporter) -> (artifact id: 'b7fe6a09dfeebccb1e42071c2381ac5c') in 0.063183186 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9aeb0274b3a5e862cb8d2c9e03cd9439): Total: 0.079 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_Btn_lt.png using Guid(2c8418d3f7dd04eef8678371df192038) (TextureImporter) -> (artifact id: '51e499c3efed9843a2f037db21e1a037') in 0.050446514 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0a104b060132b3306b67c5fa8dc3bb91): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_Btn_play.png using Guid(70e12f4b3c681bc549d0be88d08e1ff1) (TextureImporter) -> (artifact id: '72558da7a3c57a8a30f9c98a16dc8b93') in 0.07067124 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6fc800c2bfa39be2dbc9f7ad6f7383ce): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_Btn_stop.png using Guid(2dfc7db35f1d08becb6e7db3b40d6fba) (TextureImporter) -> (artifact id: '1e05cc5cff45ba30a7a5d5829ed26860') in 0.054208559 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d9e71441e4185c427b45e245e9832a88): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_CashierSticker.png using Guid(6c0795940d909ec1dac757621ac0a430) (TextureImporter) -> (artifact id: 'e3240d2908a6fec266ceab1e1c2e20dc') in 0.677244803 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=eeb0c063b4c40caef8ebfe4f3cc01586): Total: 0.695 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=693 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.079ms
+	Scan: 7.239ms
+	OnSourceAssetsModified: 0.033ms
+	CategorizeAssetsWithTransientArtifact: 0.007ms
+	ProcessAssetsWithTransientArtifactChanges: 0.027ms
+	CategorizeAssets: 2.605ms
+	ImportOutOfDateAssets: 681.633ms (-0.483ms without children)
+		ImportManagerImport: 679.116ms (0.779ms without children)
+			ImportInProcess: 677.463ms
+			UpdateCategorizedAssets: 0.875ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.161ms
+		ReloadImportedAssets: 0.647ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.055ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.132ms
+	PostProcessAllAssets: 0.509ms
+	Hotreload: 0.603ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.028ms
+	UnloadStreamsBegin: 0.014ms
+	PersistCurrentRevisions: 0.127ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 2.123ms
+
+Start importing Assets/ADM/Textures/T_EngineerCardBack.png using Guid(8b33ade2fe04833c2bcbe574a18473a5) (TextureImporter) -> (artifact id: '5cef0f12ab9e67a2b448324d8cbb4102') in 1.498614821 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2d3d4b7722883deff891074cdc00c4d9): Total: 1.523 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1521 ms
+		Asset DB Callback time: managed=1 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.079ms
+	Scan: 14.685ms
+	OnSourceAssetsModified: 0.038ms
+	CategorizeAssetsWithTransientArtifact: 0.007ms
+	ProcessAssetsWithTransientArtifactChanges: 0.025ms
+	CategorizeAssets: 0.651ms
+	ImportOutOfDateAssets: 1502.600ms (-0.590ms without children)
+		ImportManagerImport: 1499.950ms (1.085ms without children)
+			ImportInProcess: 1498.837ms
+			UpdateCategorizedAssets: 0.027ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.147ms
+		ReloadImportedAssets: 0.662ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.053ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.375ms
+	PostProcessAllAssets: 0.516ms
+	Hotreload: 1.048ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.028ms
+	UnloadStreamsBegin: 0.022ms
+	PersistCurrentRevisions: 0.136ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 3.117ms
+
+Start importing Assets/ADM/Textures/T_EngineerCardFront.png using Guid(717ff85a174e1b4a9b36cb61cae8b26f) (TextureImporter) -> (artifact id: 'ba569d2d3625f6c19ac74fb0dd4305df') in 1.565966388 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d9b5fff932bd261f3ae44ad599ba035f): Total: 1.584 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1581 ms
+		Asset DB Callback time: managed=1 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.232ms
+	Scan: 8.939ms
+	OnSourceAssetsModified: 0.033ms
+	CategorizeAssetsWithTransientArtifact: 0.008ms
+	ProcessAssetsWithTransientArtifactChanges: 0.024ms
+	CategorizeAssets: 0.502ms
+	ImportOutOfDateAssets: 1569.301ms (-0.795ms without children)
+		ImportManagerImport: 1567.477ms (1.007ms without children)
+			ImportInProcess: 1566.445ms
+			UpdateCategorizedAssets: 0.026ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.147ms
+		ReloadImportedAssets: 0.891ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.051ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.525ms
+	PostProcessAllAssets: 0.519ms
+	Hotreload: 2.120ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.026ms
+	UnloadStreamsBegin: 0.016ms
+	PersistCurrentRevisions: 0.183ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.905ms
+
+Start importing Assets/ADM/Textures/T_FloorTile.png using Guid(71e773631e0fa46c9a92bb7459961847) (TextureImporter) -> (artifact id: '9aa3696cb56a9cfe1395921bb1acaaed') in 2.347060703 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cb5d36cf739d0fe31965a18d089f015b): Total: 2.366 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2364 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.112ms
+	Scan: 8.645ms
+	OnSourceAssetsModified: 0.030ms
+	CategorizeAssetsWithTransientArtifact: 0.007ms
+	ProcessAssetsWithTransientArtifactChanges: 0.025ms
+	CategorizeAssets: 0.479ms
+	ImportOutOfDateAssets: 2349.876ms (-0.635ms without children)
+		ImportManagerImport: 2349.213ms (1.428ms without children)
+			ImportInProcess: 2347.761ms
+			UpdateCategorizedAssets: 0.024ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.148ms
+		ReloadImportedAssets: 0.715ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.051ms
+		InitializingProgressBar: 0.002ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.381ms
+	PostProcessAllAssets: 0.547ms
+	Hotreload: 0.324ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.027ms
+	UnloadStreamsBegin: 0.015ms
+	PersistCurrentRevisions: 0.121ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 5.576ms
+
+Start importing Assets/ADM/Textures/T_InfoLabel.png using Guid(4d66bc9f4fc47986ea4ddf6f5e6cf498) (TextureImporter) -> (artifact id: 'f8d26d607c4da141751e2822f81c503e') in 1.218427028 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bc4767a327c4107eda43b372f9df5085): Total: 1.236 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1234 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.079ms
+	Scan: 11.922ms
+	OnSourceAssetsModified: 0.035ms
+	CategorizeAssetsWithTransientArtifact: 0.008ms
+	ProcessAssetsWithTransientArtifactChanges: 0.026ms
+	CategorizeAssets: 0.484ms
+	ImportOutOfDateAssets: 1220.316ms (-0.772ms without children)
+		ImportManagerImport: 1219.791ms (0.960ms without children)
+			ImportInProcess: 1218.810ms
+			UpdateCategorizedAssets: 0.021ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.161ms
+		ReloadImportedAssets: 0.846ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.053ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.233ms
+	PostProcessAllAssets: 0.529ms
+	Hotreload: 0.606ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.027ms
+	UnloadStreamsBegin: 0.046ms
+	PersistCurrentRevisions: 0.120ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.942ms
+
+Start importing Assets/ADM/Textures/T_KeypadV5.png using Guid(c8ffc165e557c2e6386f630efab2346f) (TextureImporter) -> (artifact id: 'c7c1ba8f79c9dec2134a4db2e9c830d9') in 0.460457814 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=717cfd92a7ed4af93b74a253684d43e7): Total: 0.475 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=474 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.082ms
+	Scan: 8.082ms
+	OnSourceAssetsModified: 0.035ms
+	CategorizeAssetsWithTransientArtifact: 0.009ms
+	ProcessAssetsWithTransientArtifactChanges: 0.029ms
+	CategorizeAssets: 0.475ms
+	ImportOutOfDateAssets: 463.439ms (-1.253ms without children)
+		ImportManagerImport: 462.369ms (1.461ms without children)
+			ImportInProcess: 460.885ms
+			UpdateCategorizedAssets: 0.023ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.155ms
+		ReloadImportedAssets: 1.331ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.052ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.780ms
+	PostProcessAllAssets: 0.517ms
+	Hotreload: 0.396ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.028ms
+	UnloadStreamsBegin: 0.011ms
+	PersistCurrentRevisions: 0.162ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.944ms
+
+Start importing Assets/ADM/Textures/T_LockFace.png using Guid(d2869fc600c78d1fba754e2056a24e33) (TextureImporter) -> (artifact id: '39d8d98d1b22960356dd2b23bf43b022') in 0.822748337 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=081545ccd505667d1aa5705f33a75076): Total: 0.840 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=838 ms
+		Asset DB Callback time: managed=1 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.083ms
+	Scan: 11.116ms
+	OnSourceAssetsModified: 0.033ms
+	CategorizeAssetsWithTransientArtifact: 0.007ms
+	ProcessAssetsWithTransientArtifactChanges: 0.025ms
+	CategorizeAssets: 0.453ms
+	ImportOutOfDateAssets: 824.160ms (-0.124ms without children)
+		ImportManagerImport: 823.542ms (0.303ms without children)
+			ImportInProcess: 823.219ms
+			UpdateCategorizedAssets: 0.020ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.242ms
+		ReloadImportedAssets: 0.197ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.053ms
+		InitializingProgressBar: 0.002ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.247ms
+	PostProcessAllAssets: 0.634ms
+	Hotreload: 1.035ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.025ms
+	UnloadStreamsBegin: 0.011ms
+	PersistCurrentRevisions: 0.981ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.851ms
+
+Start importing Assets/ADM/Textures/T_LockKey_0.png using Guid(4349bf497d2c1f6ada28a868b572f249) (TextureImporter) -> (artifact id: '5ac6ef0c0a1798ab8774ef2eadbcdce7') in 0.13943287 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9d7608d0aecf6aac59ec2a90b4b9757d): Total: 0.158 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_1.png using Guid(edb5d3cd4fdd2f4fda4bdb62e1a554bc) (TextureImporter) -> (artifact id: '172bacdc37e33f3bfc7ed20bb9cc31c3') in 0.114719323 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=464f1beb28d8dea58865dc7ad48b8cd2): Total: 0.130 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_2.png using Guid(30b009df8347fef94b5aa3457409e45b) (TextureImporter) -> (artifact id: '0ed0ddb5014dbfc157a7fa0d99ecb709') in 0.139730005 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=84cfaa1b440b1544b902cc98c76bfac1): Total: 0.152 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_3.png using Guid(efd5bf8cd6eb15c269fa1cda1cedccc6) (TextureImporter) -> (artifact id: '885ad19514e105ea5a7042fb45d242e9') in 0.134080999 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=29c9663991c201396b2eef76b167a85e): Total: 0.147 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_4.png using Guid(b0a6ace796119cfd998a4df74fb44e57) (TextureImporter) -> (artifact id: 'e86f264a22b8147d7708936f95513bdf') in 0.136037697 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4081642fab8a1e05c9e3adb22a61f9a3): Total: 0.149 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_5.png using Guid(17de3585b4df68fc28018c5146244224) (TextureImporter) -> (artifact id: 'f166cb44a823d1c0c7c0e89f85e51165') in 0.135237092 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e23d88ab2d0e81831bd8295f46bc0e58): Total: 0.148 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_6.png using Guid(4371bd5816ecf4d7a8f8458260fd3084) (TextureImporter) -> (artifact id: '4e8e53bb2e00f4fcfbbdfff83fab629b') in 0.134365079 seconds
+Refreshing native plugins compatible for Editor in 0.20 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=59fc77ef0f93405089bcff2e3737c3d3): Total: 0.147 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_7.png using Guid(5830c35158bf306109a03aa9d2d0e0cc) (TextureImporter) -> (artifact id: 'ce399a61c81a8238717610cf0c8f16ef') in 0.134582054 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7cb0ea615768e018696a8e9be6c53bc2): Total: 0.149 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_8.png using Guid(20f1bd93f641d0034bf6872b37b73ae0) (TextureImporter) -> (artifact id: '0c261ad608dc2b26058e436a6cce5c3b') in 0.107227263 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=46b74afeadeb7f7c9a682e2c5758a1dd): Total: 0.121 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_9.png using Guid(aa6516fe5498797bc8355e6c040d883d) (TextureImporter) -> (artifact id: '4e838745aa2beb00650e131599ed1c21') in 0.117594821 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0f15e4b02f8e3d8ad9883bc1ff7d0419): Total: 0.132 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_Enter.png using Guid(d9819b63ea26f6d3cbb2ef1d39be1644) (TextureImporter) -> (artifact id: '32e7ebffe344d6ae49721415b8c66257') in 0.139001299 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=69708a3bf9872888b8f9a473b8024aaa): Total: 0.152 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKey_On.png using Guid(27e62eab2911edcfeb2695cd5973f279) (TextureImporter) -> (artifact id: '5fffadefad3e9a73af55abccb92865b4') in 0.117251003 seconds
+Refreshing native plugins compatible for Editor in 0.23 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4ec182cf4262153ecb70930c1af0b596): Total: 0.131 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_LockKeypad.png using Guid(edce01b24a5f239f8801471ed6a9bf61) (TextureImporter) -> (artifact id: '536887359cf2ba590136dee2a78d49d9') in 0.874637361 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d303a95045fcc3b97ac69af4b01a866c): Total: 0.891 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=888 ms
+		Asset DB Callback time: managed=1 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.000ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.080ms
+	Scan: 7.687ms
+	OnSourceAssetsModified: 0.031ms
+	CategorizeAssetsWithTransientArtifact: 0.006ms
+	ProcessAssetsWithTransientArtifactChanges: 0.025ms
+	CategorizeAssets: 0.446ms
+	ImportOutOfDateAssets: 878.376ms (-0.772ms without children)
+		ImportManagerImport: 876.593ms (0.981ms without children)
+			ImportInProcess: 875.583ms
+			UpdateCategorizedAssets: 0.028ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.137ms
+		ReloadImportedAssets: 0.858ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.054ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.501ms
+	PostProcessAllAssets: 0.522ms
+	Hotreload: 1.598ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.028ms
+	UnloadStreamsBegin: 0.014ms
+	PersistCurrentRevisions: 0.116ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.819ms
+
+Start importing Assets/ADM/Textures/T_Logo.png using Guid(072f12ab54fa0d4d783176594fbd58f5) (TextureImporter) -> (artifact id: '42bad50f820b40f2b5efb2ac8e85f377') in 0.507184849 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ff114140f16cbf8a29284584c4652732): Total: 0.524 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=521 ms
+		Asset DB Callback time: managed=1 ms, native=2 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.086ms
+	Scan: 8.188ms
+	OnSourceAssetsModified: 0.035ms
+	CategorizeAssetsWithTransientArtifact: 0.009ms
+	ProcessAssetsWithTransientArtifactChanges: 0.031ms
+	CategorizeAssets: 0.502ms
+	ImportOutOfDateAssets: 509.404ms (-0.638ms without children)
+		ImportManagerImport: 508.807ms (1.417ms without children)
+			ImportInProcess: 507.364ms
+			UpdateCategorizedAssets: 0.026ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.181ms
+		ReloadImportedAssets: 0.712ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.054ms
+		InitializingProgressBar: 0.004ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.283ms
+	PostProcessAllAssets: 0.515ms
+	Hotreload: 2.678ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.030ms
+	UnloadStreamsBegin: 0.014ms
+	PersistCurrentRevisions: 0.055ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 2.940ms
+
+Start importing Assets/ADM/Textures/T_PowderCoat_N.png using Guid(600128ae490297bb795ed261d56c6076) (TextureImporter) -> (artifact id: '612bca3840c24eac6ea3426df0ea5a4e') in 0.194046462 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=910aae2308ab30ee9ae1f988d5041398): Total: 0.215 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_QrVer5.png using Guid(b98eefd903601ffe4834d86962b48e7c) (TextureImporter) -> (artifact id: '830f7a13e24bf35ed89aed862515bb0f') in 0.284532129 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7d923ab7b33b87f33b9df7b7af68090f): Total: 0.300 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_ScreenPanel.png using Guid(47a42174d41499a43b0284d16ae69b2f) (TextureImporter) -> (artifact id: '3dae37e8b42078c8b0eb996a07242c36') in 0.778797964 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6da29c45025272bdea7baa811122f0b5): Total: 0.795 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=794 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.085ms
+	Scan: 10.029ms
+	OnSourceAssetsModified: 0.043ms
+	CategorizeAssetsWithTransientArtifact: 0.008ms
+	ProcessAssetsWithTransientArtifactChanges: 0.052ms
+	CategorizeAssets: 0.478ms
+	ImportOutOfDateAssets: 781.641ms (-1.292ms without children)
+		ImportManagerImport: 781.060ms (1.486ms without children)
+			ImportInProcess: 779.551ms
+			UpdateCategorizedAssets: 0.023ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.161ms
+		ReloadImportedAssets: 1.367ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.069ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.272ms
+	PostProcessAllAssets: 0.539ms
+	Hotreload: 0.330ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.027ms
+	UnloadStreamsBegin: 0.012ms
+	PersistCurrentRevisions: 0.063ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 2.135ms
+
+Start importing Assets/ADM/Textures/T_TerminalTop.png using Guid(079d83da16a8f9ac59162f6365da6c3b) (TextureImporter) -> (artifact id: 'eab3c6fa930f02e410927be9e2de12dc') in 1.497857377 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=998398d4b745ad61dbcbf26e1956a5a3): Total: 1.522 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1520 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.097ms
+	Scan: 15.505ms
+	OnSourceAssetsModified: 0.040ms
+	CategorizeAssetsWithTransientArtifact: 0.008ms
+	ProcessAssetsWithTransientArtifactChanges: 0.028ms
+	CategorizeAssets: 0.832ms
+	ImportOutOfDateAssets: 1501.142ms (-0.463ms without children)
+		ImportManagerImport: 1499.330ms (0.856ms without children)
+			ImportInProcess: 1498.449ms
+			UpdateCategorizedAssets: 0.025ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 0.547ms
+		ReloadImportedAssets: 0.715ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.063ms
+		InitializingProgressBar: 0.004ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.944ms
+	PostProcessAllAssets: 0.514ms
+	Hotreload: 0.342ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.027ms
+	UnloadStreamsBegin: 0.011ms
+	PersistCurrentRevisions: 0.126ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 3.030ms
+
+Start importing Assets/ADM/Textures/T_Warning.png using Guid(7011e58dfe444aee7ac6dfb4314d7ddc) (TextureImporter) -> (artifact id: 'ed74945c57996471fbf67599af88bbb0') in 0.23073124 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5619b579c965fde0eb2cc6eb8d3a1e3a): Total: 0.258 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Textures/T_WindowView.png using Guid(138e6cc24b31f77098b1922fe05bdd85) (TextureImporter) -> (artifact id: '91c2cd3f42ead55bd3435a5401f1da87') in 1.395788195 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d6f70f0253af82abfa7ee658b9ff7307): Total: 1.411 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1410 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.113ms
+	Scan: 8.011ms
+	OnSourceAssetsModified: 0.032ms
+	CategorizeAssetsWithTransientArtifact: 0.007ms
+	ProcessAssetsWithTransientArtifactChanges: 0.026ms
+	CategorizeAssets: 0.503ms
+	ImportOutOfDateAssets: 1399.124ms (-2.312ms without children)
+		ImportManagerImport: 1398.564ms (2.501ms without children)
+			ImportInProcess: 1396.025ms
+			UpdateCategorizedAssets: 0.038ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.157ms
+		ReloadImportedAssets: 2.385ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.054ms
+		InitializingProgressBar: 0.003ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.272ms
+	PostProcessAllAssets: 0.530ms
+	Hotreload: 0.324ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.026ms
+	UnloadStreamsBegin: 0.013ms
+	PersistCurrentRevisions: 0.135ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 2.611ms
+
+Start importing Assets/ADM/Textures/T_Wood.png using Guid(44951434b200c5cbab5b71603f507d3b) (TextureImporter) -> (artifact id: '2615138f40f9a90efe3cf8fbf6c16b98') in 0.70798424 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=761c2a4f9b873867090423b359637d84): Total: 0.726 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=724 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=218, non-scripts=176
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	InvokeCustomDependenciesCallbacks: 0.000ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.082ms
+	Scan: 11.426ms
+	OnSourceAssetsModified: 0.033ms
+	CategorizeAssetsWithTransientArtifact: 0.006ms
+	ProcessAssetsWithTransientArtifactChanges: 0.027ms
+	CategorizeAssets: 0.460ms
+	ImportOutOfDateAssets: 710.732ms (-0.680ms without children)
+		ImportManagerImport: 710.200ms (0.897ms without children)
+			ImportInProcess: 709.279ms
+			UpdateCategorizedAssets: 0.023ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.140ms
+		ReloadImportedAssets: 0.756ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.051ms
+		InitializingProgressBar: 0.002ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.261ms
+	PostProcessAllAssets: 0.528ms
+	Hotreload: 0.636ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.030ms
+	UnloadStreamsBegin: 0.011ms
+	PersistCurrentRevisions: 0.051ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.880ms
+
+Asset Pipeline Refresh (id=1720208276f7ccd79b3f851773be1d00): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=402e01b3fdd3b905e88e78cd6f9462ee): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c18fc526e2335b88fa27e93a3e498c8f): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b5d75c2c1ec22d2bcba80c71c1aadca7): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=1f71b2e7f71bb83278327ca680049526): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dff8f13ba26de3165993770be9092f2d): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=eac45843c8accd216bf45fc8f4bce94d): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5dd876c5d8161a47db209aa89fa39303): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=02c59e4c38c85aef7a1ca34e5c43effb): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=63f833719c051f502bede7370ef7bf57): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ceb765472516456158af5f7b532ab2be): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2f4e768b47625ee1296fcd729c804298): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=f7dbcf74191063d6995ea97d5ade0ed9): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0d190f8dee4caadf0ae3e90e6c960325): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e883b0bfac94d9ff1aeebb819b3f2175): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ee937f16f9cc3be4db86cd1dd169abdc): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=1835b8c2a648301019676467d9f46c38): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=38cf40f6712cce852a47613db77ada83): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3acdba62e1078715dabf678f52c179b1): Total: 0.002 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=52501eb5e1579c429a520d203c1c6b0e): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=9a11283d82ba23114b6a1d4a786eea43): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c15eaa4c27533befaaadd6f5c8a9cdfa): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ef286a578dd1b4bb8b57d9d2442c5afe): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=236ccea97f8756c6e8aa43755e6954cc): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=a4a83557224ffa903a013022a30982b7): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c95e579ab7b939223ae7f9632a930fc6): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=25bd5d5ee06c5eafc9ba530175105e79): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=08a23a04a6066e94ea07aea4db1c0060): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6916d23198344a8b48179a9b77598d1d): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e4446475713540a48b3aac16e0d40aec): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ec4a79892d5fb90f8991831a0e66a2b1): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=68241027bcd3c205badafaed0d6531bc): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ee3e662348509ccdba8f5989b9fe67e2): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3145a6baba8b124cab202b9dfd944f30): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=4b9316b198f494a7d9a8d213fb80a030): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=77c181d2ec9989db0b4ce907282a2003): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=319a18d788c9a330483be841e2e82bbb): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=70f1cca350a2f9271973764f37429cf7): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=dfcd15947f78b88f39486b70373465c2): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4f87a57694451f50dad0e1293b4f8903): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=71e66b79e33cdf3f085d0fd53d725765): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c3afd2932479aad4b9c136c7b6f2a2e8): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e8cec74a0ef6cdf2dbcfa3ac752d9618): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8f0fc0f4d899095bea1b5f6353c097d8): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=2f8d79a328320f612a43dac87d3eeeeb): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1da2a5cb9a1e7c7509abd79c4d750bc6): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=d73e2ed2502ecd8d2a823d5782381513): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=73eba63dbc217ca20bac54a00b3b09ff): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=7d8ef952a91356f308801938fad3a6cf): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ca286268b8fcf6a55bf011a46a2e2038): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=f034e2b6f46772bd38f597fd43e62d15): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e7e5ac460ecf081ff91a5c72b126faba): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=4fd50ab2e41f13bc990e89d25ff3ab36): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8b15269f2ac2673fc94ef34a85634f2c): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e298a18f0a1ef0896b40693874451d6d): Total: 0.002 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b3d77486e6c39e8b58ac2cbe37262bcf): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=42a5d3816356b57ea800d0e913407faf): Total: 0.000 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2602808898a4751828bb3d4446fadb6b): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=7d087e54a4f0cbd399898392110d24c8): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f0a44aacc57a62ff8905bcebcde677f5): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c930c679eadf435068128fd1bd4eafdc): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=eb838502981ced18dbe03cf000f6d50c): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Data/Faults using Guid(3774bf47f3e08d15fb5ca402b9b56d96) (DefaultImporter) -> (artifact id: '55feb1671481252bf9f444cb613dcd19') in 0.002099475 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b229332418148273389fb5f4ed84d6e6): Total: 0.039 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9bc4768c32936d8d7b3ba6fc3142e570): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6eae330a05c8087778ed2bde25bd7b8f): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f5c5ab9c26dcfd2b6b9325e03b53f665): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cc6a2fc0bb8e1cfe1b98ccaf21d34f9b): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9c1bfe603060e1cc38b44c5878e972b1): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=48a4156b9080b6903928f0dcc9bb9e6c): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3f7e4510c1e780bdfbe2a38a56488c2d): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5eb470d9c4be2f3ff8f164a3b32ede36): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5644f6ee5cc81a9beb94431e0d53f7a6): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5f376896a12d2c1dba33509e1318ddbb): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d2f6f04492fa979b9b39a33cb23512ca): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=495f8c10d4235f3fa8761c83d874ca3c): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f25f726290ba4d1e0a145f25123ebdaa): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4062c24c9b2f9f6ff8fa84c9daa2c709): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e99aac0b50265634db9c156016b55b45): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=210e104d6a71374d488a2ae538ed90fa): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6cca2d8ad4bfd66cab5276ec150b12a0): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c12c1534a78ed418d9f8fbdee8d078f5): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=438adff967382b2d685ba2e51919c081): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8eb10d7a440f1d0d7b9c9f596e9fa9b0): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=15ca78a195c1470d6b25fa363396a378): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '37bd1b5e669229d0c4f8523b8993ffee') in 0.008698579 seconds
+Start importing ProjectSettings/QualitySettings.asset using Guid(00000000000000009000000000000000) (LibraryAssetImporter) -> (artifact id: 'a0c03baa38e233c2635aa85fa6c08797') in 0.004631307 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bc173e0408826cb99a20feddb6d43b1b): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 57 unused Assets / (30.2 KB). Loaded Objects now: 1705.
+Memory consumption went from 81.1 MB to 81.0 MB.
+Total: 20.743928 ms (FindLiveObjects: 0.153822 ms CreateObjectMapping: 0.044631 ms MarkObjects: 20.433930 ms  DeleteObjects: 0.110695 ms)
+
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2d296d8f1e6d91579a75179de8bdb1b1): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tile.mat using Guid(9b11e6e2a3a4dea9180b04fe353e69da) (NativeFormatImporter) -> (artifact id: '02105a221a33e9b7391f864e31936767') in 0.002682867 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fb3a03b2c1911e457b1882f2fccc0ae1): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b13b24aa215159a598683607404ad53): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Ceiling.mat using Guid(8fb81cb5fdd63bb0aabfdb95073f2ba5) (NativeFormatImporter) -> (artifact id: 'c792bc9032eb920a9cd53fc5e9fa3788') in 0.001946188 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=034749b145ffb9e218cd6bfcbbddb713): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=df6a8021dd56f62048417676b85660b6): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Wall.mat using Guid(094a7c40381e7ab7691665b9b3d81c0c) (NativeFormatImporter) -> (artifact id: 'af1b0826bdaccfd855e880fd3d7156d9') in 0.001452137 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=70d7befddef11454a850ad6a67d6e719): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3da1c4df09fe81db9a36299faa0f263d): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=78a80dd0d86d9e25c88588a9879f0254): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1f9fa88c6a78c69898c332e60cdff6d7): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=51c593aa73980fc44a586abd33847334): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_WindowPvc.mat using Guid(8c79548b2d992b171bf1c967a1cce88f) (NativeFormatImporter) -> (artifact id: 'a9bcf4d326400245f1e5bb96238499b4') in 0.001706685 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=375f275a2c9fd39f3a26ba0aae94eccd): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=13c14c973267a80c1aca8bcb7de484f7): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0b106633c21e13e0e87be65418048cf7): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=339dc529359d54eea8334bb5b2c33f45): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f00f8beee065e223299882370fdd4b2c): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Sky.mat using Guid(6734c11a19e46f95fbc2dd6a9a59a6b7) (NativeFormatImporter) -> (artifact id: 'fa1242be706f6a7d5d484cf49e13ba42') in 0.003029569 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9f43a67a968b0dfff82628c187cd1793): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3c93460093b5d9f6cb4527afedf6d0ad): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2604dd9e7c713c54cb689682e56e0027): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=568345bd88c41852ca149410ffc2ee2a): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5523eb6e2f298f8778866107a5e747c6): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_WoodDoor.mat using Guid(8573fb3b79a4ee887a954bdb1b42f8e9) (NativeFormatImporter) -> (artifact id: '7a79836ba2b514c3709c555ea0b9fd3e') in 0.001730624 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=54e98ac350f49fc30921a57e66d4b2ad): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ed87fe20362b866a8ad0ec54aa705dbc): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c631e0d8b9ce5d1cdad181ff04cee62a): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b045b81b78561abd4a3295cffe023d56): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Chrome.mat using Guid(13398e935f7971c0686c59a8a9dcb721) (NativeFormatImporter) -> (artifact id: '61dcdc732c2fa40f1a286894f5b815bc') in 0.00177221 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8f3cfd1cf9538c13e8f4be15bb8a0b73): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=02cca5b974a489502a864288b8dffdaf): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=19d871e4a83c9fbcd89b072d43041c06): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Skirting.mat using Guid(666a1cbc401f8e174b0c1df571a70132) (NativeFormatImporter) -> (artifact id: '7335a10b04692cc2d91256ac5def3cd9') in 0.003501532 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1732311166fac181fa97754addd42790): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a2ee3dc12490c361d8ea743e83f38bfd): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=222af05935c7a5b58b4ec013bb3360aa): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18c1bb2e1af724a6dbfa43eafebe8032): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_White.mat using Guid(7517c7cf69c90239c982c6ad1cc0d6f6) (NativeFormatImporter) -> (artifact id: 'd08281c329d578463c5c743128d0b665') in 0.002976436 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=67b33249af897f77785889084252873d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=89b7d5d9e80e9a889b0c439bdf10bac3): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Paper.mat using Guid(35624dd5ab3d69aebb328bb8e89011cf) (NativeFormatImporter) -> (artifact id: '4466e97c877d1f45812b6e5f6f981903') in 0.001519123 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e8fb79933df6569b2a9c97853800a88c): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a187d676258fc2a9297519881ad030fd): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Lamp.mat using Guid(ec6d39cd42b2dc37097ae75ba533b40e) (NativeFormatImporter) -> (artifact id: '4518736efde3d38bbd6bc32e683470b4') in 0.001695769 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f22bd3eeecd15dacf9f476e848d98ab1): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=348e568ca20b2a4f7a7810200060baea): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Steel.mat using Guid(2c0546819863a7081848b533cc7a5eb0) (NativeFormatImporter) -> (artifact id: 'f537f60b1962434c55e3152a0d64a0c6') in 0.001711433 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=525ccd69cfe9da994b2a40b046b2516c): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b455998840e8bde578a72db2a6df3dc0): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ff34c2fdf041c1dd9955f3cc7ac2d3e8): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b95deaa7be65b784abda84db3cdfb48e): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8b6330d08d641f59eae4f68cef785b9a): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_SteelInner.mat using Guid(ca823303ae0006a8c8c2ed140d3eff99) (NativeFormatImporter) -> (artifact id: '968eaa09dac8278f3b0cf83592347a19') in 0.001652139 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=70a8d8309a7b091359179bdd8387fe50): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2cf172945ea94619a854078ecc0e8897): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bfc6b5cee150ae3e4841dc3548682c15): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=432d2754b831db63d8002d9e746c72d7): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Rubber.mat using Guid(0ff773c327cd552bc934744507ace87a) (NativeFormatImporter) -> (artifact id: '59676c2d8a4397054b979a4c4df00d24') in 0.001684264 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8ea6e01fe122bc7a79a268899bc21425): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_SteelSatin.mat using Guid(5df4c6f4e2d107fd080ccf10348d558f) (NativeFormatImporter) -> (artifact id: '08746dec8c34321965a75848d9be07a2') in 0.002308832 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a56fe808ab8eddf4c802a67a0222c12b): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=09cc50c5b65a10dc49dd01eda4538eea): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dfa8a25455cf935c79b916f3cccc1e03): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=beb1786243147cf06884f1331c15b2ee): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0e51fd854a2c817b18bb59a6ea281d02): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Rail.mat using Guid(6b1594bfb0b1e14eabbe153e31092c3e) (NativeFormatImporter) -> (artifact id: 'a13de4d540dd36b46f1dd08b530d5a70') in 0.00180383 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=547cc4b732be4b3f7a446cd28a841d0f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5906ac147f911c102a84276a433c659e): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PlasticDark.mat using Guid(c83c39e1c7683b41084fa4ac48fe6b20) (NativeFormatImporter) -> (artifact id: '4ac774dfcaa38d9ecdf35ae91c184eb4') in 0.001660493 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fd104395f6c81e588b9f6a882b1d489c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b091cd1ec91f81944bef723ca331b2cf): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Green.mat using Guid(1413aa3545a42f0c98cacdb1bcd8a409) (NativeFormatImporter) -> (artifact id: 'a5582ad2873062fbc308304de5397b72') in 0.001426465 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ef39301e33b8fd2808fc389aad7b466e): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=063af9a019a821e509761a8541801740): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Cloth.mat using Guid(c5128b394c770dfbf942861a3ccd41e3) (NativeFormatImporter) -> (artifact id: '78b153658e003b7b78c6550ce6a3495a') in 0.001568735 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=88cf56d329f9eca70a0609e3ec236940): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c160c6b52eb0f6770a7aad4447fa49ed): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=40bf31bc0b4cd370090e8a53f33e4fe9): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Blue.mat using Guid(1f18d70b00f177f8b92a77e97a40e80d) (NativeFormatImporter) -> (artifact id: '9983ba2d5bff17e90bf3d1b6c42a9a1b') in 0.001682234 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=40e9964cab38d4e2d99179c8cc1d82ce): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bd61637d0ceddecd099a1e265a6907c9): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e8694df4e9ba5725d978c7bf3626580d): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6971ca148fa7a6aeea380bc3c34eaf76): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0df2dc22be1ab704cad5f4b699267279): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=26261c05760689cb3bb289b86a83d395): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2d4bc59af5191549c8a1943aa73a379f): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Red.mat using Guid(c2f650a0c87ccf574be5b87c2b092350) (NativeFormatImporter) -> (artifact id: '316eceb880c330270bda37ae5f5b8569') in 0.00150434 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d05b628fcd2b10a5489c538a0551050e): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=729c09736c701eb9ba86aba16cf77ff7): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6484287d73bc46ea491a1b617ced2dba): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PlasticClear.mat using Guid(957b22ae0423e04dbae0798850260958) (NativeFormatImporter) -> (artifact id: '4eb456b115f74a7079c5a6340c26e50e') in 0.002478041 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e28eff00733e1ae14818c234de72d672): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9d99669fb405d3b6cb1e8e5d6e16d404): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 1.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a16c2facffdcbd2ce99cee0c988b0b3b): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c02055c33e6f14e06b485f7297acc937): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0c6b2a60d11d8e5f4b6adcca81e9af33): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=442ad82659dc6706b8fac4a9ee7d54c5): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1d5984f8a2590b885b3c9fc0aa28c751): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Warning.mat using Guid(fcbdf430379a0783c97acee4f58a59f3) (NativeFormatImporter) -> (artifact id: '9660c5d2f0f95a9e0eef4e9349aab1de') in 0.001745821 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=564529eaac526bb7ca29f5ab7a8ac9db): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_QrVer5.mat using Guid(06ed527b56cacfe0bb9f46e56b84a834) (NativeFormatImporter) -> (artifact id: '99a10d5826ca1d307494deff7f28fcd3') in 0.001525265 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4442e7b23aa6de3f19ac5926fff2e9e3): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_InfoLabel.mat using Guid(a04115bce392b964189f850bfd2f4d58) (NativeFormatImporter) -> (artifact id: '946f4d78e215cfba57b976e188456f6d') in 0.001574236 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2135940a4c564e99bb541ae5353d60d1): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PlasticBlack.mat using Guid(eb8cac0b92f2ccfd1a39f5f6385f9049) (NativeFormatImporter) -> (artifact id: '4d004706adc28bc766cf9a45262439f6') in 0.0026533 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=db2902031f270778dbb581288fb9d0b5): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockFace.mat using Guid(3eafe797c183832a0bd9be4d6f43297c) (NativeFormatImporter) -> (artifact id: '0341856aa13d6a8b7fe3e1c642a56573') in 0.001383661 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=be92ca61f348dae4d950d2eec9f4ca50): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Meshes/rb_15.5x7.8x2_r0.98.asset using Guid(90affcd004c1ec401a30eb3e056e3d10) (NativeFormatImporter) -> (artifact id: 'f9e7c2ad8edf86b68e8c63571fc1fbbc') in 0.001653564 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=74a684b0177853f36868c2d9be4a50d5): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_KeySilver.mat using Guid(6416a1130d771ab5e82c7bb66840f887) (NativeFormatImporter) -> (artifact id: '4b602e2a6ca70eccd51b1d26e4f156f6') in 0.001562941 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f7142bf6090005035a382ea20d6054c6): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_1.mat using Guid(18292c34ba43fd7ddba05cb101659602) (NativeFormatImporter) -> (artifact id: '50536eaf0baadf081092e4eefe96742e') in 0.001423635 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c29c5833694253e899d15cb0719306c7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_2.mat using Guid(4b05ce1b78f50769f89f642cfd48ae92) (NativeFormatImporter) -> (artifact id: '2bec1cee263de42346dddc9243ccf9ca') in 0.001454309 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=00afbec1d1ddae5bb9a9f210b4ff5354): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_3.mat using Guid(0e2d62c6a419e934a8c93a4224c90f12) (NativeFormatImporter) -> (artifact id: 'cfbf203bcac27cd59b7a1441863328a2') in 0.001410857 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a057315ff1fcba8f0b1be310b455701e): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_4.mat using Guid(480ba3f7b7c68d6e893784ae1777851e) (NativeFormatImporter) -> (artifact id: '6607b0fb1f98299bbf0650d9422d22ec') in 0.001412615 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4f0632ccb97b21033a5ab4e97fc9ada1): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_5.mat using Guid(e2c4186a737cf784fade73de5d4ccab7) (NativeFormatImporter) -> (artifact id: '47cf96040ef5bad0951c1d02cce2d596') in 0.0014836 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=06ac709f241675913b7d30df22cd46bb): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_6.mat using Guid(f17ca209e581972aca4db94fcead6ff1) (NativeFormatImporter) -> (artifact id: 'ae9d757cdffc1056ec4905c7e13e6b4e') in 0.001509204 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=73f442effeafc10dcb72d50455bfa3d3): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_7.mat using Guid(94e1413c582c3e32abad544b26934e37) (NativeFormatImporter) -> (artifact id: '845ff993b48e44bbf8b5ebae52a479a7') in 0.001520603 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d69dd99f4b6248888b6b1a7170526c23): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_8.mat using Guid(b7b78a8bd975b077a85642b6e8000112) (NativeFormatImporter) -> (artifact id: '08b92739752392341d3adcf15a797418') in 0.001498053 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2d9d2d2026c0903efa651cb5ea5fe29e): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_9.mat using Guid(30ab8bf7462d70bfca0c0785dfa9c7ea) (NativeFormatImporter) -> (artifact id: 'b4570b1847ba11be6b282663d1d8c38a') in 0.001543934 seconds
+Refreshing native plugins compatible for Editor in 0.21 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ef7675325a13c8b0781d5039120faef4): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_On.mat using Guid(a1676102cc84c231fb25f79c7c55dfa5) (NativeFormatImporter) -> (artifact id: '961da5bd68b994a4aa0af73fb7cb7ffb') in 0.00164547 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a993f50b5ae138095a757c9613be7b93): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_0.mat using Guid(5229634a1b85c7b21982b3d53bf5b2e8) (NativeFormatImporter) -> (artifact id: '82886247f1480aa0370fafc1e41d04c6') in 0.001549304 seconds
+Refreshing native plugins compatible for Editor in 0.21 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1dde86b7615b8fd48b91761382b56698): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_Enter.mat using Guid(5cfb1659b83af33f896defc96d90aa51) (NativeFormatImporter) -> (artifact id: '4a7f53f0b8eb852dd47c75140dc6eb68') in 0.001874576 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=be8e4594f5c560cc7872b71033e7ae38): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Meshes/torus_40.5_3.2.asset using Guid(f77a441520f1fafde8903901bc247862) (NativeFormatImporter) -> (artifact id: 'e90e540a5e689a644795be3c2b5aeff5') in 0.001844933 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a730e20541ad5e44788ce8549605b343): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b7467fa3575503fb9b337931d201acb6): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Zinc.mat using Guid(c449a1861a4d6e360b5ac2b3a8ba591f) (NativeFormatImporter) -> (artifact id: '0012454916ae589fb427e90aa09ce6f8') in 0.001783307 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=994b94eb0575091d1ad9101c6bba8baf): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b267315dcaa977ff4b78952d4f145bf7): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Beige.mat using Guid(36dbe072b1b4fd98c81a3ce091cd0e01) (NativeFormatImporter) -> (artifact id: '07bc9687c995d429f76c9e2338323738') in 0.002573208 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=372a5015924dbb3a5a4820d7dc491ab0): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2e8e357fb519035aeba80f78ce5e386c): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Cyan.mat using Guid(88cf3a678268193b5bf7aa7636a8da40) (NativeFormatImporter) -> (artifact id: '04731f3095545ede6d351ac06842f1de') in 0.001532917 seconds
+Refreshing native plugins compatible for Editor in 0.22 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=12f1aee912f583f499d10455fcd3fb29): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c0661244b8230ad27aa6ce9503e7183c): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c4a2063674de1a3388c26cd0a2ab079f): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PcbBlack.mat using Guid(3eb2768ff372ae0b09c7954304d126b5) (NativeFormatImporter) -> (artifact id: '2fe436878083eac04fd5306b659634bc') in 0.001819321 seconds
+Refreshing native plugins compatible for Editor in 0.22 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b2a8ced085b1724b7abc3887fab6a2c7): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=19c1ef6b311d293738eaa1db649490dd): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6e1978b11436a2e04b57eed36aa00ce6): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b6acb083593de53e0ae06d0990d9d96d): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=62b71c17e709d9a3884e89fdb8fe1ff3): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 1.22 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c5ce4c60c2fbbdc6e8e1e617f3a90858): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3025c95eb79236004b317a48f30d9e6b): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=48f26d340ff57f3c584c62333732c0f0): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ca1d5a56e841ab4cfb2d2949c2692a87): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=acba09054a7941d0aa6f15842bece539): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=92cd22733f606f6af922a0cc7cad0b82): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=db4d3c545110cfec89f1eb1a1cbb51a6): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=625358707fba1d43998bb82acf917ba1): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9273872ae0afc52b39e06c086c43183c): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_LedGreen.mat using Guid(55f612c22d6478271819da807ce59966) (NativeFormatImporter) -> (artifact id: '05113af12e9e382d64415c1b5fce1c7f') in 0.001531585 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b4e52d2ee3f81063c84d41ee94feaa19): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=735d94378f211236fb03423ceb4638bd): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9f571d214f2bde47189bb03e380c4a34): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7e2e26825070b96c58b84bacabdc4ef7): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=739c222fc33307413950f9091149fe8e): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=764d1b159eb5b6a40aa3a3b42dffcba5): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_LanBlue.mat using Guid(7eed27543cfcb5146a2b0e57e64281d3) (NativeFormatImporter) -> (artifact id: '29bbf383b6b0ca423a543bc76fe5880d') in 0.001551213 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ad67a67413a4b26a5b2db5f9050d6ac1): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2e952a6825f046d90818ba759ff18e62): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=871635e76db557421ba8bcd7f7cde3eb): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e6721eeca67598c009a27e3f08fd8ceb): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c93614d9df0ee3b1faf97cbf4d563251): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f1c473a59a27316fa9ae59e4b5cb6340): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6d45ed585305b8a27a47f56555e50d95): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=21a9d359cbf2371c0b529f2423bb5e74): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Panel.mat using Guid(ac64e1c833d1fad2b8860748010344cf) (NativeFormatImporter) -> (artifact id: 'b6e53e2eea86c51a06354312706df0bb') in 0.001478334 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=296c843dc9609b1939890e6c93b15efa): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_CashierSticker.mat using Guid(3c986db4403e527eca5a71aaab4e1026) (NativeFormatImporter) -> (artifact id: 'e6099e8ba4bfb4b635852e3412fbaadc') in 0.001773303 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cb27a5252eba713cc948be188282dce8): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=aff63e070f3a8b2bcaf18f4709d1285e): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9ccef5c1b9c210b20ba5776c634be614): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=004c2f1295d79a46c87eafc28bb5eddd): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18efdecc8def4500b960b1ec35df8f25): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5faed9b333b7ac3fdb6394c41f37fe0d): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PanelLight.mat using Guid(c31a1b1bd0d8c47e3a5259d52dbdde85) (NativeFormatImporter) -> (artifact id: 'a4e21b82a7de9063c9bfafe6903049dd') in 0.001631304 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=078fc36926ce9424fa08894704abcec6): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cd5446f1648e0cdd0bf028022f511234): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cc3a6ca7ece61ff93ab205211d99f6b6): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5cc411f5d484160d19c2a41184ff0f97): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_UpsBlack.mat using Guid(e9de0caf5f7650fd9a726be67834f331) (NativeFormatImporter) -> (artifact id: '04a2d2ce39ccd7d26d27102fbb8e1a69') in 0.001564377 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4ea22eb3713edd382a7545d17bf52ad5): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b86f44b5314abff4f811e582c2574e79): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Yellow.mat using Guid(4de71ba05dc0fc02ea0f50b4be409bd0) (NativeFormatImporter) -> (artifact id: 'e3532c373609b9c67ffe1718a3cf4d3c') in 0.001442632 seconds
+Refreshing native plugins compatible for Editor in 0.66 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ed98376072e742f02b5e982509fe7a83): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=595ee5e36db37a2c49db0a1f74968faf): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Mesh.mat using Guid(6964b923b231a30e3a315d04cbc4c3b5) (NativeFormatImporter) -> (artifact id: 'fe87ba29742b749a887115d5589208a2') in 0.001607422 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8f7823768ed1844d0a2dd71d6753151a): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=690d9de05a1ba81d2a9a5e1c4fd36239): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=15750f080dfe3032ab4bcd83fdf4ef33): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PcbPurple.mat using Guid(ca8b9ae08ca614951a398320774d76c4) (NativeFormatImporter) -> (artifact id: '548ad2584f91d3dfd5caa770886712db') in 0.001520078 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2b319fc7f5524c7ed8721d035ab77a09): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f0b3559f1f4c97679be7a19314d1cf69): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5016f2957f1e837b2bb4ca9818e359f6): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0f4da275b2268e34cbaa5706d66dda68): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4de8392390f62d029901cc4edf8b24b1): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bab530ccfddc66330a7583e410deea85): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=be3c4003aa899a2368cb24d6c990160b): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dc508e44c67895cc8a7ca42b727f70fb): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=955bdee303f3363f294685a7430c60a8): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=208f57f478d705457a011ef97c7c995a): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f4c8e092739e6ae63bd1619162517343): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f5008c5ea1cd1c6fe84dc422cd1f30b9): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2a068e3cff9ec3c6e98003d1e3a3a8e2): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=69590c45c036914298a38d170f27227f): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PanelTray.mat using Guid(b7984758000ab768681ae942b6b0248a) (NativeFormatImporter) -> (artifact id: '6a6c30d7c77e9603cff023c35371ef19') in 0.001567701 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d34a904346fcf518881f544d440ffd2e): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fa64eaa5f55bc5a6f9d57d448a1815cc): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3e5aa088e419495ee844c6f83e7950cc): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e73b3efe808094a1a92ec1422816da82): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.19 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=bf96cd0851e13b918a048325e496d125): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c866a800f8e5540289c19d49740ca79d): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d05f06997801eedb5b998c3783767706): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2fc0ea5aa256165eba512de9e92ec89d): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Arrow.mat using Guid(4b195664ba85546ebadc2406a49e572c) (NativeFormatImporter) -> (artifact id: '681384950860a1d1c8a587a33a74c52b') in 0.001612662 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ea80a0a12d723fc5fb4c6a2938bb4119): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Logo.mat using Guid(f60d25b6804b3b7a0a3bb10867f0f393) (NativeFormatImporter) -> (artifact id: 'bb1c05846267f2bae85576da27e4e5aa') in 0.001493642 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=78d2f1aa3f604500bad957ce0a6b2c1d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_KeypadV5.mat using Guid(5719204a7433fb3b3b8b94eaf280dfdf) (NativeFormatImporter) -> (artifact id: '425b4f5a825705f864ffaa1a44bba2e2') in 0.001611033 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=733103f3a79c4dfff941ddc3d9effca7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_ScreenPanel.mat using Guid(73af6dd33848d5241918c0416d94f997) (NativeFormatImporter) -> (artifact id: '0f9acef88caf0488012dd12e1066da3c') in 0.001502586 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=76f114a69d8119e72b566bb54dc2b9f0): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Screen.mat using Guid(0f75e9c0f22b099f3a4946a87c873b8d) (NativeFormatImporter) -> (artifact id: '26461b7497b24129e205d292f27a2f68') in 0.001469668 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f5f6f5498b991b9728878cf4a59a272b): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4c6bd00311450c86b96db38e224c540a): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_play.mat using Guid(64cbfcd003f9a4146ad9cdfb396613b0) (NativeFormatImporter) -> (artifact id: '4873bf919d79cde81c379aef3cce064f') in 0.001545717 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9cd4856b7b8f038fdb920f6d657bbdff): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_stop.mat using Guid(871c249792a66d521a9cd7e8fe4ac9a4) (NativeFormatImporter) -> (artifact id: '2ac10ca802e16c451b5d5f9d711e3482') in 0.001671116 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=37476d5b639704a6ebd71545ad257a6c): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_lt.mat using Guid(e066510af05d105b1a6243f52a2843f0) (NativeFormatImporter) -> (artifact id: '5ee7252a40186d5fdf0bf33d6fccee6f') in 0.001442513 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=798b4a2b9c401070ab4ba35d921a9db5): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_gt.mat using Guid(ea0b92ce7ccc65a03a54c483340da7b6) (NativeFormatImporter) -> (artifact id: '80d51a3b124100d9ebc774d40f7fd49f') in 0.001473122 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e74870faf6be850b097c222b49b77646): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=789449a4586e3f25b90c97b4df654d2b): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_ValidatorBlack.mat using Guid(91c9a9870dabe0e1798f5e584c2d5c76) (NativeFormatImporter) -> (artifact id: '52a9ae0fdf7e77529996a6edae6d31ef') in 0.001521489 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4d81bf1efa1845d05b9ee84c68aa1a65): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b42f66b55b82a1251bc4eb1f8a601909): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PanelDark.mat using Guid(7ec6e005c59e548498bac2a1a4c25030) (NativeFormatImporter) -> (artifact id: '06054c2b4a43e20c24b6a52f4ad05098') in 0.001569588 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3cd384349829e57028342881225b587c): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c94a5a4f48a381e668b2accd2cb0764a): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=407e5b76735c21e6aa0c2cc50b4d0dae): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2a777670fe13abafdbd1488064961322): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Hologram.mat using Guid(058c9fdeba3a7ee54a37b86abc80107e) (NativeFormatImporter) -> (artifact id: '25835ffb6867dd9b05aeaf610a266baf') in 0.001556676 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=911ed8c3fdb3217b684569ee6dfda72a): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ac5e3d3867b434882975f76839844462): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=abb6e0fcbeab8de39a9525e8e6202053): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_PcbGreen.mat using Guid(8cd7000770d78ed558f8f5a3a52a8014) (NativeFormatImporter) -> (artifact id: 'd40c91bb88e4b9da1df175c68463aaf0') in 0.001509312 seconds
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2be68cca98275bb8dacae2f53ae5f30e): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b4496edfded9becf09bda22ca9c7da99): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=78ab642c23ef60a5c909031f90ab2fe7): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e8304713e0fab0c34b47366237178dfe): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ecd887583246248179c7c701bfc31f27): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=74e0d17c73b8bf310a126f8ccefce4e4): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_EngineerCardFront.mat using Guid(bec86a35f6f5e7733958aad9dabae673) (NativeFormatImporter) -> (artifact id: 'ec2749a3801bcd5eb18d2c13a7a1761b') in 0.001711717 seconds
+Refreshing native plugins compatible for Editor in 0.23 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5b413727f8af0140986818e53eff0d54): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_EngineerCardBack.mat using Guid(00660524052e4ec8481226f601ff0324) (NativeFormatImporter) -> (artifact id: '4ef34b55afd1187d6d63740b09f4148a') in 0.001657587 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=036bc1545096e288583291a5a0107b62): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=dfffce39083dfcfd885d76b4c41abf7f): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2b9615f404adc1ad3bfb8a54c07760ff): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Materials/M_Tex_T_EngineerCardBack.mat using Guid(00660524052e4ec8481226f601ff0324) (NativeFormatImporter) -> (artifact id: '64f3b3a5448412429ae841433635864d') in 0.001683662 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_9.mat using Guid(30ab8bf7462d70bfca0c0785dfa9c7ea) (NativeFormatImporter) -> (artifact id: '2f66ed57482c0544104890965236b070') in 0.001942979 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_InfoLabel.mat using Guid(a04115bce392b964189f850bfd2f4d58) (NativeFormatImporter) -> (artifact id: '17cde9070adeef6a33bcdb9cb4ebf640') in 0.001973508 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_lt.mat using Guid(e066510af05d105b1a6243f52a2843f0) (NativeFormatImporter) -> (artifact id: 'b81b4621f99f5ea86025b50d94f10ab6') in 0.001525812 seconds
+Start importing Assets/ADM/Materials/M_ValidatorBlack.mat using Guid(91c9a9870dabe0e1798f5e584c2d5c76) (NativeFormatImporter) -> (artifact id: '42ce135f418dc1abb1d0a2b6e452f54b') in 0.001756361 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_On.mat using Guid(a1676102cc84c231fb25f79c7c55dfa5) (NativeFormatImporter) -> (artifact id: 'a432103ca8f019eb2f419728ad2bb1cd') in 0.001270673 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_6.mat using Guid(f17ca209e581972aca4db94fcead6ff1) (NativeFormatImporter) -> (artifact id: '3bf410c62d49129d66e7a45019824c2c') in 0.001788491 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_0.mat using Guid(5229634a1b85c7b21982b3d53bf5b2e8) (NativeFormatImporter) -> (artifact id: '0110ce608e7e508dde62f93dacb124ee') in 0.001907955 seconds
+Start importing Assets/ADM/Materials/M_Red.mat using Guid(c2f650a0c87ccf574be5b87c2b092350) (NativeFormatImporter) -> (artifact id: '23cf1ba27909d13a1e28018e1cfe87e7') in 0.00134652 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_5.mat using Guid(e2c4186a737cf784fade73de5d4ccab7) (NativeFormatImporter) -> (artifact id: 'd923068d3b142070bc7eae1d544e7cca') in 0.00196163 seconds
+Start importing Assets/ADM/Materials/M_Chrome.mat using Guid(13398e935f7971c0686c59a8a9dcb721) (NativeFormatImporter) -> (artifact id: 'ae64586a015135368af259bb95371623') in 0.001215928 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_ScreenPanel.mat using Guid(73af6dd33848d5241918c0416d94f997) (NativeFormatImporter) -> (artifact id: '58f14b1a7f4294bb4c96533918355c65') in 0.001362059 seconds
+Start importing Assets/ADM/Materials/M_PanelLight.mat using Guid(c31a1b1bd0d8c47e3a5259d52dbdde85) (NativeFormatImporter) -> (artifact id: '71285768051f754f3f1a6b56c7c8e200') in 0.001832869 seconds
+Start importing Assets/ADM/Materials/M_Green.mat using Guid(1413aa3545a42f0c98cacdb1bcd8a409) (NativeFormatImporter) -> (artifact id: '9d8bef926f3853e81c88eccc6d4d5519') in 0.001351033 seconds
+Start importing Assets/ADM/Materials/M_KeySilver.mat using Guid(6416a1130d771ab5e82c7bb66840f887) (NativeFormatImporter) -> (artifact id: 'ba6f622d463d56cee066c18dc96d2cdd') in 0.001788835 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_play.mat using Guid(64cbfcd003f9a4146ad9cdfb396613b0) (NativeFormatImporter) -> (artifact id: '335aca0bc5aef96f60bd0d270a5093bd') in 0.002017486 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_7.mat using Guid(94e1413c582c3e32abad544b26934e37) (NativeFormatImporter) -> (artifact id: '196c02c3c3610363a30992059fcc43bd') in 0.001223455 seconds
+Start importing Assets/ADM/Materials/M_Zinc.mat using Guid(c449a1861a4d6e360b5ac2b3a8ba591f) (NativeFormatImporter) -> (artifact id: '979fe182dcab4edda068f8f5c896896c') in 0.001762218 seconds
+Start importing Assets/ADM/Materials/M_Hologram.mat using Guid(058c9fdeba3a7ee54a37b86abc80107e) (NativeFormatImporter) -> (artifact id: '68f910bbfc57aa9706e46d0788faa100') in 0.002155206 seconds
+Start importing Assets/ADM/Materials/M_Paper.mat using Guid(35624dd5ab3d69aebb328bb8e89011cf) (NativeFormatImporter) -> (artifact id: '371ad0de6fc987641c6b21464ce5787f') in 0.001149352 seconds
+Start importing Assets/ADM/Materials/M_LedGreen.mat using Guid(55f612c22d6478271819da807ce59966) (NativeFormatImporter) -> (artifact id: 'abed770b8e5a2836822d2e0850db5ce0') in 0.001926418 seconds
+Start importing Assets/ADM/Materials/M_White.mat using Guid(7517c7cf69c90239c982c6ad1cc0d6f6) (NativeFormatImporter) -> (artifact id: 'ca18fa11aff5136a7da5b35178ac7d63') in 0.001412969 seconds
+Start importing Assets/ADM/Materials/M_WoodDoor.mat using Guid(8573fb3b79a4ee887a954bdb1b42f8e9) (NativeFormatImporter) -> (artifact id: 'bba4e7e79aa9e8e98df92016f0eb0356') in 0.001149855 seconds
+Start importing Assets/ADM/Materials/M_PlasticClear.mat using Guid(957b22ae0423e04dbae0798850260958) (NativeFormatImporter) -> (artifact id: '632fee13ccba47d47caa0637f483ab8f') in 0.001363985 seconds
+Start importing Assets/ADM/Materials/M_Cloth.mat using Guid(c5128b394c770dfbf942861a3ccd41e3) (NativeFormatImporter) -> (artifact id: 'e085c30a1b3747c4dcf55e0ce357de13') in 0.001746384 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_QrVer5.mat using Guid(06ed527b56cacfe0bb9f46e56b84a834) (NativeFormatImporter) -> (artifact id: '61e36dced73bf9fa1187108ff341d257') in 0.001845509 seconds
+Start importing Assets/ADM/Materials/M_Beige.mat using Guid(36dbe072b1b4fd98c81a3ce091cd0e01) (NativeFormatImporter) -> (artifact id: '1ce91ad59a5cf0cf70656345dbfc3dd4') in 0.001392437 seconds
+Start importing Assets/ADM/Materials/M_Skirting.mat using Guid(666a1cbc401f8e174b0c1df571a70132) (NativeFormatImporter) -> (artifact id: 'b27a0e585b38190738b38e87d9b7dad8') in 0.001931877 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Logo.mat using Guid(f60d25b6804b3b7a0a3bb10867f0f393) (NativeFormatImporter) -> (artifact id: '84834c785a7689528efa9ee6ce7a20cf') in 0.002406037 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_KeypadV5.mat using Guid(5719204a7433fb3b3b8b94eaf280dfdf) (NativeFormatImporter) -> (artifact id: '7e485dd765eea4b9a2138db0aceec205') in 0.002034061 seconds
+Start importing Assets/ADM/Materials/M_Sky.mat using Guid(6734c11a19e46f95fbc2dd6a9a59a6b7) (NativeFormatImporter) -> (artifact id: '849fc7c28deddeb80aa728550fc4e3d8') in 0.001362768 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_stop.mat using Guid(871c249792a66d521a9cd7e8fe4ac9a4) (NativeFormatImporter) -> (artifact id: '3e6a72cc0093c8fc038514e409072e35') in 0.002129693 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_8.mat using Guid(b7b78a8bd975b077a85642b6e8000112) (NativeFormatImporter) -> (artifact id: '29546a30e522022b5f9aa65333250df1') in 0.001377167 seconds
+Start importing Assets/ADM/Materials/M_PanelTray.mat using Guid(b7984758000ab768681ae942b6b0248a) (NativeFormatImporter) -> (artifact id: '7bd0b325877f575a87b3663424b84953') in 0.002071803 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_1.mat using Guid(18292c34ba43fd7ddba05cb101659602) (NativeFormatImporter) -> (artifact id: 'b5d3ec31958085c7766a451c0173e9ca') in 0.001309753 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_4.mat using Guid(480ba3f7b7c68d6e893784ae1777851e) (NativeFormatImporter) -> (artifact id: '3315c1239c9f138bd0929a66f87e489c') in 0.001918315 seconds
+Start importing Assets/ADM/Materials/M_Cyan.mat using Guid(88cf3a678268193b5bf7aa7636a8da40) (NativeFormatImporter) -> (artifact id: '5c21a153576b0f26224c95350515b59a') in 0.001318251 seconds
+Start importing Assets/ADM/Materials/M_PlasticDark.mat using Guid(c83c39e1c7683b41084fa4ac48fe6b20) (NativeFormatImporter) -> (artifact id: '0343672eee976d4bbbc57e25f4c0e1a5') in 0.001743234 seconds
+Start importing Assets/ADM/Materials/M_Wall.mat using Guid(094a7c40381e7ab7691665b9b3d81c0c) (NativeFormatImporter) -> (artifact id: 'eb810319e75ac6c5570054a9041bc59e') in 0.001732195 seconds
+Start importing Assets/ADM/Materials/M_Mesh.mat using Guid(6964b923b231a30e3a315d04cbc4c3b5) (NativeFormatImporter) -> (artifact id: '54f6ab70efdee57ea4811551dc8786bb') in 0.001825957 seconds
+Start importing Assets/ADM/Materials/M_UpsBlack.mat using Guid(e9de0caf5f7650fd9a726be67834f331) (NativeFormatImporter) -> (artifact id: '09ae52fe7b6eece82f212d675644b729') in 0.001406233 seconds
+Start importing Assets/ADM/Materials/M_SteelInner.mat using Guid(ca823303ae0006a8c8c2ed140d3eff99) (NativeFormatImporter) -> (artifact id: '5524b7576945b828edd1de7499f987ac') in 0.001861164 seconds
+Start importing Assets/ADM/Materials/M_PcbPurple.mat using Guid(ca8b9ae08ca614951a398320774d76c4) (NativeFormatImporter) -> (artifact id: 'db44909f8103e129fe8ead992b1394e6') in 0.002092112 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Btn_gt.mat using Guid(ea0b92ce7ccc65a03a54c483340da7b6) (NativeFormatImporter) -> (artifact id: '91ec91f6a9e66965021b0e359d0c6965') in 0.002238884 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_2.mat using Guid(4b05ce1b78f50769f89f642cfd48ae92) (NativeFormatImporter) -> (artifact id: 'b417f0b1423baa3247cd642e5eaf679a') in 0.001288062 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Arrow.mat using Guid(4b195664ba85546ebadc2406a49e572c) (NativeFormatImporter) -> (artifact id: 'ceb3e9d9666e3c29ebd6900f4e9b4b0d') in 0.001557746 seconds
+Start importing Assets/ADM/Materials/M_Rail.mat using Guid(6b1594bfb0b1e14eabbe153e31092c3e) (NativeFormatImporter) -> (artifact id: '825b7c183a5a0a1ba39b5492adaa0f81') in 0.001833988 seconds
+Start importing Assets/ADM/Materials/M_Tile.mat using Guid(9b11e6e2a3a4dea9180b04fe353e69da) (NativeFormatImporter) -> (artifact id: '869db8eb5deb32f1c5441411f17e0df2') in 0.001255098 seconds
+Start importing Assets/ADM/Materials/M_PlasticBlack.mat using Guid(eb8cac0b92f2ccfd1a39f5f6385f9049) (NativeFormatImporter) -> (artifact id: '8b0b59a4a0362780e3a606ec98f3bc8c') in 0.001795953 seconds
+Start importing Assets/ADM/Materials/M_Steel.mat using Guid(2c0546819863a7081848b533cc7a5eb0) (NativeFormatImporter) -> (artifact id: '62b2da8796f324e31b8c54605e385d67') in 0.001900908 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_CashierSticker.mat using Guid(3c986db4403e527eca5a71aaab4e1026) (NativeFormatImporter) -> (artifact id: 'dd868a8046edbb528720ab130b7322bf') in 0.001716932 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_Enter.mat using Guid(5cfb1659b83af33f896defc96d90aa51) (NativeFormatImporter) -> (artifact id: 'd2a7ff84e3c7ff9d0f2e53a4e763ae21') in 0.001732247 seconds
+Start importing Assets/ADM/Materials/M_PcbGreen.mat using Guid(8cd7000770d78ed558f8f5a3a52a8014) (NativeFormatImporter) -> (artifact id: '53b6c6a4314e8b8a44c26cdde674fb0d') in 0.002087462 seconds
+Start importing Assets/ADM/Materials/M_WindowPvc.mat using Guid(8c79548b2d992b171bf1c967a1cce88f) (NativeFormatImporter) -> (artifact id: '8e8c71a712b638a51a6c6dcbbc2e7186') in 0.001314184 seconds
+Start importing Assets/ADM/Materials/M_Panel.mat using Guid(ac64e1c833d1fad2b8860748010344cf) (NativeFormatImporter) -> (artifact id: '9ee7463e85833119298dcc00ebffe434') in 0.001305286 seconds
+Start importing Assets/ADM/Materials/M_Lamp.mat using Guid(ec6d39cd42b2dc37097ae75ba533b40e) (NativeFormatImporter) -> (artifact id: 'e2f91421ee865f7ed7bb8719014c6a13') in 0.001734227 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_Warning.mat using Guid(fcbdf430379a0783c97acee4f58a59f3) (NativeFormatImporter) -> (artifact id: '0b18c55eaac5fe5225c4cf884c103e25') in 0.001926975 seconds
+Start importing Assets/ADM/Materials/M_Yellow.mat using Guid(4de71ba05dc0fc02ea0f50b4be409bd0) (NativeFormatImporter) -> (artifact id: 'ee57cf0cbc2a555a3d4b1f95856126af') in 0.001320102 seconds
+Start importing Assets/ADM/Materials/M_SteelSatin.mat using Guid(5df4c6f4e2d107fd080ccf10348d558f) (NativeFormatImporter) -> (artifact id: '5b1225d217c1b35785f0f17093378143') in 0.001992335 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockKey_3.mat using Guid(0e2d62c6a419e934a8c93a4224c90f12) (NativeFormatImporter) -> (artifact id: 'ad4a4d8ed5e2bd8c9b27f00c425ac077') in 0.001503606 seconds
+Start importing Assets/ADM/Materials/M_PcbBlack.mat using Guid(3eb2768ff372ae0b09c7954304d126b5) (NativeFormatImporter) -> (artifact id: 'f9068bd87ec9fabfccf252e1a7ac1f47') in 0.001776059 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_LockFace.mat using Guid(3eafe797c183832a0bd9be4d6f43297c) (NativeFormatImporter) -> (artifact id: '652e23b9acd2f43433cfbc9e0bc0c6ca') in 0.001860866 seconds
+Start importing Assets/ADM/Materials/M_PanelDark.mat using Guid(7ec6e005c59e548498bac2a1a4c25030) (NativeFormatImporter) -> (artifact id: '424f4bedb445f333290afbb785094671') in 0.001744197 seconds
+Start importing Assets/ADM/Materials/M_LanBlue.mat using Guid(7eed27543cfcb5146a2b0e57e64281d3) (NativeFormatImporter) -> (artifact id: 'fc04a51a58d263a938019aa64f1b59d2') in 0.00176314 seconds
+Start importing Assets/ADM/Materials/M_Tex_T_EngineerCardFront.mat using Guid(bec86a35f6f5e7733958aad9dabae673) (NativeFormatImporter) -> (artifact id: 'fac2819ab23e48a6bcab34fe7b1ce413') in 0.002179708 seconds
+Start importing Assets/ADM/Materials/M_Screen.mat using Guid(0f75e9c0f22b099f3a4946a87c873b8d) (NativeFormatImporter) -> (artifact id: 'd749a1d8c359e55c034021740bb958ba') in 0.002013103 seconds
+Start importing Assets/ADM/Materials/M_Rubber.mat using Guid(0ff773c327cd552bc934744507ace87a) (NativeFormatImporter) -> (artifact id: 'ab2df0d8fdca2de3eed8be847f10a9b8') in 0.001205976 seconds
+Start importing Assets/ADM/Materials/M_Blue.mat using Guid(1f18d70b00f177f8b92a77e97a40e80d) (NativeFormatImporter) -> (artifact id: '9c4dd988a9da624eea6fbf151712d6fa') in 0.001742779 seconds
+Start importing Assets/ADM/Materials/M_Ceiling.mat using Guid(8fb81cb5fdd63bb0aabfdb95073f2ba5) (NativeFormatImporter) -> (artifact id: '563c79db595c5fc6b87f3d7db83671f4') in 0.001148868 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=65b6a5202a05f824ebd7be03eccf24c0): Total: 0.204 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/ADM/Scenes/Main.unity using Guid(90fce3661be703e219009a8d513454c7) (DefaultImporter) -> (artifact id: '77482aa61dbf1e5e0a4bd98f584126a0') in 0.001521827 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5db963202cc53762d8d52525633aa033): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
