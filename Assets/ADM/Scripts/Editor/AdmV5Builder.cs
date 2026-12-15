@@ -155,7 +155,7 @@ namespace Adm.EditorTools
                         desc = "Вверху левой стенки сейфа, под кожухом на 4 винтах" },
                 new D { id = "sens_bag", name = "Датчик мешка (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" },
                         desc = "На кронштейне (направляющей) мешка" },
-                new D { id = "sens_lock", name = "Датчик замка (концевик в двери под кожухом)", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
+                new D { id = "sens_lock", name = "Датчик замка — микропереключатель SM5-03P-28G-G (в двери под кожухом)", pn = "T-06262", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
                 new D { id = "sens_bag_shutter", name = "Датчик шторки мешка (КВМ н.з.)", pn = "T-06568", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" } },
 
                 // Снаружи
@@ -519,7 +519,22 @@ namespace Adm.EditorTools
             // датчик замка — белый концевик в двери под кожухом (фото safe_door_bolts.jpg); в BuildDoor переносится в дверь
             var sLock = Node("sens_lock", _root, new Vector3(hw - Wall - 0.012f, 0.32f, SafeFront + 0.025f));
             _sensLock = sLock;
-            Box(sLock.transform, "Body", Vector3.zero, new Vector3(0.02f, 0.035f, 0.025f), "White");
+            // Микропереключатель с лапкой SM5-03P-28G-G, 125 В 5 А (каталог ЗИП, T-06262; фото zip_T-06262_microswitch_SM5-03P.png):
+            // чёрный корпус ≈20×10×6,4 мм с двумя крепёжными отверстиями, металлическая лапка ≈25 мм, 3 вывода (COM, NO, NC),
+            // на COM и NO — фиолетовый и серый провода
+            {
+                var st = sLock.transform;
+                Box(st, "Body", Vector3.zero, new Vector3(0.0198f, 0.0102f, 0.0064f), "PlasticBlack", true, 0.0006f);
+                foreach (float hx in new[] { -0.0048f, 0.0048f })
+                    Cyl(st, "MountHole", new Vector3(hx, -0.0012f, -0.0033f), new Vector3(0.0026f, 0.0004f, 0.0026f), "Rubber", Quaternion.Euler(90, 0, 0));
+                Cyl(st, "Button", new Vector3(-0.003f, 0.0056f, 0), new Vector3(0.0022f, 0.0012f, 0.0022f), "PlasticBlack");
+                Box(st, "Lever", new Vector3(0.0035f, 0.0072f, 0), new Vector3(0.025f, 0.0003f, 0.004f), "Zinc", false, 0.0001f)
+                    .transform.localRotation = Quaternion.Euler(0, 0, 9f);
+                for (int k = 0; k < 3; k++)
+                    Box(st, "Terminal" + k, new Vector3(-0.0085f + k * 0.0085f, -0.0078f, 0), new Vector3(0.0008f, 0.0055f, 0.0032f), "Brass", false, 0.0001f);
+                MeshObj(st, "WireCOM", AdmMeshKit.Tube("sw_com", new[] { new Vector3(-0.0085f, -0.0105f, 0), new Vector3(-0.009f, -0.025f, 0.002f), new Vector3(-0.004f, -0.05f, 0.004f) }, 0.0009f), Vector3.zero, Quaternion.identity, "WirePurple", false);
+                MeshObj(st, "WireNO", AdmMeshKit.Tube("sw_no", new[] { new Vector3(0f, -0.0105f, 0), new Vector3(0.0005f, -0.025f, 0.002f), new Vector3(0.002f, -0.05f, 0.004f) }, 0.0009f), Vector3.zero, Quaternion.identity, "WireGrey", false);
+            }
             Sensor(sLock, 9, AdmMachine.SafeDoorId, SensorWatch.Locked, "XP4.1-2");
 
             var sShutter = Node("sens_bag_shutter", _root, new Vector3(0.21f, SafeH - 0.075f, -0.07f));
@@ -1312,6 +1327,9 @@ namespace Adm.EditorTools
                 case "Cyan": c = new Color(0.30f, 0.75f, 0.90f); break;
                 case "Blue": c = new Color(0.15f, 0.35f, 0.80f); break;
                 case "White": c = new Color(0.92f, 0.92f, 0.92f); smooth = 0.3f; break;
+                case "Brass": c = new Color(0.78f, 0.62f, 0.32f); metal = 0.9f; smooth = 0.55f; break;
+                case "WirePurple": c = new Color(0.42f, 0.25f, 0.55f); smooth = 0.4f; break;
+                case "WireGrey": c = new Color(0.55f, 0.56f, 0.58f); smooth = 0.4f; break;
                 case "UpsBlack": c = new Color(0.08f, 0.08f, 0.09f); smooth = 0.35f; break;
                 case "Mesh": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.7f; smooth = 0.45f; break;
                 case "PcbPurple": c = new Color(0.42f, 0.20f, 0.62f); smooth = 0.6f; break;
