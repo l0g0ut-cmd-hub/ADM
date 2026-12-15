@@ -43,19 +43,30 @@ warp("v5_front_printer_receipt.jpg", [(357/1440, 983/1920), (503/1440, 983/1920)
 
 # --- логотип MONIRON (тиснение на сером пластике): прозрачный фон
 def logo():
-    W, H = 1200, 150; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    dark, light = (70, 74, 82, 255), (205, 208, 214, 255)
-    def mark(dx, dy, col):
-        d.polygon([(10+dx, 25+dy), (45+dx, 25+dy), (75+dx, 95+dy), (105+dx, 25+dy), (140+dx, 25+dy), (75+dx, 128+dy)], fill=col)
-        d.polygon([(45+dx, 25+dy), (75+dx, 25+dy), (75+dx, 60+dy)], fill=(0, 0, 0, 0))
-    txt = Image.new("RGBA", (1400, 150), (0, 0, 0, 0)); td = ImageDraw.Draw(txt)
-    f = F(118)
-    for dx, dy, col in ((3, 3, light), (0, 0, dark)):
-        td.text((dx, dy), "MONIRON", font=f, fill=col)
-    txt = txt.crop(txt.getbbox()).resize((1000, 112), Image.LANCZOS)
-    mark(3, 3, light); mark(0, 0, dark)
-    im.alpha_composite(txt, (170, 22))
-    im.save(os.path.join(OUT, "T_Logo.png"))
+    # Логотип MONIRON — с фото реальной АДМ v5 (docs/kb/reference/v5_logo_photo.png; знак заказчика, разрешено им).
+    # Тиснение в пластике: фон фото перекрашен в цвет пластика панели (M_Panel ≈ 0.60/0.63/0.68), видимы только буквы
+    # и их кромки (маска по отклонению от фона, расширенная), остальное прозрачно (вырез).
+    import cv2
+    im = cv2.imread(os.path.join(REF, "v5_logo_photo.png"))
+    im = cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    im = cv2.bilateralFilter(im, 7, 30, 7)
+    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    bg = float(np.median(g))
+    target = np.array([173, 161, 153], np.float32)                 # BGR ≈ цвет пластика панели (sRGB)
+    out = np.clip(im.astype(np.float32) * (target / bg), 0, 255).astype(np.uint8)
+    dev = np.abs(cv2.GaussianBlur(g, (5, 5), 0) - bg)
+    m = (dev > 14).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    keep = np.zeros_like(m)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] > 400: keep[lab == i] = 255           # без мелкого шума
+    keep = cv2.dilate(keep, np.ones((7, 7), np.uint8))
+    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    ys, xs = np.where(keep > 0); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    rgba = cv2.cvtColor(out, cv2.COLOR_BGR2RGBA); rgba[:, :, 3] = keep
+    Image.fromarray(rgba[y0:y1, x0:x1]).save(os.path.join(OUT, "T_Logo.png"))
+    print("logo", x1 - x0, y1 - y0, round((x1 - x0) / (y1 - y0), 2))
 logo()
 
 # --- лицевая панель дисплейной башни: рамка экрана, 4 белые кнопки, клавиатура 4×3
