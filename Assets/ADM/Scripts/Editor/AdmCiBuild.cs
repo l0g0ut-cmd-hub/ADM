@@ -70,6 +70,54 @@ namespace Adm.EditorTools
         }
 
         /// <summary>
+        /// Сборка под Windows x64 (Mono — IL2CPP для Windows на Linux-сервере собрать нельзя): та же сцена, окно 1600×900
+        /// с изменяемым размером. Управление мышью: ЛКМ — выбор/нажатие, ПКМ — вращение, СКМ — сдвиг, колесо — приближение.
+        /// </summary>
+        public static void BuildWindows()
+        {
+            var probe = new StringBuilder();
+            string buildDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../build"));
+            Directory.CreateDirectory(buildDir);
+            try
+            {
+                string path = "build/Windows/ADMTrainer.exe";
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+                AdmProjectSetup.ConfigurePlayer();
+                var win = UnityEditor.Build.NamedBuildTarget.Standalone;
+                PlayerSettings.SetScriptingBackend(win, ScriptingImplementation.Mono2x);
+                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultScreenWidth = 1600;
+                PlayerSettings.defaultScreenHeight = 900;
+                PlayerSettings.resizableWindow = true;
+                PlayerSettings.runInBackground = true;
+                ApplyVersion(probe);
+                AdmV5Builder.Build(probe);
+                AdmCiProbe.ReloadScene();
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+
+                var opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { AdmV5Builder.ScenePath },
+                    locationPathName = path,
+                    target = BuildTarget.StandaloneWindows64,
+                    targetGroup = BuildTargetGroup.Standalone,
+                    options = BuildOptions.None,
+                };
+                BuildSummary sum = BuildPipeline.BuildPlayer(opts).summary;
+                Debug.Log($"ADM Windows: результат={sum.result}, ошибок={sum.totalErrors}, размер={sum.totalSize} байт");
+                if (sum.result == BuildResult.Succeeded) { Debug.Log("Build succeeded!"); EditorApplication.Exit(0); }
+                else { Debug.LogError("ADM: сборка Windows не удалась: " + sum.result); EditorApplication.Exit(2); }
+            }
+            catch (Exception e)
+            {
+                probe.Append("PROBE|build|fatal " + e + "\n");
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                Debug.LogError("ADM: исключение в сборке Windows: " + e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>
         /// Макет для согласования (без APK): сцена → проверка логики → кадры в build/shots. APK собирается
         /// только после согласования — отдельным запуском BuildAndroid.
         /// </summary>
