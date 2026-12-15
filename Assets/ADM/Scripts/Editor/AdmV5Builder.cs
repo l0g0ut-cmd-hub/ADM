@@ -279,14 +279,16 @@ namespace Adm.EditorTools
             {
                 var dg = Group(room, "Desk");
                 dg.position = new Vector3(-1.8f, 0, 1.0f);
-                var desk = PlaceModel("desk", dg, Vector3.zero, Quaternion.identity, 1.2f, 0);
+                // у модели стола панель (царга) на стороне −Z — разворот на 180°: панелью к задней стене
+                var desk = PlaceModel("desk", dg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 1.2f, 0);
                 float topY = 0.75f;
                 if (desk != null) { var rs = desk.GetComponentsInChildren<Renderer>(); var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); topY = bb.max.y; }
-                Box(dg, "Papers", new Vector3(0.25f, topY + 0.002f, -0.05f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
+                Box(dg, "Papers", new Vector3(0.25f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
                 var cg = Group(room, "Chair");
-                cg.position = new Vector3(-1.75f, 0, 0.38f);
-                cg.rotation = Quaternion.Euler(0, 12f, 0);
-                PlaceModel("office_chair", cg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 0.86f, 1);
+                // у модели стула сиденье смотрит в +Z — к столу; чуть отодвинут и довёрнут
+                cg.position = new Vector3(-1.72f, 0, 0.27f);
+                cg.rotation = Quaternion.Euler(0, -8f, 0);
+                PlaceModel("office_chair", cg, Vector3.zero, Quaternion.identity, 0.86f, 1);
                 return;
             }
             // стол и стул в дальнем левом углу у окна
@@ -312,6 +314,39 @@ namespace Adm.EditorTools
         /// Модель из Meshy (GLB, импорт glTFast) в Assets/ADM/Models: масштаб — по целевому размеру вдоль оси fitAxis
         /// (0 — X, 1 — Y, 2 — Z, -1 — по наибольшей стороне), низ модели ставится в pos.y. Нет файла — null (остаётся процедурная).
         /// </summary>
+        /// <summary>
+        /// Матовый пластик вместо PBR-материалов из Meshy/glTF (у них завышены металличность и гладкость — «блестит»):
+        /// стандартный шейдер, цвет и текстура цвета, карта нормалей переносятся, металличность 0, гладкость gloss.
+        /// </summary>
+        static void MatteModel(GameObject go, string name, float gloss)
+        {
+            int i = 0;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    var src = mats[k];
+                    if (src == null) continue;
+                    var path = $"{MatDir}/M_{name}_{i++}.mat";
+                    var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (m == null) { m = new Material(_shader); AssetDatabase.CreateAsset(m, path); }
+                    Texture tex = null; Color col = Color.white; Texture nrm = null;
+                    foreach (var p in new[] { "baseColorTexture", "_BaseMap", "_MainTex" }) if (tex == null && src.HasProperty(p)) tex = src.GetTexture(p);
+                    foreach (var p in new[] { "baseColorFactor", "_BaseColor", "_Color" }) if (src.HasProperty(p)) { col = src.GetColor(p); break; }
+                    foreach (var p in new[] { "normalTexture", "_BumpMap" }) if (nrm == null && src.HasProperty(p)) nrm = src.GetTexture(p);
+                    m.SetColor("_Color", col);
+                    m.SetTexture("_MainTex", tex);
+                    m.SetFloat("_Metallic", 0f);
+                    m.SetFloat("_Glossiness", gloss);
+                    if (nrm != null) { m.SetTexture("_BumpMap", nrm); m.EnableKeyword("_NORMALMAP"); } else m.DisableKeyword("_NORMALMAP");
+                    EditorUtility.SetDirty(m);
+                    mats[k] = m;
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
         static GameObject PlaceModel(string name, Transform parent, Vector3 pos, Quaternion rot, float size, int fitAxis, StringBuilder report = null)
         {
             string path = $"Assets/ADM/Models/{name}.glb";
@@ -596,26 +631,38 @@ namespace Adm.EditorTools
             // Центр ≈299 мм от левого края корпуса, высота ≈271 мм; Ø рукоятки ≈88 мм, Ø лица ≈70 мм.
             var kp = Node("safe_keypad", t, new Vector3(-hw + 0.299f - (-hw + HingeX), 0.271f - DoorCY, zf));
             var kt = kp.transform;
-            Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.002f), new Vector3(0.094f, 0.004f, 0.094f), "Rubber", Quaternion.Euler(90, 0, 0));
-            Cyl(kt, "Housing", new Vector3(0, 0, -0.0065f), new Vector3(0.082f, 0.006f, 0.082f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Cyl(kt, "Face", new Vector3(0, 0, -0.0095f), new Vector3(0.071f, 0.002f, 0.071f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
-            Decal(kt, "FacePrint", new Vector3(0, 0, -0.01055f), new Vector2(0.071f, 0.071f), "T_LockFace", null, true);
-            Cyl(kt, "Led_G", new Vector3(-0.0278f, 0.004f, -0.0106f), new Vector3(0.0032f, 0.0008f, 0.0032f), "Green", Quaternion.Euler(90, 0, 0));
-            Cyl(kt, "Led_R", new Vector3(0.0278f, 0.004f, -0.0106f), new Vector3(0.0032f, 0.0008f, 0.0032f), "Red", Quaternion.Euler(90, 0, 0));
+            // чёрная подложка (снаружи видна тёмным кольцом вокруг рукоятки)
+            Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.002f), new Vector3(0.095f, 0.004f, 0.095f), "Rubber", Quaternion.Euler(90, 0, 0));
+            // (2) складная поворотная рукоятка — плоский полированный обод с плавными кромками (тело вращения)
+            MeshObj(kt, "Handle", AdmMeshKit.Lathe("lock_handle", new[] {
+                new Vector2(0.0440f, -0.0040f), new Vector2(0.0443f, -0.0062f), new Vector2(0.0439f, -0.0084f), new Vector2(0.0430f, -0.0097f),
+                new Vector2(0.0415f, -0.0101f), new Vector2(0.0385f, -0.0101f), new Vector2(0.0374f, -0.0094f), new Vector2(0.0369f, -0.0080f),
+                new Vector2(0.0369f, -0.0040f) }), Vector3.zero, Quaternion.identity, "LockChrome", true);
+            // шарниры рукоятки — строго слева и справа (рис. 1.1), в вырезах обода
+            for (int sgn = -1; sgn <= 1; sgn += 2)
+            {
+                Box(kt, sgn < 0 ? "HandleNotch_L" : "HandleNotch_R", new Vector3(sgn * 0.0428f, 0, -0.0086f), new Vector3(0.0036f, 0.012f, 0.0032f), "Rubber", false, 0.0008f);
+                Box(kt, sgn < 0 ? "HandleHinge_L" : "HandleHinge_R", new Vector3(sgn * 0.0446f, 0, -0.0062f), new Vector3(0.004f, 0.0105f, 0.0052f), "LockChrome", false, 0.0012f);
+            }
+            // внутренний хромированный борт вокруг лица (между ним и рукояткой — тёмный зазор)
+            MeshObj(kt, "Bezel", AdmMeshKit.Lathe("lock_bezel", new[] {
+                new Vector2(0.0362f, -0.0030f), new Vector2(0.0362f, -0.0074f), new Vector2(0.0358f, -0.0083f), new Vector2(0.0350f, -0.0087f),
+                new Vector2(0.0344f, -0.0083f), new Vector2(0.0341f, -0.0070f), new Vector2(0.0341f, -0.0055f) }), Vector3.zero, Quaternion.identity, "LockChrome", false);
+            // (1) лицо клавиатуры утоплено в борт
+            Cyl(kt, "Face", new Vector3(0, 0, -0.005f), new Vector3(0.0684f, 0.002f, 0.0684f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+            Decal(kt, "FacePrint", new Vector3(0, 0, -0.0061f), new Vector2(0.0684f, 0.0684f), "T_LockFace", null, true);
+            // (3)/(4) индикаторы G и R — по бокам второго ряда клавиш
+            Cyl(kt, "Led_G", new Vector3(-0.0272f, 0.0026f, -0.0062f), new Vector3(0.003f, 0.0008f, 0.003f), "Green", Quaternion.Euler(90, 0, 0));
+            Cyl(kt, "Led_R", new Vector3(0.0272f, 0.0026f, -0.0062f), new Vector3(0.003f, 0.0008f, 0.003f), "Red", Quaternion.Euler(90, 0, 0));
             string[] keyNames = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "On", "0", "Enter" };
-            float[] rowY = { 0.0133f, 0.0028f, -0.008f, -0.0185f };
+            float[] rowY = { 0.0126f, 0.0026f, -0.0074f, -0.0174f };
             for (int i = 0; i < 12; i++)
             {
                 int row = i / 3, col = i % 3;
-                var kpos = new Vector3((col - 1) * 0.018f, rowY[row], -0.0115f);
-                Box(kt, "Key_" + keyNames[i], kpos, new Vector3(0.0155f, 0.0098f, 0.002f), "KeySilver", false, 0.0015f);
-                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.0014f), new Vector2(0.0147f, 0.0098f), "T_LockKey_" + keyNames[i], null, true);
+                var kpos = new Vector3((col - 1) * 0.0168f, rowY[row], -0.0074f);
+                Box(kt, "Key_" + keyNames[i], kpos, new Vector3(0.0148f, 0.0090f, 0.0026f), "KeySilver", false, 0.0016f);
+                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.0017f), new Vector2(0.0140f, 0.0088f), "T_LockKey_" + keyNames[i], null, true);
             }
-            // складная поворотная рукоятка: хромированное кольцо на двух шарнирах — слева и справа, чуть ниже центра
-            var handle = MeshObj(kt, "Handle", AdmMeshKit.Torus(0.0405f, 0.0032f), new Vector3(0, 0, -0.0105f), Quaternion.identity, "Chrome", true);
-            handle.transform.localScale = new Vector3(1f, 1f, 2.2f);
-            for (int sgn = -1; sgn <= 1; sgn += 2)
-                Box(kt, sgn < 0 ? "HandleHinge_L" : "HandleHinge_R", new Vector3(sgn * 0.0425f, -0.006f, -0.008f), new Vector3(0.005f, 0.013f, 0.01f), "Chrome", false, 0.0015f);
 
             // внутри двери: замок PS310 с «Кроной», плата шифрования (позиции относительно центра замка)
             float lx = kp.transform.localPosition.x, ly = kp.transform.localPosition.y;
@@ -937,8 +984,10 @@ namespace Adm.EditorTools
             var tt = term.transform;
             // модель Ingenico iCT220 из Meshy (по двум фото заказчика); нет файла — процедурная
             // модель Meshy смотрит клавиатурой в +Z (к стене) — разворот на 180°: клавиатура к пользователю, принтер к стене
-            if (PlaceModel("ingenico_ict220", tt, Vector3.zero, Quaternion.Euler(0, 180f, 0), 0.19f, 2) != null)
+            var ing = PlaceModel("ingenico_ict220", tt, Vector3.zero, Quaternion.Euler(0, 180f, 0), 0.19f, 2);
+            if (ing != null)
             {
+                MatteModel(ing, "ingenico", 0.22f); // реальный iCT220 — матовый пластик, не блестит
                 var hit = new GameObject("Hitbox"); hit.transform.SetParent(tt, false);
                 hit.transform.localPosition = new Vector3(0, 0.03f, 0);
                 hit.AddComponent<BoxCollider>().size = new Vector3(0.085f, 0.06f, 0.19f);
@@ -1177,7 +1226,8 @@ namespace Adm.EditorTools
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
                 case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
                 case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
-                case "KeySilver": c = new Color(0.80f, 0.81f, 0.83f); metal = 0.6f; smooth = 0.55f; break;
+                case "KeySilver": c = new Color(0.78f, 0.79f, 0.81f); metal = 0.35f; smooth = 0.45f; break;
+                case "LockChrome": c = new Color(0.66f, 0.67f, 0.69f); metal = 1f; smooth = 0.86f; break;
                 case "Zinc": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.85f; smooth = 0.55f; break;
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
                 case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;

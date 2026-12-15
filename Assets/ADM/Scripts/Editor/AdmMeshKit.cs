@@ -261,6 +261,40 @@ namespace Adm.EditorTools
         }
 
         // ------------------------------------------------------------------ диск-полоска (кольцо-фланец) в плоскости XY, лицом в −Z
+        /// <summary>
+        /// Тело вращения вокруг оси Z (лицом в −Z): профиль (r, z) от внешней задней точки через лицевую сторону к внутренней.
+        /// Нормаль профиля — касательная, повёрнутая наружу; в точках профиля нормали усредняются (скругления задавать точками).
+        /// </summary>
+        public static Mesh Lathe(string key, Vector2[] rz, int seg = 96)
+        {
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B();
+            int n = rz.Length;
+            var n2 = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 acc = Vector2.zero;
+                if (i > 0) { var t = (rz[i] - rz[i - 1]).normalized; acc += new Vector2(-t.y, t.x); }
+                if (i < n - 1) { var t = (rz[i + 1] - rz[i]).normalized; acc += new Vector2(-t.y, t.x); }
+                n2[i] = acc.normalized;
+            }
+            var idx = new int[seg + 1, n];
+            for (int k = 0; k <= seg; k++)
+            {
+                float a = k * Mathf.PI * 2 / seg, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                for (int i = 0; i < n; i++)
+                    idx[k, i] = b.Add(new Vector3(rz[i].x * ca, rz[i].x * sa, rz[i].y), new Vector3(n2[i].x * ca, n2[i].x * sa, n2[i].y),
+                                      new Vector2(k / (float)seg, i / (float)(n - 1)));
+            }
+            for (int k = 0; k < seg; k++)
+                for (int i = 0; i < n - 1; i++)
+                {
+                    var o = (b.n[idx[k, i]] + b.n[idx[k + 1, i + 1]]).normalized;
+                    b.Quad(idx[k, i], idx[k + 1, i], idx[k + 1, i + 1], idx[k, i + 1], o);
+                }
+            return Save(key, b.Build());
+        }
+
         public static Mesh Disc(float rOuter, float rInner, int seg = 64)
         {
             string key = $"disc_{rOuter * 1000:0.#}_{rInner * 1000:0.#}";
