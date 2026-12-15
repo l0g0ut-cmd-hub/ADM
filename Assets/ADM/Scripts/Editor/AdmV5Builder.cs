@@ -872,7 +872,6 @@ namespace Adm.EditorTools
                 new Vector2(F + PB - 0.012f, HeadH - 0.024f), new Vector2(F + PB - 0.018f, HeadH - 0.008f), new Vector2(F + PB - 0.014f, HeadH + 0.002f),
                 new Vector2(F + PB - 0.006f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH - 0.024f) }, 0.097f, 0.005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            Box(v, "FingerPull", new Vector3(L + 0.077f, 0.0085f, F + 0.004f), new Vector3(0.11f, 0.01f, 0.012f), "PlasticBlack", false, 0.002f);
             Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
             Decal(v, "Logo", new Vector3(ex + 0.004f, 0.024f, F - 0.0006f), new Vector2(0.13f, 0.0162f), "T_Logo", null, true);
             Decal(v, "Keypad", new Vector3(xd - Cut / 2f, 0.0245f, F - 0.0006f), new Vector2(RW - Cut - 0.01f, 0.042f), "T_KeypadV5");
