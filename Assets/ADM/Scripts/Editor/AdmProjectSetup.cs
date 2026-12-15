@@ -49,7 +49,7 @@ namespace Adm.EditorTools
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, AppId);
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.SetManagedStrippingLevel(android, ManagedStrippingLevel.Low);
+            PlayerSettings.SetManagedStrippingLevel(android, ManagedStrippingLevel.Minimal); // Low: UnityLinker падал (segfault) на сборках glTFast/Burst
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.renderOutsideSafeArea = false;
