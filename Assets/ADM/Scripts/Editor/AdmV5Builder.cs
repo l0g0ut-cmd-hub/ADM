@@ -639,6 +639,13 @@ namespace Adm.EditorTools
                 var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.017f, zr), new Vector3(0.022f, 0.03f, 0.022f), "Chrome");
                 rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.017f, zr)); ext.Add(new Vector3(x, h / 2f - 0.006f, zr));
             }
+            // ригельная планка (под кожухом, справа вверху): поднимается вместе с ригелями и нажимает лапку датчика замка
+            {
+                float bx0 = cx + 0.04f, bx1 = x0 + w - 0.03f;
+                var barPos = new Vector3((bx0 + bx1) / 2f, h / 2f - 0.06f, zb + 0.008f);
+                var bar = Box(t, "RigelBar", barPos, new Vector3(bx1 - bx0, 0.012f, 0.004f), "Beige", false, 0.001f);
+                rig.Add(bar.transform); ret.Add(barPos); ext.Add(barPos + new Vector3(0, 0.0035f, 0));
+            }
             drv.rigels = rig.ToArray(); drv.retracted = ret.ToArray(); drv.extended = ext.ToArray();
             // жёлтые предупреждения на кромке двери (между ригелями)
             for (int i = 0; i < 2; i++)
@@ -698,12 +705,13 @@ namespace Adm.EditorTools
             Box(kr.transform, "Battery", new Vector3(0, 0, 0), new Vector3(0.048f, 0.026f, 0.017f), "Cyan", true, 0.002f);
             Box(kr.transform, "Snap", new Vector3(0.027f, 0, 0), new Vector3(0.006f, 0.018f, 0.01f), "Rubber");
             Box(kr.transform, "BoxTab", new Vector3(0, 0.008f, 0.0175f), new Vector3(0.07f, 0.03f, 0.003f), "White", true, 0.002f);
-            // концевик датчика замка — у торца корпуса замка, под кожухом
+            // датчик замка (заказчик): правый верхний угол под кожухом, лапкой вниз; при запирании ригельная планка
+            // поднимается и нажимает лапку. Лапка — 1,5 мм над планкой в отпертом положении.
             if (_sensLock != null)
             {
                 _sensLock.transform.SetParent(t, false);
-                _sensLock.transform.localPosition = new Vector3(lx + 0.068f, ly + 0.005f, zb + 0.014f);
-                _sensLock.transform.localRotation = Quaternion.identity;
+                _sensLock.transform.localPosition = new Vector3(x0 + w - 0.045f, h / 2f - 0.06f + 0.006f + 0.0015f + 0.0072f, zb + 0.008f);
+                _sensLock.transform.localRotation = Quaternion.Euler(0, 0, 180f);
             }
             var enc = Node("encryption_board", t, new Vector3(Mathf.Min(lx + 0.115f, x0 + w - 0.05f), ly + 0.06f, zb + 0.01f));
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
