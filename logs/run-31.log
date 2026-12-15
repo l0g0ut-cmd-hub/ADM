@@ -1,0 +1,4 @@
+    0 Error(s)
+== df
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root   72G   33G   40G  46% /
