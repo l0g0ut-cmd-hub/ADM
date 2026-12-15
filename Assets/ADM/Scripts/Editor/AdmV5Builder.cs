@@ -670,21 +670,21 @@ namespace Adm.EditorTools
             Cyl(head, "PowerGrommet", new Vector3(xi + 0.0005f, pwY, pwZ), new Vector3(0.014f, 0.002f, 0.014f), "Rubber", Quaternion.Euler(0, 0, 90));
             // привинченная пластина в заднем торце паза (с отбортовкой и винтами)
             var conn = Group(head, "ConnectionPanel");
-            float pz = nzB - 0.0015f, cx = hw - nd / 2f;
-            Box(conn, "Plate", new Vector3(cx, y0 + HeadH / 2f, pz), new Vector3(nd - 0.002f, HeadH - 0.004f, 0.003f), "Steel", true, 0.001f);
-            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + HeadH / 2f, pz + 0.004f), new Vector3(0.004f, HeadH - 0.004f, 0.008f), "Steel", false, 0.001f);
+            float cpz = nzB - 0.0015f, cx = hw - nd / 2f;
+            Box(conn, "Plate", new Vector3(cx, y0 + HeadH / 2f, cpz), new Vector3(nd - 0.002f, HeadH - 0.004f, 0.003f), "Steel", true, 0.001f);
+            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + HeadH / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.004f, 0.008f), "Steel", false, 0.001f);
             foreach (float sy in new[] { 0.014f, 0.07f, HeadH - 0.014f })
-                Cyl(conn, "Screw", new Vector3(cx - 0.004f, y0 + sy, pz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
+                Cyl(conn, "Screw", new Vector3(cx - 0.004f, y0 + sy, cpz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
             // круглое отверстие (выше) — провод к терминалу
             float tmY = y0 + 0.088f, rjY = y0 + 0.048f;
-            Cyl(conn, "TermGrommet", new Vector3(cx, tmY, pz - 0.002f), new Vector3(0.015f, 0.003f, 0.015f), "Rubber", Quaternion.Euler(90, 0, 0));
+            Cyl(conn, "TermGrommet", new Vector3(cx, tmY, cpz - 0.002f), new Vector3(0.015f, 0.003f, 0.015f), "Rubber", Quaternion.Euler(90, 0, 0));
             // прямоугольное отверстие (ниже) — провод Ethernet с «мамой» RJ45 на конце
-            Box(conn, "EthWindow", new Vector3(cx, rjY, pz - 0.0018f), new Vector3(0.012f, 0.02f, 0.001f), "Rubber", false, 0.001f);
+            Box(conn, "EthWindow", new Vector3(cx, rjY, cpz - 0.0018f), new Vector3(0.012f, 0.02f, 0.001f), "Rubber", false, 0.001f);
             MeshObj(conn, "EthCable", AdmMeshKit.Tube("eth_pigtail", new[] {
-                new Vector3(cx, rjY, pz - 0.002f), new Vector3(cx + 0.004f, rjY - 0.006f, pz - 0.025f),
-                new Vector3(hw + 0.01f, y0 + 0.012f, pz - 0.045f), new Vector3(hw + 0.028f, y0 - 0.04f, pz - 0.05f), new Vector3(hw + 0.034f, y0 - 0.1f, pz - 0.052f) }, 0.0028f),
+                new Vector3(cx, rjY, cpz - 0.002f), new Vector3(cx + 0.004f, rjY - 0.006f, cpz - 0.025f),
+                new Vector3(hw + 0.01f, y0 + 0.012f, cpz - 0.045f), new Vector3(hw + 0.028f, y0 - 0.04f, cpz - 0.05f), new Vector3(hw + 0.034f, y0 - 0.1f, cpz - 0.052f) }, 0.0028f),
                 Vector3.zero, Quaternion.identity, "PlasticBlack", false);
-            float rjZ = pz - 0.052f;
+            float rjZ = cpz - 0.052f;
             Box(conn, "EthCoupler", new Vector3(hw + 0.034f, y0 - 0.115f, rjZ), new Vector3(0.018f, 0.032f, 0.02f), "PlasticBlack", false, 0.003f);
             Box(conn, "EthPlug", new Vector3(hw + 0.034f, y0 - 0.14f, rjZ), new Vector3(0.014f, 0.022f, 0.016f), "PlasticClear", false, 0.002f);
             float iecZ = pwZ, iecY = pwY;
@@ -699,7 +699,7 @@ namespace Adm.EditorTools
             // два отверстия сверху на сплошной задней части борта
             foreach (float hz in new[] { nzB + 0.026f, nzB + 0.078f })
                 Cyl(head, "TopHole", new Vector3(hw - 0.024f, y0 + HeadH + 0.0002f, hz), new Vector3(0.012f, 0.001f, 0.012f), "Rubber");
-            BuildCables(hw, y0, iecZ, rjZ, xi, iecY, cx, tmY, pz);
+            BuildCables(hw, y0, iecZ, rjZ, xi, iecY, cx, tmY, cpz);
             Box(head, "Back", new Vector3(0, y0 + (HeadH - 0.008f) / 2, SafeBack - 0.005f), new Vector3(HeadW, HeadH - 0.008f, 0.01f), "Steel", true, 0.003f);
             Box(head, "Divider", new Vector3(-hw + SvcW + 0.006f, y0 + HeadH / 2, zc + 0.02f), new Vector3(0.004f, HeadH - 0.01f, depth - 0.06f), "Steel");
 
