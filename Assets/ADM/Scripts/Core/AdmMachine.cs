@@ -431,6 +431,8 @@ namespace Adm
                 if (c.Id == ValidatorId && a == ActionType.Disconnect) return "Отсоединить кабель валидатора";
                 if (c.Id == ValidatorId && a == ActionType.Adjust) return "Переключатели: 1-OFF 2-ON 3-OFF 4-ON";
                 if (c.Id == "bag_shutter" && a == ActionType.ClearJam) return "Расправить мешок, открыть шторку";
+                if (c.Id == SafeDoorId && a == ActionType.Lock) return "Повернуть рукоятку замка против часовой (ригели выдвинуть)";
+                if (c.Id == SafeDoorId && a == ActionType.Unlock) return "Код замка [ON]-код-[Enter], рукоятку по часовой";
                 if (c.motion == MotionKind.Slide && a == ActionType.Open) return "Выдвинуть";
                 if (c.motion == MotionKind.Slide && a == ActionType.Close) return "Задвинуть";
             }
@@ -571,8 +573,7 @@ namespace Adm
             }
             if (a == ActionType.Remove && c.Id == ValidatorId && GetLine("XP21") != LineState.Unplugged)
                 return "Сначала отсоедините кабель валидатора [XP1]";
-            if (a == ActionType.Lock && c.Id == SafeDoorId && !CollectorPresent)
-                return "Замок сейфа закрывает инкассатор";
+            // Рукоятку замка может повернуть кто угодно (код для закрытия не нужен) — в т.ч. по ошибке при открытой двери.
             return null;
         }
 

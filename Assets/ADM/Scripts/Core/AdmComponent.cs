@@ -113,8 +113,15 @@ namespace Adm
 
                 case ActionType.Lock:
                     if (!d.lockable) return ActionResult.Fail("Нет замка");
-                    if (IsOpen) return ActionResult.Fail("Сначала закройте");
                     if (IsLocked) return ActionResult.Fail("Уже заперто");
+                    if (IsOpen)
+                    {
+                        // Замок сейфа закрывается поворотом рукоятки против часовой без кода (руководство PS 310/E31, п. 3.2):
+                        // при ОТКРЫТОЙ двери ригели просто выдвигаются — типовая ошибка инженера, дверь уже не закрыть.
+                        if (Id != AdmMachine.SafeDoorId) return ActionResult.Fail("Сначала закройте");
+                        IsLocked = true;
+                        return ActionResult.Ok("Рукоятка повёрнута против часовой при ОТКРЫТОЙ двери: ригели выдвинуты! Дверь не закроется. Убрать ригели можно только вводом кода замка — вызывайте инкассаторов");
+                    }
                     IsLocked = true; return ActionResult.Ok("Заперто");
 
                 case ActionType.Open:
@@ -126,6 +133,8 @@ namespace Adm
                 case ActionType.Close:
                     if (!d.openable) return ActionResult.Fail("Не закрывается");
                     if (!IsOpen) return ActionResult.Fail("Уже закрыто");
+                    if (IsLocked && Id == AdmMachine.SafeDoorId)
+                        return ActionResult.Fail("Дверь не закрывается: ригели выдвинуты и упираются в раму. Нужен код замка (инкассатор)");
                     IsOpen = false; return ActionResult.Ok(motion == MotionKind.Slide ? "Задвинуто" : "Закрыто");
 
                 case ActionType.Remove:

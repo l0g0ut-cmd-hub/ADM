@@ -105,6 +105,8 @@ namespace Adm
             if (!InProgress) return;
             bool diag = a == ActionType.Inspect || a == ActionType.Measure || a == ActionType.Ring;
             if (!r.Success && !diag) Mistakes++;
+            // ригели выдвинуты при открытой двери сейфа — без инкассаторов уже не убрать
+            if (r.Success && a == ActionType.Lock && c.Id == AdmMachine.SafeDoorId && c.IsOpen) Mistakes++;
             if (r.SafetyViolation) SafetyViolations++;
             string mark = r.SafetyViolation ? "⚠ " : r.Success ? "" : "✗ ";
             Log.Add($"{Time.time - StartTime,6:0}с  {mark}{AdmMachine.ActionLabel(c, a)} → {c.DisplayName}: {r.Message}");
