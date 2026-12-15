@@ -43,30 +43,30 @@ warp("v5_front_printer_receipt.jpg", [(357/1440, 983/1920), (503/1440, 983/1920)
 
 # --- логотип MONIRON (тиснение на сером пластике): прозрачный фон
 def logo():
-    # Логотип MONIRON — с фото реальной АДМ v5 (docs/kb/reference/v5_logo_photo.png; знак заказчика, разрешено им).
-    # Тиснение в пластике: фон фото перекрашен в цвет пластика панели (M_Panel ≈ 0.60/0.63/0.68), видимы только буквы
-    # и их кромки (маска по отклонению от фона, расширенная), остальное прозрачно (вырез).
+    # Логотип MONIRON (знак заказчика) — векторный, из шапки «Краткой инструкции для кассира» (растр 1200 dpi:
+    # docs/kb/reference/moniron_logo_vector.png). На панели он вдавлен в пластик (фото v5_logo_photo.png):
+    # буквы темнее пластика, у верхней кромки внутри тень, под нижней кромкой — светлый блик. Вне логотипа прозрачно.
     import cv2
-    im = cv2.imread(os.path.join(REF, "v5_logo_photo.png"))
-    im = cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-    im = cv2.bilateralFilter(im, 7, 30, 7)
-    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    bg = float(np.median(g))
-    target = np.array([173, 161, 153], np.float32)                 # BGR ≈ цвет пластика панели (sRGB)
-    out = np.clip(im.astype(np.float32) * (target / bg), 0, 255).astype(np.uint8)
-    dev = np.abs(cv2.GaussianBlur(g, (5, 5), 0) - bg)
-    m = (dev > 14).astype(np.uint8) * 255
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
-    keep = np.zeros_like(m)
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > 400: keep[lab == i] = 255           # без мелкого шума
-    keep = cv2.dilate(keep, np.ones((7, 7), np.uint8))
-    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
-    ys, xs = np.where(keep > 0); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    rgba = cv2.cvtColor(out, cv2.COLOR_BGR2RGBA); rgba[:, :, 3] = keep
-    Image.fromarray(rgba[y0:y1, x0:x1]).save(os.path.join(OUT, "T_Logo.png"))
-    print("logo", x1 - x0, y1 - y0, round((x1 - x0) / (y1 - y0), 2))
+    a = cv2.imread(os.path.join(REF, "moniron_logo_vector.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32)
+    k = 2048 / a.shape[1]
+    a = cv2.resize(a, (2048, int(round(a.shape[0] * k))), interpolation=cv2.INTER_CUBIC)
+    pad = 12; a = cv2.copyMakeBorder(a, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0xdd)
+    m = np.clip((0xdd - a) / (0xdd - 0x77), 0, 1)                       # 1 — буква (с антиалиасингом)
+    sh = 5
+    down = np.roll(m, sh, axis=0)
+    shadow = m * (1 - down)                                              # внутри буквы у верхней кромки
+    glow = np.clip(down - m, 0, 1)                                       # под нижней кромкой снаружи
+    panel = np.array([153, 161, 173], np.float32)                        # RGB ≈ пластик панели
+    col = np.zeros(m.shape + (3,), np.float32)
+    inner = panel * 0.72
+    col[:] = panel
+    col = col * (1 - m[..., None]) + inner * m[..., None]
+    col = col * (1 - 0.45 * shadow[..., None])
+    col = col + (np.array([235, 238, 242], np.float32) - col) * (0.85 * glow[..., None])
+    alpha = np.clip(np.maximum(m, glow) * 255, 0, 255)
+    rgba = np.dstack([np.clip(col, 0, 255), alpha]).astype(np.uint8)
+    Image.fromarray(rgba, "RGBA").save(os.path.join(OUT, "T_Logo.png"))
+    print("logo", rgba.shape[1], rgba.shape[0], round(rgba.shape[1] / rgba.shape[0], 2))
 logo()
 
 # --- лицевая панель дисплейной башни: рамка экрана, 4 белые кнопки, клавиатура 4×3
