@@ -196,6 +196,19 @@ namespace Adm
             if (GUI.Button(new Rect(a.x, a.y, bw, 24), listTitle, _showList || inSession ? _topOn : _btnTop)) _showList = !_showList;
             if (GUI.Button(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
             if (GUI.Button(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), "Журнал", _showLog ? _topOn : _btnTop)) _showLog = !_showLog;
+            DrawCashierButton(r.x);
+        }
+
+        /// <summary>Кассир: «Вызвать кассира» — идёт из соседнего кабинета и встаёт у сейфа; «Кассир уходит» — обратно.</summary>
+        void DrawCashierButton(float rightEdge)
+        {
+            var wk = WomanWalker.Instance;
+            if (wk == null) return;
+            var r = new Rect(rightEdge - 4 - 116, 8, 116, 34);
+            var a = Panel(r);
+            bool here = wk.AtSafeOrComing;
+            if (GUI.Button(new Rect(a.x, a.y, a.width, 24), here ? "Кассир уходит" : "Вызвать кассира", here ? _topOn : _btnTop))
+            { _message = wk.Toggle(); _messageUnsafe = false; }
         }
 
         void DrawRightPanel(float w, float h)

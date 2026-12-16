@@ -265,8 +265,20 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "21_hinge_top", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.43f, -0.237f));
             Shot(cam, orbit, dir, "22_hinge_bottom", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.10f, -0.237f));
             Shot(cam, orbit, dir, "23_niche", -62, 28, 0.36f, log, new Vector3(0.2215f, 0.615f, -0.07f));
-            Shot(cam, orbit, dir, "24_woman_a", 225, 8, 2.4f, log, new Vector3(-1.9f, 0.95f, -0.5f));
-            Shot(cam, orbit, dir, "25_woman_b", 45, 8, 2.4f, log, new Vector3(-1.9f, 0.95f, -0.5f));
+            {
+                // кассир вызвана к сейфу: ставим в точку ожидания, лицом к АДМ
+                var wk = UnityEngine.Object.FindAnyObjectByType<WomanWalker>();
+                Vector3 keep = Vector3.zero; Quaternion keepR = Quaternion.identity;
+                if (wk != null)
+                {
+                    keep = wk.transform.position; keepR = wk.transform.rotation;
+                    var st = wk.toSafe[wk.toSafe.Length - 1];
+                    wk.transform.SetPositionAndRotation(st, Quaternion.LookRotation(new Vector3(wk.faceTarget.x - st.x, 0, wk.faceTarget.z - st.z)));
+                }
+                Shot(cam, orbit, dir, "24_woman_at_safe", -25, 10, 2.4f, log, new Vector3(0.2f, 0.8f, 0.2f));
+                Shot(cam, orbit, dir, "25_woman_at_safe_b", 35, 10, 2.4f, log, new Vector3(0.2f, 0.8f, 0.2f));
+                if (wk != null) wk.transform.SetPositionAndRotation(keep, keepR);
+            }
             var rmax = orbit.roomMax; orbit.roomMax = new Vector3(6.83f, 2.9f, 1.23f);
             Shot(cam, orbit, dir, "26_office", 200, 18, 2.4f, log, new Vector3(4.75f, 0.9f, -0.9f));
             Shot(cam, orbit, dir, "27_rooms", 160, 22, 3.2f, log, new Vector3(1.8f, 0.9f, -0.9f));

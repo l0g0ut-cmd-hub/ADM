@@ -1331,7 +1331,7 @@ namespace Adm.EditorTools
         /// <summary>
         /// Фигура в комнате (модель заказчика из Meshy «Executive Poise» со скелетом Mixamo и анимацией Walking_Woman):
         /// сетка как у риггинга Meshy (30 000 треугольников), текстуры из GLB байт в байт (цвет 8192², нормали 4096²),
-        /// металл-шероховатость переложены в формат Standard. Медленно ходит по петле вдоль окна (WomanWalker).
+        /// металл-шероховатость переложены в формат Standard. Ходит по соседнему кабинету; по кнопке «Вызвать кассира» встаёт у сейфа (WomanWalker).
         /// </summary>
         static void BuildWoman(Transform room, StringBuilder report)
         {

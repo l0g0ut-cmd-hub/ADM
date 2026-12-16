@@ -14,13 +14,89 @@ namespace Adm
         public float turnSpeed = 140f;      // °/с
         // Петля через обе комнаты: вдоль окна → перед АДМ на безопасном расстоянии (зона открывания двери сейфа ≈0.5 м) →
         // дверной проём (x 2.5, z −1.5) → соседний кабинет → обратно. Мебель, кабели за АДМ и растения обходятся.
+        // Обычно кассир ходит по соседнему кабинету. По кнопке «Вызвать кассира» идёт через проём к АДМ и встаёт справа
+        // от сейфа (дверь сейфа на левых петлях открывается влево — справа она не мешает); «Кассир уходит» — обратно.
         public Vector3[] path =
         {
-            new Vector3(-1.9f, 0, -0.5f), new Vector3(-1.9f, 0, -2.4f), new Vector3(1.5f, 0, -2.0f), new Vector3(2.5f, 0, -1.5f),
             new Vector3(4.2f, 0, -1.2f), new Vector3(6.1f, 0, -1.7f), new Vector3(6.0f, 0, -2.45f), new Vector3(4.0f, 0, -2.6f),
-            new Vector3(3.1f, 0, -1.6f), new Vector3(2.5f, 0, -1.5f), new Vector3(1.2f, 0, -1.35f), new Vector3(-1.3f, 0, -1.5f),
-            new Vector3(-1.3f, 0, -0.5f),
+            new Vector3(3.3f, 0, -1.9f),
         };
+        public Vector3[] toSafe = { new Vector3(3.3f, 0, -1.6f), new Vector3(2.5f, 0, -1.5f), new Vector3(1.2f, 0, -1.3f), new Vector3(0.75f, 0, -0.45f), new Vector3(0.62f, 0, 0.02f) };
+        public Vector3[] toOffice = { new Vector3(0.9f, 0, -0.6f), new Vector3(1.4f, 0, -1.35f), new Vector3(2.5f, 0, -1.5f), new Vector3(3.4f, 0, -1.6f) };
+        public Vector3 faceTarget = new Vector3(0f, 0, 0.6f); // центр АДМ
+
+        public enum Mode { Office, Coming, AtSafe, Leaving }
+        public Mode State { get; private set; } = Mode.Office;
+        public bool AtSafeOrComing => State == Mode.Coming || State == Mode.AtSafe;
+        public static WomanWalker Instance { get; private set; }
+        Vector3[] _route;
+        int _ri;
+        float _idleTime = -1f;
+
+        void Awake()
+        {
+            Instance = this;
+            // старт — в соседнем кабинете
+            transform.position = path[0];
+        }
+
+        /// <summary>Кнопка HUD: позвать кассира к сейфу или отпустить обратно.</summary>
+        public string Toggle()
+        {
+            if (AtSafeOrComing) { Go(Mode.Leaving, toOffice); return "Кассир уходит в соседний кабинет"; }
+            Go(Mode.Coming, toSafe); return "Кассир идёт к АДМ";
+        }
+
+        void Go(Mode m, Vector3[] route)
+        {
+            State = m; _route = route; _ri = 0;
+            if (_animator != null) _animator.speed = animSpeed;
+            // начинаем с ближайшей точки маршрута, чтобы не возвращаться назад
+            float best = float.MaxValue;
+            for (int i = 0; i < route.Length; i++)
+            {
+                float d = (route[i] - transform.position).sqrMagnitude;
+                if (d < best) { best = d; _ri = i; }
+            }
+            if (_ri < route.Length - 1 && (route[_ri + 1] - transform.position).sqrMagnitude < (route[_ri + 1] - route[_ri]).sqrMagnitude) _ri++;
+        }
+
+        /// <summary>Поза стоя: из кадров походки выбирается тот, где ступни ближе всего друг к другу.</summary>
+        void FreezeStanding()
+        {
+            if (_animator == null) return;
+            if (_idleTime < 0f && _smr != null)
+            {
+                var hash = _animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+                var mesh = new Mesh();
+                float bestSpread = float.MaxValue;
+                for (int k = 0; k < 24; k++)
+                {
+                    float t = k / 24f;
+                    _animator.Play(hash, 0, t); _animator.Update(0f);
+                    _smr.BakeMesh(mesh, true);
+                    var v = mesh.vertices;
+                    var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
+                    float low = float.MaxValue;
+                    for (int i = 0; i < v.Length; i += 3) low = Mathf.Min(low, m.MultiplyPoint3x4(v[i]).y);
+                    float mn = float.MaxValue, mx = float.MinValue;
+                    for (int i = 0; i < v.Length; i += 3)
+                    {
+                        var p = m.MultiplyPoint3x4(v[i]);
+                        if (p.y > low + 0.12f) continue;
+                        float f = Vector3.Dot(p - transform.position, transform.forward);
+                        mn = Mathf.Min(mn, f); mx = Mathf.Max(mx, f);
+                    }
+                    if (mx - mn < bestSpread) { bestSpread = mx - mn; _idleTime = t; }
+                }
+                Destroy(mesh);
+            }
+            var h = _animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            _animator.Play(h, 0, Mathf.Max(0f, _idleTime));
+            _animator.Update(0f);
+            _animator.speed = 0f;
+        }
+
         int _next = 1;
         Animator _animator;
         // Посадка на пол постоянно: раз в 3 кадра запекается текущая поза и самая низкая точка сетки (опорная нога)
@@ -49,16 +125,37 @@ namespace Adm
 
         void Update()
         {
+            if (_animator == null) { _animator = GetComponentInChildren<Animator>(); if (_animator != null) _animator.speed = animSpeed; }
+            if (State == Mode.AtSafe)
+            {
+                var f = faceTarget - transform.position; f.y = 0;
+                if (f.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(f), turnSpeed * Time.deltaTime);
+                return;
+            }
             // клип из glTF может быть без флага «Loop Time» — зацикливаем вручную
             if (_animator != null)
             {
                 var st = _animator.GetCurrentAnimatorStateInfo(0);
                 if (st.normalizedTime >= 1f) _animator.Play(st.fullPathHash, 0, st.normalizedTime % 1f);
             }
-            var target = path[_next];
+            bool routed = State == Mode.Coming || State == Mode.Leaving;
+            var target = routed ? _route[_ri] : path[_next];
             var pos = transform.position;
             var to = target - pos; to.y = 0;
-            if (to.magnitude < 0.08f) { _next = (_next + 1) % path.Length; return; }
+            if (to.magnitude < 0.08f)
+            {
+                if (!routed) { _next = (_next + 1) % path.Length; return; }
+                if (++_ri < _route.Length) return;
+                if (State == Mode.Coming)
+                {
+                    State = Mode.AtSafe;
+                    var f = faceTarget - transform.position; f.y = 0;
+                    transform.rotation = Quaternion.LookRotation(f.normalized);
+                    FreezeStanding();
+                }
+                else { State = Mode.Office; _next = 0; }
+                return;
+            }
             var want = Quaternion.LookRotation(to.normalized);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
             // на развороте шаг короче — меньше «скольжения»
