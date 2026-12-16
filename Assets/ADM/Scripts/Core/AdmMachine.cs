@@ -575,6 +575,8 @@ namespace Adm
                         && (x.definition.requiresOpen.Contains(c.Id) || x.definition.zone == ZoneOf(c.Id)))
                         return $"Сначала установите «{x.DisplayName}»";
             }
+            if (a == ActionType.Close && c.Id == ServiceDrawerId && Get("psu") is AdmComponent p && p.IsOpen)
+                return "Сначала опустите площадку блока питания на место";
             if (a == ActionType.Remove && c.Id == ValidatorId && GetLine("XP21") != LineState.Unplugged)
                 return "Сначала отсоедините кабель валидатора [XP1]";
             // Рукоятку замка может повернуть кто угодно (код для закрытия не нужен) — в т.ч. по ошибке при открытой двери.

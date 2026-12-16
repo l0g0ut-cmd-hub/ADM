@@ -61,10 +61,10 @@ namespace Adm.EditorTools
             L.Append("PROBE|screen|исправна: " + Screen() + $" | маска {M.Mask:X4} флаги {M.InitFlags()}\n");
             Do("terminal", ActionType.AuthService);
             L.Append("PROBE|screen|после карты инженера: " + Screen() + "\n");
-            Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open);
+            Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); Do("psu", ActionType.Open, false);
             M.Tick(0.1f);
             L.Append("PROBE|screen|сервисный режим: " + string.Join(" | ", M.DisplayLines()) + "\n");
-            Do("service_drawer", ActionType.Close);
+            Do("psu", ActionType.Close, false); Do("service_drawer", ActionType.Close);
             L.Append("PROBE|screen|после выхода: " + Screen() + "\n");
 
             // ---- неисправности
@@ -102,14 +102,14 @@ namespace Adm.EditorTools
 
             // ---- отрицательные проверки ТБ
             M.ResetAll(); M.PowerOnImmediate();
-            Do("terminal", ActionType.AuthService); Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); M.Tick(0.1f);
+            Do("terminal", ActionType.AuthService); Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); Do("psu", ActionType.Open, false); M.Tick(0.1f);
             var r1 = M.Perform(C("mainboard"), ActionType.Replace);
             L.Append($"PROBE|safety|{(r1.SafetyViolation ? "OK  " : "FAIL")} замена платы под напряжением: {r1.Message}\n");
             Do("ups", ActionType.PowerOff);
             var r2 = M.Perform(C("cr2032"), ActionType.Replace);
             L.Append($"PROBE|safety|{(r2.SafetyViolation ? "OK  " : "FAIL")} CR2032 на обесточенной плате: {r2.Message}\n");
             M.ResetAll(); M.PowerOnImmediate();
-            Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); M.Tick(0.1f);
+            Do("service_drawer", ActionType.Unlock); Do("service_drawer", ActionType.Open); Do("psu", ActionType.Open, false); M.Tick(0.1f);
             L.Append($"PROBE|safety|{(M.Block == 6 ? "OK  " : "FAIL")} зона без карты → {Screen()}\n");
             M.ResetAll(); M.PowerOnImmediate();
             var r3 = M.Perform(C("safe_door"), ActionType.Unlock);
@@ -134,7 +134,7 @@ namespace Adm.EditorTools
 
             Do("terminal", ActionType.AuthService);
             Do("service_drawer", ActionType.Unlock);
-            Do("service_drawer", ActionType.Open);
+            Do("service_drawer", ActionType.Open); Do("psu", ActionType.Open, false);
             M.Tick(0.1f);
             Do("validator_drawer", ActionType.Open);
             if (needSafe)
@@ -188,7 +188,7 @@ namespace Adm.EditorTools
                 if (C("safe_door").IsOpen) Do("safe_door", ActionType.Close);
                 if (!C("safe_door").IsLocked) Do("safe_door", ActionType.Lock);
             }
-            Do("service_drawer", ActionType.Close);
+            Do("psu", ActionType.Close, false); Do("service_drawer", ActionType.Close);
             Do("service_drawer", ActionType.Lock);
             M.Tick(0.1f);
             if (M.Block == 6 || M.Block == 11) { Do("terminal", ActionType.AuthService); M.Tick(6f); }
@@ -251,6 +251,7 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "13_head_front", 0, 0, 0.75f, log, new Vector3(0.0f, 0.61f, -0.36f));
             Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
             Shot(cam, orbit, dir, "15_room", 150, 14, 3.5f, log);
+            Shot(cam, orbit, dir, "33_picture", 0, 12, 1.9f, log, new Vector3(0f, 1.2f, 0.5f));
             Shot(cam, orbit, dir, "16_top_terminal_card", 25, 50, 0.6f, log, new Vector3(0.07f, 0.68f, 0.03f));
             M.PressPanel("play");
             Shot(cam, orbit, dir, "17_menu_deposit", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
@@ -275,8 +276,8 @@ namespace Adm.EditorTools
                     var st = wk.toSafe[wk.toSafe.Length - 1];
                     wk.transform.SetPositionAndRotation(st, Quaternion.LookRotation(new Vector3(wk.faceTarget.x - st.x, 0, wk.faceTarget.z - st.z)));
                 }
-                Shot(cam, orbit, dir, "24_woman_at_safe", -25, 10, 2.4f, log, new Vector3(0.2f, 0.8f, 0.2f));
-                Shot(cam, orbit, dir, "25_woman_at_safe_b", 35, 10, 2.4f, log, new Vector3(0.2f, 0.8f, 0.2f));
+                Shot(cam, orbit, dir, "24_woman_at_safe", -25, 10, 2.4f, log, new Vector3(0.4f, 0.85f, -0.45f));
+                Shot(cam, orbit, dir, "25_woman_at_safe_b", 35, 10, 2.4f, log, new Vector3(0.4f, 0.85f, -0.45f));
                 if (wk != null) wk.transform.SetPositionAndRotation(keep, keepR);
             }
             var rmax = orbit.roomMax; orbit.roomMax = new Vector3(6.83f, 2.9f, 1.23f);
@@ -284,12 +285,20 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "27_rooms", 160, 22, 3.2f, log, new Vector3(1.8f, 0.9f, -0.9f));
             orbit.roomMax = rmax;
 
-            C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
+            C("service_drawer").ForceOpen(true); C("psu").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);
             Shot(cam, orbit, dir, "07_service_zone_top", 0, 70, 1.1f, log);
+            Shot(cam, orbit, dir, "30_service_psu_open", 15, 55, 0.6f, log, new Vector3(-0.12f, 0.6f, -0.3f));
+            C("psu").ForceOpen(false); Pose();
+            Shot(cam, orbit, dir, "31_service_psu_closed", 15, 55, 0.6f, log, new Vector3(-0.12f, 0.6f, -0.3f));
             C("top_cover").ForceInstalled(false); C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
+            Shot(cam, orbit, dir, "28_door_inside", -90, 12, 0.75f, log, new Vector3(-0.26f, 0.27f, -0.44f));
+            Shot(cam, orbit, dir, "29_bag_rails", 8, 10, 0.55f, log, new Vector3(0.0f, 0.33f, -0.1f));
+            C("bag").ForceInstalled(false); Pose();
+            Shot(cam, orbit, dir, "32_rails_no_bag", 5, 18, 0.5f, log, new Vector3(0.0f, 0.4f, -0.1f));
+            C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
         }
