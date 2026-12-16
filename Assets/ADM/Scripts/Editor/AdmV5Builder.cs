@@ -1299,7 +1299,7 @@ namespace Adm.EditorTools
 
         /// <summary>
         /// Текстуры фигуры из Meshy — без потери разрешения: 8192 (цвет) / 4096 (нормали, металл-гладкость), мип-карты,
-        /// на Android — ASTC 4×4 (наивысшее качество ASTC, 8 бит/пиксель), на остальных — без сжатия.
+        /// на Android — ASTC 4×4 (наивысшее качество ASTC), на Windows — BC7 (то же качество, 8 бит/пиксель).
         /// </summary>
         static void ConfigureHiRes(string path)
         {
@@ -1308,7 +1308,9 @@ namespace Adm.EditorTools
             bool normal = n.EndsWith("_N"), data = n.EndsWith("_MS");
             var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             var android = ti.GetPlatformTextureSettings("Android");
-            if (ti.textureType == type && ti.maxTextureSize == 8192 && android.overridden && android.format == TextureImporterFormat.ASTC_4x4) return;
+            var pc = ti.GetPlatformTextureSettings("Standalone");
+            if (ti.textureType == type && ti.maxTextureSize == 8192 && android.overridden && android.format == TextureImporterFormat.ASTC_4x4
+                && pc.overridden && pc.format == TextureImporterFormat.BC7) return;
             ti.textureType = type;
             ti.sRGBTexture = !normal && !data;
             ti.alphaSource = data ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
@@ -1321,6 +1323,8 @@ namespace Adm.EditorTools
             android.overridden = true; android.maxTextureSize = 8192; android.format = TextureImporterFormat.ASTC_4x4;
             android.compressionQuality = 100;
             ti.SetPlatformTextureSettings(android);
+            pc.overridden = true; pc.maxTextureSize = 8192; pc.format = TextureImporterFormat.BC7; pc.compressionQuality = 100;
+            ti.SetPlatformTextureSettings(pc);   // Windows: BC7 — наивысшее качество сжатия на ПК
             ti.SaveAndReimport();
         }
 
