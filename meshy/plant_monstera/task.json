@@ -1,0 +1,10 @@
+{
+ "id": "plant_monstera",
+ "preview": "01a27de2-85d8-73ff-a64f-0572481e7b0d",
+ "refine": "01a27de3-0db0-722a-b206-7c3e5721e7ef",
+ "prompt": "office potted plant, monstera deliciosa with large glossy green split leaves, in a tall matte white ceramic cylinder pot, realistic, 1.1 m tall",
+ "texture_prompt": "realistic glossy green monstera leaves, matte white ceramic pot, dark soil",
+ "polycount": 30000,
+ "credits": 30,
+ "glb_bytes": 8655884
+}

@@ -1,0 +1,16 @@
+{
+ "plant_monstera": {
+  "stage": "done",
+  "task": "01a27de3-0db0-722a-b206-7c3e5721e7ef",
+  "preview": "01a27de2-85d8-73ff-a64f-0572481e7b0d",
+  "preview_credits": 20,
+  "refine_credits": 10
+ },
+ "plant_ficus": {
+  "stage": "done",
+  "task": "01a27de3-c99c-72a8-9961-94889791689c",
+  "preview": "01a27de2-8e99-77b4-9e87-9db691c40dff",
+  "preview_credits": 20,
+  "refine_credits": 10
+ }
+}

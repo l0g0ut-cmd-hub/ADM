@@ -1,0 +1,10 @@
+{
+ "id": "plant_ficus",
+ "preview": "01a27de2-8e99-77b4-9e87-9db691c40dff",
+ "refine": "01a27de3-c99c-72a8-9961-94889791689c",
+ "prompt": "office potted plant, ficus benjamina small tree with many small green leaves on thin trunk, in a dark grey square planter, realistic, 1.4 m tall",
+ "texture_prompt": "realistic green ficus leaves, brown bark, dark grey matte planter, dark soil",
+ "polycount": 30000,
+ "credits": 30,
+ "glb_bytes": 11199028
+}
