@@ -135,7 +135,14 @@ jobs:
           BR=$([ "$MODE" = preview ] && echo preview-out || echo apk-latest)
           D="$RUNNER_TEMP/apkdrop"; rm -rf "$D"; mkdir -p "$D"; cd "$D"
           git init -q; git checkout -q -b "$BR"
-          if ls "$GITHUB_WORKSPACE"/build/Android/*.apk >/dev/null 2>&1; then sudo cp "$GITHUB_WORKSPACE"/build/Android/*.apk ./ADMTrainer.apk; fi
+          # APK > 100 МБ (лимит git) — в релиз «android-latest» (Releases), в ветке — только отчёт и кадры
+          if ls "$GITHUB_WORKSPACE"/build/Android/*.apk >/dev/null 2>&1; then
+            sudo cp "$GITHUB_WORKSPACE"/build/Android/*.apk "$RUNNER_TEMP/ADMTrainer.apk"; sudo chown "$(id -u)" "$RUNNER_TEMP/ADMTrainer.apk"
+            gh release delete android-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+            gh release create android-latest "$RUNNER_TEMP/ADMTrainer.apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "ADM Trainer — Android (сборка ${GITHUB_RUN_NUMBER})" --notes "APK для Android. Коммит ${GITHUB_SHA}."
+            echo "APK: https://github.com/${GITHUB_REPOSITORY}/releases/tag/android-latest" > APK_LINK.txt
+          fi
           if [ -f "$GITHUB_WORKSPACE/build/probe.txt" ]; then sudo cp "$GITHUB_WORKSPACE/build/probe.txt" ./probe.txt; fi
           if ls "$GITHUB_WORKSPACE"/build/shots/*.png >/dev/null 2>&1; then mkdir -p shots; sudo cp "$GITHUB_WORKSPACE"/build/shots/*.png shots/; fi
           sudo chown -R "$(id -u)" .
