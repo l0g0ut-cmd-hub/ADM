@@ -267,8 +267,10 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "23_niche", -62, 28, 0.36f, log, new Vector3(0.2215f, 0.615f, -0.07f));
             Shot(cam, orbit, dir, "24_woman_a", 225, 8, 2.4f, log, new Vector3(-1.9f, 0.95f, -0.5f));
             Shot(cam, orbit, dir, "25_woman_b", 45, 8, 2.4f, log, new Vector3(-1.9f, 0.95f, -0.5f));
-            Shot(cam, orbit, dir, "26_office", 200, 18, 3.6f, log, new Vector3(4.75f, 0.9f, -0.9f));
-            Shot(cam, orbit, dir, "27_rooms", 160, 22, 5.5f, log, new Vector3(1.8f, 0.9f, -0.9f));
+            var rmax = orbit.roomMax; orbit.roomMax = new Vector3(6.83f, 2.9f, 1.23f);
+            Shot(cam, orbit, dir, "26_office", 200, 18, 2.4f, log, new Vector3(4.75f, 0.9f, -0.9f));
+            Shot(cam, orbit, dir, "27_rooms", 160, 22, 3.2f, log, new Vector3(1.8f, 0.9f, -0.9f));
+            orbit.roomMax = rmax;
 
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);
