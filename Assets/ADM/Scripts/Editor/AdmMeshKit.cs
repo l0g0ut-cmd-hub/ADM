@@ -23,7 +23,7 @@ namespace Adm.EditorTools
             AssetDatabase.CreateFolder("Assets/ADM", "Meshes");
         }
 
-        static Mesh Save(string key, Mesh m)
+        public static Mesh Save(string key, Mesh m)
         {
             m.name = key;
             m.RecalculateBounds();

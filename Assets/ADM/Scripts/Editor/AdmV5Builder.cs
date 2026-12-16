@@ -643,9 +643,9 @@ namespace Adm.EditorTools
 
         static void BuildBagFrame(Transform t, string shutterId, bool bracket)
         {
-            float W = BagFrameW, H = BagFrameH, D = BagFrameD, zf = -D / 2f;
+            float W = BagFrameW, H = BagFrameH, FD = BagFrameD, zf = -FD / 2f;
             // корпус: задняя часть сплошная, спереди рамка окна
-            Box(t, "FrameBody", new Vector3(0, 0, 0.03f), new Vector3(W, H, D - 0.06f), "PlasticDark", true, 0.004f);
+            Box(t, "FrameBody", new Vector3(0, 0, 0.03f), new Vector3(W, H, FD - 0.06f), "PlasticDark", true, 0.004f);
             Box(t, "FrameTop", new Vector3(0, H / 2f - 0.012f, zf + 0.03f), new Vector3(W, 0.024f, 0.06f), "PlasticDark", false, 0.003f);
             Box(t, "FrameBottom", new Vector3(0, -H / 2f + 0.014f, zf + 0.03f), new Vector3(W, 0.028f, 0.06f), "PlasticDark", false, 0.003f);
             foreach (float s in new[] { -1f, 1f })
@@ -684,14 +684,14 @@ namespace Adm.EditorTools
             if (!bracket) return;
             // стальная скоба сверху: полка с вырезом-ручкой спереди, отгибы по бокам заходят на губы направляющих
             float by = H / 2f + 0.026f;
-            Box(t, "BracketTop", new Vector3(0, by, 0.01f), new Vector3(W + 0.01f, 0.003f, D - 0.02f), "Rail", true, 0.0008f);
+            Box(t, "BracketTop", new Vector3(0, by, 0.01f), new Vector3(W + 0.01f, 0.003f, FD - 0.02f), "Rail", true, 0.0008f);
             Box(t, "BracketFront", new Vector3(0, by - 0.012f, zf + 0.006f), new Vector3(W + 0.01f, 0.024f, 0.003f), "Rail", false, 0.0008f);
             Box(t, "HandleCut", new Vector3(0, by - 0.006f, zf + 0.0044f), new Vector3(0.09f, 0.008f, 0.0008f), "PlasticBlack", false, 0.003f);
             foreach (float s in new[] { -1f, 1f })
             {
                 // отгиб опускается на 18 мм и ложится наружной полкой на губу направляющей
-                Box(t, "BracketSide", new Vector3(s * (W / 2f + 0.006f), by - 0.009f, 0.01f), new Vector3(0.003f, 0.019f, D - 0.02f), "Rail", false, 0.0008f);
-                Box(t, "BracketFlange", new Vector3(s * (W / 2f + 0.0115f), by - 0.0185f, 0.01f), new Vector3(0.011f, 0.003f, D - 0.02f), "Rail", false, 0.0008f);
+                Box(t, "BracketSide", new Vector3(s * (W / 2f + 0.006f), by - 0.009f, 0.01f), new Vector3(0.003f, 0.019f, FD - 0.02f), "Rail", false, 0.0008f);
+                Box(t, "BracketFlange", new Vector3(s * (W / 2f + 0.0115f), by - 0.0185f, 0.01f), new Vector3(0.011f, 0.003f, FD - 0.02f), "Rail", false, 0.0008f);
             }
         }
 
@@ -750,8 +750,8 @@ namespace Adm.EditorTools
             }
             var m = new Mesh { name = key };
             m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
-            m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds();
-            return m;
+            m.RecalculateNormals();
+            return AdmMeshKit.Save(key, m);
         }
 
         // Дверь и рамка по фронтальному чертежу PNR_mestov5 (008-037, ширина 492/484, высота 679):
@@ -812,8 +812,8 @@ namespace Adm.EditorTools
             // Внутренний короб двери (фото safe_door_bolts, v5_safe_open_door_bolts): наружный лист выступает вокруг короба —
             // сверху полка ≈28 мм (на ней два винта и наклейка с номером), со стороны замка ≈12 мм, у петель ≈20 мм, снизу ≈15 мм.
             // Ригели выходят из боковой и верхней граней короба; кожух продолжает грани короба заподлицо.
-            float bx0 = x0 + InL, bx1 = x0 + w - InR, by0 = -h / 2f + InB, by1 = h / 2f - InT;
-            Box(t, "Inner", new Vector3((bx0 + bx1) / 2f, (by0 + by1) / 2f, zf + 0.014f + (DoorT - 0.014f) / 2f), new Vector3(bx1 - bx0, by1 - by0, DoorT - 0.014f), "Steel", true, 0.003f);
+            float ib0 = x0 + InL, ib1 = x0 + w - InR, iy0 = -h / 2f + InB, iy1 = h / 2f - InT;
+            Box(t, "Inner", new Vector3((ib0 + ib1) / 2f, (iy0 + iy1) / 2f, zf + 0.014f + (DoorT - 0.014f) / 2f), new Vector3(ib1 - ib0, iy1 - iy0, DoorT - 0.014f), "Steel", true, 0.003f);
             foreach (float sx in new[] { x0 + 0.06f, x0 + 0.11f })
                 Cyl(t, "LedgeScrew", new Vector3(sx, h / 2f - InT / 2f, zf + 0.0148f), new Vector3(0.006f, 0.0016f, 0.006f), "Zinc", Quaternion.Euler(90, 0, 0));
             // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
