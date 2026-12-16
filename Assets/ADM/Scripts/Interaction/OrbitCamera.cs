@@ -22,7 +22,7 @@ namespace Adm
         public float panSpeed = 0.0015f;
         public float zoomSpeed = 0.0025f;
         [Tooltip("Внутренний объём помещения: камера не выходит за стены, пол и потолок")]
-        public Vector3 roomMin = new Vector3(-2.33f, 0.08f, -2.33f);
+        public Vector3 roomMin = new Vector3(-2.83f, 0.08f, -3.03f);
         public Vector3 roomMax = new Vector3(2.33f, 2.9f, 1.23f);
 
         Vector3 _pan;

@@ -12,13 +12,22 @@ namespace Adm
         public float animSpeed = 0.8f;      // медленнее исходной походки
         public float moveSpeed = 0.75f;     // м/с при animSpeed 0.8
         public float turnSpeed = 140f;      // °/с
+        // Петля через обе комнаты: вдоль окна → перед АДМ на безопасном расстоянии (зона открывания двери сейфа ≈0.5 м) →
+        // дверной проём (x 2.5, z −1.5) → соседний кабинет → обратно. Мебель, кабели за АДМ и растения обходятся.
         public Vector3[] path =
         {
-            new Vector3(-1.95f, 0, -1.85f), new Vector3(-1.95f, 0, -0.15f),
-            new Vector3(-1.35f, 0, -0.15f), new Vector3(-1.35f, 0, -1.85f),
+            new Vector3(-1.9f, 0, -0.5f), new Vector3(-1.9f, 0, -2.4f), new Vector3(1.5f, 0, -2.0f), new Vector3(2.5f, 0, -1.5f),
+            new Vector3(4.2f, 0, -1.2f), new Vector3(6.1f, 0, -1.7f), new Vector3(6.0f, 0, -2.45f), new Vector3(4.0f, 0, -2.6f),
+            new Vector3(3.1f, 0, -1.6f), new Vector3(2.5f, 0, -1.5f), new Vector3(1.2f, 0, -1.35f), new Vector3(-1.3f, 0, -1.5f),
+            new Vector3(-1.3f, 0, -0.5f),
         };
         int _next = 1;
         Animator _animator;
+        // посадка на пол: у скелетной модели габариты считаются по A-позе, поэтому подошвы «висели». Первые кадры
+        // ходьбы запекается поза и ищется самая низкая точка сетки — модель опускается ровно до пола.
+        int _groundFrame;
+        float _lowest = float.MaxValue;
+        Mesh _bake;
 
         void Start()
         {
@@ -36,6 +45,23 @@ namespace Adm
             anim[clip.name].wrapMode = WrapMode.Loop;
             anim[clip.name].speed = animSpeed;
             anim.Play(clip.name);
+        }
+
+        void LateUpdate()
+        {
+            if (_groundFrame > 45) return;
+            _groundFrame++;
+            var smr = GetComponentInChildren<SkinnedMeshRenderer>();
+            if (smr == null || _groundFrame < 3) return;
+            if (_bake == null) _bake = new Mesh();
+            smr.BakeMesh(_bake, true);
+            var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+            foreach (var v in _bake.vertices) { float y = m.MultiplyPoint3x4(v).y - transform.position.y; if (y < _lowest) _lowest = y; }
+            if (_groundFrame == 45 && transform.childCount > 0 && Mathf.Abs(_lowest) < 0.5f)
+            {
+                transform.GetChild(0).position -= Vector3.up * _lowest;
+                Destroy(_bake);
+            }
         }
 
         void Update()

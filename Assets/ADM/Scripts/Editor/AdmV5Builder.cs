@@ -191,29 +191,44 @@ namespace Adm.EditorTools
         static void BuildRoom(StringBuilder report)
         {
             var room = new GameObject("Room").transform;
-            Box(room, "Floor", new Vector3(0, -0.05f, 0), new Vector3(5, 0.1f, 5), "Tile", false, 0.002f);
-            Box(room, "Ceiling", new Vector3(0, 3.05f, -0.55f), new Vector3(5, 0.1f, 4.1f), "Ceiling", false, 0.002f);
-            Box(room, "Wall_Back", new Vector3(0, 1.5f, 1.4f), new Vector3(5, 3, 0.1f), "Wall", false, 0.002f);
-            Box(room, "Wall_Front", new Vector3(0, 1.5f, -2.5f), new Vector3(5, 3, 0.1f), "Wall", false, 0.002f);
+            // Основное помещение: x WL…WR, z ZF…ZB (АДМ у задней стены). Справа за перегородкой с дверью — соседний
+            // кабинет x WR…WB2. Окно — в левой стене, дверной проём — в перегородке, z −1.95…−1.05.
+            const float WL = -3.0f, WR = 2.5f, WB2 = 7.0f, ZF = -3.2f, ZB = 1.4f, H = 3f, T = 0.1f;
+            float cxAll = (WL + WB2) / 2f, wAll = WB2 - WL, czAll = (ZF + ZB) / 2f, dAll = ZB - ZF;
+            Box(room, "Floor", new Vector3(cxAll, -0.05f, czAll), new Vector3(wAll + 0.2f, 0.1f, dAll + 0.2f), "Tile", false, 0.002f);
+            Box(room, "Ceiling", new Vector3(cxAll, H + 0.05f, czAll), new Vector3(wAll + 0.2f, 0.1f, dAll + 0.2f), "Ceiling", false, 0.002f);
+            Box(room, "Wall_Back", new Vector3(cxAll, H / 2, ZB), new Vector3(wAll + 0.1f, H, T), "Wall", false, 0.002f);
+            Box(room, "Wall_Front", new Vector3(cxAll, H / 2, ZF - 0.05f), new Vector3(wAll + 0.1f, H, T), "Wall", false, 0.002f);
             // левая стена с окном: проём z −1.25…0.05, y 0.85…2.15
-            Box(room, "Wall_Left_A", new Vector3(-2.5f, 1.5f, -1.9f), new Vector3(0.1f, 3, 1.3f), "Wall", false, 0.002f);
-            Box(room, "Wall_Left_B", new Vector3(-2.5f, 1.5f, 0.75f), new Vector3(0.1f, 3, 1.4f), "Wall", false, 0.002f);
-            Box(room, "Wall_Left_Low", new Vector3(-2.5f, 0.425f, -0.6f), new Vector3(0.1f, 0.85f, 1.3f), "Wall", false, 0.002f);
-            Box(room, "Wall_Left_High", new Vector3(-2.5f, 2.575f, -0.6f), new Vector3(0.1f, 0.85f, 1.3f), "Wall", false, 0.002f);
-            BuildWindow(room);
-            // правая стена с дверью: проём z −1.95…−1.05, высота 2.05
-            Box(room, "Wall_Right_A", new Vector3(2.5f, 1.5f, -2.25f), new Vector3(0.1f, 3, 0.6f), "Wall", false, 0.002f);
-            Box(room, "Wall_Right_B", new Vector3(2.5f, 1.5f, 0.2f), new Vector3(0.1f, 3, 2.5f), "Wall", false, 0.002f);
-            Box(room, "Wall_Right_High", new Vector3(2.5f, 2.525f, -1.5f), new Vector3(0.1f, 0.95f, 0.9f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_A", new Vector3(WL, H / 2, (ZF - 1.25f) / 2f), new Vector3(T, H, -1.25f - ZF), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_B", new Vector3(WL, H / 2, (0.05f + ZB) / 2f), new Vector3(T, H, ZB - 0.05f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_Low", new Vector3(WL, 0.425f, -0.6f), new Vector3(T, 0.85f, 1.3f), "Wall", false, 0.002f);
+            Box(room, "Wall_Left_High", new Vector3(WL, 2.575f, -0.6f), new Vector3(T, 0.85f, 1.3f), "Wall", false, 0.002f);
+            BuildWindow(room, WL);
+            // перегородка с дверью в соседний кабинет: проём z −1.95…−1.05, высота 2.05
+            Box(room, "Wall_Right_A", new Vector3(WR, H / 2, (ZF - 1.95f) / 2f), new Vector3(T, H, -1.95f - ZF), "Wall", false, 0.002f);
+            Box(room, "Wall_Right_B", new Vector3(WR, H / 2, (-1.05f + ZB) / 2f), new Vector3(T, H, ZB + 1.05f), "Wall", false, 0.002f);
+            Box(room, "Wall_Right_High", new Vector3(WR, 2.525f, -1.5f), new Vector3(T, 0.95f, 0.9f), "Wall", false, 0.002f);
             BuildRoomDoor(room);
+            // дальняя стена соседнего кабинета
+            Box(room, "Wall_Far", new Vector3(WB2, H / 2, czAll), new Vector3(T, H, dAll), "Wall", false, 0.002f);
             // плинтусы
-            Box(room, "Skirt_Back", new Vector3(0, 0.04f, 1.345f), new Vector3(4.9f, 0.08f, 0.012f), "Skirting", false);
-            Box(room, "Skirt_Front", new Vector3(0, 0.04f, -2.445f), new Vector3(4.9f, 0.08f, 0.012f), "Skirting", false);
-            Box(room, "Skirt_Left", new Vector3(-2.445f, 0.04f, -0.55f), new Vector3(0.012f, 0.08f, 3.8f), "Skirting", false);
-            Box(room, "Skirt_Right", new Vector3(2.445f, 0.04f, 0.15f), new Vector3(0.012f, 0.08f, 2.4f), "Skirting", false);
+            foreach (var (x0, x1) in new[] { (WL + 0.05f, WR - 0.05f), (WR + 0.05f, WB2 - 0.05f) })
+            {
+                Box(room, "Skirt_Back", new Vector3((x0 + x1) / 2f, 0.04f, ZB - 0.055f), new Vector3(x1 - x0, 0.08f, 0.012f), "Skirting", false);
+                Box(room, "Skirt_Front", new Vector3((x0 + x1) / 2f, 0.04f, ZF + 0.006f), new Vector3(x1 - x0, 0.08f, 0.012f), "Skirting", false);
+            }
+            Box(room, "Skirt_Left", new Vector3(WL + 0.055f, 0.04f, czAll), new Vector3(0.012f, 0.08f, dAll - 0.1f), "Skirting", false);
+            Box(room, "Skirt_Far", new Vector3(WB2 - 0.055f, 0.04f, czAll), new Vector3(0.012f, 0.08f, dAll - 0.1f), "Skirting", false);
+            foreach (float sx in new[] { WR - 0.055f, WR + 0.055f })
+            {
+                Box(room, "Skirt_Part_A", new Vector3(sx, 0.04f, (ZF - 1.95f) / 2f), new Vector3(0.012f, 0.08f, -1.95f - ZF), "Skirting", false);
+                Box(room, "Skirt_Part_B", new Vector3(sx, 0.04f, (-1.05f + ZB) / 2f), new Vector3(0.012f, 0.08f, ZB + 1.05f - 0.1f), "Skirting", false);
+            }
             // розетка 220 В на стене за АДМ (кабель питания идёт к нише на правом борту)
             Box(room, "Socket", new Vector3(0.45f, 0.32f, 1.342f), new Vector3(0.075f, 0.075f, 0.02f), "White", false);
             BuildFurniture(room);
+            BuildOffice(room);
             BuildWoman(room, report);
             // светильник на потолке
             Box(room, "CeilingLamp", new Vector3(-0.3f, 2.99f, -0.5f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
@@ -232,27 +247,32 @@ namespace Adm.EditorTools
             ceil.type = LightType.Point; ceil.range = 6; ceil.intensity = 1.25f;
             ceil.color = new Color(1f, 0.98f, 0.95f);
             ceil.transform.position = new Vector3(-0.3f, 2.85f, -0.5f);
+            Box(room, "CeilingLamp2", new Vector3(4.75f, 2.99f, -0.9f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
+            var ceil2 = new GameObject("Ceiling Light 2").AddComponent<Light>();
+            ceil2.type = LightType.Point; ceil2.range = 6; ceil2.intensity = 1.2f;
+            ceil2.color = new Color(1f, 0.98f, 0.95f);
+            ceil2.transform.position = new Vector3(4.75f, 2.85f, -0.9f);
             var inner = new GameObject("Safe Inner Light").AddComponent<Light>();
             inner.type = LightType.Point; inner.range = 0.9f; inner.intensity = 0.35f;
             inner.transform.position = new Vector3(0.0f, 0.55f, 0.35f);
         }
 
-        static void BuildWindow(Transform room)
+        static void BuildWindow(Transform room, float wallX)
         {
             var w = Group(room, "Window");
-            float x = -2.47f, zc = -0.6f, yc = 1.5f, W = 1.3f, H = 1.3f, f = 0.06f;
+            float x = wallX + 0.03f, zc = -0.6f, yc = 1.5f, W = 1.3f, H = 1.3f, f = 0.06f;
             Box(w, "Frame_Top", new Vector3(x, yc + H / 2 - f / 2, zc), new Vector3(0.07f, f, W), "WindowPvc", false, 0.004f);
             Box(w, "Frame_Bottom", new Vector3(x, yc - H / 2 + f / 2, zc), new Vector3(0.07f, f, W), "WindowPvc", false, 0.004f);
             Box(w, "Frame_A", new Vector3(x, yc, zc - W / 2 + f / 2), new Vector3(0.07f, H, f), "WindowPvc", false, 0.004f);
             Box(w, "Frame_B", new Vector3(x, yc, zc + W / 2 - f / 2), new Vector3(0.07f, H, f), "WindowPvc", false, 0.004f);
             Box(w, "Mullion", new Vector3(x, yc, zc), new Vector3(0.07f, H, 0.07f), "WindowPvc", false, 0.004f);
             Box(w, "Handle", new Vector3(x + 0.05f, yc, zc + 0.05f), new Vector3(0.02f, 0.12f, 0.02f), "WindowPvc", false, 0.006f);
-            Box(w, "Sill", new Vector3(-2.37f, yc - H / 2 - 0.015f, zc), new Vector3(0.25f, 0.03f, W + 0.12f), "WindowPvc", false, 0.004f);
+            Box(w, "Sill", new Vector3(wallX + 0.13f, yc - H / 2 - 0.015f, zc), new Vector3(0.25f, 0.03f, W + 0.12f), "WindowPvc", false, 0.004f);
             // вид за окном: светлое небо и силуэты домов (самосветящийся квад снаружи, свет даёт «Window Sun»)
             var view = GameObject.CreatePrimitive(PrimitiveType.Quad);
             view.name = "OutsideView";
             view.transform.SetParent(w, false);
-            view.transform.localPosition = new Vector3(-3.4f, 1.6f, zc);
+            view.transform.localPosition = new Vector3(wallX - 0.9f, 1.6f, zc);
             view.transform.localRotation = Quaternion.Euler(0, -90, 0);
             view.transform.localScale = new Vector3(4.5f, 3.2f, 1);
             UnityEngine.Object.DestroyImmediate(view.GetComponent<Collider>());
@@ -266,13 +286,50 @@ namespace Adm.EditorTools
         {
             var d = Group(room, "RoomDoor");
             float x = 2.47f, zc = -1.5f;
-            Box(d, "Leaf", new Vector3(x - 0.01f, 1.0f, zc), new Vector3(0.045f, 2.0f, 0.86f), "WoodDoor", false, 0.004f);
-            Box(d, "Trim_A", new Vector3(x - 0.035f, 1.03f, zc - 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
-            Box(d, "Trim_B", new Vector3(x - 0.035f, 1.03f, zc + 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
-            Box(d, "Trim_Top", new Vector3(x - 0.035f, 2.085f, zc), new Vector3(0.02f, 0.07f, 1.01f), "WoodDoor", false, 0.004f);
-            Box(d, "HandleRose", new Vector3(x - 0.035f, 1.0f, zc + 0.36f), new Vector3(0.01f, 0.07f, 0.035f), "Chrome", false, 0.004f);
-            Box(d, "HandleLever", new Vector3(x - 0.06f, 1.02f, zc + 0.31f), new Vector3(0.022f, 0.018f, 0.12f), "Chrome", false, 0.008f);
-            Cyl(d, "KeyHole", new Vector3(x - 0.034f, 0.92f, zc + 0.36f), new Vector3(0.014f, 0.004f, 0.014f), "Chrome", Quaternion.Euler(0, 0, 90));
+            foreach (float sx in new[] { x - 0.035f, x + 0.095f })   // наличники с обеих сторон перегородки
+            {
+                Box(d, "Trim_A", new Vector3(sx, 1.03f, zc - 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
+                Box(d, "Trim_B", new Vector3(sx, 1.03f, zc + 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
+                Box(d, "Trim_Top", new Vector3(sx, 2.085f, zc), new Vector3(0.02f, 0.07f, 1.01f), "WoodDoor", false, 0.004f);
+            }
+            // полотно открыто внутрь соседнего кабинета на 92° (петли у z = −1.93)
+            var pv = new GameObject("LeafPivot").transform;
+            pv.SetParent(d, false);
+            pv.localPosition = new Vector3(x + 0.03f, 0, zc - 0.43f);
+            Box(pv, "Leaf", new Vector3(0, 1.0f, 0.43f), new Vector3(0.045f, 2.0f, 0.86f), "WoodDoor", false, 0.004f);
+            foreach (float sx in new[] { -0.03f, 0.03f })
+            {
+                Box(pv, "HandleRose", new Vector3(sx, 1.0f, 0.79f), new Vector3(0.01f, 0.07f, 0.035f), "Chrome", false, 0.004f);
+                Box(pv, "HandleLever", new Vector3(sx * 1.8f, 1.02f, 0.74f), new Vector3(0.022f, 0.018f, 0.12f), "Chrome", false, 0.008f);
+            }
+            pv.localRotation = Quaternion.Euler(0, 92f, 0);
+        }
+
+        /// <summary>Соседний кабинет: два рабочих места у задней стены; офисные растения в обеих комнатах.</summary>
+        static void BuildOffice(Transform room)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ADM/Models/desk.glb") != null)
+                foreach (float dx in new[] { 3.7f, 5.7f })
+                {
+                    var dg = Group(room, "OfficeDesk");
+                    dg.position = new Vector3(dx, 0, 1.0f);
+                    PlaceModel("desk", dg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 1.2f, 0);
+                    var cg = Group(room, "OfficeChair");
+                    cg.position = new Vector3(dx + 0.05f, 0, 0.27f);
+                    cg.rotation = Quaternion.Euler(0, dx < 5 ? 6f : -10f, 0);
+                    PlaceModel("office_chair", cg, Vector3.zero, Quaternion.identity, 0.86f, 1);
+                }
+            void Plant(string model, Vector3 pos, float height, float yaw)
+            {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ADM/Models/{model}.glb") == null) return;
+                var pg = Group(room, "Plant_" + model);
+                pg.position = pos; pg.rotation = Quaternion.Euler(0, yaw, 0);
+                PlaceModel(model, pg, Vector3.zero, Quaternion.identity, height, 1);
+            }
+            Plant("plant_monstera", new Vector3(-2.62f, 0, -2.82f), 1.1f, 30f);
+            Plant("plant_ficus", new Vector3(2.1f, 0, -2.82f), 1.4f, 0f);
+            Plant("plant_monstera", new Vector3(6.6f, 0, -2.82f), 1.1f, 200f);
+            Plant("plant_ficus", new Vector3(6.62f, 0, 0.95f), 1.4f, 90f);
         }
 
         static void BuildFurniture(Transform room)
@@ -281,7 +338,7 @@ namespace Adm.EditorTools
             if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ADM/Models/desk.glb") != null)
             {
                 var dg = Group(room, "Desk");
-                dg.position = new Vector3(-1.8f, 0, 1.0f);
+                dg.position = new Vector3(-2.3f, 0, 1.0f);
                 // у модели стола панель (царга) на стороне −Z — разворот на 180°: панелью к задней стене
                 var desk = PlaceModel("desk", dg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 1.2f, 0);
                 float topY = 0.75f;
@@ -289,7 +346,7 @@ namespace Adm.EditorTools
                 Box(dg, "Papers", new Vector3(0.25f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
                 var cg = Group(room, "Chair");
                 // у модели стула сиденье смотрит в +Z — к столу; чуть отодвинут и довёрнут
-                cg.position = new Vector3(-1.72f, 0, 0.27f);
+                cg.position = new Vector3(-2.22f, 0, 0.27f);
                 cg.rotation = Quaternion.Euler(0, -8f, 0);
                 PlaceModel("office_chair", cg, Vector3.zero, Quaternion.identity, 0.86f, 1);
                 return;
@@ -1342,6 +1399,17 @@ namespace Adm.EditorTools
                            + "; Animation=" + (anim != null) + "\n");
             var walker = g.gameObject.AddComponent<Adm.WomanWalker>();
             g.position = walker.path[0];
+            // подошвы на пол уже в сцене: самая низкая точка запечённой сетки → y = 0 (габариты скелетной модели врут)
+            var smr = w.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (smr != null)
+            {
+                var bake = new Mesh(); smr.BakeMesh(bake, true);
+                var mm = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                float low = float.MaxValue; foreach (var v in bake.vertices) low = Mathf.Min(low, mm.MultiplyPoint3x4(v).y);
+                if (Mathf.Abs(low) < 0.5f) w.transform.position -= Vector3.up * low;
+                report?.Append($"PROBE|woman|низ сетки до посадки {low:F3} м\n");
+                UnityEngine.Object.DestroyImmediate(bake);
+            }
         }
 
         static Texture2D Tex(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{name}.png");
