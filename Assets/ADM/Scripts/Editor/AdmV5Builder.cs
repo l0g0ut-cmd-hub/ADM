@@ -191,8 +191,8 @@ namespace Adm.EditorTools
         static void BuildRoom(StringBuilder report)
         {
             var room = new GameObject("Room").transform;
-            // Основное помещение: x WL…WR, z ZF…ZB (АДМ у задней стены). Справа за перегородкой с дверью — соседний
-            // кабинет x WR…WB2. Окно — в левой стене, дверной проём — в перегородке, z −1.95…−1.05.
+            // Основное помещение: x WL…WR, z ZF…ZB (АДМ у задней стены). Справа за перегородкой с проёмом — соседний
+            // кабинет x WR…WB2. Окно — в левой стене, проём без двери — в перегородке, z −2.3…−0.7.
             const float WL = -3.0f, WR = 2.5f, WB2 = 7.0f, ZF = -3.2f, ZB = 1.4f, H = 3f, T = 0.1f;
             float cxAll = (WL + WB2) / 2f, wAll = WB2 - WL, czAll = (ZF + ZB) / 2f, dAll = ZB - ZF;
             Box(room, "Floor", new Vector3(cxAll, -0.05f, czAll), new Vector3(wAll + 0.2f, 0.1f, dAll + 0.2f), "Tile", false, 0.002f);
@@ -205,11 +205,11 @@ namespace Adm.EditorTools
             Box(room, "Wall_Left_Low", new Vector3(WL, 0.425f, -0.6f), new Vector3(T, 0.85f, 1.3f), "Wall", false, 0.002f);
             Box(room, "Wall_Left_High", new Vector3(WL, 2.575f, -0.6f), new Vector3(T, 0.85f, 1.3f), "Wall", false, 0.002f);
             BuildWindow(room, WL);
-            // перегородка с дверью в соседний кабинет: проём z −1.95…−1.05, высота 2.05
-            Box(room, "Wall_Right_A", new Vector3(WR, H / 2, (ZF - 1.95f) / 2f), new Vector3(T, H, -1.95f - ZF), "Wall", false, 0.002f);
-            Box(room, "Wall_Right_B", new Vector3(WR, H / 2, (-1.05f + ZB) / 2f), new Vector3(T, H, ZB + 1.05f), "Wall", false, 0.002f);
-            Box(room, "Wall_Right_High", new Vector3(WR, 2.525f, -1.5f), new Vector3(T, 0.95f, 0.9f), "Wall", false, 0.002f);
-            BuildRoomDoor(room);
+            // перегородка с широким проёмом без двери в соседний кабинет: z −2.3…−0.7 (1.6 м), высота 2.3
+            const float OZ0 = -2.3f, OZ1 = -0.7f, OH = 2.3f;
+            Box(room, "Wall_Right_A", new Vector3(WR, H / 2, (ZF + OZ0) / 2f), new Vector3(T, H, OZ0 - ZF), "Wall", false, 0.002f);
+            Box(room, "Wall_Right_B", new Vector3(WR, H / 2, (OZ1 + ZB) / 2f), new Vector3(T, H, ZB - OZ1), "Wall", false, 0.002f);
+            Box(room, "Wall_Right_High", new Vector3(WR, (OH + H) / 2f, (OZ0 + OZ1) / 2f), new Vector3(T, H - OH, OZ1 - OZ0), "Wall", false, 0.002f);
             // дальняя стена соседнего кабинета
             Box(room, "Wall_Far", new Vector3(WB2, H / 2, czAll), new Vector3(T, H, dAll), "Wall", false, 0.002f);
             // плинтусы
@@ -222,8 +222,8 @@ namespace Adm.EditorTools
             Box(room, "Skirt_Far", new Vector3(WB2 - 0.055f, 0.04f, czAll), new Vector3(0.012f, 0.08f, dAll - 0.1f), "Skirting", false);
             foreach (float sx in new[] { WR - 0.055f, WR + 0.055f })
             {
-                Box(room, "Skirt_Part_A", new Vector3(sx, 0.04f, (ZF - 1.95f) / 2f), new Vector3(0.012f, 0.08f, -1.95f - ZF), "Skirting", false);
-                Box(room, "Skirt_Part_B", new Vector3(sx, 0.04f, (-1.05f + ZB) / 2f), new Vector3(0.012f, 0.08f, ZB + 1.05f - 0.1f), "Skirting", false);
+                Box(room, "Skirt_Part_A", new Vector3(sx, 0.04f, (ZF + OZ0) / 2f), new Vector3(0.012f, 0.08f, OZ0 - ZF), "Skirting", false);
+                Box(room, "Skirt_Part_B", new Vector3(sx, 0.04f, (OZ1 + ZB) / 2f), new Vector3(0.012f, 0.08f, ZB - OZ1 - 0.1f), "Skirting", false);
             }
             // розетка 220 В на стене за АДМ (кабель питания идёт к нише на правом борту)
             Box(room, "Socket", new Vector3(0.45f, 0.32f, 1.342f), new Vector3(0.075f, 0.075f, 0.02f), "White", false);
@@ -280,29 +280,6 @@ namespace Adm.EditorTools
             r.sharedMaterial = SkyMat();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-        }
-
-        static void BuildRoomDoor(Transform room)
-        {
-            var d = Group(room, "RoomDoor");
-            float x = 2.47f, zc = -1.5f;
-            foreach (float sx in new[] { x - 0.035f, x + 0.095f })   // наличники с обеих сторон перегородки
-            {
-                Box(d, "Trim_A", new Vector3(sx, 1.03f, zc - 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
-                Box(d, "Trim_B", new Vector3(sx, 1.03f, zc + 0.47f), new Vector3(0.02f, 2.06f, 0.07f), "WoodDoor", false, 0.004f);
-                Box(d, "Trim_Top", new Vector3(sx, 2.085f, zc), new Vector3(0.02f, 0.07f, 1.01f), "WoodDoor", false, 0.004f);
-            }
-            // полотно открыто внутрь соседнего кабинета на 92° (петли у z = −1.93)
-            var pv = new GameObject("LeafPivot").transform;
-            pv.SetParent(d, false);
-            pv.localPosition = new Vector3(x + 0.03f, 0, zc - 0.43f);
-            Box(pv, "Leaf", new Vector3(0, 1.0f, 0.43f), new Vector3(0.045f, 2.0f, 0.86f), "WoodDoor", false, 0.004f);
-            foreach (float sx in new[] { -0.03f, 0.03f })
-            {
-                Box(pv, "HandleRose", new Vector3(sx, 1.0f, 0.79f), new Vector3(0.01f, 0.07f, 0.035f), "Chrome", false, 0.004f);
-                Box(pv, "HandleLever", new Vector3(sx * 1.8f, 1.02f, 0.74f), new Vector3(0.022f, 0.018f, 0.12f), "Chrome", false, 0.008f);
-            }
-            pv.localRotation = Quaternion.Euler(0, 92f, 0);
         }
 
         /// <summary>Соседний кабинет: два рабочих места у задней стены; офисные растения в обеих комнатах.</summary>
@@ -462,7 +439,7 @@ namespace Adm.EditorTools
                 QualitySettings.SetQualityLevel(i, false);
                 QualitySettings.shadows = ShadowQuality.All;
                 QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
-                QualitySettings.shadowDistance = 4f;
+                QualitySettings.shadowDistance = 8f;
                 QualitySettings.shadowCascades = 2;
                 QualitySettings.shadowProjection = ShadowProjection.StableFit;
                 QualitySettings.antiAliasing = 4;

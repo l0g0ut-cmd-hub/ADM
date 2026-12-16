@@ -9,8 +9,8 @@ namespace Adm
     public class WomanWalker : MonoBehaviour
     {
         public string clipName = "Walking_Woman";
-        public float animSpeed = 0.8f;      // медленнее исходной походки
-        public float moveSpeed = 0.75f;     // м/с при animSpeed 0.8
+        public float animSpeed = 0.65f;     // заметно медленнее исходной походки
+        public float moveSpeed = 0.6f;      // м/с при animSpeed 0.65 (шаг без скольжения)
         public float turnSpeed = 140f;      // °/с
         // Петля через обе комнаты: вдоль окна → перед АДМ на безопасном расстоянии (зона открывания двери сейфа ≈0.5 м) →
         // дверной проём (x 2.5, z −1.5) → соседний кабинет → обратно. Мебель, кабели за АДМ и растения обходятся.
@@ -23,46 +23,29 @@ namespace Adm
         };
         int _next = 1;
         Animator _animator;
-        // посадка на пол: у скелетной модели габариты считаются по A-позе, поэтому подошвы «висели». Первые кадры
-        // ходьбы запекается поза и ищется самая низкая точка сетки — модель опускается ровно до пола.
-        int _groundFrame;
-        float _lowest = float.MaxValue;
+        // Посадка на пол постоянно: раз в 3 кадра запекается текущая поза и самая низкая точка сетки (опорная нога)
+        // опускается на пол; смещение сглаживается. Разовая подгонка по первым кадрам не покрывала весь цикл шага.
+        int _frame;
         Mesh _bake;
-
-        void Start()
-        {
-            transform.position = path[0];
-            transform.rotation = Quaternion.LookRotation(path[1] - path[0]);
-            _animator = GetComponentInChildren<Animator>();
-            if (_animator != null) { _animator.speed = animSpeed; return; }
-            var anim = GetComponentInChildren<Animation>();
-            if (anim == null) return;
-            AnimationClip clip = null;
-            foreach (AnimationState st in anim)
-                if (clip == null || st.clip.name.Contains(clipName)) clip = st.clip;
-            if (clip == null) return;
-            anim.wrapMode = WrapMode.Loop;
-            anim[clip.name].wrapMode = WrapMode.Loop;
-            anim[clip.name].speed = animSpeed;
-            anim.Play(clip.name);
-        }
+        SkinnedMeshRenderer _smr;
 
         void LateUpdate()
         {
-            if (_groundFrame > 45) return;
-            _groundFrame++;
-            var smr = GetComponentInChildren<SkinnedMeshRenderer>();
-            if (smr == null || _groundFrame < 3) return;
+            if (_smr == null) { _smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (_smr == null || transform.childCount == 0) return; }
+            if (++_frame % 3 != 0) return;
             if (_bake == null) _bake = new Mesh();
-            smr.BakeMesh(_bake, true);
-            var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
-            foreach (var v in _bake.vertices) { float y = m.MultiplyPoint3x4(v).y - transform.position.y; if (y < _lowest) _lowest = y; }
-            if (_groundFrame == 45 && transform.childCount > 0 && Mathf.Abs(_lowest) < 0.5f)
-            {
-                transform.GetChild(0).position -= Vector3.up * _lowest;
-                Destroy(_bake);
-            }
+            _smr.BakeMesh(_bake, true);
+            var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
+            float low = float.MaxValue;
+            var verts = _bake.vertices;
+            for (int i = 0; i < verts.Length; i += 2) { float y = m.MultiplyPoint3x4(verts[i]).y; if (y < low) low = y; }
+            float err = low - (transform.position.y + 0.002f);
+            if (Mathf.Abs(err) > 0.3f) return;
+            float step = Mathf.Clamp(err, -0.01f, 0.01f);
+            transform.GetChild(0).position -= Vector3.up * step;
         }
+
+        void OnDestroy() { if (_bake != null) Destroy(_bake); }
 
         void Update()
         {
