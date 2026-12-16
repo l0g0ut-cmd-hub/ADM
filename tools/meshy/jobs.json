@@ -47,7 +47,8 @@
     "https://www.merchantequip.com/images/products/bigimages/ingenico-ict220.jpg"
    ],
    "texture_prompt": "Ingenico iCT220 countertop payment terminal, dark charcoal grey plastic, white backlit monochrome LCD, grey keypad, red yellow green keys, thermal receipt printer at the back",
-   "polycount": 20000
+   "polycount": 20000,
+   "skip": true
   },
   {
    "id": "pax_q25_web",
@@ -55,7 +56,20 @@
     "https://www.pax.us/wp-content/uploads/2023/02/Q25-1.png"
    ],
    "texture_prompt": "PAX Q25 PIN pad, glossy red plastic body (Alfa-Bank branding), black 2.8 inch color screen, black keypad with white digits, red yellow green function keys",
-   "polycount": 20000
+   "polycount": 20000,
+   "skip": true
+  },
+  {
+   "id": "plant_monstera",
+   "prompt": "office potted plant, monstera deliciosa with large glossy green split leaves, in a tall matte white ceramic cylinder pot, realistic, 1.1 m tall",
+   "texture_prompt": "realistic glossy green monstera leaves, matte white ceramic pot, dark soil",
+   "polycount": 30000
+  },
+  {
+   "id": "plant_ficus",
+   "prompt": "office potted plant, ficus benjamina small tree with many small green leaves on thin trunk, in a dark grey square planter, realistic, 1.4 m tall",
+   "texture_prompt": "realistic green ficus leaves, brown bark, dark grey matte planter, dark soil",
+   "polycount": 30000
   }
  ]
 }
