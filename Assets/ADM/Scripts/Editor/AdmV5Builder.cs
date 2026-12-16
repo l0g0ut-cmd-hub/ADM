@@ -1320,22 +1320,24 @@ namespace Adm.EditorTools
                 r.sharedMaterials = mats;
                 if (r is SkinnedMeshRenderer sk) sk.updateWhenOffscreen = true;
             }
-            // анимация: легаси-клипы из glTFast; если компонента нет — добавить и подключить клипы из ассета
-            var anim = w.GetComponentInChildren<Animation>();
+            // анимация: glTFast импортирует клипы как Mecanim — Animator с контроллером, состояние Walking_Woman
             var clips = new List<AnimationClip>();
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/ADM/Models/woman.glb"))
                 if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips.Add(c);
-            if (anim == null && clips.Count > 0)
+            foreach (var old in w.GetComponentsInChildren<Animation>()) UnityEngine.Object.DestroyImmediate(old);
+            var walk = clips.Find(c => c.name.Contains("Walking_Woman")) ?? clips.Find(c => c.name.Contains("Walking"));
+            Animator animr = null;
+            if (walk != null)
             {
-                anim = w.AddComponent<Animation>();
-                foreach (var c in clips) if (c.legacy) anim.AddClip(c, c.name);
+                const string ctrlPath = "Assets/ADM/Materials/Woman_Walk.controller";
+                AssetDatabase.DeleteAsset(ctrlPath);
+                var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPathWithClip(ctrlPath, walk);
+                animr = w.GetComponent<Animator>() ?? w.AddComponent<Animator>();
+                animr.runtimeAnimatorController = ctrl;
+                animr.applyRootMotion = false;
+                animr.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
-            if (anim != null)
-            {
-                foreach (var c in clips) if (c.name.Contains("Walking_Woman") && c.legacy) anim.clip = c;
-                anim.playAutomatically = true;
-                anim.cullingType = AnimationCullingType.AlwaysAnimate;
-            }
+            var anim = (UnityEngine.Object)animr;
             report?.Append("PROBE|woman|клипы: " + string.Join(", ", clips.ConvertAll(c => c.name + (c.legacy ? "(legacy)" : "(mecanim)")))
                            + "; Animation=" + (anim != null) + "\n");
             var walker = g.gameObject.AddComponent<Adm.WomanWalker>();

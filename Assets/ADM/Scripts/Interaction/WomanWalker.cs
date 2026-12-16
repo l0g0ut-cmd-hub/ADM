@@ -18,11 +18,14 @@ namespace Adm
             new Vector3(-1.35f, 0, -0.15f), new Vector3(-1.35f, 0, -1.85f),
         };
         int _next = 1;
+        Animator _animator;
 
         void Start()
         {
             transform.position = path[0];
             transform.rotation = Quaternion.LookRotation(path[1] - path[0]);
+            _animator = GetComponentInChildren<Animator>();
+            if (_animator != null) { _animator.speed = animSpeed; return; }
             var anim = GetComponentInChildren<Animation>();
             if (anim == null) return;
             AnimationClip clip = null;
@@ -37,6 +40,12 @@ namespace Adm
 
         void Update()
         {
+            // клип из glTF может быть без флага «Loop Time» — зацикливаем вручную
+            if (_animator != null)
+            {
+                var st = _animator.GetCurrentAnimatorStateInfo(0);
+                if (st.normalizedTime >= 1f) _animator.Play(st.fullPathHash, 0, st.normalizedTime % 1f);
+            }
             var target = path[_next];
             var pos = transform.position;
             var to = target - pos; to.y = 0;
