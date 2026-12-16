@@ -12,7 +12,9 @@ namespace Adm
         public Transform target;
         public Vector3 targetOffset = new Vector3(0f, 0.35f, 0f);
         public float distance = 1.6f;
-        public float minDistance = 0.35f;
+        public float minDistance = 0.12f;
+        [Tooltip("Ближе этого к поверхности камера не подъезжает при «проезде» приближением")]
+        public float surfaceGap = 0.05f;
         public float maxDistance = 4f;
         public float yaw = 25f;
         public float pitch = 20f;
@@ -39,6 +41,7 @@ namespace Adm
         {
             if (Input.touchCount > 0) HandleTouch(); else { _prevPinch = -1f; HandleMouse(); }
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+            if (distance < minDistance) DollyForward((minDistance - distance) * 4f);
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
             Apply();
         }
@@ -97,10 +100,23 @@ namespace Adm
             _prevMid = mid;
         }
 
+        /// <summary>Приближение дальше минимальной дистанции: точка обзора едет вперёд вместе с камерой,
+        /// пока перед камерой не останется surfaceGap до поверхности (сейф, дверь, деталь).</summary>
+        void DollyForward(float step)
+        {
+            var fwd = transform.forward;
+            float room = step;
+            if (Physics.Raycast(transform.position, fwd, out var hit, step + surfaceGap, ~0, QueryTriggerInteraction.Ignore))
+                room = Mathf.Max(0f, hit.distance - surfaceGap);
+            if (room <= 0f) return;
+            _pan += fwd * room;
+            _pan = Vector3.ClampMagnitude(_pan, 2.5f);
+        }
+
         void Pan(Vector2 screenDelta)
         {
-            _pan -= (transform.right * screenDelta.x + transform.up * screenDelta.y) * panSpeed * distance;
-            _pan = Vector3.ClampMagnitude(_pan, 1.5f);
+            _pan -= (transform.right * screenDelta.x + transform.up * screenDelta.y) * panSpeed * Mathf.Max(distance, 0.3f);
+            _pan = Vector3.ClampMagnitude(_pan, 2.5f);
         }
 
         public void ResetView()

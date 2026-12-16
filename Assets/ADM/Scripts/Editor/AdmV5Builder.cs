@@ -978,7 +978,7 @@ namespace Adm.EditorTools
                 new Vector2(F + PB - 0.006f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH + 0.004f), new Vector2(F + PanelD - 0.004f, HeadH - 0.024f) }, 0.097f, 0.005f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
             Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
-            Decal(v, "Logo", new Vector3(ex + 0.004f, 0.024f, F - 0.0006f), new Vector2(0.13f, 0.01405f), "T_Logo", null, true); // логотип MONIRON из инструкции (вектор), тиснение, 9.25:1
+            // надпись MONIRON на корпусе убрана по просьбе заказчика
             Decal(v, "Keypad", new Vector3(xd - Cut / 2f, 0.0245f, F - 0.0006f), new Vector2(RW - Cut - 0.01f, 0.042f), "T_KeypadV5");
 
             // экран и кнопки — на грани ≈40°
