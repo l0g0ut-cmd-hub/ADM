@@ -595,8 +595,8 @@ namespace Adm.EditorTools
                     .transform.localRotation = Quaternion.Euler(0, 0, 9f);
                 for (int k = 0; k < 3; k++)
                     Box(st, "Terminal" + k, new Vector3(-0.0085f + k * 0.0085f, -0.0078f, 0), new Vector3(0.0008f, 0.0055f, 0.0032f), "Brass", false, 0.0001f);
-                MeshObj(st, "WireCOM", AdmMeshKit.Tube("sw_com", new[] { new Vector3(-0.0085f, -0.0105f, 0), new Vector3(-0.009f, -0.025f, 0.002f), new Vector3(-0.004f, -0.05f, 0.004f) }, 0.0009f), Vector3.zero, Quaternion.identity, "WirePurple", false);
-                MeshObj(st, "WireNO", AdmMeshKit.Tube("sw_no", new[] { new Vector3(0f, -0.0105f, 0), new Vector3(0.0005f, -0.025f, 0.002f), new Vector3(0.002f, -0.05f, 0.004f) }, 0.0009f), Vector3.zero, Quaternion.identity, "WireGrey", false);
+                MeshObj(st, "WireCOM", AdmMeshKit.Tube("sw_com", new[] { new Vector3(-0.0085f, -0.0105f, 0), new Vector3(-0.0085f, -0.0135f, 0.004f), new Vector3(-0.007f, -0.008f, 0.009f), new Vector3(-0.005f, 0.012f, 0.0105f), new Vector3(-0.004f, 0.035f, 0.0105f) }, 0.0009f), Vector3.zero, Quaternion.identity, "WirePurple", false);
+                MeshObj(st, "WireNO", AdmMeshKit.Tube("sw_no", new[] { new Vector3(0f, -0.0105f, 0), new Vector3(0f, -0.0135f, 0.004f), new Vector3(0.0005f, -0.008f, 0.0085f), new Vector3(0.0015f, 0.012f, 0.0085f), new Vector3(0.002f, 0.035f, 0.0085f) }, 0.0009f), Vector3.zero, Quaternion.identity, "WireGrey", false);
             }
             Sensor(sLock, 9, AdmMachine.SafeDoorId, SensorWatch.Locked, "XP4.1-2");
 
@@ -842,8 +842,9 @@ namespace Adm.EditorTools
                 float y = h / 2f - 0.09f - i * (h - 0.18f) / 3f;
                 // ригель Ø22 × 30 мм: отперто — целиком в торце, заперто — выходит на 14 мм
                 // отперто — торец ригеля на линии кромки наружного листа (из грани короба выступает ≈12 мм, как на фото)
-                var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.015f, y, zr), new Vector3(0.022f, 0.03f, 0.022f), "RigelChrome", Quaternion.Euler(0, 0, 90));
-                rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.015f, y, zr)); ext.Add(new Vector3(x0 + w - 0.003f, y, zr));
+                // ригель 45 мм: торец как прежде, а хвост и выдвинутым остаётся в коробе (не «парит»)
+                var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.0225f, y, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome", Quaternion.Euler(0, 0, 90));
+                rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.0225f, y, zr)); ext.Add(new Vector3(x0 + w - 0.0105f, y, zr));
                 Cyl(t, "RigelBush_Side" + i, new Vector3(x0 + w - InR + 0.001f, y, zr), new Vector3(0.028f, 0.003f, 0.028f), "Steel", Quaternion.Euler(0, 0, 90));
             }
             for (int i = 0; i < 2; i++)
@@ -851,8 +852,8 @@ namespace Adm.EditorTools
                 // по фото — ближе к петлям: ≈22 % и ≈50 % ширины от кромки петель
                 float x = x0 + 0.095f + i * 0.12f;
                 // верхние выходят на 10 мм: при открытой двери не задевают принтер (низ принтера ≈12 мм над дверью)
-                var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.017f, zr), new Vector3(0.022f, 0.03f, 0.022f), "RigelChrome");
-                rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.017f, zr)); ext.Add(new Vector3(x, h / 2f - 0.006f, zr));
+                var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.0245f, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome");
+                rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.0245f, zr)); ext.Add(new Vector3(x, h / 2f - 0.0135f, zr));
                 Cyl(t, "RigelBush_Top" + i, new Vector3(x, h / 2f - InT + 0.001f, zr), new Vector3(0.028f, 0.003f, 0.028f), "Steel");
             }
             // ригельная планка (под кожухом, справа вверху): поднимается вместе с ригелями и нажимает лапку датчика замка
