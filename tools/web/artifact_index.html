@@ -14,18 +14,28 @@ html,body{margin:0;height:100%;background:#1b1d22;overflow:hidden;font-family:sy
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" tabindex="-1"></canvas>
-<div id="load"><div style="font-size:18px">Тренажёр АДМ MONIRON 6</div><div id="bar"><div id="fill"></div></div><div id="msg">Загрузка…</div><div id="err"></div></div>
+<div id="load"><div style="font-size:18px">Тренажёр АДМ MONIRON 6</div><div id="bar"><div id="fill"></div></div><div id="msg">Загрузка…</div><div id="err"></div><pre id="dbg" style="font-size:11px;color:#8a909b;max-width:92vw;white-space:pre-wrap;text-align:left;margin:0"></pre></div>
 <script>
 {
-const PARTS = %PARTS%, GZ = %GZ%, RAW = %RAW%;
+const PARTS = %PARTS%, GZ = %GZ%, RAW = %RAW%, FW_SIZE = %FWSIZE%;
 const fill = document.getElementById('fill'), msg = document.getElementById('msg'), err = document.getElementById('err');
-const setP = (p, t) => { fill.style.width = (p * 100).toFixed(1) + '%'; if (t) msg.textContent = t; };
+const lines = [];
+const log = t => { lines.push(String(t).slice(0, 300)); if (lines.length > 8) lines.shift(); document.getElementById('dbg').textContent = lines.join('\n'); };
+addEventListener('error', e => log('ошибка: ' + (e.message || e.target && (e.target.src || e.target.href) || e)), true);
+addEventListener('unhandledrejection', e => log('ошибка: ' + (e.reason && e.reason.message || e.reason)));
+addEventListener('securitypolicyviolation', e => log('запрет страницы: ' + e.violatedDirective + ' ' + (e.blockedURI || '')));
+const oe = console.error.bind(console), ow = console.warn.bind(console);
+console.error = (...a) => { log(a.join(' ')); oe(...a); }; console.warn = (...a) => { log(a.join(' ')); ow(...a); };
+let lastP = 0, lastT = Date.now();
+setInterval(() => { if (document.getElementById('load').style.display !== 'none' && Date.now() - lastT > 45000) log('нет движения ' + Math.round((Date.now() - lastT) / 1000) + ' с на ' + msg.textContent); }, 15000);
+const setP = (p, t) => { if (p !== lastP) { lastP = p; lastT = Date.now(); } fill.style.width = (p * 100).toFixed(1) + '%'; if (t) msg.textContent = t; };
 const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 
 // загрузчик Unity вставляет framework как <script src="blob:…">; такой адрес страница не исполняет —
 // подменяем его на собственный файл Build/framework.js
 const FW = new Set(), origURL = URL.createObjectURL.bind(URL);
-URL.createObjectURL = o => { if (o instanceof Blob && o.type === 'application/javascript' && !FW.size) { const u = 'fw:' + Math.random(); FW.add(u); return u; } return origURL(o); };
+// узнаём framework по размеру (у загрузчика есть и другие blob-скрипты)
+URL.createObjectURL = o => { if (o instanceof Blob && o.size === FW_SIZE) { const u = 'fw:' + Math.random(); FW.add(u); log('framework → Build/framework.js'); return u; } return origURL(o); };
 const srcDesc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
 Object.defineProperty(HTMLScriptElement.prototype, 'src', { get() { return srcDesc.get.call(this); }, set(v) { srcDesc.set.call(this, FW.has(v) ? 'Build/framework.js' : v); }, configurable: true });
 const origRevoke = URL.revokeObjectURL.bind(URL); URL.revokeObjectURL = u => { if (!FW.has(u)) origRevoke(u); };
@@ -54,7 +64,7 @@ async function getData() {
     await createUnityInstance(canvas, {
       dataUrl: 'Build/data.unityweb', frameworkUrl: 'Build/framework.js', codeUrl: 'Build/code.wasm',
       companyName: 'l0g0ut', productName: 'ADM Trainer', productVersion: 'web', cacheControl: () => 'no-store',
-      showBanner: (m, t) => { if (t === 'error') err.textContent = m; }
+      showBanner: (m, t) => { if (t === 'error') err.textContent = m; else log(m); }
     }, p => setP(0.75 + 0.25 * p, 'Запуск… ' + Math.round(p * 100) + '%'));
     document.getElementById('load').style.display = 'none';
     canvas.focus();

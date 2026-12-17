@@ -13,6 +13,6 @@ const raw = un('.data'), gz = z.gzipSync(raw, { level: 9 }), b64 = gz.toString('
 const step = Math.floor(parseFloat(mb) * 1048576 / 4) * 4, parts = [];
 for (let i = 0, k = 0; i < b64.length; i += step, k++) { const n = `data${k}.txt`; fs.writeFileSync(path.join(out, 'Build', n), b64.slice(i, i + step)); parts.push(n); }
 const html = fs.readFileSync(path.join(__dirname, 'artifact_index.html'), 'utf8')
-  .replace('%PARTS%', JSON.stringify(parts)).replace('%GZ%', String(gz.length)).replace('%RAW%', String(raw.length));
+  .replace('%PARTS%', JSON.stringify(parts)).replace('%GZ%', String(gz.length)).replace('%RAW%', String(raw.length)).replace('%FWSIZE%', String(fs.statSync(path.join(out, 'Build/framework.js')).size));
 fs.writeFileSync(path.join(out, 'index.html'), html);
 for (const n of fs.readdirSync(path.join(out, 'Build'))) console.log(fs.statSync(path.join(out, 'Build', n)).size, n);
