@@ -1529,8 +1529,9 @@ namespace Adm.EditorTools
             var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             var android = ti.GetPlatformTextureSettings("Android");
             var pc = ti.GetPlatformTextureSettings("Standalone");
+            var web = ti.GetPlatformTextureSettings("WebGL");
             if (ti.textureType == type && ti.maxTextureSize == 8192 && android.overridden && android.format == TextureImporterFormat.ASTC_4x4
-                && pc.overridden && pc.format == TextureImporterFormat.BC7) return;
+                && pc.overridden && pc.format == TextureImporterFormat.BC7 && web.overridden && web.maxTextureSize == 2048) return;
             ti.textureType = type;
             ti.sRGBTexture = !normal && !data;
             ti.alphaSource = data ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
@@ -1545,6 +1546,10 @@ namespace Adm.EditorTools
             ti.SetPlatformTextureSettings(android);
             pc.overridden = true; pc.maxTextureSize = 8192; pc.format = TextureImporterFormat.BC7; pc.compressionQuality = 100;
             ti.SetPlatformTextureSettings(pc);   // Windows: BC7 — наивысшее качество сжатия на ПК
+            // Браузер: память вкладки и объём загрузки — 2048, DXT (поддерживается всеми настольными браузерами)
+            web.overridden = true; web.maxTextureSize = 2048; web.format = normal ? TextureImporterFormat.DXT5 : (data ? TextureImporterFormat.DXT5 : TextureImporterFormat.DXT1);
+            web.compressionQuality = 100;
+            ti.SetPlatformTextureSettings(web);
             ti.SaveAndReimport();
         }
 

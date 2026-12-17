@@ -118,6 +118,55 @@ namespace Adm.EditorTools
         }
 
         /// <summary>
+        /// Браузерная версия (WebGL): тот же сценарий и логика, сжатие Brotli с распаковкой в браузере (работает на
+        /// любом статическом хостинге без настройки заголовков). Текстуры кассира для WebGL — 2048 (см. ConfigureHiRes).
+        /// </summary>
+        public static void BuildWebGL()
+        {
+            var probe = new StringBuilder();
+            string buildDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../build"));
+            Directory.CreateDirectory(buildDir);
+            try
+            {
+                string path = "build/WebGL";
+                Directory.CreateDirectory(Path.GetFullPath(path));
+                AdmProjectSetup.ConfigurePlayer();
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.dataCaching = true;
+                PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+                PlayerSettings.WebGL.nameFilesAsHashes = false;
+                PlayerSettings.WebGL.template = "APPLICATION:Default";
+                PlayerSettings.defaultWebScreenWidth = 1600;
+                PlayerSettings.defaultWebScreenHeight = 900;
+                PlayerSettings.runInBackground = true;
+                ApplyVersion(probe);
+                AdmV5Builder.Build(probe);
+                AdmCiProbe.ReloadScene();
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                var opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { AdmV5Builder.ScenePath },
+                    locationPathName = path,
+                    target = BuildTarget.WebGL,
+                    targetGroup = BuildTargetGroup.WebGL,
+                    options = BuildOptions.None,
+                };
+                BuildSummary sum = BuildPipeline.BuildPlayer(opts).summary;
+                Debug.Log($"ADM WebGL: результат={sum.result}, ошибок={sum.totalErrors}, размер={sum.totalSize} байт");
+                if (sum.result == BuildResult.Succeeded) { Debug.Log("Build succeeded!"); EditorApplication.Exit(0); }
+                else { Debug.LogError("ADM: сборка WebGL не удалась: " + sum.result); EditorApplication.Exit(2); }
+            }
+            catch (Exception e)
+            {
+                probe.Append("PROBE|build|fatal " + e + "\n");
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                Debug.LogError("ADM: исключение в сборке WebGL: " + e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>
         /// Макет для согласования (без APK): сцена → проверка логики → кадры в build/shots. APK собирается
         /// только после согласования — отдельным запуском BuildAndroid.
         /// </summary>
