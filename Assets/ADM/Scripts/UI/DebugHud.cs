@@ -122,6 +122,27 @@ namespace Adm
             GUILayout.Label(text, st, GUILayout.Width(width), GUILayout.Height(h));
         }
 
+        // Надпись в одну строку, которая гарантированно помещается в прямоугольник: шрифт уменьшается до нужного
+        readonly System.Collections.Generic.Dictionary<string, GUIStyle> _fitCache = new System.Collections.Generic.Dictionary<string, GUIStyle>();
+        GUIStyle Fit(GUIStyle st, string text, float width, float height)
+        {
+            string key = st.GetHashCode() + "|" + text + "|" + (int)width + "|" + (int)height;
+            if (_fitCache.TryGetValue(key, out var cached)) return cached;
+            var f = new GUIStyle(st) { wordWrap = false, clipping = TextClipping.Overflow };
+            var gc = new GUIContent(text);
+            while (f.fontSize > 7)
+            {
+                var sz = f.CalcSize(gc);
+                if (sz.x <= width && f.lineHeight + f.padding.vertical <= height + 2) break;
+                f.fontSize--;
+            }
+            if (_fitCache.Count > 400) _fitCache.Clear();
+            _fitCache[key] = f;
+            return f;
+        }
+
+        bool FitButton(Rect r, string text, GUIStyle st) => GUI.Button(r, text, Fit(st, text, r.width, r.height));
+
         Rect Panel(Rect r)
         {
             _rects.Add(r);
@@ -154,7 +175,7 @@ namespace Adm
             float lcdW = width - Pad * 2, lcdH = lcdW * LcdRenderer.PixH / LcdRenderer.PixW;
             var r = new Rect(8, 8, width, lcdH + 30);
             var a = Panel(r);
-            GUI.Label(new Rect(a.x, a.y, a.width - 28, 16), "Экран АДМ · " + ModeRu(machine.Mode), _title);
+            { var lt = "Экран АДМ · " + ModeRu(machine.Mode); GUI.Label(new Rect(a.x, a.y, a.width - 28, 16), lt, Fit(_title, lt, a.width - 28, 16)); }
             if (GUI.Button(new Rect(a.xMax - 24, a.y - 1, 24, 16), _bigLcd ? "-" : "+", _tab)) _bigLcd = !_bigLcd;
             var ds = DisplayScreen.Instance;
             if (ds != null && ds.Texture != null)
@@ -167,9 +188,11 @@ namespace Adm
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            float height = Mathf.Min(58 + actions.Count * 30, h - top - 52);
+            float titleH = _title.CalcHeight(new GUIContent(c.DisplayName), LW - Pad * 2 - 22);
+            float btnH = 0; foreach (var act in actions) btnH += Mathf.Max(26f, _btn.CalcHeight(new GUIContent(AdmMachine.ActionLabel(c, act)), LW - Pad * 2 - 14) + 2f) + 4f;
+            float height = Mathf.Min(titleH + 30 + btnH, h - top - 52);
             var a = Panel(new Rect(8, top, LW, height));
-            GUI.Label(new Rect(a.x, a.y, a.width - 22, 30), c.DisplayName, _title);
+            GUI.Label(new Rect(a.x, a.y, a.width - 22, titleH), c.DisplayName, _title);
             if (GUI.Button(new Rect(a.xMax - 18, a.y, 18, 16), "x", _tab)) { selector.Select(null); return; }
             float y = a.y + _title.CalcHeight(new GUIContent(c.DisplayName), a.width - 22);
             if (c.definition != null && !string.IsNullOrEmpty(c.definition.partNumber))
@@ -193,9 +216,9 @@ namespace Adm
             float bw = (a.width - 8) / 3f;
             bool inSession = session != null && session.InProgress;
             string listTitle = inSession ? "Заявка" : "Заявки";
-            if (GUI.Button(new Rect(a.x, a.y, bw, 24), listTitle, _showList || inSession ? _topOn : _btnTop)) _showList = !_showList;
-            if (GUI.Button(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
-            if (GUI.Button(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), "Журнал", _showLog ? _topOn : _btnTop)) _showLog = !_showLog;
+            if (FitButton(new Rect(a.x, a.y, bw, 24), listTitle, _showList || inSession ? _topOn : _btnTop)) _showList = !_showList;
+            if (FitButton(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
+            if (FitButton(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), "Журнал", _showLog ? _topOn : _btnTop)) _showLog = !_showLog;
             DrawCashierButton(r.x);
         }
 
@@ -204,10 +227,14 @@ namespace Adm
         {
             var wk = WomanWalker.Instance;
             if (wk == null) return;
-            var r = new Rect(rightEdge - 4 - 116, 8, 116, 34);
+            // ширина — по самой длинной из двух надписей, чтобы кнопка не прыгала и текст не переносился
+            float tw = Mathf.Max(_btnTop.CalcSize(new GUIContent("Вызвать кассира")).x, _btnTop.CalcSize(new GUIContent("Кассир уходит")).x) + 4;
+            float bw = Mathf.Max(tw, 116f) + Pad * 2;
+            var r = new Rect(rightEdge - 4 - bw, 8, bw, 34);
             var a = Panel(r);
             bool here = wk.AtSafeOrComing;
-            if (GUI.Button(new Rect(a.x, a.y, a.width, 24), here ? "Кассир уходит" : "Вызвать кассира", here ? _topOn : _btnTop))
+            string label = here ? "Кассир уходит" : "Вызвать кассира";
+            if (FitButton(new Rect(a.x, a.y, a.width, 24), label, here ? _topOn : _btnTop))
             { _message = wk.Toggle(); _messageUnsafe = false; }
         }
 
@@ -221,8 +248,9 @@ namespace Adm
                 Lbl("Заявка: " + session.Scenario.title, _title, a.width);
                 Lbl($"Режим: {ModeName(session.mode)} · ошибок {session.Mistakes} · ТБ {session.SafetyViolations} · лишних замен {session.WastedParts}", _small, a.width);
                 GUILayout.BeginHorizontal();
-                if (session.mode == TrainingMode.Practice && GUILayout.Button("Подсказка", _btnTop)) _hints = session.Hints(true);
-                if (GUILayout.Button("Прервать", _btnTop)) { session.Abort(); _hints.Clear(); }
+                float hb = (a.width - 4) / 2f;
+                if (session.mode == TrainingMode.Practice && GUILayout.Button("Подсказка", Fit(_btnTop, "Подсказка", hb, 26), GUILayout.Width(hb), GUILayout.Height(26))) _hints = session.Hints(true);
+                if (GUILayout.Button("Прервать", Fit(_btnTop, "Прервать", hb, 26), GUILayout.Width(hb), GUILayout.Height(26))) { session.Abort(); _hints.Clear(); }
                 GUILayout.EndHorizontal();
                 if (session.mode == TrainingMode.Learn && _hints.Count == 0) _hints = session.Hints(false);
                 _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
@@ -240,8 +268,9 @@ namespace Adm
                 Lbl("Выберите заявку — причина скрыта и выбирается случайно", _small, a.width);
                 GUILayout.BeginHorizontal();
                 var names = new[] { "Обучение", "Тренировка", "Экзамен" };
+                float tbw = (a.width - 8) / 3f;
                 for (int i = 0; i < 3; i++)
-                    if (GUILayout.Button(names[i], (int)session.mode == i ? _tabOn : _tab)) session.mode = (TrainingMode)i;
+                    if (GUILayout.Button(names[i], Fit((int)session.mode == i ? _tabOn : _tab, names[i], tbw, 24), GUILayout.Width(tbw), GUILayout.Height(24))) session.mode = (TrainingMode)i;
                 GUILayout.EndHorizontal();
                 _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
                 int n = fm != null ? fm.catalog.Count : 0;
@@ -272,7 +301,11 @@ namespace Adm
             x = Mathf.Max(x, (w - mw) / 2f);
             var st = new GUIStyle(_msg);
             if (_messageUnsafe) st.normal.textColor = new Color(1f, 0.6f, 0.5f);
-            float th = Mathf.Min(st.CalcHeight(new GUIContent(text), mw - Pad * 2), 42);
+            // высота — по тексту целиком; если сообщение очень длинное, шрифт уменьшается, а не обрезается
+            float maxH = Mathf.Max(60f, h * 0.3f);
+            float th = st.CalcHeight(new GUIContent(text), mw - Pad * 2);
+            while (th > maxH && st.fontSize > 8) { st.fontSize--; th = st.CalcHeight(new GUIContent(text), mw - Pad * 2); }
+            th = Mathf.Min(th + 2, maxH);
             var a = Panel(new Rect(x, h - th - Pad * 2 - 8, mw, th + Pad * 2));
             GUI.Label(a, text, st);
         }

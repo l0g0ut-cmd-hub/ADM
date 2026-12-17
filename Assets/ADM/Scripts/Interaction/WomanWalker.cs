@@ -3,8 +3,10 @@ using UnityEngine;
 namespace Adm
 {
     /// <summary>
-    /// Фигура в комнате: медленно ходит по петле вдоль окна (не перекрывает обзор АДМ). Анимация из модели Meshy
-    /// («Walking_Woman», на месте) зациклена; перемещение и повороты — здесь, скорость подогнана под темп шага.
+    /// Кассир. Ждёт в соседнем кабинете за стеной (из комнаты с АДМ её не видно), стоит спокойно. По кнопке
+    /// «Вызвать кассира» идёт через проём к АДМ и встаёт справа от сейфа; «Кассир уходит» — возвращается за стену.
+    /// Походка — клип модели Meshy «Walking_Woman» (на месте), перемещение и повороты — здесь. Поза стоя: кадр походки
+    /// со сведёнными ступнями, а ноги выпрямлены в позу привязки скелета (bind pose) — без «шага».
     /// </summary>
     public class WomanWalker : MonoBehaviour
     {
@@ -16,13 +18,12 @@ namespace Adm
         // дверной проём (x 2.5, z −1.5) → соседний кабинет → обратно. Мебель, кабели за АДМ и растения обходятся.
         // Обычно кассир ходит по соседнему кабинету. По кнопке «Вызвать кассира» идёт через проём к АДМ и встаёт справа
         // от сейфа (дверь сейфа на левых петлях открывается влево — справа она не мешает); «Кассир уходит» — обратно.
-        public Vector3[] path =
-        {
-            new Vector3(4.2f, 0, -1.2f), new Vector3(6.1f, 0, -1.7f), new Vector3(6.0f, 0, -2.45f), new Vector3(4.0f, 0, -2.6f),
-            new Vector3(3.3f, 0, -1.9f),
-        };
-        public Vector3[] toSafe = { new Vector3(3.3f, 0, -1.6f), new Vector3(2.5f, 0, -1.5f), new Vector3(1.2f, 0, -1.3f), new Vector3(0.75f, 0, -0.45f), new Vector3(0.62f, 0, 0.02f) };
-        public Vector3[] toOffice = { new Vector3(0.9f, 0, -0.6f), new Vector3(1.4f, 0, -1.35f), new Vector3(2.5f, 0, -1.5f), new Vector3(3.4f, 0, -1.6f) };
+        // место ожидания: соседний кабинет, за глухой частью перегородки (x 2.5, z > −0.7) — из проёма не видно
+        public Vector3 waitSpot = new Vector3(2.85f, 0, 0.25f);
+        public Vector3 waitFace = new Vector3(2.85f, 0, -1.0f);
+        public Vector3[] path => new[] { waitSpot };
+        public Vector3[] toSafe = { new Vector3(3.0f, 0, -1.2f), new Vector3(2.5f, 0, -1.5f), new Vector3(1.2f, 0, -1.3f), new Vector3(0.75f, 0, -0.45f), new Vector3(0.62f, 0, 0.02f) };
+        public Vector3[] toOffice = { new Vector3(0.9f, 0, -0.6f), new Vector3(1.4f, 0, -1.35f), new Vector3(2.5f, 0, -1.5f), new Vector3(3.0f, 0, -1.2f), new Vector3(2.85f, 0, 0.25f) };
         public Vector3 faceTarget = new Vector3(0f, 0, 0.6f); // центр АДМ
 
         public enum Mode { Office, Coming, AtSafe, Leaving }
@@ -36,8 +37,37 @@ namespace Adm
         void Awake()
         {
             Instance = this;
-            // старт — в соседнем кабинете
-            transform.position = path[0];
+            // старт — стоит в соседнем кабинете за стеной
+            transform.position = waitSpot;
+            var f = waitFace - waitSpot; f.y = 0;
+            transform.rotation = Quaternion.LookRotation(f.normalized);
+            _needFreeze = true;
+        }
+
+        bool _needFreeze, _standing;
+        Transform[] _legBones;
+        Quaternion[] _legRest;
+
+        /// <summary>Ноги (бедро, голень, стопа, носок) — локальные повороты позы привязки из bindposes сетки.</summary>
+        void CaptureLegRest()
+        {
+            if (_legBones != null || _smr == null) return;
+            var bones = _smr.bones; var bp = _smr.sharedMesh != null ? _smr.sharedMesh.bindposes : null;
+            if (bones == null || bp == null || bp.Length != bones.Length) { _legBones = new Transform[0]; _legRest = new Quaternion[0]; return; }
+            var list = new System.Collections.Generic.List<Transform>(); var rest = new System.Collections.Generic.List<Quaternion>();
+            for (int i = 0; i < bones.Length; i++)
+            {
+                var b = bones[i];
+                if (b == null) continue;
+                string n = b.name;
+                if (!(n.EndsWith("UpLeg") || n.EndsWith("Leg") || n.EndsWith("Foot") || n.EndsWith("ToeBase"))) continue;
+                int pi = System.Array.IndexOf(bones, b.parent);
+                if (pi < 0) continue;
+                var parentBind = bp[pi].inverse; var childBind = bp[i].inverse;
+                var local = parentBind.inverse * childBind;
+                list.Add(b); rest.Add(local.rotation);
+            }
+            _legBones = list.ToArray(); _legRest = rest.ToArray();
         }
 
         /// <summary>Кнопка HUD: позвать кассира к сейфу или отпустить обратно.</summary>
@@ -49,7 +79,7 @@ namespace Adm
 
         void Go(Mode m, Vector3[] route)
         {
-            State = m; _route = route; _ri = 0;
+            State = m; _route = route; _ri = 0; _standing = false;
             if (_animator != null) _animator.speed = animSpeed;
             // начинаем с ближайшей точки маршрута, чтобы не возвращаться назад
             float best = float.MaxValue;
@@ -95,6 +125,7 @@ namespace Adm
             _animator.Play(h, 0, Mathf.Max(0f, _idleTime));
             _animator.Update(0f);
             _animator.speed = 0f;
+            _standing = true;
         }
 
         int _next = 1;
@@ -108,6 +139,12 @@ namespace Adm
         void LateUpdate()
         {
             if (_smr == null) { _smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (_smr == null || transform.childCount == 0) return; }
+            // стоя — ноги прямые (поза привязки) поверх кадра походки; посадка на пол ниже учитывает эту позу
+            if (_standing)
+            {
+                CaptureLegRest();
+                for (int i = 0; i < _legBones.Length; i++) _legBones[i].localRotation = _legRest[i];
+            }
             if (++_frame % 3 != 0) return;
             if (_bake == null) _bake = new Mesh();
             _smr.BakeMesh(_bake, true);
@@ -126,6 +163,8 @@ namespace Adm
         void Update()
         {
             if (_animator == null) { _animator = GetComponentInChildren<Animator>(); if (_animator != null) _animator.speed = animSpeed; }
+            if (_needFreeze && _animator != null && _smr != null) { _needFreeze = false; FreezeStanding(); }
+            if (State == Mode.Office) return; // ждёт за стеной, не ходит
             if (State == Mode.AtSafe)
             {
                 var f = faceTarget - transform.position; f.y = 0;
@@ -139,12 +178,12 @@ namespace Adm
                 if (st.normalizedTime >= 1f) _animator.Play(st.fullPathHash, 0, st.normalizedTime % 1f);
             }
             bool routed = State == Mode.Coming || State == Mode.Leaving;
-            var target = routed ? _route[_ri] : path[_next];
+            if (!routed) return;
+            var target = _route[_ri];
             var pos = transform.position;
             var to = target - pos; to.y = 0;
             if (to.magnitude < 0.08f)
             {
-                if (!routed) { _next = (_next + 1) % path.Length; return; }
                 if (++_ri < _route.Length) return;
                 if (State == Mode.Coming)
                 {
@@ -153,7 +192,13 @@ namespace Adm
                     transform.rotation = Quaternion.LookRotation(f.normalized);
                     FreezeStanding();
                 }
-                else { State = Mode.Office; _next = 0; }
+                else
+                {
+                    State = Mode.Office; _next = 0;
+                    var f = waitFace - transform.position; f.y = 0;
+                    transform.rotation = Quaternion.LookRotation(f.normalized);
+                    FreezeStanding();
+                }
                 return;
             }
             var want = Quaternion.LookRotation(to.normalized);
