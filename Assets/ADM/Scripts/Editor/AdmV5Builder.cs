@@ -533,9 +533,6 @@ namespace Adm.EditorTools
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
             Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
             BuildFrame(body);
-            // анкерные отверстия с заглушками
-            foreach (var p in new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) })
-                Cyl(body, "AnchorPlug", new Vector3(p.x, 0.081f, p.y), new Vector3(0.035f, 0.003f, 0.035f), "Rubber");
             // ножки-опоры
             foreach (var p in new[] { new Vector2(-0.2f, -0.18f), new Vector2(0.2f, -0.18f), new Vector2(-0.2f, 0.18f), new Vector2(0.2f, 0.18f) })
                 Box(body, "Foot", new Vector3(p.x, 0.002f, p.y), new Vector3(0.04f, 0.006f, 0.04f), "Rubber", false);
@@ -548,7 +545,6 @@ namespace Adm.EditorTools
                 Box(g, "Flange", new Vector3(side * 0.006f, -0.0015f, 0), new Vector3(0.022f, 0.003f, 0.36f), "Rail", false, 0.0005f);
                 Box(g, "Web", new Vector3(0, -0.022f, 0), new Vector3(0.003f, 0.042f, 0.36f), "Rail", true, 0.0005f);
                 Box(g, "Lip", new Vector3(-side * 0.0065f, -0.0425f, 0), new Vector3(0.016f, 0.003f, 0.36f), "Rail", false, 0.0005f);
-                Box(g, "Stop", new Vector3(-side * 0.006f, -0.036f, 0.175f), new Vector3(0.012f, 0.012f, 0.006f), "Rail", false, 0.0005f);
                 foreach (float sz in new[] { -0.14f, 0f, 0.14f })
                     Cyl(g, "Screw", new Vector3(side * 0.014f, -0.0035f, sz), new Vector3(0.007f, 0.0015f, 0.007f), "Zinc");
             }
@@ -845,7 +841,6 @@ namespace Adm.EditorTools
                 // ригель 45 мм: торец как прежде, а хвост и выдвинутым остаётся в коробе (не «парит»)
                 var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.0225f, y, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome", Quaternion.Euler(0, 0, 90));
                 rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.0225f, y, zr)); ext.Add(new Vector3(x0 + w - 0.0105f, y, zr));
-                Cyl(t, "RigelBush_Side" + i, new Vector3(x0 + w - InR + 0.001f, y, zr), new Vector3(0.028f, 0.003f, 0.028f), "Steel", Quaternion.Euler(0, 0, 90));
             }
             for (int i = 0; i < 2; i++)
             {
@@ -854,7 +849,6 @@ namespace Adm.EditorTools
                 // верхние выходят на 10 мм: при открытой двери не задевают принтер (низ принтера ≈12 мм над дверью)
                 var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.0245f, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome");
                 rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.0245f, zr)); ext.Add(new Vector3(x, h / 2f - 0.0135f, zr));
-                Cyl(t, "RigelBush_Top" + i, new Vector3(x, h / 2f - InT + 0.001f, zr), new Vector3(0.028f, 0.003f, 0.028f), "Steel");
             }
             // ригельная планка (под кожухом, справа вверху): поднимается вместе с ригелями и нажимает лапку датчика замка
             {
@@ -1091,7 +1085,6 @@ namespace Adm.EditorTools
             Box(prn, "Lid", new Vector3(px - 0.003f, py - 0.016f, pz - 0.0175f), new Vector3(0.052f, 0.036f, 0.002f), "PlasticDark", false, 0.004f);
             Box(prn, "PaperSlot", new Vector3(px - 0.003f, py + 0.026f, pz - 0.0173f), new Vector3(0.064f, 0.0022f, 0.001f), "Rubber", false, 0.0004f);
             Cyl(prn, "Led", new Vector3(px + 0.034f, py + 0.036f, pz - 0.017f), new Vector3(0.004f, 0.002f, 0.004f), "LedGreen", Quaternion.Euler(90, 0, 0));
-            Box(prn, "Latch", new Vector3(px + 0.052f, py + 0.002f, pz - 0.004f), new Vector3(0.008f, 0.04f, 0.016f), "PanelLight", false, 0.003f);
             // замок сервисной зоны (ключ «30»)
             float kx = pl + 0.154f, ky = 0.022f; // ключ — на нижнем поясе правее принтера (по фото)
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
@@ -1120,7 +1113,6 @@ namespace Adm.EditorTools
             pc.removedOffset = new Vector3(-0.06f, 0.2f, 0f);
             var pt = psu.transform;
             Box(pt, "TrayPlate", new Vector3(-TrayW / 2f, 0, 0), new Vector3(TrayW, 0.002f, TrayL), "Steel", true, 0.0006f);
-            Box(pt, "TrayLipL", new Vector3(-TrayW + 0.001f, -0.006f, 0), new Vector3(0.002f, 0.012f, TrayL), "Steel", false, 0.0005f);
             foreach (float hz in new[] { -TrayL / 2f + 0.025f, TrayL / 2f - 0.025f })
             {
                 Cyl(pt, "HingeKnuckle", new Vector3(0, 0, hz), new Vector3(0.008f, 0.03f, 0.008f), "Zinc", Quaternion.Euler(90, 0, 0));
