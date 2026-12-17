@@ -45,29 +45,51 @@ namespace Adm
         }
 
         bool _needFreeze, _standing;
-        Transform[] _legBones;
-        Quaternion[] _legRest;
 
-        /// <summary>Ноги (бедро, голень, стопа, носок) — локальные повороты позы привязки из bindposes сетки.</summary>
-        void CaptureLegRest()
+        Transform[] _bones;
+        Quaternion[] _bindRot;   // повороты костей в позе привязки, в пространстве сетки
+        Transform _armL, _foreL, _armR, _foreR;
+
+        /// <summary>Позы привязки всех костей из bindposes сетки (A-поза модели Meshy: прямо, руки в стороны).</summary>
+        void CaptureBind()
         {
-            if (_legBones != null || _smr == null) return;
+            if (_bones != null || _smr == null) return;
             var bones = _smr.bones; var bp = _smr.sharedMesh != null ? _smr.sharedMesh.bindposes : null;
-            if (bones == null || bp == null || bp.Length != bones.Length) { _legBones = new Transform[0]; _legRest = new Quaternion[0]; return; }
-            var list = new System.Collections.Generic.List<Transform>(); var rest = new System.Collections.Generic.List<Quaternion>();
-            for (int i = 0; i < bones.Length; i++)
+            if (bones == null || bp == null || bp.Length != bones.Length) { _bones = new Transform[0]; _bindRot = new Quaternion[0]; return; }
+            _bones = bones; _bindRot = new Quaternion[bones.Length];
+            for (int i = 0; i < bones.Length; i++) _bindRot[i] = bp[i].inverse.rotation;
+            foreach (var t in bones)
             {
-                var b = bones[i];
-                if (b == null) continue;
-                string n = b.name;
-                if (!(n.EndsWith("UpLeg") || n.EndsWith("Leg") || n.EndsWith("Foot") || n.EndsWith("ToeBase"))) continue;
-                int pi = System.Array.IndexOf(bones, b.parent);
-                if (pi < 0) continue;
-                var parentBind = bp[pi].inverse; var childBind = bp[i].inverse;
-                var local = parentBind.inverse * childBind;
-                list.Add(b); rest.Add(local.rotation);
+                if (t == null) continue;
+                if (t.name.EndsWith("LeftArm")) _armL = t; else if (t.name.EndsWith("LeftForeArm")) _foreL = t;
+                else if (t.name.EndsWith("RightArm")) _armR = t; else if (t.name.EndsWith("RightForeArm")) _foreR = t;
             }
-            _legBones = list.ToArray(); _legRest = rest.ToArray();
+        }
+
+        /// <summary>Спокойная стойка: поза привязки (ноги прямые, корпус ровно), руки опущены вдоль тела.</summary>
+        void ApplyStanding()
+        {
+            CaptureBind();
+            var root = _smr.transform.rotation;
+            for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _bones[i].rotation = root * _bindRot[i];
+            LowerArm(_armL, _foreL, -transform.right);
+            LowerArm(_armR, _foreR, transform.right);
+        }
+
+        void LowerArm(Transform arm, Transform fore, Vector3 outward)
+        {
+            if (arm == null || fore == null) return;
+            var dir = (fore.position - arm.position).normalized;
+            var target = (-transform.up + outward * 0.14f + transform.forward * 0.03f).normalized;
+            arm.rotation = Quaternion.FromToRotation(dir, target) * arm.rotation;
+            // локоть чуть согнут вперёд — естественнее, чем «палкой»
+            var hand = fore.childCount > 0 ? fore.GetChild(0) : null;
+            if (hand != null)
+            {
+                var fd = (hand.position - fore.position).normalized;
+                var ft = (-transform.up + outward * 0.08f + transform.forward * 0.18f).normalized;
+                fore.rotation = Quaternion.FromToRotation(fd, ft) * fore.rotation;
+            }
         }
 
         /// <summary>Кнопка HUD: позвать кассира к сейфу или отпустить обратно.</summary>
@@ -80,7 +102,7 @@ namespace Adm
         void Go(Mode m, Vector3[] route)
         {
             State = m; _route = route; _ri = 0; _standing = false;
-            if (_animator != null) _animator.speed = animSpeed;
+            if (_animator != null) { _animator.enabled = true; _animator.speed = animSpeed; }
             // начинаем с ближайшей точки маршрута, чтобы не возвращаться назад
             float best = float.MaxValue;
             for (int i = 0; i < route.Length; i++)
@@ -91,42 +113,14 @@ namespace Adm
             if (_ri < route.Length - 1 && (route[_ri + 1] - transform.position).sqrMagnitude < (route[_ri + 1] - route[_ri]).sqrMagnitude) _ri++;
         }
 
-        /// <summary>Поза стоя: из кадров походки выбирается тот, где ступни ближе всего друг к другу.</summary>
+        /// <summary>Остановиться и встать: аниматор выключается, позу задаёт ApplyStanding; посадка на пол — сразу.</summary>
         void FreezeStanding()
         {
-            if (_animator == null) return;
-            if (_idleTime < 0f && _smr != null)
-            {
-                var hash = _animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
-                var mesh = new Mesh();
-                float bestSpread = float.MaxValue;
-                for (int k = 0; k < 24; k++)
-                {
-                    float t = k / 24f;
-                    _animator.Play(hash, 0, t); _animator.Update(0f);
-                    _smr.BakeMesh(mesh, true);
-                    var v = mesh.vertices;
-                    var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
-                    float low = float.MaxValue;
-                    for (int i = 0; i < v.Length; i += 3) low = Mathf.Min(low, m.MultiplyPoint3x4(v[i]).y);
-                    float mn = float.MaxValue, mx = float.MinValue;
-                    for (int i = 0; i < v.Length; i += 3)
-                    {
-                        var p = m.MultiplyPoint3x4(v[i]);
-                        if (p.y > low + 0.12f) continue;
-                        float f = Vector3.Dot(p - transform.position, transform.forward);
-                        mn = Mathf.Min(mn, f); mx = Mathf.Max(mx, f);
-                    }
-                    if (mx - mn < bestSpread) { bestSpread = mx - mn; _idleTime = t; }
-                }
-                Destroy(mesh);
-            }
-            var h = _animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
-            _animator.Play(h, 0, Mathf.Max(0f, _idleTime));
-            _animator.Update(0f);
-            _animator.speed = 0f;
+            if (_animator != null) _animator.enabled = false;
             _standing = true;
+            _settle = 30;
         }
+        int _settle;
 
         int _next = 1;
         Animator _animator;
@@ -140,21 +134,20 @@ namespace Adm
         {
             if (_smr == null) { _smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (_smr == null || transform.childCount == 0) return; }
             // стоя — ноги прямые (поза привязки) поверх кадра походки; посадка на пол ниже учитывает эту позу
-            if (_standing)
-            {
-                CaptureLegRest();
-                for (int i = 0; i < _legBones.Length; i++) _legBones[i].localRotation = _legRest[i];
-            }
-            if (++_frame % 3 != 0) return;
+            if (_standing) ApplyStanding();
+            // при ходьбе — раз в 3 кадра с ограничением шага; стоя — первые кадры сразу точно, дальше поза не меняется
+            bool settle = _standing && _settle > 0;
+            if (settle) _settle--;
+            else if (_standing || ++_frame % 3 != 0) return;
             if (_bake == null) _bake = new Mesh();
             _smr.BakeMesh(_bake, true);
             var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
             float low = float.MaxValue;
             var verts = _bake.vertices;
-            for (int i = 0; i < verts.Length; i += 2) { float y = m.MultiplyPoint3x4(verts[i]).y; if (y < low) low = y; }
+            for (int i = 0; i < verts.Length; i += settle ? 1 : 2) { float y = m.MultiplyPoint3x4(verts[i]).y; if (y < low) low = y; }
             float err = low - (transform.position.y + 0.002f);
-            if (Mathf.Abs(err) > 0.3f) return;
-            float step = Mathf.Clamp(err, -0.01f, 0.01f);
+            if (!settle && Mathf.Abs(err) > 0.3f) return;
+            float step = settle ? err : Mathf.Clamp(err, -0.01f, 0.01f);
             transform.GetChild(0).position -= Vector3.up * step;
         }
 
