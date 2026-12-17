@@ -533,6 +533,9 @@ namespace Adm.EditorTools
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
             Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
             BuildFrame(body);
+            // анкерные отверстия с заглушками (есть на реальной машине — подтвердил заказчик)
+            foreach (var p in new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) })
+                Cyl(body, "AnchorPlug", new Vector3(p.x, 0.081f, p.y), new Vector3(0.035f, 0.003f, 0.035f), "Rubber");
             // ножки-опоры
             foreach (var p in new[] { new Vector2(-0.2f, -0.18f), new Vector2(0.2f, -0.18f), new Vector2(-0.2f, 0.18f), new Vector2(0.2f, 0.18f) })
                 Box(body, "Foot", new Vector3(p.x, 0.002f, p.y), new Vector3(0.04f, 0.006f, 0.04f), "Rubber", false);
@@ -545,6 +548,8 @@ namespace Adm.EditorTools
                 Box(g, "Flange", new Vector3(side * 0.006f, -0.0015f, 0), new Vector3(0.022f, 0.003f, 0.36f), "Rail", false, 0.0005f);
                 Box(g, "Web", new Vector3(0, -0.022f, 0), new Vector3(0.003f, 0.042f, 0.36f), "Rail", true, 0.0005f);
                 Box(g, "Lip", new Vector3(-side * 0.0065f, -0.0425f, 0), new Vector3(0.016f, 0.003f, 0.36f), "Rail", false, 0.0005f);
+                // упор в конце направляющей (есть на реальной машине — подтвердил заказчик)
+                Box(g, "Stop", new Vector3(-side * 0.006f, -0.036f, 0.175f), new Vector3(0.012f, 0.012f, 0.006f), "Rail", false, 0.0005f);
                 foreach (float sz in new[] { -0.14f, 0f, 0.14f })
                     Cyl(g, "Screw", new Vector3(side * 0.014f, -0.0035f, sz), new Vector3(0.007f, 0.0015f, 0.007f), "Zinc");
             }
