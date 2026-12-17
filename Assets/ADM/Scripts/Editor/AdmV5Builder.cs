@@ -773,7 +773,14 @@ namespace Adm.EditorTools
             Box(body, "Frame_Top", new Vector3(0, SafeH - FrameTop / 2f, zc), new Vector3(SafeW - 2 * FrameSide + 0.004f, FrameTop, d), "Steel", true, 0.005f);
             Box(body, "Frame_Bottom", new Vector3(0, FrameBottom / 2f, zc), new Vector3(SafeW - 2 * FrameSide + 0.004f, FrameBottom, d), "Steel", true, 0.005f);
             // тёмный зазор вокруг двери (дно щели)
-            Box(body, "DoorRecess", new Vector3(0, DoorCY, SafeFront + d - 0.001f), new Vector3(SafeW - 2 * FrameSide + 0.002f, DoorH + 0.004f, 0.002f), "Rubber", false, 0.0005f);
+            // только узкая полоса по контуру проёма: сплошная пластина закрывала проём и при открытой двери не было видно сейфа
+            {
+                float rw = SafeW - 2 * FrameSide + 0.002f, rh = DoorH + 0.004f, rz = SafeFront + d - 0.001f, sw = 0.006f;
+                Box(body, "DoorRecess_T", new Vector3(0, DoorCY + rh / 2f - sw / 2f, rz), new Vector3(rw, sw, 0.002f), "Rubber", false, 0.0005f);
+                Box(body, "DoorRecess_B", new Vector3(0, DoorCY - rh / 2f + sw / 2f, rz), new Vector3(rw, sw, 0.002f), "Rubber", false, 0.0005f);
+                Box(body, "DoorRecess_L", new Vector3(-rw / 2f + sw / 2f, DoorCY, rz), new Vector3(sw, rh, 0.002f), "Rubber", false, 0.0005f);
+                Box(body, "DoorRecess_R", new Vector3(rw / 2f - sw / 2f, DoorCY, rz), new Vector3(sw, rh, 0.002f), "Rubber", false, 0.0005f);
+            }
             // заклёпки на боковых стойках рамки (по 7 с каждой стороны, как на чертеже)
             for (int i = 0; i < 7; i++)
             {

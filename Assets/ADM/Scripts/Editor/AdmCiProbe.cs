@@ -295,9 +295,9 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
             Shot(cam, orbit, dir, "28_door_inside", -90, 12, 0.75f, log, new Vector3(-0.26f, 0.27f, -0.44f));
-            Shot(cam, orbit, dir, "29_bag_rails", 8, 10, 0.55f, log, new Vector3(0.0f, 0.33f, -0.1f));
+            Shot(cam, orbit, dir, "29_bag_rails", 20, 8, 0.75f, log, new Vector3(0.03f, 0.3f, -0.05f));
             C("bag").ForceInstalled(false); Pose();
-            Shot(cam, orbit, dir, "32_rails_no_bag", 5, 18, 0.5f, log, new Vector3(0.0f, 0.4f, -0.1f));
+            Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
             C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
