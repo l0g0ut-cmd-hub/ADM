@@ -1096,9 +1096,11 @@ namespace Adm.EditorTools
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
             Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0042f), new Vector3(0.017f, 0.001f, 0.017f), "Zinc", Quaternion.Euler(90, 0, 0));
             Box(s, "Keyway", new Vector3(kx, ky, F - 0.0049f), new Vector3(0.0022f, 0.009f, 0.001f), "PlasticBlack", false, 0.0003f);
-            Box(s, "CableChain", new Vector3(0.078f, 0.03f, 0.1f), new Vector3(0.018f, 0.025f, 0.25f), "PlasticDark");
+            Box(s, "CableChain", new Vector3(0.098f, 0.03f, 0.1f), new Vector3(0.016f, 0.025f, 0.25f), "PlasticDark");
 
-            var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, -0.09f));
+            // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261), чтобы площадка БП за ним при выдвинутой
+            // на 420 мм зоне целиком выходила из-под верхней крышки (крышка начинается с −0,261 → снаружи всё, что ближе 0,159)
+            var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, F + PanelD + 0.004f + 0.1f));
             Box(ups.transform, "Case", Vector3.zero, new Vector3(0.11f, 0.11f, 0.20f), "UpsBlack", true, 0.006f);
             Cyl(ups.transform, "PowerButton", new Vector3(0.025f, 0.03f, -0.101f), new Vector3(0.014f, 0.003f, 0.014f), "Chrome", Quaternion.Euler(90, 0, 0));
             Box(ups.transform, "LedYellow", new Vector3(-0.01f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Yellow");
@@ -1108,7 +1110,7 @@ namespace Adm.EditorTools
             // главная плата; над ней — чёрная стальная площадка с блоком питания T-120D (лежит плашмя, клеммы к ИБП).
             // Площадка на двух петлях по правой кромке откидывается вправо, как страница книги, и открывает плату.
             const float TrayW = 0.13f, TrayL = 0.2f, TrayY = 0.046f;
-            float tcx = 0.0f, tcz = 0.118f, hingeX = tcx + TrayW / 2f;
+            float tcx = 0.0f, tcz = F + PanelD + 0.004f + 0.2f + 0.006f + TrayL / 2f, hingeX = tcx + TrayW / 2f; // за ИБП; задний край ≈0,149
             var psu = Node("psu", s, new Vector3(hingeX, TrayY, tcz));
             var pc = psu.GetComponent<AdmComponent>();
             pc.motion = MotionKind.Hinge; pc.axis = Vector3.forward; pc.amount = -100f; // левая кромка поднимается и уходит вправо
@@ -1143,9 +1145,9 @@ namespace Adm.EditorTools
             Cyl(cr.transform, "Cell", Vector3.zero, new Vector3(0.02f, 0.0016f, 0.02f), "Chrome");
             var mc = Node("main_cable", s, new Vector3(-0.03f, 0.04f, 0.17f));
             Box(mc.transform, "Harness", Vector3.zero, new Vector3(0.14f, 0.015f, 0.03f), "PlasticDark");
-            var uc = Node("ups_cable", s, new Vector3(-0.05f, 0.03f, 0.03f));
+            var uc = Node("ups_cable", s, new Vector3(-0.05f, 0.03f, -0.045f));
             Box(uc.transform, "DB9", Vector3.zero, new Vector3(0.035f, 0.015f, 0.02f), "Chrome");
-            var df = Node("df_pi_06", s, new Vector3(0.06f, 0.03f, 0.05f));
+            var df = Node("df_pi_06", s, new Vector3(0.095f, 0.03f, 0.05f));
             Box(df.transform, "Cable", Vector3.zero, new Vector3(0.012f, 0.012f, 0.05f), "White");
 
             // датчик сервисной зоны и защёлка PS-901 — в корпусе головы у фронта
