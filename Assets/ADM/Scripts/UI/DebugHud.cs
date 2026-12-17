@@ -86,6 +86,13 @@ namespace Adm
         void Styles()
         {
             if (_panel != null) return;
+            // В браузере системных шрифтов нет, а встроенный шрифт Unity без кириллицы — надписи пропадают.
+            // Для WebGL берём Liberation Sans (лицензия OFL) из Resources; на Android и Windows — системный, как было.
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
+            {
+                var f = Resources.Load<Font>("HudFont");
+                if (f != null) GUI.skin.font = f;
+            }
             var white = new Color(0.94f, 0.95f, 0.97f);
             _panel = new GUIStyle(GUI.skin.box) { padding = new RectOffset(6, 6, 5, 5), margin = new RectOffset() };
             _panel.normal.background = Solid(new Color(0.08f, 0.09f, 0.11f, 0.86f));
