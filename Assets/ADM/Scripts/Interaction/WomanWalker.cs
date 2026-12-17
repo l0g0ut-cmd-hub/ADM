@@ -122,6 +122,25 @@ namespace Adm
         }
         int _settle;
 
+        /// <summary>Для проверочных кадров (редактор): сразу встать и опустить на пол.</summary>
+        public void PoseStandingNow()
+        {
+            if (_smr == null) _smr = GetComponentInChildren<SkinnedMeshRenderer>();
+            if (_smr == null || transform.childCount == 0) return;
+            var an = GetComponentInChildren<Animator>(); if (an != null) an.enabled = false;
+            ApplyStanding();
+            var mesh = new Mesh();
+            for (int it = 0; it < 3; it++)
+            {
+                _smr.BakeMesh(mesh, true);
+                var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
+                float low = float.MaxValue;
+                foreach (var v in mesh.vertices) low = Mathf.Min(low, m.MultiplyPoint3x4(v).y);
+                transform.GetChild(0).position -= Vector3.up * (low - (transform.position.y + 0.002f));
+            }
+            DestroyImmediate(mesh);
+        }
+
         int _next = 1;
         Animator _animator;
         // Посадка на пол постоянно: раз в 3 кадра запекается текущая поза и самая низкая точка сетки (опорная нога)

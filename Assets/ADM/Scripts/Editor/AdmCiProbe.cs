@@ -275,9 +275,10 @@ namespace Adm.EditorTools
                     keep = wk.transform.position; keepR = wk.transform.rotation;
                     var st = wk.toSafe[wk.toSafe.Length - 1];
                     wk.transform.SetPositionAndRotation(st, Quaternion.LookRotation(new Vector3(wk.faceTarget.x - st.x, 0, wk.faceTarget.z - st.z)));
+                    wk.PoseStandingNow();
                 }
-                Shot(cam, orbit, dir, "24_woman_at_safe", -25, 10, 2.4f, log, new Vector3(0.4f, 0.85f, -0.45f));
-                Shot(cam, orbit, dir, "25_woman_at_safe_b", 35, 10, 2.4f, log, new Vector3(0.4f, 0.85f, -0.45f));
+                Shot(cam, orbit, dir, "24_woman_at_safe", -25, 4, 1.6f, log, new Vector3(0.62f, 0.85f, -0.58f));
+                Shot(cam, orbit, dir, "25_woman_at_safe_b", 60, 2, 1.2f, log, new Vector3(0.62f, 0.4f, -0.58f));
                 if (wk != null) wk.transform.SetPositionAndRotation(keep, keepR);
             }
             var rmax = orbit.roomMax; orbit.roomMax = new Vector3(6.83f, 2.9f, 1.23f);
