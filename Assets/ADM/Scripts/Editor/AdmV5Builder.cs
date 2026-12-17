@@ -144,6 +144,10 @@ namespace Adm.EditorTools
                 new D { id = DOOR, name = "Дверь сейфа", zone = AdmZone.Safe, open = true, lck = true, clean = true, coll = true,
                         desc = "Сейф Valberg, класс 1 по ГОСТ Р 50862. Ригели: 4 на кромке замка, 2 сверху" },
                 N("safe_keypad", "Клавиатура замка PS 300 (E31)", "T-06573", AdmZone.Safe),
+                new D { id = "anchor_plug_1", name = "Заглушка анкера (передняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
+                new D { id = "anchor_plug_2", name = "Заглушка анкера (передняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
+                new D { id = "anchor_plug_3", name = "Заглушка анкера (задняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
+                new D { id = "anchor_plug_4", name = "Заглушка анкера (задняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
                 new D { id = "door_cover", name = "Кожух двери сейфа (на винтах)", zone = AdmZone.Safe, rem = true, coll = true, reqOpen = new[] { DOOR },
                         desc = "Закрывает междверное пространство: замок PS310, тяги ригелей, плата шифрования. На АДМ v5 кожух на винтах (заказчик, 15.12.2026): снять — открутить винты, установить — закрутить" },
                 new D { id = "krona", name = "Батарея «Крона» 9 В в замке", pn = "T-06280", zone = AdmZone.Safe, repl = true, meas = true, coll = true, reqOpen = new[] { DOOR } },
@@ -533,9 +537,26 @@ namespace Adm.EditorTools
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
             Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
             BuildFrame(body);
-            // анкерные отверстия с заглушками (есть на реальной машине — подтвердил заказчик)
-            foreach (var p in new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) })
-                Cyl(body, "AnchorPlug", new Vector3(p.x, 0.081f, p.y), new Vector3(0.035f, 0.003f, 0.035f), "Rubber");
+            // 4 анкерных отверстия в полу (фото safe_open_no_bag, v5_safe_bag_box): в отверстии анкерный болт с шайбой,
+            // сверху — чёрная резиновая заглушка-«грибок» Ø40 мм; заглушка снимается, под ней виден анкер
+            {
+                var aps = new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) };
+                for (int k = 0; k < aps.Length; k++)
+                {
+                    var p = aps[k];
+                    float fy = 0.08f; // верх дна сейфа
+                    Cyl(body, "AnchorHole", new Vector3(p.x, fy - 0.0005f, p.y), new Vector3(0.032f, 0.001f, 0.032f), "Rubber");
+                    Cyl(body, "AnchorWasher", new Vector3(p.x, fy + 0.0012f, p.y), new Vector3(0.03f, 0.0024f, 0.03f), "Zinc");
+                    MeshObj(body, "AnchorBoltHead", AdmMeshKit.Lathe("anchor_hex", new[] { new Vector2(0.0001f, 0.007f), new Vector2(0.0098f, 0.007f), new Vector2(0.0098f, 0.0f), new Vector2(0.0001f, 0.0f) }, 6),
+                        new Vector3(p.x, fy + 0.0024f, p.y), Quaternion.Euler(-90, 0, 0), "Zinc", false);
+                    var plug = Node("anchor_plug_" + (k + 1), body, new Vector3(p.x, fy, p.y));
+                    plug.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.06f, -0.12f);
+                    MeshObj(plug.transform, "Cap", AdmMeshKit.Lathe("anchor_cap", new[] {
+                        new Vector2(0.0001f, 0.012f), new Vector2(0.008f, 0.0115f), new Vector2(0.014f, 0.0095f), new Vector2(0.0185f, 0.006f),
+                        new Vector2(0.0205f, 0.0025f), new Vector2(0.0205f, 0.0f), new Vector2(0.0001f, 0.0f) }, 32),
+                        Vector3.zero, Quaternion.Euler(-90, 0, 0), "Rubber", true);
+                }
+            }
             // ножки-опоры
             foreach (var p in new[] { new Vector2(-0.2f, -0.18f), new Vector2(0.2f, -0.18f), new Vector2(-0.2f, 0.18f), new Vector2(0.2f, 0.18f) })
                 Box(body, "Foot", new Vector3(p.x, 0.002f, p.y), new Vector3(0.04f, 0.006f, 0.04f), "Rubber", false);

@@ -131,6 +131,8 @@ namespace Adm.EditorTools
                 string path = "build/WebGL";
                 Directory.CreateDirectory(Path.GetFullPath(path));
                 AdmProjectSetup.ConfigurePlayer();
+                // текстуры внутри GLB (растения, мебель, терминал) импортируются 4096+ — для браузера ограничиваем 2048
+                EditorUserBuildSettings.overrideMaxTextureSize = 2048;
                 PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.dataCaching = true;
