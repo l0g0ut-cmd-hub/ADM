@@ -1101,12 +1101,14 @@ namespace Adm.EditorTools
 
             // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261), чтобы площадка БП за ним при выдвинутой
             // на 420 мм зоне целиком выходила из-под верхней крышки (крышка начинается с −0,261 → снаружи всё, что ближе 0,159)
-            var ups = Node("ups", s, new Vector3(-0.05f, 0.07f, F + PanelD + 0.004f + 0.1f));
-            Box(ups.transform, "Case", Vector3.zero, new Vector3(0.11f, 0.11f, 0.20f), "UpsBlack", true, 0.006f);
-            Cyl(ups.transform, "PowerButton", new Vector3(0.025f, 0.03f, -0.101f), new Vector3(0.014f, 0.003f, 0.014f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Box(ups.transform, "LedYellow", new Vector3(-0.01f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Yellow");
-            Box(ups.transform, "LedGreen", new Vector3(-0.02f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "LedGreen");
-            Box(ups.transform, "LedRed", new Vector3(-0.03f, 0.03f, -0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Red");
+            var ups = Node("ups", s, new Vector3(0f, 0.07f, F + PanelD + 0.004f + 0.1f));
+            Box(ups.transform, "Case", Vector3.zero, new Vector3(SvcW - 0.016f, 0.11f, 0.20f), "UpsBlack", true, 0.006f); // по фото — почти на всю ширину зоны
+            // кнопка, индикаторы и наклейка — на задней грани (к БП), у левой стенки (фото)
+            Cyl(ups.transform, "PowerButton", new Vector3(-0.088f, 0.03f, 0.101f), new Vector3(0.014f, 0.003f, 0.014f), "Chrome", Quaternion.Euler(90, 0, 0));
+            Box(ups.transform, "LedYellow", new Vector3(-0.07f, 0.03f, 0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Yellow");
+            Box(ups.transform, "LedGreen", new Vector3(-0.062f, 0.03f, 0.101f), new Vector3(0.005f, 0.005f, 0.002f), "LedGreen");
+            Box(ups.transform, "LedRed", new Vector3(-0.054f, 0.03f, 0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Red");
+            Box(ups.transform, "UpsLabel", new Vector3(0.0f, 0.02f, 0.1005f), new Vector3(0.07f, 0.04f, 0.0008f), "White", false, 0.0003f);
             // По фото v5 (вид сверху, v5_drawers_open_ups_psu; mainboard_1_4_installed): за ИБП на дне сервисной зоны лежит
             // главная плата; над ней — чёрная стальная площадка с блоком питания T-120D (лежит плашмя, клеммы к ИБП).
             // Площадка на двух петлях по правой кромке откидывается вправо, как страница книги, и открывает плату.
@@ -1249,14 +1251,15 @@ namespace Adm.EditorTools
             noteGo.AddComponent<BoxCollider>().size = new Vector3(PW, 0.04f, 0.05f);
             var nb = noteGo.AddComponent<PanelButton>(); nb.machine = mach; nb.key = "note";
 
-            var val = Node("validator", v, new Vector3(-0.035f, 0.075f, -0.05f));
+            // валидатор — вплотную за лицевой панелью (фото v5_drawers_open_ups_psu: зазора между панелью и валидатором нет)
+            var val = Node("validator", v, new Vector3(-0.035f, 0.075f, F + PanelD + 0.002f + 0.15f));
             val.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.22f, -0.1f);
             Box(val.transform, "Body", Vector3.zero, new Vector3(0.12f, 0.085f, 0.30f), "ValidatorBlack", true, 0.008f);
             Box(val.transform, "Logo", new Vector3(0, 0.0f, -0.151f), new Vector3(0.07f, 0.012f, 0.002f), "PanelDark");
             var rc = Node("validator_rear_cover", val.transform, new Vector3(0, 0, 0.152f));
             Box(rc.transform, "Cover", Vector3.zero, new Vector3(0.11f, 0.075f, 0.006f), "PlasticDark", true, 0.002f);
 
-            var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, -0.03f));
+            var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, F + PanelD + 0.002f + 0.17f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
             Box(ped.transform, "Base", Vector3.zero, new Vector3(0.14f, 0.02f, 0.34f), "PlasticDark");
             Box(ped.transform, "Seal", new Vector3(0.0f, 0.0105f, 0.03f), new Vector3(0.03f, 0.001f, 0.055f), "Hologram", false, 0.0003f);
