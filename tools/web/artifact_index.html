@@ -31,8 +31,6 @@ setInterval(() => { if (document.getElementById('load').style.display !== 'none'
 const setP = (p, t) => { if (p !== lastP) { lastP = p; lastT = Date.now(); } fill.style.width = (p * 100).toFixed(1) + '%'; if (t) msg.textContent = t; };
 const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 
-// кэш Unity (IndexedDB/Cache API) в рамке страницы не работает и роняет запуск — отключаем, данные и так в памяти
-for (const k of ['indexedDB', 'caches']) { try { Object.defineProperty(window, k, { value: undefined, configurable: true }); } catch (e) {} }
 // загрузчик Unity вставляет framework как <script src="blob:…">; такой адрес страница не исполняет —
 // подменяем его на собственный файл Build/framework.js
 const FW = new Set(), origURL = URL.createObjectURL.bind(URL);
@@ -64,7 +62,7 @@ async function getData() {
     setP(0.75, 'Запуск…');
     const canvas = document.getElementById('c');
     await createUnityInstance(canvas, {
-      dataUrl: 'Build/data.unityweb', frameworkUrl: 'Build/framework.js', codeUrl: 'Build/code.wasm',
+      dataUrl: 'Build/data.unityweb', frameworkUrl: 'Build/framework.js', codeUrl: 'Build/code.wasm', workerUrl: 'Build/worker.js',
       companyName: 'l0g0ut', productName: 'ADM Trainer', productVersion: 'web', cacheControl: () => 'no-store',
       showBanner: (m, t) => { if (t === 'error') err.textContent = m; else log(m); }
     }, p => setP(0.75 + 0.25 * p, 'Запуск… ' + Math.round(p * 100) + '%'));

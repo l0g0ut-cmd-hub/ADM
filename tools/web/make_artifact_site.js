@@ -9,6 +9,8 @@ const un = n => { const b = fs.readFileSync(path.join(B, f(n))); try { return z.
 fs.writeFileSync(path.join(out, 'Build/framework.js'), un('.framework.js'));
 fs.writeFileSync(path.join(out, 'Build/code.wasm'), un('.wasm'));
 fs.copyFileSync(path.join(B, f('.loader.js')), path.join(out, 'Build/loader.js'));
+// загрузчик Unity 6 всегда запрашивает workerUrl; в однопоточной сборке файла нет — кладём пустой
+const wk = f('.worker'); fs.writeFileSync(path.join(out, 'Build/worker.js'), wk ? un('.worker') : '// worker не используется в однопоточной сборке\n');
 const raw = un('.data'), gz = z.gzipSync(raw, { level: 9 }), b64 = gz.toString('base64');
 const step = Math.floor(parseFloat(mb) * 1048576 / 4) * 4, parts = [];
 for (let i = 0, k = 0; i < b64.length; i += step, k++) { const n = `data${k}.txt`; fs.writeFileSync(path.join(out, 'Build', n), b64.slice(i, i + step)); parts.push(n); }
