@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>Тренажёр АДМ MONIRON 6</title>
+<meta name="claude:search" content="Браузерная версия 3D-тренажёра инженера по обслуживанию депозитной машины АДМ. Машина в офисной комнате: можно открывать зоны, снимать детали, работать с меню и сервисным режимом, разбирать неисправности по заявкам. Unity WebGL.">
+<style>
+html,body{margin:0;height:100%;background:#1b1d22;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaee}
+#c{width:100%;height:100%;display:block;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1b1d22;padding:16px;text-align:center}
+#bar{width:min(420px,80vw);height:6px;background:#33363d;border-radius:3px;overflow:hidden}
+#fill{height:100%;width:0;background:#4f7fd0;transition:width .2s}
+#msg{font-size:14px;color:#aab0bb}
+#err{color:#ff8a80;max-width:80vw;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="load"><div style="font-size:18px">Тренажёр АДМ MONIRON 6</div><div id="bar"><div id="fill"></div></div><div id="msg">Загрузка…</div><div id="err"></div></div>
+<script>
+{
+const PARTS = %PARTS%, GZ = %GZ%, RAW = %RAW%;
+const fill = document.getElementById('fill'), msg = document.getElementById('msg'), err = document.getElementById('err');
+const setP = (p, t) => { fill.style.width = (p * 100).toFixed(1) + '%'; if (t) msg.textContent = t; };
+const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+
+// загрузчик Unity вставляет framework как <script src="blob:…">; такой адрес страница не исполняет —
+// подменяем его на собственный файл Build/framework.js
+const FW = new Set(), origURL = URL.createObjectURL.bind(URL);
+URL.createObjectURL = o => { if (o instanceof Blob && o.type === 'application/javascript' && !FW.size) { const u = 'fw:' + Math.random(); FW.add(u); return u; } return origURL(o); };
+const srcDesc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+Object.defineProperty(HTMLScriptElement.prototype, 'src', { get() { return srcDesc.get.call(this); }, set(v) { srcDesc.set.call(this, FW.has(v) ? 'Build/framework.js' : v); }, configurable: true });
+const origRevoke = URL.revokeObjectURL.bind(URL); URL.revokeObjectURL = u => { if (!FW.has(u)) origRevoke(u); };
+
+async function getData() {
+  const gz = new Uint8Array(GZ); let off = 0;
+  for (const p of PARTS) {
+    const r = await fetch('Build/' + p); if (!r.ok) throw new Error('не загрузить ' + p + ' (' + r.status + ')');
+    const u = b64(await r.text()); gz.set(u, off); off += u.length;
+    setP(0.7 * off / GZ, 'Загрузка данных: ' + Math.round(off / 1048576) + ' из ' + Math.round(GZ / 1048576) + ' МБ');
+  }
+  setP(0.72, 'Распаковка…');
+  return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
+(async () => {
+  try {
+    const data = await getData();
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (u, o) => String(u && u.url || u).endsWith('data.unityweb')
+      ? Promise.resolve(new Response(data, { status: 200, headers: { 'Content-Length': String(data.byteLength), 'Content-Type': 'application/octet-stream' } }))
+      : nativeFetch(u, o);
+    await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'Build/loader.js'; s.onload = ok; s.onerror = () => bad(new Error('загрузчик не найден')); document.body.appendChild(s); });
+    setP(0.75, 'Запуск…');
+    const canvas = document.getElementById('c');
+    await createUnityInstance(canvas, {
+      dataUrl: 'Build/data.unityweb', frameworkUrl: 'Build/framework.js', codeUrl: 'Build/code.wasm',
+      companyName: 'l0g0ut', productName: 'ADM Trainer', productVersion: 'web', cacheControl: () => 'no-store',
+      showBanner: (m, t) => { if (t === 'error') err.textContent = m; }
+    }, p => setP(0.75 + 0.25 * p, 'Запуск… ' + Math.round(p * 100) + '%'));
+    document.getElementById('load').style.display = 'none';
+    canvas.focus();
+  } catch (e) {
+    err.textContent = 'Ошибка: ' + (e && e.message ? e.message : e);
+  }
+})();
+}
+</script></body></html>
