@@ -4,8 +4,6 @@ using UnityEngine;
 
 namespace Adm
 {
-    /// <summary>Метка ноутбука на столе: тап по нему открывает MAI.</summary>
-    public class LaptopTarget : MonoBehaviour { }
 
     /// <summary>
     /// Провода ноутбука в сцене: USB (A-B) лежит смотанным у ноутбука или идёт к главной плате (XP13) / к валидатору;
