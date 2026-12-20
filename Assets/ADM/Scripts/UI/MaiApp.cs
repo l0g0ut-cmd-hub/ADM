@@ -176,7 +176,7 @@ namespace Adm
         public AdmMachine machine;
         bool _open;
         bool _running;              // MAI запущен (иначе на ноутбуке рабочий стол)
-        Texture2D _wall, _icon, _scrDesk, _scrMai;
+        Texture2D _wall, _scrDesk, _scrMai;
 
         enum Usb { None, Board, Validator }
         Usb _usb = Usb.None;
@@ -241,34 +241,172 @@ namespace Adm
                 if (r.name == "Screen") { var m = r.material; m.mainTexture = tex; if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", tex); }
         }
 
-        void Launch() { _running = true; Log("MAI запущен"); UpdateLaptopScreen(); }
+        void Launch()
+        {
+            _start = false;
+            if (_running) return;
+            _splashUntil = Time.unscaledTime + 1.6f;
+            Later(1.6f, () => { _running = true; Log("MAI запущен"); UpdateLaptopScreen(); });
+        }
         void Quit() { _running = false; _menu = -1; _msg = null; UpdateLaptopScreen(); }
 
         // ------------------------------------------------------------------ рабочий стол Windows
+        readonly Dictionary<string, Texture2D> _ic = new Dictionary<string, Texture2D>();
+        Texture2D Ic(string n)
+        {
+            if (!_ic.TryGetValue(n, out var t)) { t = Resources.Load<Texture2D>("Desktop/" + n); _ic[n] = t; }
+            return t;
+        }
+        bool _start;                // открыт «Пуск»
+        string _selIcon;            // выделенный значок на столе
+        float _splashUntil;         // заставка MAI при запуске
+        string _toastTitle, _toastText; float _toastUntil;
+
+        /// <summary>Уведомление Windows в правом нижнем углу.</summary>
+        public static void Toast(string title, string text)
+        {
+            if (Instance == null) return;
+            Instance._toastTitle = title; Instance._toastText = text; Instance._toastUntil = Time.unscaledTime + 4f;
+        }
+
+        void Fill(Rect r, Color c, float rad = 0) => GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, rad);
+        void Img(Rect r, string n) { var t = Ic(n); if (t != null) GUI.DrawTexture(r, t, ScaleMode.ScaleToFit, true); }
+
+        void NotInSim(string app) => Toast(app, "В тренажёре на ноутбуке работает только MAI");
+
+        bool DeskIcon(Rect r, string icon, string label)
+        {
+            bool hov = r.Contains(Event.current.mousePosition);
+            if (_selIcon == label) Fill(r, new Color(0.55f, 0.75f, 1f, 0.28f), 4);
+            else if (hov) Fill(r, new Color(1, 1, 1, 0.12f), 4);
+            Img(new Rect(r.x + (r.width - 40) / 2, r.y + 4, 40, 40), icon);
+            var st = new GUIStyle(_txtSmall) { alignment = TextAnchor.UpperCenter, wordWrap = true, normal = { textColor = Color.white } };
+            GUI.Label(new Rect(r.x + 1, r.y + 1 + 46, r.width, 30), label, new GUIStyle(st) { normal = { textColor = new Color(0, 0, 0, 0.6f) } });
+            GUI.Label(new Rect(r.x, r.y + 46, r.width, 30), label, st);
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { _start = false; _selIcon = label; return true; }
+            return false;
+        }
+
+        bool TaskBtn(Rect r, string icon, bool active = false)
+        {
+            if (r.Contains(Event.current.mousePosition)) Fill(r, new Color(1, 1, 1, 0.1f), 4);
+            Img(new Rect(r.x + 6, r.y + 6, r.width - 12, r.height - 12), icon);
+            if (active) Fill(new Rect(r.x + r.width / 2 - 7, r.yMax - 3, 14, 3), new Color(0.45f, 0.75f, 1f), 1.5f);
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        }
+
         void DrawDesktop(float W, float H)
         {
-            if (_wall == null) { _wall = Resources.Load<Texture2D>("LaptopWallpaper"); _icon = Resources.Load<Texture2D>("MaiIcon"); }
+            if (_wall == null) _wall = Resources.Load<Texture2D>("LaptopWallpaper");
             if (_wall != null) GUI.DrawTexture(new Rect(0, 0, W, H), _wall, ScaleMode.ScaleAndCrop);
-            else GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.06f, 0.15f, 0.35f), 0, 0);
-            var lbl = new GUIStyle(_txt) { alignment = TextAnchor.UpperCenter, normal = { textColor = Color.white } };
-            // значок MAI на рабочем столе
-            var r = new Rect(16, 16, 76, 84);
-            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) Launch();
-            if (r.Contains(Event.current.mousePosition)) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(1, 1, 1, 0.18f), 0, 4);
-            if (_icon != null) GUI.DrawTexture(new Rect(r.x + 14, r.y + 4, 48, 48), _icon);
-            GUI.Label(new Rect(r.x - 10, r.y + 56, r.width + 20, 22), "MAI", lbl);
+            else Fill(new Rect(0, 0, W, H), new Color(0.06f, 0.15f, 0.35f));
+            float th = 40;
+            // клик по пустому месту снимает выделение и закрывает «Пуск»
+            if (Event.current.type == EventType.MouseDown && Event.current.mousePosition.y < H - th && !StartRect(W, H, th).Contains(Event.current.mousePosition)) { _selIcon = null; _start = false; }
+
+            // значки рабочего стола (столбиком слева, как в Windows)
+            float x = 6, y = 8, cw = 76, ch = 80;
+            if (DeskIcon(new Rect(x, y, cw, ch), "thispc", "Этот компьютер") && _dbl()) NotInSim("Этот компьютер"); y += ch + 4;
+            if (DeskIcon(new Rect(x, y, cw, ch), "recycle", "Корзина") && _dbl()) NotInSim("Корзина"); y += ch + 4;
+            if (DeskIcon(new Rect(x, y, cw, ch), "documents", "Документы") && _dbl()) NotInSim("Документы"); y += ch + 4;
+            if (DeskIcon(new Rect(x, y, cw, ch), "mai", "MAI")) Launch(); // на телефоне — одного касания достаточно
+
             // панель задач
-            float th = 32;
-            GUI.DrawTexture(new Rect(0, H - th, W, th), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.1f, 0.12f, 0.16f, 0.96f), 0, 0);
-            var tb = new Rect(W / 2f - 14, H - th + 3, 26, 26);
-            if (GUI.Button(tb, GUIContent.none, GUIStyle.none)) Launch();
-            if (_icon != null) GUI.DrawTexture(new Rect(tb.x + 2, tb.y + 2, 22, 22), _icon);
-            var clock = new GUIStyle(_txtSmall) { alignment = TextAnchor.MiddleRight, normal = { textColor = Color.white } };
-            GUI.Label(new Rect(W - 90, H - th, 82, th), System.DateTime.Now.ToString("HH:mm\ndd.MM.yyyy"), clock);
-            var hint = new GUIStyle(_txtSmall) { alignment = TextAnchor.MiddleLeft, normal = { textColor = new Color(1, 1, 1, 0.75f) } };
-            GUI.Label(new Rect(10, H - th, W / 2f - 40, th), "Нажмите значок MAI, чтобы запустить программу", hint);
-            // отойти от ноутбука
-            if (GUI.Button(new Rect(W - 170, 8, 162, 26), "← Отойти от ноутбука", _btn)) _open = false;
+            Fill(new Rect(0, H - th, W, th), new Color(0.11f, 0.12f, 0.15f, 0.97f));
+            Fill(new Rect(0, H - th, W, 1), new Color(1, 1, 1, 0.08f));
+            float bw = 36, gx = W / 2f - (bw * 5 + 120) / 2f, by = H - th + 2;
+            if (TaskBtn(new Rect(gx, by, bw, bw), "start", _start)) _start = !_start; gx += bw;
+            // строка поиска
+            var sr = new Rect(gx + 4, by + 5, 116, 26);
+            Fill(sr, new Color(1, 1, 1, sr.Contains(Event.current.mousePosition) ? 0.16f : 0.1f), 13);
+            Img(new Rect(sr.x + 8, sr.y + 6, 14, 14), "search");
+            GUI.Label(new Rect(sr.x + 28, sr.y + 3, 80, 20), "Поиск", new GUIStyle(_txtSmall) { normal = { textColor = new Color(1, 1, 1, 0.7f) } });
+            if (GUI.Button(sr, GUIContent.none, GUIStyle.none)) _start = true;
+            gx += 124;
+            if (TaskBtn(new Rect(gx, by, bw, bw), "folder")) NotInSim("Проводник"); gx += bw;
+            if (TaskBtn(new Rect(gx, by, bw, bw), "browser")) NotInSim("Браузер"); gx += bw;
+            if (TaskBtn(new Rect(gx, by, bw, bw), "settings")) NotInSim("Параметры"); gx += bw;
+            if (TaskBtn(new Rect(gx, by, bw, bw), "mai", _running)) Launch();
+
+            // трей: язык, USB, сеть, звук, батарея, часы
+            var tw = new GUIStyle(_txtSmall) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+            float tx = W - 96;
+            GUI.Label(new Rect(tx, H - th, 92, th / 2 + 2), DateTime.Now.ToString("HH:mm"), new GUIStyle(tw) { alignment = TextAnchor.LowerRight });
+            GUI.Label(new Rect(tx, H - th / 2 - 1, 92, th / 2), DateTime.Now.ToString("dd.MM.yyyy"), new GUIStyle(tw) { alignment = TextAnchor.UpperRight });
+            tx -= 26; Img(new Rect(tx, H - th + 12, 16, 16), "battery");
+            tx -= 22; Img(new Rect(tx, H - th + 12, 16, 16), "volume");
+            tx -= 22; Img(new Rect(tx, H - th + 12, 16, 16), MaiCables.LanOnLaptop ? "net_on" : "net_off");
+            if (GUI.Button(new Rect(tx - 2, H - th + 6, 20, 28), GUIContent.none, GUIStyle.none))
+                Toast("Сеть", MaiCables.LanOnLaptop ? "Ethernet: подключено (кабель LAN клиента)" : "Нет подключения к Интернету: сетевой кабель не подключён");
+            if (_usb != Usb.None) { tx -= 22; Img(new Rect(tx, H - th + 12, 16, 16), "usb"); }
+            tx -= 34; GUI.Label(new Rect(tx, H - th, 32, th), "РУС", tw);
+
+            if (_start) DrawStart(W, H, th);
+
+            // подключения (вне Windows: это действия инженера руками) и выход
+            DrawWires(new Rect(W - 236, 44, 228, 152));
+            if (GUI.Button(new Rect(W - 236, 8, 228, 28), "← Отойти от ноутбука", _btn)) { _open = false; _start = false; }
+        }
+
+        // двойной тап по значку (как двойной клик в Windows)
+        float _lastTap; string _lastTapIcon;
+        bool _dbl()
+        {
+            bool d = _lastTapIcon == _selIcon && Time.unscaledTime - _lastTap < 0.45f;
+            _lastTap = Time.unscaledTime; _lastTapIcon = _selIcon; return d;
+        }
+
+        Rect StartRect(float W, float H, float th) => new Rect(W / 2f - 210, H - th - 400, 420, 392);
+
+        void DrawStart(float W, float H, float th)
+        {
+            var r = StartRect(W, H, th);
+            Fill(new Rect(r.x + 2, r.y + 3, r.width, r.height), new Color(0, 0, 0, 0.35f), 8);
+            Fill(r, new Color(0.17f, 0.18f, 0.22f, 0.98f), 8);
+            var sr = new Rect(r.x + 20, r.y + 16, r.width - 40, 28);
+            Fill(sr, new Color(0.24f, 0.25f, 0.3f), 14); Img(new Rect(sr.x + 10, sr.y + 7, 14, 14), "search");
+            GUI.Label(new Rect(sr.x + 32, sr.y + 4, 200, 20), "Поиск приложений, параметров и документов", new GUIStyle(_txtSmall) { normal = { textColor = new Color(1, 1, 1, 0.6f) } });
+            var h = new GUIStyle(_txt) { fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
+            GUI.Label(new Rect(r.x + 30, r.y + 56, 200, 20), "Закреплено", h);
+            string[,] apps = { { "mai", "MAI" }, { "folder", "Проводник" }, { "settings", "Параметры" }, { "browser", "Браузер" }, { "notepad", "Блокнот" }, { "calc", "Калькулятор" }, { "cmd", "Командная строка" }, { "documents", "Документы" } };
+            var lbl = new GUIStyle(_txtSmall) { alignment = TextAnchor.UpperCenter, wordWrap = true, normal = { textColor = Color.white } };
+            for (int i = 0; i < apps.GetLength(0); i++)
+            {
+                var c = new Rect(r.x + 22 + (i % 4) * 94, r.y + 84 + (i / 4) * 86, 90, 82);
+                if (c.Contains(Event.current.mousePosition)) Fill(c, new Color(1, 1, 1, 0.08f), 6);
+                Img(new Rect(c.x + 27, c.y + 8, 36, 36), apps[i, 0]);
+                GUI.Label(new Rect(c.x, c.y + 48, c.width, 30), apps[i, 1], lbl);
+                if (GUI.Button(c, GUIContent.none, GUIStyle.none)) { _start = false; if (apps[i, 0] == "mai") Launch(); else NotInSim(apps[i, 1]); }
+            }
+            Fill(new Rect(r.x, r.yMax - 52, r.width, 1), new Color(1, 1, 1, 0.08f));
+            Fill(new Rect(r.x + 30, r.yMax - 40, 28, 28), new Color(0.35f, 0.5f, 0.75f), 14);
+            GUI.Label(new Rect(r.x + 30, r.yMax - 40, 28, 28), "И", new GUIStyle(h) { alignment = TextAnchor.MiddleCenter });
+            GUI.Label(new Rect(r.x + 66, r.yMax - 40, 200, 28), "Инженер", new GUIStyle(_txt) { alignment = TextAnchor.MiddleLeft, normal = { textColor = Color.white } });
+            var pw = new Rect(r.xMax - 52, r.yMax - 44, 34, 34);
+            if (pw.Contains(Event.current.mousePosition)) Fill(pw, new Color(1, 1, 1, 0.1f), 6);
+            Img(new Rect(pw.x + 8, pw.y + 8, 18, 18), "power");
+            if (GUI.Button(pw, GUIContent.none, GUIStyle.none)) { _start = false; _open = false; }   // «питание» — отойти от ноутбука
+        }
+
+        void DrawToast(float W, float H)
+        {
+            if (_toastTitle == null || Time.unscaledTime > _toastUntil) return;
+            var r = new Rect(W - 330, H - 40 - 92, 318, 84);
+            Fill(new Rect(r.x + 2, r.y + 3, r.width, r.height), new Color(0, 0, 0, 0.35f), 8);
+            Fill(r, new Color(0.17f, 0.18f, 0.22f, 0.98f), 8);
+            Img(new Rect(r.x + 14, r.y + 14, 22, 22), "mai");
+            GUI.Label(new Rect(r.x + 46, r.y + 10, r.width - 56, 22), _toastTitle, new GUIStyle(_txt) { fontStyle = FontStyle.Bold, normal = { textColor = Color.white } });
+            GUI.Label(new Rect(r.x + 46, r.y + 32, r.width - 56, 48), _toastText, new GUIStyle(_txtSmall) { wordWrap = true, normal = { textColor = new Color(1, 1, 1, 0.85f) } });
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) _toastUntil = 0;
+        }
+
+        void DrawSplash(float W, float H)
+        {
+            var t = Ic("mai_splash"); if (t == null) return;
+            float w = Mathf.Min(W * 0.6f, 480), hh = w * t.height / t.width;
+            var r = new Rect((W - w) / 2, (H - hh) / 2, w, hh);
+            Fill(new Rect(r.x + 4, r.y + 6, w, hh), new Color(0, 0, 0, 0.4f), 2);
+            GUI.DrawTexture(r, t, ScaleMode.StretchToFill);
         }
 
         void Update()
@@ -285,7 +423,9 @@ namespace Adm
 
         string TryPlug(Usb to)
         {
+            var before = _usb;
             var r = TryPlugInner(to);
+            if (_usb != before && _usb != Usb.None) Toast("Устройство USB подключено", _usb == Usb.Board ? "Moniron ADM — главная плата (XP13)" : "Moniron ADM — валидатор (USB-режим)");
             MaiCables.SetUsb(_usb == Usb.Board ? 1 : _usb == Usb.Validator ? 2 : 0);
             return r;
         }
@@ -714,7 +854,13 @@ namespace Adm
             GUI.matrix = Matrix4x4.Scale(new Vector3(_s, _s, 1f));
             float W = Screen.width / _s, H = Screen.height / _s;
             GUI.depth = -10;
-            if (!_running) { DrawDesktop(W, H); return; }
+            if (!_running)
+            {
+                DrawDesktop(W, H);
+                if (Time.unscaledTime < _splashUntil) DrawSplash(W, H);
+                DrawToast(W, H);
+                return;
+            }
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _win);
 
             // 1. заголовок и меню
@@ -742,6 +888,7 @@ namespace Adm
 
             if (_menu >= 0) DrawMenu(_menu);
             if (_msg != null) DrawMsg(W, H);
+            DrawToast(W, H);
         }
 
         void DrawMenu(int m)
@@ -867,6 +1014,28 @@ namespace Adm
             GUILayout.EndArea();
         }
 
+        /// <summary>Панель проводов на рабочем столе (действия руками инженера, не часть Windows).</summary>
+        void DrawWires(Rect r)
+        {
+            Fill(r, new Color(0.95f, 0.95f, 0.95f, 0.93f), 6);
+            GUI.Label(new Rect(r.x + 8, r.y + 4, r.width - 16, 20), "Провода ноутбука", _title);
+            GUI.Label(new Rect(r.x + 8, r.y + 22, r.width - 16, 18), UsbName, _txtSmall);
+            float y = r.y + 42, w = (r.width - 22) / 2;
+            void B(Rect b, string t, Usb u) { if (GUI.Button(b, t, _usb == u ? _btnDis : _btn)) { var m = TryPlug(u); Log(m); if (_usb != u) Toast("Подключение", m); } }
+            B(new Rect(r.x + 8, y, w, 24), "USB → плата", Usb.Board);
+            B(new Rect(r.x + 14 + w, y, w, 24), "USB → валидатор", Usb.Validator); y += 30;
+            B(new Rect(r.x + 8, y, r.width - 16, 24), "Вынуть USB", Usb.None); y += 30;
+            bool lanPc = MaiCables.LanOnLaptop;
+            if (GUI.Button(new Rect(r.x + 8, y, r.width - 16, 26), lanPc ? "LAN клиента → вернуть в АДМ" : "LAN клиента → в ноутбук", _btn)) ToggleLan(lanPc);
+        }
+
+        void ToggleLan(bool lanPc)
+        {
+            MaiCables.SetLan(!lanPc, machine);
+            var m = MaiCables.LanOnLaptop ? "Кабель LAN клиента вынут из АДМ и подключён к ноутбуку. АДМ сейчас без сети." : "Кабель LAN клиента возвращён в АДМ.";
+            Log(m); Toast(MaiCables.LanOnLaptop ? "Ethernet: подключено" : "Сеть", m);
+        }
+
         void DrawUsbBar(Rect r)
         {
             GUI.Box(r, GUIContent.none, _outBox);
@@ -878,12 +1047,7 @@ namespace Adm
             B("USB отключить", Usb.None, 100);
             x += 14;
             bool lanPc = MaiCables.LanOnLaptop;
-            if (GUI.Button(new Rect(x, r.y + 4, 190, 22), lanPc ? "LAN клиента → вернуть в АДМ" : "LAN клиента → в ноутбук", _btn))
-            {
-                MaiCables.SetLan(!lanPc, machine);
-                var m = MaiCables.LanOnLaptop ? "Кабель LAN клиента вынут из АДМ и подключён к ноутбуку (Ethernet ПК). АДМ сейчас без сети." : "Кабель LAN клиента возвращён в АДМ.";
-                Log(m); Box("LAN", m);
-            }
+            if (GUI.Button(new Rect(x, r.y + 4, 190, 22), lanPc ? "LAN клиента → вернуть в АДМ" : "LAN клиента → в ноутбук", _btn)) ToggleLan(lanPc);
         }
 
         void DrawMsg(float W, float H)

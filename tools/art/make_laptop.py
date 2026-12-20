@@ -35,48 +35,57 @@ def wallpaper(W=SW, H=SH):
     im = im.convert("RGB")
     return im
 
-def mai_icon(n=96):
-    ic = Image.new("RGBA", (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(ic)
-    d.rounded_rectangle((4, 4, n - 4, n - 4), n // 6, fill=(36, 40, 48, 255), outline=(200, 40, 50, 255), width=max(2, n // 24))
-    d.rectangle((n * 0.22, n * 0.2, n * 0.78, n * 0.46), fill=(120, 200, 255, 255))  # экран АДМ
-    d.rectangle((n * 0.3, n * 0.54, n * 0.7, n * 0.6), fill=(150, 150, 160, 255))    # купюроприёмник
-    d.text((n * 0.5, n * 0.79), "MAI", font=F(int(n * 0.2), True), fill=(255, 255, 255, 255), anchor="mm")
-    return ic
+ICD = "Assets/ADM/Resources/Desktop"
+def ic(name, n):
+    return Image.open(os.path.join(ICD, name + ".png")).convert("RGBA").resize((n, n), Image.LANCZOS)
+
+K = SH / 520.0  # те же размеры, что у рабочего стола в приложении (высота экрана = 520 ед.)
+def k(v): return int(round(v * K))
 
 def taskbar(im, d, W, H, mai_running):
-    d.rectangle((0, H - 48, W, H), fill=(26, 30, 40))
-    cx = W // 2
-    d.rounded_rectangle((cx - 66, H - 42, cx - 30, H - 6), 6, fill=(46, 52, 66))   # «Пуск» (условный значок)
-    d.ellipse((cx - 56, H - 32, cx - 40, H - 16), outline=(120, 190, 255), width=3)
-    d.rounded_rectangle((cx - 22, H - 42, cx + 14, H - 6), 6, fill=(46, 52, 66))   # поиск
-    d.ellipse((cx - 12, H - 32, cx, H - 20), outline=(220, 220, 230), width=2); d.line([(cx - 1, H - 21), (cx + 5, H - 15)], fill=(220, 220, 230), width=2)
-    ic = mai_icon(34); im.paste(ic, (cx + 24, H - 42), ic)
-    if mai_running: d.line([(cx + 33, H - 5), (cx + 49, H - 5)], fill=(120, 190, 255), width=3)
-    d.text((W - 100, H - 42), "20:51", font=F(18), fill=(235, 235, 240))
-    d.text((W - 112, H - 22), "20.12.2026", font=F(13), fill=(200, 200, 210))
+    th = k(40); d.rectangle((0, H - th, W, H), fill=(28, 31, 38))
+    bw = k(36); gx = W // 2 - (bw * 5 + k(120)) // 2; by = H - th + k(2)
+    def btn(name, active=False):
+        nonlocal gx
+        i = ic(name, bw - k(12)); im.paste(i, (gx + k(6), by + k(6)), i)
+        if active: d.rounded_rectangle((gx + bw // 2 - k(7), H - k(4), gx + bw // 2 + k(7), H - k(1)), k(2), fill=(115, 190, 255))
+        gx += bw
+    btn("start")
+    d.rounded_rectangle((gx + k(4), by + k(5), gx + k(120), by + k(31)), k(13), fill=(52, 55, 64))
+    i = ic("search", k(14)); im.paste(i, (gx + k(12), by + k(11)), i)
+    d.text((gx + k(32), by + k(10)), "Поиск", font=F(k(11)), fill=(190, 190, 198)); gx += k(124)
+    btn("folder"); btn("browser"); btn("settings"); btn("mai", mai_running)
+    tx = W - k(96)
+    d.text((W - k(6), H - th + k(19)), "20:51", font=F(k(11)), fill=(240, 240, 244), anchor="rb")
+    d.text((W - k(6), H - th + k(21)), "20.12.2026", font=F(k(11)), fill=(240, 240, 244), anchor="rt")
+    for name in ("battery", "volume", "net_off"):
+        tx -= k(26) if name == "battery" else k(22); i = ic(name, k(16)); im.paste(i, (tx, H - th + k(12)), i)
+    tx -= k(34); d.text((tx + k(16), H - th // 2), "РУС", font=F(k(11)), fill=(240, 240, 244), anchor="mm")
 
-def desktop_icons(im, d, with_mai=True):
-    # «Корзина» и MAI на рабочем столе
-    bin_ = Image.new("RGBA", (72, 72), (0, 0, 0, 0)); b = ImageDraw.Draw(bin_)
-    b.polygon([(16, 18), (56, 18), (52, 66), (20, 66)], fill=(200, 210, 225, 230)); b.rectangle((12, 10, 60, 16), fill=(220, 228, 240, 240))
-    im.paste(bin_, (28, 20), bin_); d.text((64, 100), "Корзина", font=F(16), fill=(255, 255, 255), anchor="mm")
-    if with_mai:
-        ic = mai_icon(72); im.paste(ic, (28, 130), ic); d.text((64, 212), "MAI", font=F(16), fill=(255, 255, 255), anchor="mm")
+def desktop_icons(im, d):
+    x, y, cw, ch = k(6), k(8), k(76), k(80)
+    for name, label in (("thispc", "Этот компьютер"), ("recycle", "Корзина"), ("documents", "Документы"), ("mai", "MAI")):
+        i = ic(name, k(40)); im.paste(i, (x + (cw - k(40)) // 2, y + k(4)), i)
+        for line_i, line in enumerate(label.split(" ")):
+            pos = (x + cw // 2, y + k(47) + line_i * k(13))
+            d.text((pos[0] + 2, pos[1] + 2), line, font=F(k(11)), fill=(0, 0, 0), anchor="mt")
+            d.text(pos, line, font=F(k(11)), fill=(255, 255, 255), anchor="mt")
+        y += ch + k(4)
 
 def screen():
     os.makedirs(RES, exist_ok=True)
     wp = wallpaper()
     wp.save(os.path.join(RES, "LaptopWallpaper.png"))
-    mai_icon(128).save(os.path.join(RES, "MaiIcon.png"))
     # 1) рабочий стол (так ноутбук выглядит изначально)
     im = wp.copy(); d = ImageDraw.Draw(im); desktop_icons(im, d); taskbar(im, d, SW, SH, False)
     im.save(os.path.join(OUT, "T_LaptopScreen.png")); im.save(os.path.join(RES, "LaptopDesktop.png"))
     # 2) запущен MAI (окно — снимок из инструкции)
     im = wp.copy(); d = ImageDraw.Draw(im); desktop_icons(im, d)
     win = Image.open(os.path.join(REF, "mai_window.png")).convert("RGB")
-    k = min((SW - 80) / win.width, (SH - 90) / win.height)
-    win = win.resize((int(win.width * k), int(win.height * k)), Image.LANCZOS)
-    x0, y0 = (SW - win.width) // 2, 14
+    th = k(40)
+    kk = min((SW - 80) / win.width, (SH - th - 30) / win.height)
+    win = win.resize((int(win.width * kk), int(win.height * kk)), Image.LANCZOS)
+    x0, y0 = (SW - win.width) // 2, 12
     d.rectangle((x0 + 6, y0 + 8, x0 + win.width + 6, y0 + win.height + 8), fill=(6, 14, 30))
     im.paste(win, (x0, y0)); taskbar(im, d, SW, SH, True)
     im.save(os.path.join(RES, "LaptopMai.png"))
