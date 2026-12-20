@@ -43,8 +43,15 @@ namespace Adm
             _usbCoil = new GameObject("USB_Coil");
             _usbCoil.transform.SetParent(l, false);
             var pts = new List<Vector3>();
-            for (int i = 0; i <= 64; i++) { float a = i / 64f * Mathf.PI * 6f; float r = 0.045f + 0.004f * Mathf.Sin(i * 0.9f); pts.Add(l.TransformPoint(new Vector3(0.26f + Mathf.Cos(a) * r, 0.0025f + i * 0.00004f, -0.02f + Mathf.Sin(a) * r))); } // точки в мировых координатах: Tube переводит их в локальные
-            Tube(_usbCoil, pts, 0.0022f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
+            // плоский моток: 3 витка с расходящимся радиусом, на концах — штекеры USB-A и USB-B
+            for (int i = 0; i <= 120; i++)
+            {
+                float t = i / 120f, a = t * Mathf.PI * 6f, r = 0.034f + 0.014f * t;
+                pts.Add(l.TransformPoint(new Vector3(0.27f + Mathf.Cos(a) * r, 0.0028f + 0.0018f * Mathf.Sin(t * Mathf.PI * 9f) * 0.5f + 0.0018f, -0.02f + Mathf.Sin(a) * r)));
+            }
+            Tube(_usbCoil, pts, 0.0024f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
+            Plug(_usbCoil, pts[0], new Vector3(0.02f, 0.008f, 0.012f));
+            Plug(_usbCoil, pts[pts.Count - 1], new Vector3(0.016f, 0.011f, 0.012f));
         }
 
         public static void SetUsb(int to)
@@ -132,14 +139,15 @@ namespace Adm
 
         static void Tube(GameObject go, List<Vector3> pts, float r, Material m)
         {
-            const int S = 8;
+            const int S = 12;
             var v = new List<Vector3>(); var tri = new List<int>();
             Vector3 prevN = Vector3.up;
             for (int i = 0; i < pts.Count; i++)
             {
                 var d = (i < pts.Count - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1]).normalized;
-                var n = Vector3.Cross(d, prevN); if (n.sqrMagnitude < 1e-6f) n = Vector3.Cross(d, Vector3.right);
-                n.Normalize(); var b = Vector3.Cross(d, n); prevN = b;
+                // параллельный перенос рамки: без перекручивания сечения (раньше рамка «переворачивалась» и труба выглядела цепочкой)
+                var n = prevN - d * Vector3.Dot(prevN, d); if (n.sqrMagnitude < 1e-6f) n = Vector3.Cross(d, Vector3.right);
+                n.Normalize(); var b = Vector3.Cross(d, n); prevN = n;
                 for (int k = 0; k < S; k++) { float a = k / (float)S * Mathf.PI * 2f; v.Add(go.transform.InverseTransformPoint(pts[i] + (n * Mathf.Cos(a) + b * Mathf.Sin(a)) * r)); }
             }
             for (int i = 0; i < pts.Count - 1; i++)
