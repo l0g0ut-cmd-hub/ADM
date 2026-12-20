@@ -26,7 +26,7 @@ namespace Adm.EditorTools
         const float PanelD = 0.10f; // глубина пластиковых лицевых панелей
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
         // паз подключения на правом борту головы (изометрия руководства): глубина 49 мм, от 180 до 400 мм от передней кромки
-        const float NicheD = 0.049f, NicheZ0 = HeadFront + 0.18f, NicheZ1 = HeadFront + 0.40f;
+        const float NicheD = 0.049f, NicheZ0 = HeadFront + 0.25f, NicheZ1 = HeadFront + 0.47f; // паз ближе к заднему краю (фото v5_top_view, no_terminal_v5_1; пометка заказчика 20.12)
         const float DoorT = 0.046f; // наружный лист 14 мм + короб с ригелями 32 мм; поверх — кожух 34 мм, борта заподлицо с коробом
         const float SvcW = 0.232f, ValW = 0.249f; // ширины панелей по фронтальному чертежу v5 (PNR_mestov5 008-037), зазор 7 мм
 
@@ -1228,9 +1228,9 @@ namespace Adm.EditorTools
                 Box(s, "HingeBracket", new Vector3(hingeX + 0.006f, TrayY / 2f + 0.008f, tcz + hz), new Vector3(0.012f, TrayY - 0.004f, 0.03f), "Steel", false, 0.0008f);
             }
             // T-120D 199×98×38 — лежит на площадке, клеммник у торца к ИБП
-            var pb = Group(pt, "PsuBody");
-            pb.localPosition = new Vector3(-TrayW / 2f, 0.001f + 0.019f, 0f);
-            BuildPsu(pb);
+            var psuBody = Group(pt, "PsuBody");
+            psuBody.localPosition = new Vector3(-TrayW / 2f, 0.001f + 0.019f, 0f);
+            BuildPsu(psuBody);
 
             // главная плата ADM MAIN 1.4 — лежит на дне зоны, длинной стороной вдоль глубины; DB9 (J1/J2) и RJ45 — к задней кромке
             var mb = Node("mainboard", s, new Vector3(tcx - 0.005f, 0.0185f, tcz));
