@@ -102,7 +102,14 @@ namespace Adm
 
         void OnAction(AdmComponent c, ActionType a, ActionResult r)
         {
-            if (!InProgress) return;
+            if (!InProgress)
+            {
+                // свободный режим: действия тоже пишутся в журнал (без подсчёта ошибок и оценки)
+                string fm = r.SafetyViolation ? "⚠ " : r.Success ? "" : "✗ ";
+                Log.Add($"{Time.time,6:0}с  {fm}{AdmMachine.ActionLabel(c, a)} → {c.DisplayName}: {r.Message}");
+                if (Log.Count > 300) Log.RemoveAt(0);
+                return;
+            }
             bool diag = a == ActionType.Inspect || a == ActionType.Measure || a == ActionType.Ring;
             if (!r.Success && !diag) Mistakes++;
             // ригели выдвинуты при открытой двери сейфа — без инкассаторов уже не убрать

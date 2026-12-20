@@ -1406,6 +1406,55 @@ namespace Adm.EditorTools
             return o.ToArray();
         }
 
+        static Vector3[] _termTail;
+        static Transform _cablesGroup;
+
+        /// <summary>Провод терминала начинается ровно из конца шнура модели Ingenico: находим конец шнура (самая удалённая от
+        /// корпуса вершина справа сзади), его толщину и направление и продолжаем тем же сечением — без ступеньки и разрыва.</summary>
+        static void JoinTerminalCable(GameObject model, Transform term)
+        {
+            if (_cablesGroup == null || _termTail == null) return;
+            var verts = new List<Vector3>();
+            foreach (var mf in model.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                foreach (var v in mf.sharedMesh.vertices) verts.Add(_root.InverseTransformPoint(mf.transform.TransformPoint(v)));
+            }
+            if (verts.Count == 0) return;
+            // конец шнура лежит на крышке справа от корпуса, у прежней оценки (0.178, верх, 0.076) — ищем в радиусе 3 см
+            // самую правую вершину низко над крышкой (там шнур обрывается и дальше идёт наш провод в паз)
+            float top = SafeH + HeadH;
+            var seed = new Vector3(0.178f, top + 0.003f, 0.0756f);
+            int best = -1; float bx = float.MinValue;
+            for (int i = 0; i < verts.Count; i++)
+            {
+                var v = verts[i];
+                if ((v - seed).magnitude > 0.03f || v.y > top + 0.014f) continue;
+                if (v.x > bx) { bx = v.x; best = i; }
+            }
+            if (best < 0) { _termJoin = "конец шнура не найден — оставлен прежний провод"; return; }
+            Vector3 tip = verts[best];
+            // торец шнура: центр вершин в пределах 6 мм от кончика; толщина — их разброс; направление — от вершин 6…20 мм к торцу
+            Vector3 ctr = Vector3.zero, far = Vector3.zero; int nc = 0, nf = 0;
+            foreach (var v in verts)
+            {
+                float dist = (v - tip).magnitude;
+                if (dist < 0.006f) { ctr += v; nc++; } else if (dist < 0.02f) { far += v; nf++; }
+            }
+            if (nc == 0) return;
+            ctr /= nc;
+            float rad = 0f; foreach (var v in verts) { float dist = (v - tip).magnitude; if (dist < 0.006f) rad = Mathf.Max(rad, Vector3.Distance(new Vector3(v.x, 0, v.z), new Vector3(ctr.x, 0, ctr.z))); }
+            rad = Mathf.Clamp(rad, 0.0012f, 0.0028f);
+            Vector3 dir = nf > 0 ? (ctr - far / nf).normalized : Vector3.right;
+            var start = ctr - dir * 0.006f; // начинаем внутри конца шнура модели — перекрытие вместо стыка
+            var pts = new[] { start, ctr + dir * 0.012f, _termTail[0], _termTail[1], _termTail[2], _termTail[3] };
+            var old = _cablesGroup.Find("TerminalCable");
+            if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            MeshObj(_cablesGroup, "TerminalCable", AdmMeshKit.Tube("term_cable_joined", pts, rad), Vector3.zero, Quaternion.identity, "Rubber", false);
+            _termJoin = $"конец шнура {ctr.x:0.000},{ctr.y:0.000},{ctr.z:0.000}, r={rad * 1000:0.0} мм, напр. {dir.x:0.00},{dir.y:0.00},{dir.z:0.00}";
+        }
+        public static string _termJoin = "";
+
         static void BuildCables(float hw, float y0, float iecZ, float rjZ, float iecX, float iecY, float tmX, float tmY, float tmZ)
         {
             var g = Group(_root, "Cables");
@@ -1422,10 +1471,13 @@ namespace Adm.EditorTools
             // борта; ≈(0.178, верх, 0.076) с учётом разворота модели на 180° и поворота терминала −8°) по крышке к пазу,
             // вниз через открытый верх паза и спереди в круглое отверстие пластины
             float top = SafeH + HeadH;
-            var term = new[] {
-                new Vector3(0.178f, top + 0.003f, 0.0756f), new Vector3(0.19f, top + 0.005f, 0.066f), new Vector3(0.205f, top + 0.007f, 0.03f),
-                new Vector3(0.214f, top - 0.015f, 0.005f), new Vector3(tmX - 0.002f, tmY + 0.012f, tmZ - 0.03f), new Vector3(tmX, tmY, tmZ - 0.012f),
-                new Vector3(tmX, tmY, tmZ - 0.002f) };
+            // паз теперь напротив терминала: от конца шнура — вправо через кромку в открытый верх паза, вниз, в отверстие спереди.
+            // Начальная точка и толщина уточняются в BuildTerminal по самой модели (конец её шнура), чтобы не было ступеньки.
+            _termTail = new[] {
+                new Vector3(0.215f, top - 0.004f, 0.062f), new Vector3(tmX - 0.002f, tmY + 0.016f, tmZ - 0.035f),
+                new Vector3(tmX, tmY, tmZ - 0.012f), new Vector3(tmX, tmY, tmZ - 0.002f) };
+            _cablesGroup = g;
+            var term = new[] { new Vector3(0.178f, top + 0.003f, 0.0756f), new Vector3(0.19f, top + 0.004f, 0.07f), _termTail[0], _termTail[1], _termTail[2], _termTail[3] };
             MeshObj(g, "TerminalCable", AdmMeshKit.Tube("term_cable", term, 0.0025f), Vector3.zero, Quaternion.identity, "Rubber", false);
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
@@ -1452,6 +1504,7 @@ namespace Adm.EditorTools
             if (ing != null)
             {
                 MatteModel(ing, "ingenico", 0.22f); // реальный iCT220 — матовый пластик, не блестит
+                JoinTerminalCable(ing, tt);
                 var hit = new GameObject("Hitbox"); hit.transform.SetParent(tt, false);
                 hit.transform.localPosition = new Vector3(0, 0.03f, 0);
                 hit.AddComponent<BoxCollider>().size = new Vector3(0.085f, 0.06f, 0.19f);

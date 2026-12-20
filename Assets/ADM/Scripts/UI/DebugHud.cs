@@ -324,6 +324,8 @@ namespace Adm
             GUILayout.BeginArea(a);
             Lbl("Журнал действий", _title, a.width);
             _logScroll = GUILayout.BeginScrollView(_logScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+            if (session.Log.Count == 0 && session.PartsUsed.Count == 0)
+                Lbl("Пока пусто. Здесь по порядку записываются ваши действия с машиной (что открыли, сняли, измерили) и ответ машины; в заявке — ещё ошибки, использованный ЗИП и итоговая оценка.", _small, a.width - 14);
             foreach (var l in session.Log) Lbl(l, _small, a.width - 14);
             foreach (var p in session.PartsUsed) Lbl("ЗИП: " + p, _small, a.width - 14);
             GUILayout.EndScrollView();
