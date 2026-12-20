@@ -696,6 +696,8 @@ namespace Adm.EditorTools
             for (int k = 0; k < 3; k++)
                 Cyl(u, "Led" + k, new Vector3(-W / 2f + 0.054f + k * 0.0085f, top + 0.0006f, zr + 0.004f), new Vector3(0.0034f, 0.0008f, 0.0034f), led[k]);
             Decal(u, "UpsLabel", new Vector3(-W / 2f + 0.12f, top, zr), new Vector2(0.068f, 0.04f), "T_UpsLabel", Quaternion.Euler(90, 180, 0));
+            // ввод жгута проводов от БП в задней стенке (резиновая втулка)
+            Box(u, "CableEntry", new Vector3(0.0f, 0.03f - 0.044f + 0.04f, L / 2f + 0.0004f), new Vector3(0.05f, 0.016f, 0.0012f), "Rubber", false, 0.004f);
             // боковина (к ящику валидатора): малое поле перфорации у торца и наклейка с QR
             Decal(u, "SidePerf", new Vector3(W / 2f + 0.0013f, -H / 2f + 0.031f, 0), new Vector2(L, 0.062f), "T_UpsSide", Quaternion.Euler(0, -90, 0)); // ниже бортов крышки
             Decal(u, "QrSticker", new Vector3(W / 2f + 0.0016f, -0.018f, -L / 2f + 0.06f), new Vector2(0.022f, 0.026f), "T_QrSticker", Quaternion.Euler(0, -90, 0));
@@ -734,9 +736,11 @@ namespace Adm.EditorTools
                 Box(p, "TermSlot" + k, new Vector3(x, H / 2f + 0.0094f, tz), new Vector3(0.0042f, 0.0004f, 0.0007f), "PcbBlack", false);
                 if (k < 2 || k == 8) continue; // FG/резерв — без провода
                 Box(p, "RingLug" + k, new Vector3(x, H / 2f + 0.0081f, tz - 0.006f), new Vector3(0.0045f, 0.003f, 0.012f), "Red", false, 0.001f);
+                // провода жгутом уходят в ИБП (ввод в его заднюю стенку, ≈1 см перед торцом БП)
                 MeshObj(p, "Wire" + k, AdmMeshKit.Tube("psu_wire" + k, new[] {
-                    new Vector3(x, H / 2f + 0.0085f, tz - 0.012f), new Vector3(x, H / 2f + 0.012f, tz - 0.02f),
-                    new Vector3(x * 0.8f, H / 2f + 0.022f, tz - 0.03f), new Vector3(x * 0.6f, H / 2f + 0.03f, tz - 0.042f) }, 0.0012f, 8, 4),
+                    new Vector3(x, H / 2f + 0.0085f, tz - 0.012f), new Vector3(x, H / 2f + 0.013f, tz - 0.019f),
+                    new Vector3(x * 0.7f, H / 2f + 0.012f, tz - 0.026f), new Vector3(x * 0.35f, H / 2f + 0.008f, tz - 0.034f),
+                    new Vector3(x * 0.3f, H / 2f + 0.008f, tz - 0.045f) }, 0.0012f, 8, 4),
                     Vector3.zero, Quaternion.identity, k % 3 == 0 ? "White" : wire[k], false);
             }
             Cyl(p, "PowerLed", new Vector3(0.03f, H / 2f - 0.01f, -L / 2f - 0.0004f), new Vector3(0.003f, 0.0008f, 0.003f), "LedGreen", Quaternion.Euler(90, 0, 0));
@@ -1444,7 +1448,7 @@ namespace Adm.EditorTools
             if (nc == 0) return;
             ctr /= nc;
             float rad = 0f; foreach (var v in verts) { float dist = (v - tip).magnitude; if (dist < 0.006f) rad = Mathf.Max(rad, Vector3.Distance(new Vector3(v.x, 0, v.z), new Vector3(ctr.x, 0, ctr.z))); }
-            rad = Mathf.Clamp(rad, 0.0012f, 0.0028f);
+            rad = Mathf.Clamp(rad, 0.0012f, 0.0017f); // по торцу захватываются и соседние витки — толщина шнура модели ≈3 мм
             Vector3 dir = nf > 0 ? (ctr - far / nf).normalized : Vector3.right;
             var start = ctr - dir * 0.006f; // начинаем внутри конца шнура модели — перекрытие вместо стыка
             var pts = new[] { start, ctr + dir * 0.012f, _termTail[0], _termTail[1], _termTail[2], _termTail[3] };
