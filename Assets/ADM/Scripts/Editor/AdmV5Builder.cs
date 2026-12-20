@@ -1269,7 +1269,6 @@ namespace Adm.EditorTools
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.002f), new Vector3(0.022f, 0.004f, 0.022f), "Chrome", Quaternion.Euler(90, 0, 0));
             Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0042f), new Vector3(0.017f, 0.001f, 0.017f), "Zinc", Quaternion.Euler(90, 0, 0));
             Box(s, "Keyway", new Vector3(kx, ky, F - 0.0049f), new Vector3(0.0022f, 0.009f, 0.001f), "PlasticBlack", false, 0.0003f);
-            Box(s, "CableChain", new Vector3(0.098f, 0.03f, 0.1f), new Vector3(0.016f, 0.025f, 0.25f), "PlasticDark");
 
             // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261), чтобы площадка БП за ним при выдвинутой
             // на 420 мм зоне целиком выходила из-под верхней крышки (крышка начинается с −0,261 → снаружи всё, что ближе 0,159)
@@ -1445,6 +1444,47 @@ namespace Adm.EditorTools
             Cyl(latch, "Roller1", new Vector3(0.045f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
             Cyl(latch, "Roller2", new Vector3(0.056f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
+
+            // кабель-цепи от выдвижных зон к корпусу (фото головы без крышки): лежат плашмя под крышкой,
+            // петля едет на половину хода зоны. Сервисная — у перегородки, валидатора — справа от валидатора.
+            float cy = y0 + HeadH - 0.008f - 0.012f;
+            BuildChain("CableChain_Service", sd.transform, -0.025f, -0.062f, -0.01f, 0.2f, cy, 0.42f, -0.008f);
+            BuildChain("CableChain_Validator", vd.transform, 0.15f, 0.185f, 0.06f, 0.2f, cy, 0.25f, hw - NicheD);
+        }
+
+        /// <summary>Кабель-цепь: звенья (две щеки + перемычки), кронштейны концов и жгуты в оплётке вниз.</summary>
+        static void BuildChain(string name, Transform drawer, float x1, float x2, float zA, float zBclosed, float y, float travel, float wallX)
+        {
+            const float P = 0.018f, Wc = 0.014f, Hc = 0.017f;
+            float Rr = Mathf.Abs(x2 - x1) / 2f;
+            float zbClosed = SafeBack - 0.012f - Rr;                  // петля у задней стенки, когда зона задвинута
+            float straight = 2f * zbClosed - zA - zBclosed;          // L − πR
+            int n = Mathf.FloorToInt((straight + Mathf.PI * Rr) / P);
+            var g = Group(_root, name);
+            for (int i = 0; i < n; i++)
+            {
+                var l = Group(g, "Link" + i);
+                Box(l, "PlateL", new Vector3(-Wc / 2f, 0, 0), new Vector3(0.0022f, Hc, P * 1.08f), "PlasticBlack", false, 0.0015f);
+                Box(l, "PlateR", new Vector3(Wc / 2f, 0, 0), new Vector3(0.0022f, Hc, P * 1.08f), "PlasticBlack", false, 0.0015f);
+                Box(l, "BarTop", new Vector3(0, Hc / 2f - 0.0012f, 0), new Vector3(Wc, 0.0024f, 0.005f), "PlasticBlack", false, 0.0006f);
+                Box(l, "BarBot", new Vector3(0, -Hc / 2f + 0.0012f, 0), new Vector3(Wc, 0.0024f, 0.005f), "PlasticBlack", false, 0.0006f);
+                Cyl(l, "PinL", new Vector3(-Wc / 2f - 0.0012f, 0, P / 2f), new Vector3(0.004f, 0.0006f, 0.004f), "PlasticDark", Quaternion.Euler(0, 0, 90));
+                Cyl(l, "PinR", new Vector3(Wc / 2f + 0.0012f, 0, P / 2f), new Vector3(0.004f, 0.0006f, 0.004f), "PlasticDark", Quaternion.Euler(0, 0, 90));
+                Box(l, "Wires", Vector3.zero, new Vector3(Wc - 0.005f, Hc - 0.007f, P), "Cloth", false, 0.003f);
+            }
+            var ec = g.gameObject.AddComponent<EnergyChain>();
+            ec.drawer = drawer; ec.x1 = x1; ec.x2 = x2; ec.zA = zA; ec.attachZ = zBclosed - drawer.localPosition.z; ec.y = y; ec.straight = straight; ec.pitch = P;
+            // неподвижный конец: кронштейн к стенке (перегородка / стенка паза) и жгут в оплётке вниз, к полу головы
+            float bx0 = Mathf.Min(x1, wallX), bx1 = Mathf.Max(x1, wallX);
+            Box(_root, name + "_FixBracket", new Vector3((bx0 + bx1) / 2f, y, zA - 0.006f), new Vector3(bx1 - bx0 + 0.01f, 0.02f, 0.003f), "Zinc", false, 0.0006f);
+            float y0 = SafeH;
+            MeshObj(_root, name + "_HarnessFix", AdmMeshKit.Tube(name + "_hf", new[] { new Vector3(x1, y, zA - 0.004f), new Vector3(x1, y - 0.02f, zA - 0.02f), new Vector3(x1, y0 + 0.03f, zA - 0.03f), new Vector3(x1, y0 + 0.012f, zA - 0.06f) }, 0.0055f), Vector3.zero, Quaternion.identity, "Cloth", false);
+            // подвижный конец: стойка с площадкой на зоне и жгут вниз в зону
+            var dz = zBclosed - drawer.localPosition.z;
+            float dx = x2 - drawer.localPosition.x;
+            Box(drawer, name + "_Post", new Vector3(dx, (0.015f + (y - y0)) / 2f, dz + 0.012f), new Vector3(0.016f, (y - y0) - 0.015f, 0.003f), "Zinc", false, 0.0006f);
+            MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm", new[] { new Vector3(dx, y - y0, dz + 0.004f), new Vector3(dx, y - y0 - 0.025f, dz - 0.01f), new Vector3(dx, 0.03f, dz - 0.02f), new Vector3(dx - 0.01f, 0.018f, dz - 0.05f) }, 0.0055f), Vector3.zero, Quaternion.identity, "Cloth", false);
+            ec.Refresh();
         }
 
         /// <summary>Кабели клиента: 220 В от ввода в нише правого борта к розетке за АДМ, витая пара — к сетевой розетке.</summary>
@@ -1602,6 +1642,14 @@ namespace Adm.EditorTools
             MeshObj(card, "Body", AdmMeshKit.Prism("engineer_card", outline, 0.00076f, 0.0001f), Vector3.zero, Quaternion.Euler(0, 0, 90), "White", true);
             Decal(card, "Front", new Vector3(0, 0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardFront", Quaternion.Euler(90, 0, 0), true);
             Decal(card, "Back", new Vector3(0, -0.0004f, 0), new Vector2(0.0856f, 0.054f), "T_EngineerCardBack", Quaternion.Euler(-90, 0, 0), true);
+            // терминал, карта и провод терминала лежат на крышке: снимают крышку — поднимаются вместе с ней и не закрывают обзор
+            var cover = _root.Find("top_cover");
+            if (cover != null)
+            {
+                term.transform.SetParent(cover, true);
+                card.SetParent(cover, true);
+                if (_cablesGroup != null) { var tc = _cablesGroup.Find("TerminalCable"); if (tc != null) tc.SetParent(cover, true); }
+            }
         }
 
         static void AddScreen(Transform parent, Renderer backlight)

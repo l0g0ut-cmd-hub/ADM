@@ -299,7 +299,12 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "38_desk_near_adm", 20, 18, 2.2f, log, new Vector3(-0.5f, 0.6f, 0.1f));
             Shot(cam, orbit, dir, "34_ups_close", 160, 40, 0.42f, log, new Vector3(-0.12f, 0.62f, -0.56f));
             Shot(cam, orbit, dir, "35_psu_close", 200, 55, 0.36f, log, new Vector3(-0.12f, 0.6f, -0.33f));
-            C("top_cover").ForceInstalled(false); C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
+            C("top_cover").ForceInstalled(false); C("validator_drawer").ForceOpen(true); C("service_drawer").ForceOpen(true); Pose();
+            Shot(cam, orbit, dir, "40_head_nocover_open", 180, 70, 0.75f, log, new Vector3(0f, 0.68f, -0.1f));
+            C("psu").ForceOpen(false); C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
+            Shot(cam, orbit, dir, "39_head_nocover_closed", 180, 70, 0.75f, log, new Vector3(0f, 0.68f, 0f));
+            Shot(cam, orbit, dir, "41_cover_lifted", 30, 25, 1.3f, log, new Vector3(0f, 0.75f, 0.1f));
+            C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
             Shot(cam, orbit, dir, "28_door_inside", -90, 12, 0.75f, log, new Vector3(-0.26f, 0.27f, -0.44f));
@@ -311,7 +316,7 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
         }
 
-        static void Pose() { foreach (var c in M.Components) c.SnapPose(); }
+        static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }
 
         static void Shot(Camera cam, OrbitCamera o, string dir, string name, float yaw, float pitch, float dist, StringBuilder log, Vector3? offset = null)
         {
