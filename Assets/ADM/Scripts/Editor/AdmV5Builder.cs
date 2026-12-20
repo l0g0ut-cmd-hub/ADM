@@ -1153,7 +1153,7 @@ namespace Adm.EditorTools
 
             // главная плата ADM MAIN 1.4 — лежит на дне зоны, длинной стороной вдоль глубины; DB9 (J1/J2) и RJ45 — к задней кромке
             var mb = Node("mainboard", s, new Vector3(tcx - 0.005f, 0.0185f, tcz));
-            mb.transform.localRotation = Quaternion.Euler(0, 90, 0); // длинная сторона платы (X) — вдоль глубины
+            mb.transform.localRotation = Quaternion.Euler(0, -90, 0); // длинная сторона вдоль глубины; ряд разъёмов XP1, XP2, XP3… — к левой стенке зоны
             Box(mb.transform, "Standoffs", new Vector3(0, -0.0015f, 0), new Vector3(0.19f, 0.003f, 0.09f), "PlasticBlack", false, 0.001f);
             Box(mb.transform, "PCB", Vector3.zero, new Vector3(0.20f, 0.003f, 0.10f), "PcbPurple", true, 0.001f);
             Box(mb.transform, "MCU", new Vector3(0, 0.004f, 0), new Vector3(0.025f, 0.004f, 0.025f), "PcbBlack");
