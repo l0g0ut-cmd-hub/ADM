@@ -175,6 +175,8 @@ namespace Adm
 
         public AdmMachine machine;
         bool _open;
+        bool _running;              // MAI запущен (иначе на ноутбуке рабочий стол)
+        Texture2D _wall, _icon, _scrDesk, _scrMai;
 
         enum Usb { None, Board, Validator }
         Usb _usb = Usb.None;
@@ -227,6 +229,46 @@ namespace Adm
             }
             if (Instance.machine == null) Instance.machine = FindAnyObjectByType<AdmMachine>();
             Instance._open = true;
+        }
+
+        /// <summary>Сменить картинку на экране 3D-ноутбука: рабочий стол или окно MAI.</summary>
+        void UpdateLaptopScreen()
+        {
+            if (_scrDesk == null) { _scrDesk = Resources.Load<Texture2D>("LaptopDesktop"); _scrMai = Resources.Load<Texture2D>("LaptopMai"); }
+            var lap = FindAnyObjectByType<LaptopTarget>(); if (lap == null) return;
+            var tex = _running ? _scrMai : _scrDesk; if (tex == null) return;
+            foreach (var r in lap.GetComponentsInChildren<Renderer>(true))
+                if (r.name == "Screen") { var m = r.material; m.mainTexture = tex; if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", tex); }
+        }
+
+        void Launch() { _running = true; Log("MAI запущен"); UpdateLaptopScreen(); }
+        void Quit() { _running = false; _menu = -1; _msg = null; UpdateLaptopScreen(); }
+
+        // ------------------------------------------------------------------ рабочий стол Windows
+        void DrawDesktop(float W, float H)
+        {
+            if (_wall == null) { _wall = Resources.Load<Texture2D>("LaptopWallpaper"); _icon = Resources.Load<Texture2D>("MaiIcon"); }
+            if (_wall != null) GUI.DrawTexture(new Rect(0, 0, W, H), _wall, ScaleMode.ScaleAndCrop);
+            else GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.06f, 0.15f, 0.35f), 0, 0);
+            var lbl = new GUIStyle(_txt) { alignment = TextAnchor.UpperCenter, normal = { textColor = Color.white } };
+            // значок MAI на рабочем столе
+            var r = new Rect(16, 16, 76, 84);
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) Launch();
+            if (r.Contains(Event.current.mousePosition)) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(1, 1, 1, 0.18f), 0, 4);
+            if (_icon != null) GUI.DrawTexture(new Rect(r.x + 14, r.y + 4, 48, 48), _icon);
+            GUI.Label(new Rect(r.x - 10, r.y + 56, r.width + 20, 22), "MAI", lbl);
+            // панель задач
+            float th = 32;
+            GUI.DrawTexture(new Rect(0, H - th, W, th), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.1f, 0.12f, 0.16f, 0.96f), 0, 0);
+            var tb = new Rect(W / 2f - 14, H - th + 3, 26, 26);
+            if (GUI.Button(tb, GUIContent.none, GUIStyle.none)) Launch();
+            if (_icon != null) GUI.DrawTexture(new Rect(tb.x + 2, tb.y + 2, 22, 22), _icon);
+            var clock = new GUIStyle(_txtSmall) { alignment = TextAnchor.MiddleRight, normal = { textColor = Color.white } };
+            GUI.Label(new Rect(W - 90, H - th, 82, th), System.DateTime.Now.ToString("HH:mm\ndd.MM.yyyy"), clock);
+            var hint = new GUIStyle(_txtSmall) { alignment = TextAnchor.MiddleLeft, normal = { textColor = new Color(1, 1, 1, 0.75f) } };
+            GUI.Label(new Rect(10, H - th, W / 2f - 40, th), "Нажмите значок MAI, чтобы запустить программу", hint);
+            // отойти от ноутбука
+            if (GUI.Button(new Rect(W - 170, 8, 162, 26), "← Отойти от ноутбука", _btn)) _open = false;
         }
 
         void Update()
@@ -672,12 +714,14 @@ namespace Adm
             GUI.matrix = Matrix4x4.Scale(new Vector3(_s, _s, 1f));
             float W = Screen.width / _s, H = Screen.height / _s;
             GUI.depth = -10;
+            if (!_running) { DrawDesktop(W, H); return; }
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _win);
 
             // 1. заголовок и меню
             GUI.DrawTexture(new Rect(8, 7, 14, 10), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.8f, 0.15f, 0.2f), 0, 0);
-            GUI.Label(new Rect(28, 2, W - 100, 20), "Moniron ADM Inspector 1.1.0.75", _title);
-            if (GUI.Button(new Rect(W - 44, 0, 44, 22), "✕", _menuBtn)) { _open = false; return; }
+            GUI.Label(new Rect(28, 2, W - 140, 20), "Moniron ADM Inspector 1.1.0.75", _title);
+            if (GUI.Button(new Rect(W - 44, 0, 44, 22), "✕", _menuBtn)) { Quit(); return; }              // закрыть MAI → рабочий стол
+            if (GUI.Button(new Rect(W - 88, 0, 44, 22), "—", _menuBtn)) { _open = false; return; }       // свернуть: отойти, MAI остаётся на экране
             float mx = 6;
             for (int i = 0; i < Menus.Length; i++)
             {
