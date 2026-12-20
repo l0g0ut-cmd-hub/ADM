@@ -42,16 +42,97 @@ namespace Adm
             var l = Laptop();
             _usbCoil = new GameObject("USB_Coil");
             _usbCoil.transform.SetParent(l, false);
-            var pts = new List<Vector3>();
-            // плоский моток: 3 витка с расходящимся радиусом, на концах — штекеры USB-A и USB-B
-            for (int i = 0; i <= 120; i++)
+            // кабель USB A–B (≈1,5 м) свободно уложен на столе справа от ноутбука: две широкие петли и концы со штекерами
+            Vector3 L(float x, float z, float y = 0f) => l.TransformPoint(new Vector3(x, 0.0024f + y, z));
+            var ctrl = new[] {
+                L(0.20f, -0.075f, 0.002f), L(0.235f, -0.095f, 0.0005f), L(0.30f, -0.10f), L(0.36f, -0.06f), L(0.37f, 0.02f), L(0.33f, 0.075f), L(0.26f, 0.08f),
+                L(0.215f, 0.035f, 0.0045f), L(0.225f, -0.04f, 0.0045f), L(0.29f, -0.08f, 0.0045f), L(0.345f, -0.04f, 0.0045f), L(0.35f, 0.035f, 0.0045f),
+                L(0.31f, 0.09f), L(0.27f, 0.125f, 0.001f), L(0.24f, 0.15f, 0.0042f) }; // концы чуть приподняты: корпуса штекеров лежат на столе
+            var pts = Spline(ctrl, 10);
+            Tube(_usbCoil, pts, 0.0022f, CableMat());
+            UsbPlug(_usbCoil.transform, pts[0], (pts[0] - pts[2]).normalized, l.up, false);
+            UsbPlug(_usbCoil.transform, pts[pts.Count - 1], (pts[pts.Count - 1] - pts[pts.Count - 3]).normalized, l.up, true);
+        }
+
+        static Material _metal;
+        static Material CableMat() => Mat(ref _grey, new Color(0.13f, 0.13f, 0.14f));
+        static Material MetalMat()
+        {
+            if (_metal != null) return _metal;
+            _metal = new Material(Shader.Find("Standard")); _metal.color = new Color(0.78f, 0.79f, 0.8f);
+            _metal.SetFloat("_Metallic", 0.9f); _metal.SetFloat("_Glossiness", 0.75f); return _metal;
+        }
+
+        static GameObject Cube(Transform parent, Vector3 pos, Vector3 size, Material m, Vector3 euler = default)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.Destroy(g.GetComponent<Collider>());
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos; g.transform.localRotation = Quaternion.Euler(euler); g.transform.localScale = size;
+            g.GetComponent<Renderer>().sharedMaterial = m;
+            return g;
+        }
+
+        /// <summary>
+        /// Штекер на конце кабеля: cableEnd — где кончается провод, dir — направление «в разъём».
+        /// USB-A: плоский литой корпус 16×8 мм и плоская металлическая вилка 12×4,5 мм с пластиковым язычком.
+        /// USB-B: почти квадратный корпус 16×13 мм и вилка 12×11 мм со скошенными верхними углами.
+        /// </summary>
+        static void UsbPlug(Transform parent, Vector3 cableEnd, Vector3 dir, Vector3 up, bool typeB)
+        {
+            var g = new GameObject(typeB ? "USB_B" : "USB_A").transform;
+            g.SetParent(parent, true);
+            g.position = cableEnd;
+            up = Vector3.ProjectOnPlane(up, dir); if (up.sqrMagnitude < 1e-6f) up = Vector3.up;
+            g.rotation = Quaternion.LookRotation(dir, up);
+            var black = Mat(ref _black, new Color(0.06f, 0.06f, 0.065f));
+            // утолщение-«хвостик» на выходе провода
+            var sr = new List<Vector3>(); for (int i = 0; i <= 6; i++) sr.Add(g.TransformPoint(new Vector3(0, 0, i * 0.002f)));
+            var srg = new GameObject("Strain"); srg.transform.SetParent(g, true);
+            TubeTaper(srg, sr, 0.0026f, 0.0042f, black);
+            float h = typeB ? 0.013f : 0.0085f;
+            Cube(g, new Vector3(0, 0, 0.012f + 0.013f), new Vector3(0.016f, h, 0.026f), black);
+            Cube(g, new Vector3(0, 0, 0.012f + 0.0262f), new Vector3(0.0165f * 0.94f, h * 0.9f, 0.0012f), black); // уступ к металлу
+            if (!typeB)
             {
-                float t = i / 120f, a = t * Mathf.PI * 6f, r = 0.034f + 0.014f * t;
-                pts.Add(l.TransformPoint(new Vector3(0.27f + Mathf.Cos(a) * r, 0.0028f + 0.0018f * Mathf.Sin(t * Mathf.PI * 9f) * 0.5f + 0.0018f, -0.02f + Mathf.Sin(a) * r)));
+                Cube(g, new Vector3(0, 0, 0.038f + 0.006f), new Vector3(0.012f, 0.0045f, 0.012f), MetalMat());
+                Cube(g, new Vector3(0, 0.0007f, 0.038f + 0.0062f), new Vector3(0.0105f, 0.0018f, 0.0118f), black); // язычок внутри
+                Cube(g, new Vector3(-0.003f, 0.00226f, 0.046f), new Vector3(0.002f, 0.0002f, 0.002f), black);       // окошки фиксаторов
+                Cube(g, new Vector3(0.003f, 0.00226f, 0.046f), new Vector3(0.002f, 0.0002f, 0.002f), black);
             }
-            Tube(_usbCoil, pts, 0.0024f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
-            Plug(_usbCoil, pts[0], new Vector3(0.02f, 0.008f, 0.012f));
-            Plug(_usbCoil, pts[pts.Count - 1], new Vector3(0.016f, 0.011f, 0.012f));
+            else
+            {
+                Cube(g, new Vector3(0, -0.0008f, 0.038f + 0.0055f), new Vector3(0.012f, 0.0095f, 0.011f), MetalMat());
+                Cube(g, new Vector3(-0.0045f, 0.0039f, 0.038f + 0.0055f), new Vector3(0.0042f, 0.0042f, 0.011f), MetalMat(), new Vector3(0, 0, 45f)); // скосы
+                Cube(g, new Vector3(0.0045f, 0.0039f, 0.038f + 0.0055f), new Vector3(0.0042f, 0.0042f, 0.011f), MetalMat(), new Vector3(0, 0, 45f));
+                Cube(g, new Vector3(0, 0.0015f, 0.038f + 0.0058f), new Vector3(0.0075f, 0.0012f, 0.0106f), black);
+            }
+            // «трезубец» USB на корпусе — светлый значок сверху
+            Cube(g, new Vector3(0, h / 2f + 0.0001f, 0.026f), new Vector3(0.0012f, 0.0002f, 0.007f), Mat(ref _grey2, new Color(0.6f, 0.6f, 0.62f)));
+            Cube(g, new Vector3(0, h / 2f + 0.0001f, 0.0235f), new Vector3(0.0045f, 0.0002f, 0.001f), _grey2);
+        }
+        static Material _grey2;
+
+        static void TubeTaper(GameObject go, List<Vector3> pts, float r0, float r1, Material m)
+        {
+            const int S = 16;
+            var v = new List<Vector3>(); var tri = new List<int>();
+            var d = (pts[pts.Count - 1] - pts[0]).normalized;
+            var n = Vector3.Cross(d, Vector3.up); if (n.sqrMagnitude < 1e-6f) n = Vector3.Cross(d, Vector3.right); n.Normalize();
+            var b = Vector3.Cross(d, n);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                float r = Mathf.Lerp(r0, r1, i / (float)(pts.Count - 1));
+                for (int k = 0; k < S; k++) { float a = k / (float)S * Mathf.PI * 2f; v.Add(go.transform.InverseTransformPoint(pts[i] + (n * Mathf.Cos(a) + b * Mathf.Sin(a)) * r)); }
+            }
+            for (int i = 0; i < pts.Count - 1; i++)
+                for (int k = 0; k < S; k++)
+                {
+                    int a0 = i * S + k, a1 = i * S + (k + 1) % S, b0 = a0 + S, b1 = a1 + S;
+                    tri.Add(a0); tri.Add(b0); tri.Add(a1); tri.Add(a1); tri.Add(b0); tri.Add(b1);
+                }
+            var mesh = new Mesh(); mesh.SetVertices(v); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
 
         public static void SetUsb(int to)
@@ -92,9 +173,14 @@ namespace Adm
                 var mid2 = new Vector3(Mathf.Lerp(a.x, b.x, 0.6f), Mathf.Min(a.y, b.y) - 0.12f, Mathf.Lerp(a.z, b.z, 0.6f) - 0.1f);
                 var mid3 = b + new Vector3(0, 0.06f, -0.05f);
                 _usbLine = new GameObject("USB_Line");
-                Tube(_usbLine, Spline(new[] { a + new Vector3(0.02f, 0, 0), mid1, mid2, mid3, b }, 12), 0.0022f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
-                Plug(_usbLine, a + new Vector3(0.01f, 0, 0), new Vector3(0.02f, 0.008f, 0.012f));
-                Plug(_usbLine, b, new Vector3(0.012f, 0.011f, 0.016f));
+                var lr = Laptop().right;                       // порт на правом боку ноутбука: штекер A входит по −right
+                var aEnd = a + lr * 0.05f;                     // провод выходит из корпуса штекера
+                var bDir = (b - mid3).normalized;
+                var bEnd = b - bDir * 0.05f;
+                var path = Spline(new[] { aEnd, aEnd + lr * 0.03f, mid1, mid2, mid3, bEnd }, 12);
+                Tube(_usbLine, path, 0.0022f, CableMat());
+                UsbPlug(_usbLine.transform, aEnd, -lr, Vector3.up, false);
+                UsbPlug(_usbLine.transform, bEnd, bDir, Vector3.up, true);
             }
             if (LanOnLaptop)
             {
