@@ -43,7 +43,7 @@ namespace Adm
             _usbCoil = new GameObject("USB_Coil");
             _usbCoil.transform.SetParent(l, false);
             var pts = new List<Vector3>();
-            for (int i = 0; i <= 64; i++) { float a = i / 64f * Mathf.PI * 6f; float r = 0.045f + 0.004f * Mathf.Sin(i * 0.9f); pts.Add(new Vector3(0.26f + Mathf.Cos(a) * r, 0.003f + i * 0.00012f, -0.02f + Mathf.Sin(a) * r)); }
+            for (int i = 0; i <= 64; i++) { float a = i / 64f * Mathf.PI * 6f; float r = 0.045f + 0.004f * Mathf.Sin(i * 0.9f); pts.Add(l.TransformPoint(new Vector3(0.26f + Mathf.Cos(a) * r, 0.0025f + i * 0.00004f, -0.02f + Mathf.Sin(a) * r))); } // точки в мировых координатах: Tube переводит их в локальные
             Tube(_usbCoil, pts, 0.0022f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
         }
 

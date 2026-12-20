@@ -294,6 +294,7 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "31_service_psu_closed", 15, 55, 0.6f, log, new Vector3(-0.12f, 0.6f, -0.3f));
             log.Append("PROBE|scene|провод терминала: " + AdmV5Builder._termJoin + "\n");
             Shot(cam, orbit, dir, "36_term_cable", -60, 35, 0.3f, log, new Vector3(0.19f, 0.69f, 0.06f));
+            Adm.MaiCables.Ensure(); // смотанный USB на столе
             Shot(cam, orbit, dir, "37_laptop_mai", 8, 22, 0.75f, log, new Vector3(-0.92f, 0.85f, 0.32f));
             Shot(cam, orbit, dir, "38_desk_near_adm", 20, 18, 2.2f, log, new Vector3(-0.5f, 0.6f, 0.1f));
             Shot(cam, orbit, dir, "34_ups_close", 160, 40, 0.42f, log, new Vector3(-0.12f, 0.62f, -0.56f));
