@@ -121,6 +121,7 @@ namespace Adm
 
         public bool HasOverride(string key) => _overrides.ContainsKey(key);
         public void ClearOverride(string key) { _overrides.Remove(key); _overrideClearOn.Remove(key); }
+        public string OverrideOr(string key, string def) => Ov(key, def);
         string Ov(string key, string def) => _overrides.TryGetValue(key, out var v) ? v : def;
 
         void ClearOverridesOn(string evt)

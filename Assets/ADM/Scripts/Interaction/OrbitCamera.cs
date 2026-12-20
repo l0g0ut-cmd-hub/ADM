@@ -39,6 +39,7 @@ namespace Adm
 
         void LateUpdate()
         {
+            if (MaiApp.IsOpen) { _prevPinch = -1f; Apply(); return; } // открыт MAI — камера стоит
             if (Input.touchCount > 0) HandleTouch(); else { _prevPinch = -1f; HandleMouse(); }
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             if (distance < minDistance) DollyForward((minDistance - distance) * 4f);

@@ -74,6 +74,7 @@ namespace Adm
 
         public static bool IsPointerOverHud(Vector2 screenPos)
         {
+            if (MaiApp.IsOpen) return true;
             var gui = new Vector2(screenPos.x, Screen.height - screenPos.y) / _scale;
             foreach (var r in _rects) if (r.Contains(gui)) return true;
             return false;
@@ -163,6 +164,7 @@ namespace Adm
         {
             if (machine == null) return;
             Styles();
+            if (MaiApp.IsOpen) return; // на экране ноутбука — MAI во весь экран
             _scale = Mathf.Clamp(Screen.height / 400f, 0.75f, 4f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(_scale, _scale, 1f));
             float w = Screen.width / _scale, h = Screen.height / _scale;

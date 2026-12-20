@@ -1,0 +1,865 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Adm
+{
+    /// <summary>Метка ноутбука на столе: тап по нему открывает MAI.</summary>
+    public class LaptopTarget : MonoBehaviour { }
+
+    /// <summary>
+    /// Провода ноутбука в сцене: USB (A-B) лежит смотанным у ноутбука или идёт к главной плате (XP13) / к валидатору;
+    /// LAN клиента идёт от розетки на стене к АДМ или, вынутый из АДМ, к ноутбуку (тогда у АДМ пропадает сеть).
+    /// Провода строятся на лету по положениям узлов (ящики могут выдвигаться) и обновляются, пока подключены.
+    /// </summary>
+    public static class MaiCables
+    {
+        static GameObject _usbCoil, _usbLine, _lanLine, _lanPlugPc, _usbPlugA, _usbPlugB;
+        static int _usbTo;
+        public static bool LanOnLaptop { get; private set; }
+        static LineState _xp6Before = LineState.Ok;
+        static Material _black, _blue, _grey;
+
+        static readonly Dictionary<string, Transform> _found = new Dictionary<string, Transform>();
+        static Transform Find(string name)
+        {
+            if (_found.TryGetValue(name, out var c) && c != null) return c;
+            foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+                if (t.name == name && t.gameObject.scene.IsValid()) { _found[name] = t; return t; }
+            return null;
+        }
+
+        static Material Mat(ref Material m, Color c)
+        {
+            if (m != null) return m;
+            m = new Material(Shader.Find("Standard")); m.color = c; m.SetFloat("_Glossiness", 0.35f); return m;
+        }
+
+        static Transform Laptop() { var l = UnityEngine.Object.FindAnyObjectByType<LaptopTarget>(); return l != null ? l.transform : null; }
+        static Vector3 LapPort(float z) { var l = Laptop(); return l == null ? Vector3.zero : l.TransformPoint(new Vector3(0.166f, 0.009f, z)); }
+
+        public static void Ensure()
+        {
+            if (_usbCoil != null || Laptop() == null) return;
+            var l = Laptop();
+            _usbCoil = new GameObject("USB_Coil");
+            _usbCoil.transform.SetParent(l, false);
+            var pts = new List<Vector3>();
+            for (int i = 0; i <= 64; i++) { float a = i / 64f * Mathf.PI * 6f; float r = 0.045f + 0.004f * Mathf.Sin(i * 0.9f); pts.Add(new Vector3(0.26f + Mathf.Cos(a) * r, 0.003f + i * 0.00012f, -0.02f + Mathf.Sin(a) * r)); }
+            Tube(_usbCoil, pts, 0.0022f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
+        }
+
+        public static void SetUsb(int to)
+        {
+            Ensure();
+            _usbTo = to;
+            if (_usbCoil != null) _usbCoil.SetActive(to == 0);
+            Rebuild();
+        }
+
+        public static void SetLan(bool toLaptop, AdmMachine m)
+        {
+            Ensure();
+            LanOnLaptop = toLaptop;
+            foreach (var n in new[] { "LanCable", "EthPlug" }) { var t = Find(n); if (t != null) t.gameObject.SetActive(!toLaptop); }
+            if (m != null)
+            {
+                if (toLaptop) { _xp6Before = m.GetLine("XP6"); m.SetLine("XP6", LineState.Unplugged); }
+                else m.SetLine("XP6", _xp6Before);
+                m.Evaluate();
+            }
+            Rebuild();
+        }
+
+        /// <summary>Пересобрать подключённые провода (зона могла выдвинуться/задвинуться).</summary>
+        public static void Rebuild()
+        {
+            if (_usbLine != null) UnityEngine.Object.Destroy(_usbLine);
+            if (_lanLine != null) UnityEngine.Object.Destroy(_lanLine);
+            if (Laptop() == null) return;
+            if (_usbTo != 0)
+            {
+                var a = LapPort(-0.03f);
+                Vector3 b; Transform t = _usbTo == 1 ? Find("mainboard") : Find("validator");
+                if (t == null) return;
+                b = _usbTo == 1 ? t.TransformPoint(new Vector3(-0.07f, 0.012f, 0.05f)) : t.TransformPoint(new Vector3(-0.06f, 0.03f, 0.05f));
+                var mid1 = new Vector3(a.x + 0.12f, a.y - 0.05f, a.z - 0.12f);
+                var mid2 = new Vector3(Mathf.Lerp(a.x, b.x, 0.6f), Mathf.Min(a.y, b.y) - 0.12f, Mathf.Lerp(a.z, b.z, 0.6f) - 0.1f);
+                var mid3 = b + new Vector3(0, 0.06f, -0.05f);
+                _usbLine = new GameObject("USB_Line");
+                Tube(_usbLine, Spline(new[] { a + new Vector3(0.02f, 0, 0), mid1, mid2, mid3, b }, 12), 0.0022f, Mat(ref _grey, new Color(0.15f, 0.15f, 0.16f)));
+                Plug(_usbLine, a + new Vector3(0.01f, 0, 0), new Vector3(0.02f, 0.008f, 0.012f));
+                Plug(_usbLine, b, new Vector3(0.012f, 0.011f, 0.016f));
+            }
+            if (LanOnLaptop)
+            {
+                var jack = Find("LanPlug"); var a = LapPort(0.04f);
+                if (jack == null) return;
+                var w = jack.position;
+                var floorY = 0.006f;
+                var p = new[] {
+                    w, w + new Vector3(0, -0.05f, -0.01f), new Vector3(w.x, floorY, w.z - 0.03f), new Vector3(0.0f, floorY, w.z - 0.03f),
+                    new Vector3(a.x + 0.1f, floorY, w.z - 0.05f), new Vector3(a.x + 0.12f, a.y - 0.25f, a.z + 0.25f),
+                    new Vector3(a.x + 0.08f, a.y + 0.01f, a.z + 0.12f), a + new Vector3(0.03f, 0, 0) };
+                _lanLine = new GameObject("LAN_ToLaptop");
+                Tube(_lanLine, Spline(p, 10), 0.0028f, Mat(ref _blue, new Color(0.2f, 0.35f, 0.65f)));
+                Plug(_lanLine, a + new Vector3(0.012f, 0, 0), new Vector3(0.024f, 0.014f, 0.016f));
+            }
+        }
+
+        static void Plug(GameObject parent, Vector3 at, Vector3 size)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.Destroy(g.GetComponent<Collider>());
+            g.transform.SetParent(parent.transform, true);
+            g.transform.position = at; g.transform.localScale = size;
+            g.GetComponent<Renderer>().sharedMaterial = Mat(ref _black, new Color(0.08f, 0.08f, 0.09f));
+        }
+
+        static List<Vector3> Spline(Vector3[] p, int per)
+        {
+            var o = new List<Vector3>();
+            for (int i = 0; i < p.Length - 1; i++)
+            {
+                Vector3 p0 = p[Mathf.Max(0, i - 1)], p1 = p[i], p2 = p[i + 1], p3 = p[Mathf.Min(p.Length - 1, i + 2)];
+                for (int k = 0; k < per; k++)
+                {
+                    float t = k / (float)per, t2 = t * t, t3 = t2 * t;
+                    o.Add(0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3));
+                }
+            }
+            o.Add(p[p.Length - 1]);
+            return o;
+        }
+
+        static void Tube(GameObject go, List<Vector3> pts, float r, Material m)
+        {
+            const int S = 8;
+            var v = new List<Vector3>(); var tri = new List<int>();
+            Vector3 prevN = Vector3.up;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var d = (i < pts.Count - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1]).normalized;
+                var n = Vector3.Cross(d, prevN); if (n.sqrMagnitude < 1e-6f) n = Vector3.Cross(d, Vector3.right);
+                n.Normalize(); var b = Vector3.Cross(d, n); prevN = b;
+                for (int k = 0; k < S; k++) { float a = k / (float)S * Mathf.PI * 2f; v.Add(go.transform.InverseTransformPoint(pts[i] + (n * Mathf.Cos(a) + b * Mathf.Sin(a)) * r)); }
+            }
+            for (int i = 0; i < pts.Count - 1; i++)
+                for (int k = 0; k < S; k++)
+                {
+                    int a0 = i * S + k, a1 = i * S + (k + 1) % S, b0 = a0 + S, b1 = a1 + S;
+                    tri.Add(a0); tri.Add(b0); tri.Add(a1); tri.Add(a1); tri.Add(b0); tri.Add(b1);
+                }
+            var mesh = new Mesh(); mesh.SetVertices(v); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
+
+        static float _next;
+        public static void Tick()
+        {
+            if ((_usbTo == 0 && !LanOnLaptop) || Time.unscaledTime < _next) return;
+            _next = Time.unscaledTime + 0.25f;
+            Rebuild();
+        }
+    }
+
+    /// <summary>
+    /// Moniron ADM Inspector (MAI) на ноутбуке инженера — повторение программы по «Инструкции по работе с MAI» (в. 1.16):
+    /// меню «Прошивка / Компоненты / Диагностика / ?», поле параметров с кнопками «Выполнить» / «Отмена», поле вывода хода
+    /// команды, сообщения с кодами возвратов (разд. 2) и ошибки калибровки бумагой (разд. 3). Команды работают с моделью
+    /// АДМ тренажёра: нужен USB-кабель к главной плате (открыта сервисная зона, АДМ включена) или к валидатору (USB-режим −5).
+    /// </summary>
+    public class MaiApp : MonoBehaviour
+    {
+        public static MaiApp Instance { get; private set; }
+        public static bool IsOpen => Instance != null && Instance._open;
+
+        public AdmMachine machine;
+        bool _open;
+
+        enum Usb { None, Board, Validator }
+        Usb _usb = Usb.None;
+
+        // ---- команды
+        enum Cmd
+        {
+            None, Scenario, Bootloader, Controller, Validator, Display,
+            WriteSn, AccessPoint, Config, Cards, Arcus, Network, BindValidator, ReadSn, VirtPrinter,
+            ValUsbMode, ValSensors, ValCalibSensors, ValCalibPaper, ValFwDirect, ValInfo,
+            ReadLogs, StaticIp, DynamicIp, CommTest, About, Docs
+        }
+        Cmd _cmd = Cmd.None;
+        int _menu = -1; // раскрытое меню: 0 Прошивка, 1 Компоненты, 2 Диагностика, 3 ?
+
+        // параметры
+        int _sel;                    // выбранный пункт выпадающего списка
+        bool _dropOpen;
+        string _snInput = "", _tf1 = "", _tf2 = "", _tf3 = "", _tf4 = "", _tf5 = "", _arcus = "";
+        bool _chkMon = true, _chkTms = true, _chkPc = true, _chkGw = true;
+
+        // вывод
+        readonly List<string> _out = new List<string>();
+        Vector2 _outScroll, _descScroll;
+        readonly Queue<(float at, Action act)> _queue = new Queue<(float, Action)>();
+        float _t0;
+        bool Busy => _queue.Count > 0;
+
+        // модальное сообщение
+        string _msg, _msgTitle; bool _msgAskSn; Action _onOk; Action<string> _onSn;
+
+        // калибровка бумагой
+        int _calStage; // 0 нет, 1 ждём одинарный, 2 ждём двойной, 9 готово
+        int _calStep; float _calPct; string _calRes = ""; bool _in1, _in2;
+
+        // качество приёма
+        bool _showQuality;
+
+        GUIStyle _win, _txt, _txtSmall, _menuBtn, _item, _btn, _btnDis, _field, _outBox, _mono, _title, _hdr;
+        float _s = 1f;
+
+        void Awake() { Instance = this; }
+
+        public static void Open()
+        {
+            if (Instance == null)
+            {
+                var go = new GameObject("MAI");
+                Instance = go.AddComponent<MaiApp>();
+            }
+            if (Instance.machine == null) Instance.machine = FindAnyObjectByType<AdmMachine>();
+            Instance._open = true;
+        }
+
+        void Update()
+        {
+            MaiCables.Tick();
+            if (!_open) return;
+            float t = Time.unscaledTime;
+            while (_queue.Count > 0 && _queue.Peek().at <= t) _queue.Dequeue().act();
+        }
+
+        // ------------------------------------------------------------------ подключение и проверки
+
+        string UsbName => _usb == Usb.Board ? "USB: главная плата АДМ (XP13)" : _usb == Usb.Validator ? "USB: валидатор" : "USB: не подключено";
+
+        string TryPlug(Usb to)
+        {
+            var r = TryPlugInner(to);
+            MaiCables.SetUsb(_usb == Usb.Board ? 1 : _usb == Usb.Validator ? 2 : 0);
+            return r;
+        }
+
+        string TryPlugInner(Usb to)
+        {
+            if (to == Usb.None) { _usb = Usb.None; return "Кабель USB отключён от АДМ и лежит у ноутбука"; }
+            if (machine == null) return "Нет АДМ";
+            if (to == Usb.Board)
+            {
+                var sd = machine.Get(AdmMachine.ServiceDrawerId);
+                if (sd != null && !sd.IsOpen) return "Сначала откройте сервисную зону (карта инженера или ключ) — разъём USB XP13 на главной плате";
+                var mb = machine.Get(AdmMachine.BoardId);
+                if (mb != null && !mb.Installed) return "Главная плата снята — подключаться некуда";
+                _usb = Usb.Board; return "Кабель USB (A-B) подключён к главной плате АДМ";
+            }
+            var vd = machine.Get(AdmMachine.ValidatorDrawerId);
+            if (vd != null && !vd.IsOpen) return "Сначала выдвиньте зону валидатора — разъём USB на валидаторе";
+            _usb = Usb.Validator; return "Кабель USB (A-B) подключён к валидатору";
+        }
+
+        /// <summary>Связь с главной платой по USB: кабель, питание, исправная плата.</summary>
+        bool BoardLink(out string err)
+        {
+            err = null;
+            var mb = machine != null ? machine.Get(AdmMachine.BoardId) : null;
+            if (_usb != Usb.Board) err = "Error -1. Ошибка связи USB или системная ошибка. Подключите ПК кабелем USB (A-B) к главной плате АДМ (Компоненты → подключение внизу окна).";
+            else if (!machine.Powered) err = "Error -1. Ошибка связи USB. АДМ выключена: включите питание кнопкой на ИБП.";
+            else if (mb == null || !mb.Installed || mb.Condition == ComponentCondition.Damaged) err = "Error -4. Ошибка передачи данных. Переподключите кабель USB, перезагрузите АДМ и ПК.";
+            return err == null;
+        }
+
+        /// <summary>Связь с валидатором по USB: кабель к валидатору и валидатор в USB-режиме (состояние −5).</summary>
+        bool ValidatorLink(out string err)
+        {
+            err = null;
+            var v = machine != null ? machine.Get(AdmMachine.ValidatorId) : null;
+            if (_usb != Usb.Validator) err = "USB ERROR connect device. Подключите ПК кабелем USB (A-B) к валидатору.";
+            else if (!machine.Powered) err = "USB ERROR connect device. АДМ выключена — у валидатора нет питания.";
+            else if (machine.OverrideOr("validator_state", "") != "-5" && machine.ValidatorState != -5)
+                err = "USB ERROR connect device. Валидатор не в USB-режиме: сервисный режим → «Тестовый режим валидатора», состояние 4, держать SET до сигнала (станет −5) — или переключатели №1-ON, №2-ON, №3-ON, №4-OFF.";
+            else if (v == null || !v.Installed) err = "ERROR connect device. Валидатор не установлен.";
+            return err == null;
+        }
+
+        bool ValidatorOkForBoard(out string err)
+        {
+            err = null;
+            if (machine.ValidatorState == -5 && machine.OverrideOr("validator_state", "") != "-5")
+                err = "Error -14. Ошибка связи между платой АДМ и валидатором. Проверьте кабель валидатора (XP21) и переключатели валидатора.";
+            return err == null;
+        }
+
+        // ------------------------------------------------------------------ выполнение
+
+        void Log(string s) { _out.Add($"{DateTime.Now:HH:mm:ss}  {s}"); _outScroll.y = 1e6f; }
+        void Later(float dt, Action a) { _t0 = Mathf.Max(_t0, Time.unscaledTime) + dt; _queue.Enqueue((_t0, a)); }
+        void LaterLog(float dt, string s) => Later(dt, () => Log(s));
+        void Box(string title, string text) { _msgTitle = title; _msg = text; _onOk = null; _onSn = null; _msgAskSn = false; }
+        void AskSn(string title, string text, Action<string> onSn) { _msgTitle = title; _msg = text; _onSn = onSn; _onOk = null; _msgAskSn = true; _snInput = ""; }
+        void Fail(string err) { Log(err); Box("Ошибка", err); }
+        void Done(float dt, string code) => Later(dt, () => { Log(code); Box("Moniron ADM Inspector", code); });
+
+        void Cancel()
+        {
+            if (!Busy && _calStage == 0) return;
+            _queue.Clear(); _calStage = 0;
+            Log("Выполнение команды отменено пользователем");
+        }
+
+        void Execute()
+        {
+            if (Busy) return;
+            _t0 = Time.unscaledTime;
+            string err;
+            switch (_cmd)
+            {
+                case Cmd.Scenario:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    RunScenario(); break;
+                case Cmd.Bootloader:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log("Загрузка загрузчика (bootloader) контроллера…");
+                    LaterLog(1.2f, "Проверка загрузчика в главной плате АДМ");
+                    Done(0.8f, "Error -11. Загрузчик (bootloader) уже загружен в главную плату АДМ. Загружается один раз!");
+                    break;
+                case Cmd.Controller:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Progress("Загрузка ПО главной платы АДМ " + Files(_cmd)[_sel], 6);
+                    Done(0.6f, "Code 7. Успешная загрузка ПО главной платы АДМ");
+                    break;
+                case Cmd.Validator:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    if (!ValidatorOkForBoard(out err)) { Fail(err); return; }
+                    Progress("Загрузка через главную плату: " + Files(_cmd)[_sel], 8);
+                    Done(0.6f, _sel == 0 ? "Code 2. Успешная загрузка ПО валидатора. Загрузите файл Data, затем почистите датчики и откалибруйте валидатор."
+                                         : "Code 14. Успешная загрузка компонентов валидатора (файл Data, загрузчика [bootloader])");
+                    break;
+                case Cmd.Display:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Progress("Загрузка ПО дисплея (только ADM DISPLAY 3, чёрный текстолит)", 4);
+                    Done(0.5f, "Успешно");
+                    break;
+                case Cmd.WriteSn:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log($"Запись серийного номера {_tf1} (тип АДМ: {Files(_cmd)[_sel]})");
+                    if (_tf1.Trim() == ClientMenu.SerialNumber) Done(1f, "Code 0. Записываемый СН и СН в плате одинаковые");
+                    else Done(1f, "Error -2. СН уже записан. Записать СН можно только один раз: если СН в главной плате неправильный — замените главную плату.");
+                    break;
+                case Cmd.AccessPoint:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log($"Загрузка точки доступа мониторинга Moniron MOST™: IP {_tf1}, порт {_tf2}");
+                    Done(1.2f, "Code 0. Успешная загрузка точки доступа мониторинга Moniron MOST™");
+                    break;
+                case Cmd.Config:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log("Загрузка конфигурации " + Files(_cmd)[_sel]);
+                    Done(1.5f, "Code 0. Успешная загрузка конфигурации");
+                    break;
+                case Cmd.Cards:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log("Загрузка диапазона карт " + Files(_cmd)[_sel]);
+                    Done(1.2f, "Code 8. Успешная загрузка диапазона с картами");
+                    break;
+                case Cmd.Arcus:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    if (_arcus.Trim().Length < 8) { Fail("Error -13. Ошибка загрузки Аркус ключа: введите ключ полностью."); return; }
+                    Log("Загрузка Arcus ключа…");
+                    Done(1.2f, "Code 6. Успешная загрузка Arcus ключа");
+                    break;
+                case Cmd.Network:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log($"Сетевые настройки АДМ: IP {_tf1}, маска {_tf2}, шлюз {_tf3}, DNS1 {_tf4}, DNS2 {_tf5}");
+                    Done(1.2f, "Code 0. Успешная загрузка сетевых параметров АДМ");
+                    break;
+                case Cmd.BindValidator:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    if (!ValidatorOkForBoard(out err)) { Fail("Error -3. Ошибка привязки валидатора: нет связи с валидатором или валидатор уже привязан. Проверьте переключатели валидатора."); return; }
+                    Log("Привязка валидатора к главной плате АДМ…");
+                    Done(1.5f, "Code 0. Успешная привязка валидатора");
+                    break;
+                case Cmd.ReadSn:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log("Считывание серийного номера из главной платы АДМ…");
+                    LaterLog(1f, $"Серийный номер {ClientMenu.SerialNumber} записан в плату.");
+                    LaterLog(0.1f, "Проверьте соответствие СН с наклейками на АДМ.");
+                    Done(0.3f, "Code 55. Информация считана успешно");
+                    break;
+                case Cmd.VirtPrinter:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Log("Чтение данных виртуального принтера (на плате АДМ удерживайте SET 5 с до сигнала)…");
+                    LaterLog(1.2f, "---- Чек сервисной информации ----");
+                    LaterLog(0.1f, $"Версия: {machine.VersionLine}");
+                    LaterLog(0.1f, $"Состояние: {machine.StateCode}   Маска: {machine.Mask}   Ошибка сейфа: {machine.SafeError}");
+                    LaterLog(0.1f, $"Валидатор: состояние {machine.ValidatorState}, самотест {machine.Selftest}");
+                    LaterLog(0.1f, "Экран: " + string.Join(" | ", machine.DisplayLines()).Replace("  ", " ").Trim());
+                    Later(0.3f, () => { Log("Code 10. Информация считана успешно"); AskSn("Виртуальный принтер", "Code 10. Информация считана успешно.\nВведите СН АДМ:", SaveVirt); });
+                    break;
+                case Cmd.ValSensors:
+                    if (!ValidatorLink(out err)) { Fail(err); return; }
+                    Log("Считывание показаний датчиков валидатора…");
+                    LaterLog(0.8f, $"Old sensors: END = {Sens("END", "224")} UV = {Sens("UV", "86")} ST1/2 = {Sens("ST1", "159")}/{Sens("ST2", "161")}");
+                    LaterLog(0.2f, $"Current sensors: END = {Sens("END", "224")} UV = {Sens("UV", "86")} ST1/2 = {Sens("ST1", "159")}/{Sens("ST2", "161")}");
+                    LaterLog(0.1f, "Норма: ST1, ST2, END — более 30 (ST ниже 50–100 — рекомендуется замена); UV — 3…200.");
+                    Done(0.2f, "Code 0. Показания датчиков считаны успешно");
+                    break;
+                case Cmd.ValCalibSensors:
+                    if (!ValidatorLink(out err)) { Fail(err); return; }
+                    Log("Калибровка датчиков ST1, ST2, END, UV…");
+                    if (SensorsBad()) Later(1.5f, () => Fail("ERROR auto work sensors. Проверьте показания датчиков (Считать показания датчиков), почистите датчики; при повторе — замените датчики, проверьте разъёмы."));
+                    else Done(1.5f, "Code 0. Датчики откалиброваны успешно");
+                    break;
+                case Cmd.ValCalibPaper:
+                    if (!ValidatorLink(out err)) { Fail(err); return; }
+                    StartPaperCalibration(); break;
+                case Cmd.ValFwDirect:
+                    if (!ValidatorLink(out err)) { Fail(err); return; }
+                    Progress("Загрузка напрямую: " + Files(_cmd)[_sel], 8);
+                    Done(0.6f, _sel == 0 ? "Code 2. Успешная загрузка ПО валидатора" : "Code 14. Успешная загрузка компонентов валидатора (файл Data, загрузчика [bootloader])");
+                    break;
+                case Cmd.ValInfo:
+                    if (!ValidatorLink(out err)) { Fail(err); return; }
+                    Log("Считывание информации о валидаторе…");
+                    LaterLog(0.8f, $"VAL SOFT: {machine.validatorVersion}");
+                    LaterLog(0.1f, "VAL DATA: Validator_prog_Data34");
+                    LaterLog(0.1f, "VAL LOADER ID: L19, CRC 150038AA");
+                    LaterLog(0.1f, $"PWM: {(machine.Get(AdmMachine.ValidatorId)?.Condition == ComponentCondition.Jammed ? 2260 : 1840)}  (норма 1500…2100)");
+                    LaterLog(0.1f, "Calibration version: 91");
+                    LaterLog(0.1f, "Data of last calibration: " + (_calRes == "" ? "—" : DateTime.Now.ToString("'D'yyMMdd'_T'HHmmssfff")));
+                    LaterLog(0.1f, "Calibration step: " + (_calRes == "BAD" ? "255" : "133") + "   Calibration code: " + (_calRes == "BAD" ? "1" : "0"));
+                    LaterLog(0.1f, "Test1 code: " + (_calRes == "BAD" ? "1" : "3") + "   Test2 code: " + (_calRes == "BAD" ? "1" : "3") + "   Bad paper code: 0");
+                    LaterLog(0.1f, $"Sensors: ST1/2 = {Sens("ST1", "159")}/{Sens("ST2", "161")} END = {Sens("END", "224")} UV = {Sens("UV", "86")}");
+                    Done(0.2f, "Code 0. Информация считана корректно");
+                    break;
+                case Cmd.ReadLogs:
+                    if (!BoardLink(out err)) { Fail(err); return; }
+                    Progress("Считывание лога АДМ", 5);
+                    Later(0.4f, () => { Log("Code 0. Успешное считывание лога АДМ"); AskSn("Считать логи", "Code 0. Успешное считывание лога АДМ.\nВведите СН АДМ:", SaveLog); });
+                    break;
+                case Cmd.StaticIp:
+                    Log($"Интерфейс «Ethernet»: IP {_tf1}, маска {_tf2}, шлюз {_tf3}");
+                    Done(1f, "Code 0. Сетевые настройки применены успешно");
+                    break;
+                case Cmd.DynamicIp:
+                    Log("Интерфейс «Ethernet»: получение адреса по DHCP");
+                    Done(1f, "Code 0. Сетевые настройки применены успешно");
+                    break;
+                case Cmd.CommTest: RunCommTest(); break;
+                default: break;
+            }
+        }
+
+        void Progress(string what, int steps)
+        {
+            Log(what);
+            for (int i = 1; i <= steps; i++) { int p = i * 100 / steps; LaterLog(0.35f, $"  … {p}%"); }
+        }
+
+        string Sens(string k, string def) => SensorsBad() && (k == "ST1" || k == "ST2") ? machine.OverrideOr(k, "27") : machine.OverrideOr(k, def);
+        bool SensorsBad()
+        {
+            var v = machine.Get(AdmMachine.ValidatorId);
+            if (v != null && v.Condition == ComponentCondition.Dirty) return true;
+            int.TryParse(machine.OverrideOr("ST1", "159"), out int a); int.TryParse(machine.OverrideOr("ST2", "161"), out int b);
+            return a < 30 || b < 30;
+        }
+
+        void SaveVirt(string sn) => Log($@"Сохранено: C:\Users\Инженер\Documents\Moniron Adm Inspector\VirtPrint\VirtPrint_{sn}_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.admbp");
+        void SaveLog(string sn)
+        {
+            Log($@"Сохранено: C:\Users\Инженер\Documents\Moniron Adm Inspector\ADM controller log\SN{sn}_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.adm6");
+            Log("Для анализа качества приёма купюр нажмите «Качество приёма».");
+        }
+
+        void RunScenario()
+        {
+            var name = Files(Cmd.Scenario)[_sel];
+            Log("Сценарий: " + name);
+            LaterLog(0.6f, "1. Загрузчик (bootloader): уже загружен (Error -11) — шаг пропущен");
+            Progress("2. ПО главной платы АДМ " + machine.firmwareVersion, 4);
+            LaterLog(0.3f, "   Code 7. Успешная загрузка ПО главной платы АДМ");
+            if (!ValidatorOkForBoard(out var err)) { Later(0.3f, () => { Log("3. " + err); Box("Ошибка сценария", "Error -9. Ошибка загрузки ПО валидатора.\n" + err + "\n\nДА — повторить, НЕТ — продолжить, ОТМЕНА — завершить сценарий."); }); return; }
+            Progress("3. ПО валидатора " + machine.validatorVersion, 4);
+            LaterLog(0.3f, "   Code 2. Успешная загрузка ПО валидатора");
+            LaterLog(0.5f, "   Code 14. Успешная загрузка компонентов валидатора (файл Data, загрузчик)");
+            LaterLog(0.5f, $"4. Серийный номер: {ClientMenu.SerialNumber} — Code 0. Записываемый СН и СН в плате одинаковые");
+            if (!name.StartsWith("АДМ без мониторинга")) LaterLog(0.5f, "5. Точка доступа мониторинга " + (name.Contains("Абсолют") ? "91.185.92.163:17888" : name.Contains("Сбербанк") ? "193.104.87.208:7501" : "5.200.48.157:17888") + " — Code 0");
+            LaterLog(0.5f, "6. Конфигурация АДМ — Code 0. Успешная загрузка конфигурации");
+            LaterLog(0.5f, "7. Диапазон карт — Code 8. Успешная загрузка диапазона с картами");
+            if (name.Contains("Ingenico")) LaterLog(0.5f, "8. Arcus ключ — Code 6. Успешная загрузка Arcus ключа");
+            LaterLog(0.5f, "9. Сетевые параметры АДМ " + (name.Contains("Proxy") ? "1.1.1.1 / 0.0.0.0 (Proxy)" : "DHCP 0.0.0.0") + " — Code 0");
+            LaterLog(0.5f, "10. Привязка валидатора — Code 0. Успешная привязка валидатора");
+            Later(0.5f, () => { Log("Сценарий выполнен."); Box("Сценарий", "Сценарий «" + name + "» выполнен.\n\nПосле обновления ПО проведите калибровку валидатора (Описание сервисного режима АДМ MONIRON 6)."); });
+        }
+
+        void RunCommTest()
+        {
+            if (!MaiCables.LanOnLaptop)
+            {
+                Fail("Сетевой кабель не подключён к ПК (Ethernet: среда передачи недоступна). Подключите LAN клиента к ноутбуку — кнопка внизу окна.");
+                return;
+            }
+            // тест идёт с ноутбука через LAN клиента: проверяется сеть точки, а не АДМ (неисправность порта/провода АДМ здесь не видна)
+            bool net = machine == null || machine.OverrideOr("site_network", "ok") == "ok";
+            Log("Общий тест связи: открыто окно командной строки (ПК подключён к LAN клиента)");
+            if (_chkMon) { LaterLog(0.8f, $"> telnet {_tf1}"); LaterLog(0.6f, net ? $"  Telnet до порта {Port(_tf1)} IP {Host(_tf1)}: порт открыт" : $"  Telnet до порта {Port(_tf1)} IP {Host(_tf1)}: порт закрыт"); }
+            if (_chkTms) { LaterLog(0.6f, $"> telnet {_tf2}"); LaterLog(0.6f, net ? "  порт открыт" : "  порт закрыт"); }
+            if (_chkPc) { LaterLog(0.6f, $"> telnet {_tf3}"); LaterLog(0.6f, net ? "  порт открыт" : "  порт закрыт"); }
+            LaterLog(0.6f, $"> ping {Host(_tf1)}");
+            LaterLog(0.8f, net ? "  Пакетов: отправлено = 4, получено = 4, потеряно = 0 (0% потерь)" : "  Превышен интервал ожидания для запроса. Пакетов: отправлено = 4, получено = 0, потеряно = 4 (100% потерь)");
+            if (_chkGw) { LaterLog(0.6f, $"> ping {_tf4}"); LaterLog(0.8f, net ? "  Пакетов: отправлено = 4, получено = 4, потеряно = 0" : "  Заданный узел недоступен. Потеряно = 4 (100% потерь)"); }
+            LaterLog(0.6f, "> ipconfig");
+            LaterLog(0.3f, "  Адаптер Ethernet: IPv4 " + (_tf5 == "" ? "192.168.1.50" : _tf5) + "  маска 255.255.255.0  шлюз " + _tf4);
+            Later(0.4f, () => { Log("Параметры сетевого интерфейса ПК возвращены в исходное состояние."); Box("Общий тест связи", net ? "С ноутбука через LAN клиента связь есть: мониторинг, TMS и ПЦ доступны. Значит сеть точки в порядке — если у АДМ нет связи, ищите причину в АДМ (разъём Ethernet, провод-«мама», XP6, сетевые настройки)." : "Нет связи и с ноутбука: Telnet порты закрыты, ping с потерей 100% — проблема в сети точки (кабель клиента, роутер, провайдер). Оформите заявку на клиента."); });
+        }
+        static string Host(string hp) { int i = hp.IndexOf(':'); return i > 0 ? hp.Substring(0, i) : hp; }
+        static string Port(string hp) { int i = hp.IndexOf(':'); return i > 0 ? hp.Substring(i + 1) : ""; }
+
+        void StartPaperCalibration()
+        {
+            _calStage = 0; _calPct = 0; _calStep = 0; _in1 = _in2 = false; _calRes = "";
+            Log("Калибровка сканера (CIS) бумагой: калибровка входных датчиков…");
+            if (SensorsBad()) { Later(1.5f, () => { _calRes = "BAD"; Fail("ERROR auto work sensors. Ошибка самонастройки датчиков валидатора: проверьте показания ST, UV, END, замените датчики, подвиньте CIS влево, проверьте разъёмы."); }); return; }
+            Later(1.5f, () => { _in1 = _in2 = true; _calPct = 10; Log("Auto work sensors - OK"); Log("Insert SINGLE paper… (вставьте ОДНУ бумагу «1»)"); _calStage = 1; });
+        }
+
+        void FeedPaper(bool dbl)
+        {
+            if (_calStage != (dbl ? 2 : 1)) { Log(dbl ? "Ожидается ОДИНАРНЫЙ лист «1»" : "Ожидается ДВОЙНОЙ лист «2»+«3»"); return; }
+            _calStage = 0; _calStep++;
+            Log(dbl ? "Лист «2»+«3» захвачен, калибровка…" : "Лист «1» захвачен, калибровка…");
+            var v = machine.Get(AdmMachine.ValidatorId);
+            bool bad = v != null && (v.Condition == ComponentCondition.Damaged || v.Condition == ComponentCondition.Misaligned);
+            Later(1.4f, () =>
+            {
+                _calPct = Mathf.Min(100, 10 + _calStep * 22.5f);
+                if (_calStep >= 4)
+                {
+                    _calRes = bad ? "BAD" : "GOOD";
+                    _calStage = 9;
+                    if (bad) Fail("Test 1 / 2 calibration - BAD. Ошибка калибровки (см. разд. 3). Замена валидатора — по согласованию с ТП ПФИ.");
+                    else { Log("Калибровка завершена: GOOD — сканер работает в эталонном диапазоне"); Box("Калибровка бумагой", "Калибровка завершена: GOOD.\nВключите питание и протестируйте валидатор на приём."); }
+                    return;
+                }
+                _calStage = _calStep % 2 == 1 ? 2 : 1;
+                Log(_calStage == 2 ? "Insert DOUBLE paper… (вставьте ДВОЙНУЮ бумагу «2»+«3»)" : "Insert SINGLE paper… (вставьте ОДНУ бумагу «1»)");
+            });
+        }
+
+        // ------------------------------------------------------------------ данные экрана
+
+        static readonly string[] Menus = { "Прошивка", "Компоненты", "Диагностика", "?" };
+        static readonly (Cmd c, string t)[][] Items =
+        {
+            new[] { (Cmd.Scenario, "Сценарий"), (Cmd.Bootloader, "Bootloader (загрузчик) контроллера"), (Cmd.Controller, "Контроллер"), (Cmd.Validator, "Валидатор"), (Cmd.Display, "Дисплей") },
+            new[] { (Cmd.None, "— Контроллер АДМ —"), (Cmd.WriteSn, "Записать серийный номер АДМ"), (Cmd.AccessPoint, "Загрузить точку доступа мониторинга"), (Cmd.Config, "Загрузить конфигурацию АДМ"),
+                    (Cmd.Cards, "Диапазон карт"), (Cmd.Arcus, "Загрузить Arcus ключ"), (Cmd.Network, "Загрузить сетевые настройки"), (Cmd.BindValidator, "Привязать валидатор"),
+                    (Cmd.ReadSn, "Считать серийный номер АДМ"), (Cmd.VirtPrinter, "Виртуальный принтер"),
+                    (Cmd.None, "— Валидатор —"), (Cmd.ValUsbMode, "Перевод валидатора в USB режим"), (Cmd.ValSensors, "Считать показания датчиков"), (Cmd.ValCalibSensors, "Откалибровать датчики"),
+                    (Cmd.ValCalibPaper, "Откалибровать сканер (CIS) бумагой"), (Cmd.ValFwDirect, "Загрузить ПО валидатора напрямую"), (Cmd.ValInfo, "Считать информацию о валидаторе") },
+            new[] { (Cmd.ReadLogs, "Считать логи"), (Cmd.StaticIp, "Задать статический IP адрес в ПК"), (Cmd.DynamicIp, "Задать динамический IP адрес в ПК (DHCP)"), (Cmd.CommTest, "Общий тест связи") },
+            new[] { (Cmd.About, "MAI — О программе"), (Cmd.Docs, "Сервисные инструкции") },
+        };
+
+        static readonly string[] Scenarios = BuildScenarios();
+        static string[] BuildScenarios()
+        {
+            var l = new List<string>();
+            string[] types = { "АДМ без мониторинга", "АДМ с мониторингом", "АДМ с Proxy мониторингом" };
+            string[] banks = { "Газпромбанк", "Альфа-Банк", "ВТБ", "Абсолют Банк", "PayPRO (PSP) РСХБ", "PayPRO (PSP) Сбербанк", "Перекрёсток" };
+            string[] terms = { "Ingenico", "Inversum", "PAX" };
+            foreach (var t in types) foreach (var b in banks) foreach (var tm in terms) l.Add($"{t} — {b} — {tm} — Универсальный");
+            l.Add("Сконфигурировать АДМ"); l.Add("Сконфигурировать валидатор"); l.Add("Сконфигурировать терминал"); l.Add("Тестовый терминал");
+            return l.ToArray();
+        }
+
+        string[] Files(Cmd c)
+        {
+            switch (c)
+            {
+                case Cmd.Scenario: return Scenarios;
+                case Cmd.Bootloader: return new[] { "Bootloader контроллера" };
+                case Cmd.Controller: return new[] { "ПО главной платы АДМ " + (machine != null ? machine.firmwareVersion : "") };
+                case Cmd.Validator: case Cmd.ValFwDirect: return new[] { "ПО валидатора " + (machine != null ? machine.validatorVersion : ""), "Validator_prog_Data34.bin", "Validator_prog_Loader_L19_150038AA" };
+                case Cmd.Display: return new[] { "ПО ADM DISPLAY 3" };
+                case Cmd.WriteSn: return new[] { "MONIRON 6 вер. 5", "MONIRON 6 вер. 4", "MONIRON 6 вер. 2–3", "MONIRON 6 BIG" };
+                case Cmd.Config: return new[] { "Газпромбанк Ingenico Monitoring", "Газпромбанк Ingenico Virtual card Monitoring", "Альфа-Банк PAX Monitoring", "ВТБ Inversum Monitoring", "Not monitoring No term" };
+                case Cmd.Cards: return new[] { "Диапазон карт банка (chip card)", "Диапазон карт банка (magnet card)", "Prod_ADM_cards_TEST_7B7A201" };
+                default: return new string[0];
+            }
+        }
+
+        string Describe(Cmd c)
+        {
+            switch (c)
+            {
+                case Cmd.Scenario: return "Данная команда позволяет автоматизировать загрузку ПО в АДМ.\n\nНазвание сценария состоит из: типа подключения АДМ (без мониторинга, с мониторингом, с Proxy мониторингом), банка / точки и особенностей подключения. Универсальный — для всех точек указанного банка.\n\nВыберите сценарий и нажмите кнопку «Выполнить».";
+                case Cmd.Bootloader: return "Загрузка bootloader (загрузчика) контроллера. Загрузчик загружается в главную плату один раз! Если он уже загружен — код возврата -11.";
+                case Cmd.Controller: return "Загрузка ПО главной платы АДМ.\nЕсли ПО не устанавливается: выключите питание, зажмите на главной плате SW2 «+» и SW3 «–», включите питание (горит только подсветка экрана) и обновите ПО.";
+                case Cmd.Validator: return "Загрузка ПО валидатора и его компонентов через главную плату АДМ. После прошивки загрузите файл Data; при переходе со старого ПО — loader (CRC должна быть ECC7F469 / 150038AA). Затем почистите датчики и откалибруйте валидатор.";
+                case Cmd.Display: return "Загрузка ПО дисплея через главную плату АДМ. Только для ADM DISPLAY 3 (чёрный текстолит).";
+                case Cmd.WriteSn: return "Запись серийного номера (СН) в главную плату и выбор типа АДМ.\nЗаписать СН можно только один раз! Если СН записан неправильно — замена главной платы.";
+                case Cmd.AccessPoint: return "Загрузка точки доступа мониторинга Moniron MOST™. По умолчанию IP 5.200.48.157, порт 17888 (PayPRO–Сбербанк: 193.104.87.208:7501; Абсолют Банк: 91.185.92.163:17888; Ароматный мир: 10.1.1.1:17888).\nЕсли на экране АДМ «НЕТ НАСТРОЕК МОНИТОРИНГА» — загрузите точку доступа.";
+                case Cmd.Config: return "Загрузка файла конфигурации АДМ. В названии: ПО терминала (Ingenico / Inversum / PAX), Virtual card, Monitoring / proxy, Not monitoring, Chip / magnet card, Casher check off, No term.\nЕсли на экране АДМ «НЕТ НАСТРОЕК АДМ» — загрузите конфигурацию под банк.";
+                case Cmd.Cards: return "Загрузка диапазона карт. Для работы с тестовым терминалом — Prod_ADM_cards_TEST_7B7A201.\nЕсли на экране АДМ «НЕИЗВЕСТНАЯ КАРТА» — загрузите нужные карты.";
+                case Cmd.Arcus: return "Загрузка Arcus (Аркус) ключа. Если на экране терминала «Ошибка шифрования» — загрузите нужный ключ (КС: Ingenico — ячейка «09», Настройки → Пин-пад → CD ключей; Inversum — «ETK»).";
+                case Cmd.Network: return "Загрузка сетевых настроек АДМ. Для DHCP все параметры 0.0.0.0. Для Proxy мониторинга: IP 1.1.1.1, остальные 0.0.0.0.";
+                case Cmd.BindValidator: return "Привязка валидатора к главной плате АДМ (при замене платы или валидатора).";
+                case Cmd.ReadSn: return "Считывание серийного номера из главной платы. Нужно питание главной платы (XS7 / XP7). Сверьте СН с наклейками на АДМ; при несоответствии — замена главной платы.";
+                case Cmd.VirtPrinter: return "Считывание чека с сервисной информацией из главной платы (при ошибке терминала). На главной плате удерживайте «SET» 5 с до сигнала, затем «Выполнить».";
+                case Cmd.ValUsbMode: return "Перевод валидатора в USB режим.\n\nЧерез сервисный режим: «Тестовый режим валидатора», состояние 4 → удерживать SET до сигнала → состояние −5. Подключите ПК к валидатору. После работ — перезагрузка АДМ по питанию.\n\nЧерез переключатели (питание выключено): работа с АДМ — №1-OFF, №2-ON, №3-OFF, №4-ON; USB — №1-ON, №2-ON, №3-ON, №4-OFF.";
+                case Cmd.ValSensors: return "Считывание показаний датчиков ST1, ST2, END, UV (валидатор в USB режиме).\nST1, ST2, END — более 30 (ST ниже 50–100 — рекомендуется замена); UV — 3…200.";
+                case Cmd.ValCalibSensors: return "Калибровка датчиков ST1, ST2, END, UV (валидатор в USB режиме).";
+                case Cmd.ValCalibPaper: return "Калибровка сканера (CIS) бумагой при плохом приёме. Подготовьте три листа (углы срезаны, пометки «1», «2», «3»), сдвиньте сканер влево до упора, очистите тракт, ролики и стёкла. Подавайте листы по запросу: ОДИНАРНЫЙ — «1», ДВОЙНОЙ — «2» сверху «3».";
+                case Cmd.ValFwDirect: return "Загрузка прошивки валидатора напрямую (валидатор в USB режиме). После прошивки — файл Data, при переходе со старого ПО — loader; затем калибровка.";
+                case Cmd.ValInfo: return "Информация о валидаторе: версии ПО, Data, загрузчика, скорость мотора PWM (норма 1500…2100), данные последней калибровки бумагой, показания датчиков.";
+                case Cmd.ReadLogs: return "Считывание логов АДМ и анализ качества приёма купюр. После считывания введите СН АДМ — лог сохранится в файл SN…_ГГГГ_ММ_ДД_ЧЧ_мм_СС.adm6.";
+                case Cmd.StaticIp: return "Задать статический IP адрес на ПК для тестирования локальной сети, к которой подключена АДМ.";
+                case Cmd.DynamicIp: return "Задать динамический адрес (DHCP) на ПК для тестирования локальной сети, к которой подключена АДМ.";
+                case Cmd.CommTest: return "Telnet до мониторинга MONIRON MOST™, TMS и процессингового центра; ping до мониторинга и шлюза; ipconfig. Параметры — из заявки или чеков «Тест связи» / «Печать настроек АДМ» (для Proxy — из чека «Инфо терминала»).";
+                case Cmd.About: return "Moniron ADM Inspector 1.1.0.75\nБаза: установлена\nЛицензия: Действительна\n\nВерсия программы, базы и состояние лицензии.";
+                case Cmd.Docs: return "Сервисные инструкции:\n• Инструкция по работе с MAI\n• Описание сервисного режима АДМ MONIRON 6\n• Отличия АДМ c мониторингом, Proxy и без мониторинга\n• Инструкция по работе с терминалом Ingenico\n\n(Для открытия нужен просмотрщик PDF.)";
+                default: return "Выберите команду в меню: «Прошивка», «Компоненты», «Диагностика» или «?».\n\nПеред работой: откройте сервисную зону, подключите ПК кабелем USB (A-B) к главной плате АДМ (кнопки внизу окна). ПО АДМ не ниже 31.87, валидатора — не ниже 53.34.";
+            }
+        }
+
+        void Select(Cmd c)
+        {
+            _cmd = c; _sel = 0; _dropOpen = false; _menu = -1; _descScroll = Vector2.zero; _showQuality = false;
+            switch (c)
+            {
+                case Cmd.AccessPoint: _tf1 = "5.200.48.157"; _tf2 = "17888"; break;
+                case Cmd.Network: _tf1 = "0.0.0.0"; _tf2 = "0.0.0.0"; _tf3 = "0.0.0.0"; _tf4 = "0.0.0.0"; _tf5 = "0.0.0.0"; break;
+                case Cmd.WriteSn: _tf1 = ""; break;
+                case Cmd.StaticIp: _tf1 = "192.168.1.50"; _tf2 = "255.255.255.0"; _tf3 = "192.168.1.1"; break;
+                case Cmd.CommTest: _tf1 = "5.200.48.157:17888"; _tf2 = "195.225.38.62:51999"; _tf3 = "195.225.38.62:60672"; _tf4 = "192.168.1.1"; _tf5 = ""; break;
+            }
+        }
+
+        // ------------------------------------------------------------------ интерфейс
+
+        void Styles()
+        {
+            if (_win != null) return;
+            Color ink = new Color(0.1f, 0.1f, 0.12f);
+            Texture2D Px(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
+            _win = new GUIStyle { normal = { background = Px(Color.white) } };
+            _txt = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, normal = { textColor = ink } };
+            _txtSmall = new GUIStyle(_txt) { fontSize = 11 };
+            _title = new GUIStyle(_txt) { fontSize = 12, wordWrap = false, alignment = TextAnchor.MiddleLeft };
+            _hdr = new GUIStyle(_txt) { fontStyle = FontStyle.Bold, wordWrap = false, normal = { textColor = new Color(0.35f, 0.35f, 0.4f) } };
+            _menuBtn = new GUIStyle(_title) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset(6, 6, 0, 0), hover = { background = Px(new Color(0.8f, 0.88f, 0.98f)), textColor = ink } };
+            _item = new GUIStyle(_title) { padding = new RectOffset(10, 8, 2, 2), normal = { background = Px(new Color(0.97f, 0.97f, 0.97f)), textColor = ink }, hover = { background = Px(new Color(0.8f, 0.88f, 0.98f)), textColor = ink } };
+            _btn = new GUIStyle(GUI.skin.button) { fontSize = 12, normal = { background = Px(new Color(0.88f, 0.88f, 0.88f)), textColor = ink }, hover = { background = Px(new Color(0.82f, 0.9f, 0.98f)), textColor = ink }, active = { background = Px(new Color(0.7f, 0.82f, 0.96f)), textColor = ink } };
+            _btnDis = new GUIStyle(_btn) { normal = { background = Px(new Color(0.93f, 0.93f, 0.93f)), textColor = new Color(0.6f, 0.6f, 0.6f) } };
+            _field = new GUIStyle(GUI.skin.textField) { fontSize = 12, normal = { background = Px(new Color(0.98f, 0.98f, 0.98f)), textColor = ink }, focused = { background = Px(Color.white), textColor = ink } };
+            _outBox = new GUIStyle { normal = { background = Px(new Color(0.94f, 0.94f, 0.94f)) } };
+            _mono = new GUIStyle(_txtSmall) { wordWrap = true };
+        }
+
+        void OnGUI()
+        {
+            if (!_open) return;
+            Styles();
+            _s = Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(_s, _s, 1f));
+            float W = Screen.width / _s, H = Screen.height / _s;
+            GUI.depth = -10;
+            GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _win);
+
+            // 1. заголовок и меню
+            GUI.DrawTexture(new Rect(8, 7, 14, 10), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.8f, 0.15f, 0.2f), 0, 0);
+            GUI.Label(new Rect(28, 2, W - 100, 20), "Moniron ADM Inspector 1.1.0.75", _title);
+            if (GUI.Button(new Rect(W - 44, 0, 44, 22), "✕", _menuBtn)) { _open = false; return; }
+            float mx = 6;
+            for (int i = 0; i < Menus.Length; i++)
+            {
+                float mw = _menuBtn.CalcSize(new GUIContent(Menus[i])).x + 4;
+                if (GUI.Button(new Rect(mx, 22, mw, 20), Menus[i], _menuBtn)) _menu = _menu == i ? -1 : i;
+                mx += mw;
+            }
+            GUI.DrawTexture(new Rect(0, 42, W, 1), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.85f, 0.85f, 0.85f), 0, 0);
+
+            float top = 48, bottomBar = 30;
+            float split = top + (H - top - bottomBar) * 0.5f;
+            // 2. поле параметров
+            DrawParams(new Rect(8, top, W - 16, split - top - 4));
+            // 3. поле вывода
+            DrawOutput(new Rect(8, split, W - 16, H - split - bottomBar - 4));
+            // строка подключения
+            DrawUsbBar(new Rect(0, H - bottomBar, W, bottomBar));
+
+            if (_menu >= 0) DrawMenu(_menu);
+            if (_msg != null) DrawMsg(W, H);
+        }
+
+        void DrawMenu(int m)
+        {
+            float x = 6;
+            for (int i = 0; i < m; i++) x += _menuBtn.CalcSize(new GUIContent(Menus[i])).x + 4;
+            var its = Items[m];
+            float w = 0; foreach (var it in its) w = Mathf.Max(w, _item.CalcSize(new GUIContent(it.t)).x + 10);
+            float h = its.Length * 20;
+            GUI.Box(new Rect(x - 1, 41, w + 2, h + 2), GUIContent.none, _outBox);
+            for (int i = 0; i < its.Length; i++)
+            {
+                var r = new Rect(x, 42 + i * 20, w, 20);
+                if (its[i].c == Cmd.None) GUI.Label(r, its[i].t, _hdr);
+                else if (GUI.Button(r, its[i].t, _item)) Select(its[i].c);
+            }
+        }
+
+        void DrawParams(Rect r)
+        {
+            GUILayout.BeginArea(r);
+            _descScroll = GUILayout.BeginScrollView(_descScroll);
+            GUILayout.Label(Describe(_cmd), _txt);
+            GUILayout.Space(6);
+            bool busy = Busy || _calStage == 1 || _calStage == 2;
+            var files = Files(_cmd);
+            if (files.Length > 0)
+            {
+                if (GUILayout.Button((files[Mathf.Clamp(_sel, 0, files.Length - 1)]) + "   ▾", _field, GUILayout.Height(22))) _dropOpen = !_dropOpen;
+                if (_dropOpen)
+                    for (int i = 0; i < files.Length; i++)
+                        if (GUILayout.Button(files[i], _item, GUILayout.Height(20))) { _sel = i; _dropOpen = false; }
+            }
+            switch (_cmd)
+            {
+                case Cmd.WriteSn: Row("СН АДМ:", ref _tf1); break;
+                case Cmd.AccessPoint: Row("IP:", ref _tf1); Row("Port:", ref _tf2); break;
+                case Cmd.Arcus: Row("Ключ:", ref _arcus); break;
+                case Cmd.Network: Row("IP address:", ref _tf1); Row("Mask:", ref _tf2); Row("IP router:", ref _tf3); Row("DNS1:", ref _tf4); Row("DNS2:", ref _tf5); break;
+                case Cmd.StaticIp: GUILayout.Label("Интерфейс: Ethernet", _txt); Row("IP адрес:", ref _tf1); Row("Маска:", ref _tf2); Row("Шлюз:", ref _tf3); break;
+                case Cmd.DynamicIp: GUILayout.Label("Интерфейс: Ethernet", _txt); break;
+                case Cmd.CommTest:
+                    _chkMon = GUILayout.Toggle(_chkMon, " Сервер мониторинга", _txt); Row("IP:порт", ref _tf1);
+                    _chkTms = GUILayout.Toggle(_chkTms, " Сервер TMS", _txt); Row("IP:порт", ref _tf2);
+                    _chkPc = GUILayout.Toggle(_chkPc, " Сервер ПЦ", _txt); Row("IP:порт", ref _tf3);
+                    _chkGw = GUILayout.Toggle(_chkGw, " Основной шлюз", _txt); Row("Шлюз:", ref _tf4); Row("IP ПК:", ref _tf5);
+                    break;
+            }
+            bool runnable = _cmd != Cmd.None && _cmd != Cmd.About && _cmd != Cmd.Docs && _cmd != Cmd.ValUsbMode;
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Выполнить", runnable && !busy ? _btn : _btnDis, GUILayout.Width(90), GUILayout.Height(24)) && runnable && !busy) Execute();
+            if (GUILayout.Button("Отмена", busy ? _btn : _btnDis, GUILayout.Width(70), GUILayout.Height(24))) Cancel();
+            if (_cmd == Cmd.ReadLogs && GUILayout.Button("Качество приёма", _btn, GUILayout.Width(120), GUILayout.Height(24))) _showQuality = !_showQuality;
+            GUILayout.EndHorizontal();
+            if (_cmd == Cmd.ValCalibPaper) DrawCalib();
+            if (_showQuality && _cmd == Cmd.ReadLogs) DrawQuality();
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        void Row(string label, ref string v)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, _txt, GUILayout.Width(80));
+            v = GUILayout.TextField(v ?? "", _field, GUILayout.Height(20), GUILayout.MinWidth(160));
+            GUILayout.EndHorizontal();
+        }
+
+        void Lamp(string name, Color c)
+        {
+            GUILayout.BeginHorizontal(GUILayout.Width(70));
+            var r = GUILayoutUtility.GetRect(14, 14, GUILayout.Width(14));
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, c, 0, 0);
+            GUILayout.Label(name, _txtSmall);
+            GUILayout.EndHorizontal();
+        }
+
+        void DrawCalib()
+        {
+            GUILayout.Space(6);
+            GUILayout.BeginHorizontal();
+            Color off = new Color(0.8f, 0.8f, 0.8f), on = new Color(0.2f, 0.75f, 0.3f);
+            Lamp("USB", _usb == Usb.Validator ? on : off); Lamp("IN1", _in1 ? on : off); Lamp("IN2", _in2 ? on : off);
+            Lamp("GOOD", _calRes == "GOOD" ? on : off); Lamp("OK", _calRes == "OK" ? new Color(0.95f, 0.8f, 0.1f) : off); Lamp("BAD", _calRes == "BAD" ? new Color(0.9f, 0.2f, 0.2f) : off);
+            GUILayout.EndHorizontal();
+            var pr = GUILayoutUtility.GetRect(200, 12, GUILayout.ExpandWidth(true));
+            GUI.DrawTexture(pr, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, off, 0, 0);
+            GUI.DrawTexture(new Rect(pr.x, pr.y, pr.width * _calPct / 100f, pr.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, on, 0, 0);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Вставить ОДИНАРНЫЙ лист «1»", _calStage == 1 ? _btn : _btnDis, GUILayout.Height(24)) && _calStage != 0 && _calStage != 9) FeedPaper(false);
+            if (GUILayout.Button("Вставить ДВОЙНОЙ «2»+«3»", _calStage == 2 ? _btn : _btnDis, GUILayout.Height(24)) && _calStage != 0 && _calStage != 9) FeedPaper(true);
+            GUILayout.EndHorizontal();
+        }
+
+        void DrawQuality()
+        {
+            GUILayout.Space(6);
+            GUILayout.Label("Качество приёма купюр (последние 50 групп)", _hdr);
+            var v = machine.Get(AdmMachine.ValidatorId);
+            float baseQ = v == null ? 0.9f : v.Condition == ComponentCondition.Ok ? 0.93f : v.Condition == ComponentCondition.Dirty ? 0.68f : 0.45f;
+            var r = GUILayoutUtility.GetRect(300, 90, GUILayout.ExpandWidth(true));
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.95f, 0.95f, 0.95f), 0, 0);
+            var rnd = new System.Random(7);
+            float avg = 0;
+            for (int i = 0; i < 50; i++)
+            {
+                float q = Mathf.Clamp01(baseQ + (float)(rnd.NextDouble() - 0.5) * 0.12f - (v != null && v.Condition != ComponentCondition.Ok ? i * 0.004f : 0));
+                avg += q / 50f;
+                float bw = r.width / 50f, bh = r.height * q;
+                GUI.DrawTexture(new Rect(r.x + i * bw + 1, r.yMax - bh, bw - 2, bh), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, Q(q), 0, 0);
+            }
+            GUILayout.Label($"Среднее качество приёма: {avg:0.00} — " + (avg >= 0.8f ? "хорошо" : avg >= 0.6f ? "удовлетворительно" : "плохо: проверьте датчики, откалибруйте бумагой; не поможет — замена валидатора"), _txtSmall);
+        }
+        static Color Q(float q) => q >= 0.8f ? new Color(0.3f, 0.75f, 0.35f) : q >= 0.6f ? new Color(0.95f, 0.8f, 0.15f) : new Color(0.9f, 0.25f, 0.2f);
+
+        void DrawOutput(Rect r)
+        {
+            GUI.Box(r, GUIContent.none, _outBox);
+            GUILayout.BeginArea(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8));
+            _outScroll = GUILayout.BeginScrollView(_outScroll);
+            foreach (var l in _out) GUILayout.Label(l, _mono);
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        void DrawUsbBar(Rect r)
+        {
+            GUI.Box(r, GUIContent.none, _outBox);
+            float x = r.x + 8;
+            GUI.Label(new Rect(x, r.y + 5, 230, 20), UsbName, _title); x += 230;
+            void B(string t, Usb u, float w) { if (GUI.Button(new Rect(x, r.y + 4, w, 22), t, _usb == u ? _btnDis : _btn)) { var m = TryPlug(u); Log(m); if (_usb != u) Box("Подключение", m); } x += w + 6; }
+            B("Кабель → главная плата", Usb.Board, 170);
+            B("Кабель → валидатор", Usb.Validator, 140);
+            B("USB отключить", Usb.None, 100);
+            x += 14;
+            bool lanPc = MaiCables.LanOnLaptop;
+            if (GUI.Button(new Rect(x, r.y + 4, 190, 22), lanPc ? "LAN клиента → вернуть в АДМ" : "LAN клиента → в ноутбук", _btn))
+            {
+                MaiCables.SetLan(!lanPc, machine);
+                var m = MaiCables.LanOnLaptop ? "Кабель LAN клиента вынут из АДМ и подключён к ноутбуку (Ethernet ПК). АДМ сейчас без сети." : "Кабель LAN клиента возвращён в АДМ.";
+                Log(m); Box("LAN", m);
+            }
+        }
+
+        void DrawMsg(float W, float H)
+        {
+            GUI.Box(new Rect(0, 0, W, H), GUIContent.none, new GUIStyle { normal = { background = Texture2D.blackTexture } });
+            float w = Mathf.Min(420, W - 40), h = _msgAskSn ? 170 : 150;
+            var r = new Rect((W - w) / 2, (H - h) / 2, w, h);
+            GUI.Box(r, GUIContent.none, _win);
+            GUI.Box(new Rect(r.x, r.y, r.width, 22), GUIContent.none, _outBox);
+            GUI.Label(new Rect(r.x + 8, r.y + 1, r.width - 16, 20), _msgTitle, _title);
+            GUI.Label(new Rect(r.x + 10, r.y + 28, r.width - 20, h - 70), _msg, _txt);
+            if (_msgAskSn) _snInput = GUI.TextField(new Rect(r.x + 10, r.yMax - 62, r.width - 20, 22), _snInput, _field);
+            if (GUI.Button(new Rect(r.xMax - 90, r.yMax - 32, 80, 24), "ОК", _btn))
+            {
+                var ok = _onOk; var onSn = _onSn; var sn = string.IsNullOrEmpty(_snInput) ? ClientMenu.SerialNumber : _snInput;
+                _msg = null; _onOk = null; _onSn = null;
+                if (onSn != null) onSn(sn); else ok?.Invoke();
+            }
+        }
+    }
+}

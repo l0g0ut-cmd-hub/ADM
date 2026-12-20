@@ -344,6 +344,7 @@ namespace Adm.EditorTools
                 lap.localPosition = new Vector3(0.18f, topY, -0.06f);
                 lap.localRotation = Quaternion.Euler(0, 12f, 0);
                 BuildLaptop(lap);
+                lap.gameObject.AddComponent<LaptopTarget>(); // тап по ноутбуку открывает MAI
                 var cg = Group(room, "Chair");
                 // у модели стула сиденье смотрит в +Z — к столу; чуть отодвинут и довёрнут
                 cg.position = new Vector3(-1.0f, 0, 0.3f);

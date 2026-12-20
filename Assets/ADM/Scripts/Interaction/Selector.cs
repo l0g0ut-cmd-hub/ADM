@@ -62,6 +62,8 @@ namespace Adm
             if (hits.Length > 0)
             {
                 System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+                // ноутбук на столе — открывает MAI
+                if (hits[0].collider.GetComponentInParent<LaptopTarget>() != null) { MaiApp.Open(); return; }
                 // клавиши панели управления нажимаются сразу, выбор узла не меняется; кнопка в пределах 2 см
                 // за первой поверхностью тоже считается нажатой (тонкие наклейки, кромки панели)
                 foreach (var h in hits)
