@@ -657,6 +657,95 @@ namespace Adm.EditorTools
             BuildDoor();
         }
 
+        /// <summary>ИБП по фото ups_photo.jpg и v5_drawers_open_ups_psu.jpg: чёрная стальная коробка, П-образная крышка
+        /// с винтами на боковинах; сверху квадратное поле сквозной перфорации (через отверстия видно батарею и плату),
+        /// у торца к БП — кнопка, три светодиода, шильдик и оранжевая наклейка «При демонтаже выключить ИБП»;
+        /// на боковине — малое поле перфорации и наклейка с QR-кодом.</summary>
+        static void BuildUps(Transform u, float W, float H, float L)
+        {
+            // невидимый коллайдер на весь корпус (клик по ИБП)
+            Box(u, "Case", Vector3.zero, new Vector3(W, H, L), "UpsBlack", true).GetComponent<Renderer>().enabled = false;
+            const float T = 0.0012f;
+            Box(u, "Bottom", new Vector3(0, -H / 2f + T / 2f, 0), new Vector3(W, T, L), "UpsBlack", false);
+            Box(u, "Wall_Front", new Vector3(0, 0, -L / 2f + T / 2f), new Vector3(W, H, T), "UpsBlack", false, 0.0008f);
+            Box(u, "Wall_Rear", new Vector3(0, 0, L / 2f - T / 2f), new Vector3(W, H, T), "UpsBlack", false, 0.0008f);
+            Box(u, "Wall_L", new Vector3(-W / 2f + T / 2f, 0, 0), new Vector3(T, H, L), "UpsBlack", false);
+            Box(u, "Wall_R", new Vector3(W / 2f - T / 2f, 0, 0), new Vector3(T, H, L), "UpsBlack", false);
+            // крышка: верх — сквозная перфорация (поле ближе к лицевой панели), борта крышки чуть выступают, по 2 винта
+            Decal(u, "LidTop", new Vector3(0, H / 2f + 0.0004f, 0), new Vector2(W + 0.002f, L), "T_UpsTop", Quaternion.Euler(90, 180, 0), true);
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                Box(u, "LidFlange", new Vector3(sx * (W / 2f + 0.0006f), H / 2f - 0.024f, 0), new Vector3(0.0012f, 0.048f, L), "UpsBlack", false, 0.0004f);
+                foreach (float sz in new[] { -L / 2f + 0.012f, L / 2f - 0.012f })
+                    Cyl(u, "LidScrew", new Vector3(sx * (W / 2f + 0.0014f), H / 2f - 0.042f, sz), new Vector3(0.006f, 0.0012f, 0.006f), "Zinc", Quaternion.Euler(0, 0, 90));
+            }
+            // внутри (видно сквозь отверстия): тёмное дно, аккумулятор, плата с трансформатором и конденсаторами
+            Box(u, "InnerFloor", new Vector3(0, -H / 2f + 0.0016f, 0), new Vector3(W - 0.004f, 0.0006f, L - 0.004f), "PcbBlack", false);
+            Box(u, "Battery", new Vector3(-0.045f, -H / 2f + 0.002f + 0.048f, -0.02f), new Vector3(0.095f, 0.094f, 0.15f), "PlasticDark", false, 0.003f);
+            Box(u, "BatteryTop", new Vector3(-0.045f, -H / 2f + 0.0965f, -0.02f), new Vector3(0.09f, 0.0008f, 0.14f), "UpsBlack", false);
+            Box(u, "Pcb", new Vector3(0.055f, -H / 2f + 0.012f, -0.01f), new Vector3(0.09f, 0.0016f, 0.15f), "PcbGreen", false);
+            Box(u, "Transformer", new Vector3(0.055f, -H / 2f + 0.035f, -0.04f), new Vector3(0.045f, 0.044f, 0.04f), "Brass", false, 0.004f);
+            for (int k = 0; k < 3; k++)
+                Cyl(u, "Cap" + k, new Vector3(0.03f + k * 0.022f, -H / 2f + 0.028f, 0.035f), new Vector3(0.016f, 0.015f, 0.016f), "PlasticDark");
+            // у торца к БП: кнопка, светодиоды, шильдик, оранжевая наклейка (порядок от левой стенки — как на фото)
+            float zr = L / 2f - 0.024f, top = H / 2f + 0.0008f;
+            Decal(u, "WarnSticker", new Vector3(-W / 2f + 0.013f, top, zr), new Vector2(0.017f, 0.036f), "T_UpsWarn", Quaternion.Euler(90, 180, 0));
+            Cyl(u, "PowerButtonRing", new Vector3(-W / 2f + 0.036f, top + 0.0006f, zr), new Vector3(0.016f, 0.0006f, 0.016f), "Zinc");
+            Cyl(u, "PowerButton", new Vector3(-W / 2f + 0.036f, top + 0.0022f, zr), new Vector3(0.012f, 0.0022f, 0.012f), "PlasticDark");
+            string[] led = { "Yellow", "LedGreen", "Red" };
+            for (int k = 0; k < 3; k++)
+                Cyl(u, "Led" + k, new Vector3(-W / 2f + 0.054f + k * 0.0085f, top + 0.0006f, zr + 0.004f), new Vector3(0.0034f, 0.0008f, 0.0034f), led[k]);
+            Decal(u, "UpsLabel", new Vector3(-W / 2f + 0.12f, top, zr), new Vector2(0.068f, 0.04f), "T_UpsLabel", Quaternion.Euler(90, 180, 0));
+            // боковина (к ящику валидатора): малое поле перфорации у торца и наклейка с QR
+            Decal(u, "SidePerf", new Vector3(W / 2f + 0.0013f, -H / 2f + 0.031f, 0), new Vector2(L, 0.062f), "T_UpsSide", Quaternion.Euler(0, -90, 0)); // ниже бортов крышки
+            Decal(u, "QrSticker", new Vector3(W / 2f + 0.0016f, -0.018f, -L / 2f + 0.06f), new Vector2(0.022f, 0.026f), "T_QrSticker", Quaternion.Euler(0, -90, 0));
+        }
+
+        /// <summary>Блок питания T-120D (фото v5_drawers_open_ups_psu.jpg): оцинкованный кожух со сквозной перфорацией
+        /// сверху и по бокам (внутри видна плата, конденсаторы, трансформатор, радиатор), сплошной участок у торца с
+        /// клеммником на винтах и красными наконечниками проводов, планка маркировки клемм, жёлтая наклейка у дальнего торца.</summary>
+        static void BuildPsu(Transform p)
+        {
+            const float L = 0.199f, W = 0.098f, H = 0.038f, T = 0.0008f;
+            Box(p, "Case", Vector3.zero, new Vector3(W, H, L), "Mesh", true).GetComponent<Renderer>().enabled = false;
+            Box(p, "Base", new Vector3(0, -H / 2f + T / 2f, 0), new Vector3(W, T, L), "Mesh", false);
+            Box(p, "End_Front", new Vector3(0, 0, -L / 2f + T / 2f), new Vector3(W, H, T), "Mesh", false);
+            Box(p, "End_Rear", new Vector3(0, 0, L / 2f - T / 2f), new Vector3(W, H, T), "Mesh", false);
+            Decal(p, "Top", new Vector3(0, H / 2f, 0), new Vector2(L, W), "T_PsuTop", Quaternion.Euler(90, -90, 0), true);
+            Decal(p, "Side_R", new Vector3(W / 2f, 0, 0), new Vector2(L, H), "T_PsuSide", Quaternion.Euler(0, -90, 0), true);
+            Decal(p, "Side_L", new Vector3(-W / 2f, 0, 0), new Vector2(L, H), "T_PsuSideB", Quaternion.Euler(0, 90, 0), true);
+            // внутренности
+            Box(p, "Pcb", new Vector3(0, -H / 2f + 0.004f, 0.01f), new Vector3(W - 0.006f, 0.0016f, L - 0.03f), "PcbGreen", false);
+            Box(p, "Transformer", new Vector3(-0.012f, -H / 2f + 0.018f, 0.03f), new Vector3(0.03f, 0.026f, 0.03f), "Brass", false, 0.003f);
+            Box(p, "Heatsink", new Vector3(0.03f, -H / 2f + 0.019f, 0.0f), new Vector3(0.004f, 0.028f, 0.09f), "Zinc", false);
+            for (int k = 0; k < 4; k++)
+                Cyl(p, "Cap" + k, new Vector3(-0.03f + (k % 2) * 0.02f, -H / 2f + 0.017f, -0.03f + (k / 2) * 0.05f), new Vector3(0.014f, 0.012f, 0.014f), "PlasticDark");
+            Cyl(p, "BigCap", new Vector3(0.012f, -H / 2f + 0.02f, 0.07f), new Vector3(0.022f, 0.014f, 0.022f), "PlasticDark");
+            // клеммник у торца к ИБП: 9 винтов, наконечники, планка маркировки
+            float tz = -L / 2f + 0.012f;
+            Box(p, "TerminalBlock", new Vector3(0, H / 2f - 0.006f + 0.002f, tz), new Vector3(0.09f, 0.012f, 0.014f), "PlasticDark", false, 0.0008f);
+            Decal(p, "TermMarks", new Vector3(0, H / 2f + 0.0021f, tz + 0.0125f), new Vector2(0.09f, 0.0072f), "T_PsuTerm", Quaternion.Euler(90, 180, 0));
+            Box(p, "TermMarksBase", new Vector3(0, H / 2f + 0.0013f, tz + 0.0125f), new Vector3(0.092f, 0.0014f, 0.009f), "Mesh", false);
+            string[] wire = { "Red", "PlasticDark", "Red", "PlasticDark", "Red", "PlasticDark", "Red", "PlasticDark", "Red" };
+            for (int k = 0; k < 9; k++)
+            {
+                float x = -0.04f + k * 0.01f;
+                Cyl(p, "TermScrew" + k, new Vector3(x, H / 2f + 0.0085f, tz), new Vector3(0.0055f, 0.0008f, 0.0055f), "Zinc");
+                Box(p, "TermSlot" + k, new Vector3(x, H / 2f + 0.0094f, tz), new Vector3(0.0042f, 0.0004f, 0.0007f), "PcbBlack", false);
+                if (k < 2 || k == 8) continue; // FG/резерв — без провода
+                Box(p, "RingLug" + k, new Vector3(x, H / 2f + 0.0081f, tz - 0.006f), new Vector3(0.0045f, 0.003f, 0.012f), "Red", false, 0.001f);
+                MeshObj(p, "Wire" + k, AdmMeshKit.Tube("psu_wire" + k, new[] {
+                    new Vector3(x, H / 2f + 0.0085f, tz - 0.012f), new Vector3(x, H / 2f + 0.012f, tz - 0.02f),
+                    new Vector3(x * 0.8f, H / 2f + 0.022f, tz - 0.03f), new Vector3(x * 0.6f, H / 2f + 0.03f, tz - 0.042f) }, 0.0012f, 8, 4),
+                    Vector3.zero, Quaternion.identity, k % 3 == 0 ? "White" : wire[k], false);
+            }
+            Cyl(p, "PowerLed", new Vector3(0.03f, H / 2f - 0.01f, -L / 2f - 0.0004f), new Vector3(0.003f, 0.0008f, 0.003f), "LedGreen", Quaternion.Euler(90, 0, 0));
+            Cyl(p, "VAdj", new Vector3(0.038f, H / 2f - 0.01f, -L / 2f - 0.0006f), new Vector3(0.004f, 0.0012f, 0.004f), "White", Quaternion.Euler(90, 0, 0));
+            // наклейки: жёлтая предупреждающая — сверху у дальнего торца; шильдик T-120D — на боковине
+            Decal(p, "WarnSticker", new Vector3(0, H / 2f + 0.0004f, L / 2f - 0.014f), new Vector2(0.06f, 0.014f), "T_PsuWarn", Quaternion.Euler(90, 180, 0));
+            Decal(p, "Label", new Vector3(W / 2f + 0.0004f, -0.002f, 0.03f), new Vector2(0.076f, 0.03f), "T_PsuLabel", Quaternion.Euler(0, -90, 0));
+        }
+
         // Рама мешка (фото bag_installed_spare_left.jpg): серая стальная скоба с отгибами по бокам и вырезом-ручкой спереди,
         // под ней чёрный пластиковый короб с окном; в окне — зелёный затвор с зубцами, красная планка с тремя винтами,
         // красный фиксатор справа с кольцом, пломба-стяжка; внизу окна — гребёнка
@@ -1121,13 +1210,7 @@ namespace Adm.EditorTools
             // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261), чтобы площадка БП за ним при выдвинутой
             // на 420 мм зоне целиком выходила из-под верхней крышки (крышка начинается с −0,261 → снаружи всё, что ближе 0,159)
             var ups = Node("ups", s, new Vector3(0f, 0.07f, F + PanelD + 0.004f + 0.1f));
-            Box(ups.transform, "Case", Vector3.zero, new Vector3(SvcW - 0.016f, 0.11f, 0.20f), "UpsBlack", true, 0.006f); // по фото — почти на всю ширину зоны
-            // кнопка, индикаторы и наклейка — на задней грани (к БП), у левой стенки (фото)
-            Cyl(ups.transform, "PowerButton", new Vector3(-0.088f, 0.03f, 0.101f), new Vector3(0.014f, 0.003f, 0.014f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Box(ups.transform, "LedYellow", new Vector3(-0.07f, 0.03f, 0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Yellow");
-            Box(ups.transform, "LedGreen", new Vector3(-0.062f, 0.03f, 0.101f), new Vector3(0.005f, 0.005f, 0.002f), "LedGreen");
-            Box(ups.transform, "LedRed", new Vector3(-0.054f, 0.03f, 0.101f), new Vector3(0.005f, 0.005f, 0.002f), "Red");
-            Box(ups.transform, "UpsLabel", new Vector3(0.0f, 0.02f, 0.1005f), new Vector3(0.07f, 0.04f, 0.0008f), "White", false, 0.0003f);
+            BuildUps(ups.transform, SvcW - 0.016f, 0.11f, 0.20f);
             // По фото v5 (вид сверху, v5_drawers_open_ups_psu; mainboard_1_4_installed): за ИБП на дне сервисной зоны лежит
             // главная плата; над ней — чёрная стальная площадка с блоком питания T-120D (лежит плашмя, клеммы к ИБП).
             // Площадка на двух петлях по правой кромке откидывается вправо, как страница книги, и открывает плату.
@@ -1144,12 +1227,10 @@ namespace Adm.EditorTools
                 Cyl(pt, "HingeKnuckle", new Vector3(0, 0, hz), new Vector3(0.008f, 0.03f, 0.008f), "Zinc", Quaternion.Euler(90, 0, 0));
                 Box(s, "HingeBracket", new Vector3(hingeX + 0.006f, TrayY / 2f + 0.008f, tcz + hz), new Vector3(0.012f, TrayY - 0.004f, 0.03f), "Steel", false, 0.0008f);
             }
-            // T-120D 199×98×38: перфорированный кожух, клеммник с маркировкой на торце к ИБП
-            Box(pt, "PsuCase", new Vector3(-TrayW / 2f, 0.001f + 0.019f, 0.0f), new Vector3(0.098f, 0.038f, 0.199f), "Mesh", true, 0.002f);
-            Box(pt, "PsuTerminals", new Vector3(-TrayW / 2f, 0.016f, -0.1015f), new Vector3(0.09f, 0.02f, 0.006f), "PlasticBlack", false, 0.001f);
-            for (int k = 0; k < 8; k++)
-                Box(pt, "TermRed" + k, new Vector3(-TrayW / 2f - 0.04f + k * 0.0115f, 0.03f, -0.106f), new Vector3(0.004f, 0.012f, 0.006f), "Red", false, 0.0008f);
-            Box(pt, "PsuLabel", new Vector3(-TrayW / 2f, 0.0393f, 0.04f), new Vector3(0.05f, 0.0006f, 0.03f), "White", false, 0.0002f);
+            // T-120D 199×98×38 — лежит на площадке, клеммник у торца к ИБП
+            var pb = Group(pt, "PsuBody");
+            pb.localPosition = new Vector3(-TrayW / 2f, 0.001f + 0.019f, 0f);
+            BuildPsu(pb);
 
             // главная плата ADM MAIN 1.4 — лежит на дне зоны, длинной стороной вдоль глубины; DB9 (J1/J2) и RJ45 — к задней кромке
             var mb = Node("mainboard", s, new Vector3(tcx - 0.005f, 0.0185f, tcz));
