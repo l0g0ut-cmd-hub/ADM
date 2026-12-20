@@ -332,15 +332,21 @@ namespace Adm.EditorTools
             if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ADM/Models/desk.glb") != null)
             {
                 var dg = Group(room, "Desk");
-                dg.position = new Vector3(-2.3f, 0, 1.0f);
+                // ближе к АДМ (левый борт АДМ на x ≈ −0,24): стол 1,2 м, зазор ≈0,25 м — дверь сейфа открывается вперёд и не задевает
+                dg.position = new Vector3(-1.09f, 0, 1.0f);
                 // у модели стола панель (царга) на стороне −Z — разворот на 180°: панелью к задней стене
                 var desk = PlaceModel("desk", dg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 1.2f, 0);
                 float topY = 0.75f;
                 if (desk != null) { var rs = desk.GetComponentsInChildren<Renderer>(); var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); topY = bb.max.y; }
-                Box(dg, "Papers", new Vector3(0.25f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
+                Box(dg, "Papers", new Vector3(-0.3f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
+                // открытый ноутбук с запущенным MAI — правее, ближе к АДМ, экраном к стулу
+                var lap = Group(dg, "Laptop");
+                lap.localPosition = new Vector3(0.18f, topY, -0.06f);
+                lap.localRotation = Quaternion.Euler(0, 12f, 0);
+                BuildLaptop(lap);
                 var cg = Group(room, "Chair");
                 // у модели стула сиденье смотрит в +Z — к столу; чуть отодвинут и довёрнут
-                cg.position = new Vector3(-2.22f, 0, 0.27f);
+                cg.position = new Vector3(-1.0f, 0, 0.3f);
                 cg.rotation = Quaternion.Euler(0, -8f, 0);
                 PlaceModel("office_chair", cg, Vector3.zero, Quaternion.identity, 0.86f, 1);
                 return;
@@ -655,6 +661,33 @@ namespace Adm.EditorTools
             }
 
             BuildDoor();
+        }
+
+        /// <summary>Ноутбук инженера: корпус, клавиатура, тачпад; крышка открыта на 110°, на экране — окно MAI
+        /// (снимок из «Инструкции по работе с MAI», разд. 1.3). Экран светится сам (эмиссия).</summary>
+        static void BuildLaptop(Transform l)
+        {
+            const float W = 0.33f, D = 0.225f, Hb = 0.017f, Hl = 0.006f;
+            Box(l, "Base", new Vector3(0, Hb / 2f, 0), new Vector3(W, Hb, D), "MetalGrey", true, 0.006f);
+            Decal(l, "Keyboard", new Vector3(0, Hb + 0.0004f, 0.025f), new Vector2(0.29f, 0.11f), "T_LaptopKeys", Quaternion.Euler(90, 0, 0));
+            Box(l, "Touchpad", new Vector3(0, Hb + 0.0002f, -0.065f), new Vector3(0.105f, 0.0006f, 0.065f), "PlasticDark", false, 0.003f);
+            Box(l, "Feet", new Vector3(0, 0.0005f, 0), new Vector3(W - 0.04f, 0.001f, D - 0.04f), "Rubber", false);
+            var lid = Group(l, "Lid");
+            lid.localPosition = new Vector3(0, Hb, D / 2f);
+            lid.localRotation = Quaternion.Euler(110f, 0, 0); // открыт на 110°
+            Box(lid, "Shell", new Vector3(0, Hl / 2f, -D / 2f), new Vector3(W, Hl, D), "MetalGrey", true, 0.005f);
+            Box(lid, "Bezel", new Vector3(0, -0.0002f, -D / 2f), new Vector3(W - 0.004f, 0.0006f, D - 0.004f), "PcbBlack", false, 0.004f);
+            var scr = Decal(lid, "Screen", new Vector3(0, -0.0007f, -D / 2f - 0.004f), new Vector2(0.304f, 0.171f), "T_LaptopScreen", Quaternion.Euler(-90, 0, 0));
+            var sm = new Material(TexMat("T_LaptopScreen", false, 0.6f)) { name = "M_LaptopScreen" };
+            sm.EnableKeyword("_EMISSION");
+            sm.SetTexture("_EmissionMap", Tex("T_LaptopScreen"));
+            sm.SetColor("_EmissionColor", new Color(0.85f, 0.85f, 0.85f));
+            sm.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            var smPath = $"{MatDir}/M_LaptopScreen.mat";
+            AssetDatabase.DeleteAsset(smPath); AssetDatabase.CreateAsset(sm, smPath);
+            scr.GetComponent<Renderer>().sharedMaterial = sm;
+            Cyl(l, "HingeL", new Vector3(-W / 2f + 0.05f, Hb, D / 2f - 0.004f), new Vector3(0.007f, 0.03f, 0.007f), "PlasticDark", Quaternion.Euler(0, 0, 90));
+            Cyl(l, "HingeR", new Vector3(W / 2f - 0.05f, Hb, D / 2f - 0.004f), new Vector3(0.007f, 0.03f, 0.007f), "PlasticDark", Quaternion.Euler(0, 0, 90));
         }
 
         /// <summary>ИБП по фото ups_photo.jpg и v5_drawers_open_ups_psu.jpg: чёрная стальная коробка, П-образная крышка
