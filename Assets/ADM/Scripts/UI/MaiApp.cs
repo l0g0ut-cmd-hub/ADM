@@ -531,7 +531,12 @@ namespace Adm
                     break;
                 case Cmd.WriteSn:
                     if (!BoardLink(out err)) { Fail(err); return; }
-                    Log($"Запись серийного номера {_tf1} (тип АДМ: {Files(_cmd)[_sel]})");
+                    {
+                        var sn = _tf1.Trim();
+                        if (sn.Length != 13 || !sn.StartsWith("26") || !System.Linq.Enumerable.All(sn, char.IsDigit) && !sn.Contains("X"))
+                        { Box("Некоторые параметры содержат ошибки:", "Серийный номер должен быть 13-значным числом, начинающимся с «26» и с центральным выравниванием цифрой «0» ИЛИ последними значащими цифрами (не более 11 знаков)."); return; }
+                    }
+                    Log($"Запись серийного номера {_tf1} (модель АДМ: {Files(_cmd)[_sel]})");
                     if (_tf1.Trim() == ClientMenu.SerialNumber) Done(1f, "Code 0. Записываемый СН и СН в плате одинаковые");
                     else Done(1f, "Error -2. СН уже записан. Записать СН можно только один раз: если СН в главной плате неправильный — замените главную плату.");
                     break;
@@ -589,7 +594,7 @@ namespace Adm
                     Log("Считывание показаний датчиков валидатора…");
                     LaterLog(0.8f, $"Old sensors: END = {Sens("END", "224")} UV = {Sens("UV", "86")} ST1/2 = {Sens("ST1", "159")}/{Sens("ST2", "161")}");
                     LaterLog(0.2f, $"Current sensors: END = {Sens("END", "224")} UV = {Sens("UV", "86")} ST1/2 = {Sens("ST1", "159")}/{Sens("ST2", "161")}");
-                    LaterLog(0.1f, "Норма: ST1, ST2, END — более 30 (ST ниже 50–100 — рекомендуется замена); UV — 3…200.");
+                    LaterLog(0.1f, "Светодиоды входных датчиков признаются негодными и подлежат замене, если показания открытых датчиков меньше 30. То же — для датчиков End.");
                     Done(0.2f, "Code 0. Показания датчиков считаны успешно");
                     break;
                 case Cmd.ValCalibSensors:
@@ -662,23 +667,52 @@ namespace Adm
 
         void RunScenario()
         {
-            var name = Files(Cmd.Scenario)[_sel];
-            Log("Сценарий: " + name);
-            LaterLog(0.6f, "1. Загрузчик (bootloader): уже загружен (Error -11) — шаг пропущен");
-            Progress("2. ПО главной платы АДМ " + machine.firmwareVersion, 4);
-            LaterLog(0.3f, "   Code 7. Успешная загрузка ПО главной платы АДМ");
-            if (!ValidatorOkForBoard(out var err)) { Later(0.3f, () => { Log("3. " + err); Box("Ошибка сценария", "Error -9. Ошибка загрузки ПО валидатора.\n" + err + "\n\nДА — повторить, НЕТ — продолжить, ОТМЕНА — завершить сценарий."); }); return; }
-            Progress("3. ПО валидатора " + machine.validatorVersion, 4);
-            LaterLog(0.3f, "   Code 2. Успешная загрузка ПО валидатора");
-            LaterLog(0.5f, "   Code 14. Успешная загрузка компонентов валидатора (файл Data, загрузчик)");
-            LaterLog(0.5f, $"4. Серийный номер: {ClientMenu.SerialNumber} — Code 0. Записываемый СН и СН в плате одинаковые");
-            if (!name.StartsWith("АДМ без мониторинга")) LaterLog(0.5f, "5. Точка доступа мониторинга " + (name.Contains("Абсолют") ? "91.185.92.163:17888" : name.Contains("Сбербанк") ? "193.104.87.208:7501" : "5.200.48.157:17888") + " — Code 0");
-            LaterLog(0.5f, "6. Конфигурация АДМ — Code 0. Успешная загрузка конфигурации");
-            LaterLog(0.5f, "7. Диапазон карт — Code 8. Успешная загрузка диапазона с картами");
-            if (name.Contains("Ingenico")) LaterLog(0.5f, "8. Arcus ключ — Code 6. Успешная загрузка Arcus ключа");
-            LaterLog(0.5f, "9. Сетевые параметры АДМ " + (name.Contains("Proxy") ? "1.1.1.1 / 0.0.0.0 (Proxy)" : "DHCP 0.0.0.0") + " — Code 0");
-            LaterLog(0.5f, "10. Привязка валидатора — Code 0. Успешная привязка валидатора");
-            Later(0.5f, () => { Log("Сценарий выполнен."); Box("Сценарий", "Сценарий «" + name + "» выполнен.\n\nПосле обновления ПО проведите калибровку валидатора (Описание сервисного режима АДМ MONIRON 6)."); });
+            var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
+            Log("Сценарий: " + sc.Name);
+            int n = 1;
+            if (sc.Adm != null)
+            {
+                LaterLog(0.6f, $"{n++}. Загрузчик (bootloader): уже загружен (Error -11) — необязательный шаг сценария, пропущен");
+                Progress($"{n}. ПО АДМ {sc.Adm}" + (sc.AdmCrc != "" ? $" / CRC {sc.AdmCrc}" : ""), 4); n++;
+                LaterLog(0.3f, "   Code 7. Успешная загрузка ПО главной платы АДМ");
+            }
+            if (sc.Val != null)
+            {
+                if (!ValidatorOkForBoard(out var err))
+                {
+                    var step = n;
+                    Later(0.3f, () => { Log($"{step}. " + err); Box("Ошибка выполнения процесса", $"Процесс \"validator_write.exe\" завершился с ошибкой. Код возврата: -9.\n{err}\n\nДа — повторить выполнение шага\nНет — продолжить выполнение сценария\nОтмена — прервать выполнение сценария"); });
+                    return;
+                }
+                Progress($"{n}. ПО валидатора {sc.Val}" + (sc.ValCrc != "" ? $" / CRC {sc.ValCrc}" : ""), 4); n++;
+                LaterLog(0.3f, "   Code 2. Успешная загрузка ПО валидатора");
+                LaterLog(0.5f, "   Code 14. Успешная загрузка компонентов валидатора (файл Data)");
+            }
+            if (sc.Adm != null)
+            {
+                LaterLog(0.5f, $"{n++}. Серийный номер АДМ {ClientMenu.SerialNumber} — Code 0. Записываемый СН и СН в плате одинаковые");
+                if (sc.Mon != null) LaterLog(0.5f, $"{n++}. Точка доступа мониторинга {sc.Mon} — Code 0");
+                LaterLog(0.5f, $"{n++}. Конфигурация {sc.Cfg}" + (sc.CfgCrc != "" ? $" / CRC {sc.CfgCrc}" : "") + " — Code 0. Успешная загрузка конфигурации");
+            }
+            if (sc.Cards != null) LaterLog(0.5f, $"{n++}. Диапазон карт {sc.Cards}" + (sc.CardsCrc != "" ? $" / CRC {sc.CardsCrc}" : "") + " — Code 8. Успешная загрузка диапазона с картами");
+            if (sc.Arcus != null) LaterLog(0.5f, $"{n++}. Аркус ключ ({sc.Arcus}) — Code 6. Успешная загрузка Arcus ключа");
+            if (sc.Adm != null)
+            {
+                LaterLog(0.5f, $"{n++}. Сетевые настройки АДМ: " + (sc.Net ?? "DHCP (0.0.0.0)") + " — Code 0");
+                if (sc.Val != null) LaterLog(0.5f, $"{n++}. Привязка валидатора — Code 0. Успешная привязка валидатора");
+            }
+            Later(0.5f, () =>
+            {
+                Log("Сценарий выполнен.");
+                var chk = "Сверьте контрольные суммы с сервисным чеком АДМ:\n";
+                if (sc.AdmCrc != "") chk += $"  АДМ Vers {sc.Adm.Split(' ')[0].TrimEnd('r')}, CRC {sc.AdmCrc}\n";
+                if (sc.CfgCrc != "") chk += $"  CRC config {sc.CfgCrc}\n";
+                if (sc.CardsCrc != "") chk += $"  CRC Card {sc.CardsCrc}\n";
+                if (sc.ValCrc != "") chk += $"  Валидатор Vers {sc.Val}, CRC {sc.ValCrc}\n";
+                if (sc.Mon != null && sc.Mon != Sel) chk += $"  Monitoring point {sc.Mon}\n";
+                foreach (var l in chk.Split('\n')) if (l.Length > 0) Log(l);
+                Box("Сценарий", "Сценарий «" + sc.Name + "» выполнен.\n\n" + chk + "\nПосле обновления ПО проведите калибровку валидатора.");
+            });
         }
 
         void RunCommTest()
@@ -750,15 +784,50 @@ namespace Adm
             new[] { (Cmd.About, "MAI — О программе"), (Cmd.Docs, "Сервисные инструкции") },
         };
 
-        static readonly string[] Scenarios = BuildScenarios();
-        static string[] BuildScenarios()
+        /// <summary>Сценарий прошивки: данные из «Scripts guide MAI» (база 0.1.0.70, канал Service, 18.01.2022).
+        /// Статические адреса конкретных точек не переносим — в тренажёре они «вводятся вручную».</summary>
+        sealed class Scn
+        {
+            public string Name, Adm, AdmCrc, Cfg, CfgCrc, Arcus, Cards, CardsCrc, Val, ValCrc, Mon, Net;
+        }
+        static Scn S(string n, string adm, string admCrc, string cfg, string cfgCrc, string arcus, string cards, string cardsCrc, string val, string valCrc, string mon, string net)
+            => new Scn { Name = n, Adm = adm, AdmCrc = admCrc, Cfg = cfg, CfgCrc = cfgCrc, Arcus = arcus, Cards = cards, CardsCrc = cardsCrc, Val = val, ValCrc = valCrc, Mon = mon, Net = net };
+        const string Mst = "5.200.48.157:17888", V70 = "70.61.8", V70c = "ACD769DC", V90 = "90.61.8", V90c = "1449AB88", A33 = "33.97.112r", A33c = "70F4B522", A94 = "33.94.12r", A94c = "113FA846";
+        const string Sel = "выбирается", Man = "вводятся вручную", Prx = "1.1.1.1 / 0.0.0.0 / 0.0.0.0 (Proxy)";
+        static readonly Scn[] ScnTable =
+        {
+            S("АДМ Moniron6 – Без мониторинга – Газпромбанк [каретка с обгонной муфтой не установлена]", A94, A94c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V70, V70c, null, null),
+            S("АДМ Moniron6 – Без мониторинга – Газпромбанк [каретка с обгонной муфтой установлена]", A33, A33c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, null, null),
+            S("АДМ Moniron6 – Без мониторинга – Инкахран (ex Финчер) [каретка с обгонной муфтой не установлена]", A94, A94c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", "INKAHRAN (ex FINCHER) key", "Cards Prod ADM INKAHRAN (ex FINCHER)", "C2855DC5", V70, V70c, null, null),
+            S("АДМ Moniron6 – Без мониторинга – Инкахран (ex Финчер) [каретка с обгонной муфтой установлена]", A33, A33c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", "INKAHRAN (ex FINCHER) key", "Cards Prod ADM INKAHRAN (ex FINCHER)", "C2855DC5", V90, V90c, null, null),
+            S("АДМ Moniron6 – Мониторинг – PayPRO (PSP) – Карты с магнитной полосой цветные", A33, A33c, "Config Prod PAYPRO Color magnet card", "EF074EA6", "PAYPRO key (выбирается)", "Cards Prod ADM PAYPRO Color magnet card", "44BDCACA", V90, V90c, Mst, Man),
+            S("АДМ Moniron6 – Мониторинг – PayPRO (PSP) – Карты с чипом белые", A33, A33c, "Config Prod PAYPRO White chip card", "AF4100D5", "PAYPRO key (выбирается)", "Cards Prod ADM PAYPRO White chip card", "0DCA4D23", V90, V90c, "193.104.87.208:7501", Man),
+            S("АДМ Moniron6 – Мониторинг – PayPRO (PSP) – Сбербанк – Inversum – Универсальный", "33.94.223r Inversum PAYPRO", "3C3235BD", "Config Prod PAYPRO White chip card", "AF4100D5", "PAYPRO key (выбирается)", "Cards Prod ADM PAYPRO White chip card", "0DCA4D23", V90, V90c, "193.104.87.208:7501", Man),
+            S("АДМ Moniron6 – Мониторинг – Альфа-Банк – Ароматный Мир", A33, A33c, "Config Prod ALFA BANK", "EE5C6C00", "ALFA key", "Cards Prod ADM ALFA1 / ALFA2 / ALFA3 (выбирается)", "AC06B7D0 / A16DD55B / F839EE27", V90, V90c, "10.1.1.1:17888", Man),
+            S("АДМ Moniron6 – Мониторинг – Альфа-Банк – Магнит", A33, A33c, "Config Prod ALFA BANK", "EE5C6C00", "ALFA key", "Cards Prod ADM ALFA1 / ALFA2 / ALFA3 (выбирается)", "AC06B7D0 / A16DD55B / F839EE27", V90, V90c, Mst, "статический IP точки (из таблицы сценариев)"),
+            S("АДМ Moniron6 – Мониторинг – Альфа-Банк – Универсальный", A33, A33c, "Config Prod ALFA BANK", "EE5C6C00", "ALFA key", "Cards Prod ADM ALFA1 / ALFA2 / ALFA3 (выбирается)", "AC06B7D0 / A16DD55B / F839EE27", V90, V90c, Mst, Man),
+            S("АДМ Moniron6 – Мониторинг – Газпромбанк – Ароматный Мир", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, "10.1.1.1:17888", Man),
+            S("АДМ Moniron6 – Мониторинг – Газпромбанк – Магнит", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, Mst, "статический IP точки (из таблицы сценариев)"),
+            S("АДМ Moniron6 – Мониторинг – Газпромбанк – Универсальный", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, Mst, Man),
+            S("АДМ Moniron6 – Мониторинг – Перекрёсток – Карты с магнитной полосой цветные", "33.94.239r Inversum PEREKRESTOK", "D354FE4D", "Config Prod PEREKRESTOK", "B3E5C637", "X5 key", "Cards Prod ADM PEREKRESTOK Color magnet card", "965CF203", V90, V90c, Mst, Man),
+            S("АДМ Moniron6 – Мониторинг – Росбанк – Inversum – Универсальный", "ADM_33_94_243r Inversum ROSBANK", "E53F40AC", "Config Prod ROSBANK Inversum", "F479BEC8", "ROSBANK key", "Cards Prod ADM ROSBANK", "C0C11348", V90, V90c, Mst, Man),
+            S("АДМ Moniron6 – Мониторинг – Росбанк", A33, A33c, "Config Prod ROSBANK", "08192733", "ROSBANK key", "Cards Prod ADM ROSBANK", "C0C11348", V90, V90c, Mst, Man),
+            S("АДМ Moniron6 – Proxy мониторинг – ВТБ (Мультикарта)", A33, A33c, "Config Prod VTB MULTICARTA", "BFCF6382", "VTB MULTICARTA key", "Cards Prod ADM VTB MULTICARTA", "CCAF70BC", V90, V90c, Mst, Prx),
+            S("АДМ Moniron6 – Proxy мониторинг – Газпромбанк [каретка с обгонной муфтой не установлена]", A94, A94c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V70, V70c, Mst, Prx),
+            S("АДМ Moniron6 – Proxy мониторинг – Газпромбанк [каретка с обгонной муфтой установлена]", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, Mst, Prx),
+            S("АДМ Moniron6 BIG – Proxy мониторинг – ВТБ (Мультикарта) – ФПК", A94, A94c, "Config Prod VTB MULTICARTA FPK", "BB01D35B", "VTB MULTICARTA key", "Cards Prod ADM VTB MULTICARTA FPK", "08C73670", V70, V70c, Mst, Prx),
+            S("Сконфигурировать АДМ", Sel, "", Sel, "", Sel, Sel, "", Sel, "", Sel, Sel),
+            S("Сконфигурировать валидатор", null, "", null, "", null, null, "", "выбирается (ПО и файл Data)", "", null, null),
+            S("Сконфигурировать терминал", null, "", null, "", Sel, Sel, "", null, "", null, null),
+            S("Тестовый терминал", null, "", null, "", "ingenico_key1", "Cards Prod ADM TEST", "7B7A20E1", null, "", null, null),
+        };
+        static readonly string[] Scenarios = System.Array.ConvertAll(ScnTable, x => x.Name);
+
+        static string[] Distinct(Func<Scn, string> f, params string[] extra)
         {
             var l = new List<string>();
-            string[] types = { "АДМ без мониторинга", "АДМ с мониторингом", "АДМ с Proxy мониторингом" };
-            string[] banks = { "Газпромбанк", "Альфа-Банк", "ВТБ", "Абсолют Банк", "PayPRO (PSP) РСХБ", "PayPRO (PSP) Сбербанк", "Перекрёсток" };
-            string[] terms = { "Ingenico", "Inversum", "PAX" };
-            foreach (var t in types) foreach (var b in banks) foreach (var tm in terms) l.Add($"{t} — {b} — {tm} — Универсальный");
-            l.Add("Сконфигурировать АДМ"); l.Add("Сконфигурировать валидатор"); l.Add("Сконфигурировать терминал"); l.Add("Тестовый терминал");
+            foreach (var x in ScnTable) { var v = f(x); if (v != null && !l.Contains(v)) l.Add(v); }
+            foreach (var e in extra) if (!l.Contains(e)) l.Add(e);
             return l.ToArray();
         }
 
@@ -771,9 +840,9 @@ namespace Adm
                 case Cmd.Controller: return new[] { "ПО главной платы АДМ " + (machine != null ? machine.firmwareVersion : "") };
                 case Cmd.Validator: case Cmd.ValFwDirect: return new[] { "ПО валидатора " + (machine != null ? machine.validatorVersion : ""), "Validator_prog_Data34.bin", "Validator_prog_Loader_L19_150038AA" };
                 case Cmd.Display: return new[] { "ПО ADM DISPLAY 3" };
-                case Cmd.WriteSn: return new[] { "MONIRON 6 вер. 5", "MONIRON 6 вер. 4", "MONIRON 6 вер. 2–3", "MONIRON 6 BIG" };
-                case Cmd.Config: return new[] { "Газпромбанк Ingenico Monitoring", "Газпромбанк Ingenico Virtual card Monitoring", "Альфа-Банк PAX Monitoring", "ВТБ Inversum Monitoring", "Not monitoring No term" };
-                case Cmd.Cards: return new[] { "Диапазон карт банка (chip card)", "Диапазон карт банка (magnet card)", "Prod_ADM_cards_TEST_7B7A201" };
+                case Cmd.WriteSn: return new[] { "ADM Moniron 6 с мониторингом", "ADM Moniron 6 без мониторинга" }; // модели из config.yml MAI
+                case Cmd.Config: return Distinct(x => x.CfgCrc != "" ? $"{x.Cfg} ({x.CfgCrc})" : null);
+                case Cmd.Cards: return Distinct(x => x.CardsCrc != "" && !x.CardsCrc.Contains("/") ? $"{x.Cards} ({x.CardsCrc})" : null, "Cards Prod ADM ALFA1 (AC06B7D0)", "Cards Prod ADM ALFA2 (A16DD55B)", "Cards Prod ADM ALFA3 (F839EE27)");
                 default: return new string[0];
             }
         }
@@ -800,7 +869,7 @@ namespace Adm
                 case Cmd.ValSensors: return "Считывание показаний датчиков ST1, ST2, END, UV (валидатор в USB режиме).\nST1, ST2, END — более 30 (ST ниже 50–100 — рекомендуется замена); UV — 3…200.";
                 case Cmd.ValCalibSensors: return "Калибровка датчиков ST1, ST2, END, UV (валидатор в USB режиме).";
                 case Cmd.ValCalibPaper: return "Калибровка сканера (CIS) бумагой при плохом приёме. Подготовьте три листа (углы срезаны, пометки «1», «2», «3»), сдвиньте сканер влево до упора, очистите тракт, ролики и стёкла. Подавайте листы по запросу: ОДИНАРНЫЙ — «1», ДВОЙНОЙ — «2» сверху «3».";
-                case Cmd.ValFwDirect: return "Загрузка прошивки валидатора напрямую (валидатор в USB режиме). После прошивки — файл Data, при переходе со старого ПО — loader; затем калибровка.";
+                case Cmd.ValFwDirect: return "Загрузка прошивки валидатора напрямую (валидатор в USB режиме). После прошивки — файл Data, при переходе со старого ПО — loader; затем калибровка.\n\nПоложение переключателей для работы с валидатором напрямую: 1-ON, 2-ON, 3-ON, 4-OFF.\nПоложение переключателей для работы с АДМ: 1-OFF, 2-ON, 3-OFF, 4-ON.";
                 case Cmd.ValInfo: return "Информация о валидаторе: версии ПО, Data, загрузчика, скорость мотора PWM (норма 1500…2100), данные последней калибровки бумагой, показания датчиков.";
                 case Cmd.ReadLogs: return "Считывание логов АДМ и анализ качества приёма купюр. После считывания введите СН АДМ — лог сохранится в файл SN…_ГГГГ_ММ_ДД_ЧЧ_мм_СС.adm6.";
                 case Cmd.StaticIp: return "Задать статический IP адрес на ПК для тестирования локальной сети, к которой подключена АДМ.";
