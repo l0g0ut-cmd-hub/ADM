@@ -302,17 +302,16 @@ namespace Adm.EditorTools
         /// <summary>Соседний кабинет: два рабочих места у задней стены; офисные растения в обеих комнатах.</summary>
         static void BuildOffice(Transform room)
         {
-            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ADM/Models/desk.glb") != null)
-                foreach (float dx in new[] { 3.7f, 5.7f })
-                {
-                    var dg = Group(room, "OfficeDesk");
-                    dg.position = new Vector3(dx, 0, 1.0f);
-                    PlaceModel("desk", dg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 1.2f, 0);
-                    var cg = Group(room, "OfficeChair");
-                    cg.position = new Vector3(dx + 0.05f, 0, 0.27f);
-                    cg.rotation = Quaternion.Euler(0, dx < 5 ? 6f : -10f, 0);
-                    PlaceModel("office_chair", cg, Vector3.zero, Quaternion.identity, 0.86f, 1);
-                }
+            foreach (float dx in new[] { 3.7f, 5.7f })
+            {
+                var dg = Group(room, "OfficeDesk");
+                dg.position = new Vector3(dx, 0, 1.0f);
+                BuildDesk(dg);
+                var cg = Group(room, "OfficeChair");
+                cg.position = new Vector3(dx + 0.05f, 0, 0.42f);
+                cg.rotation = Quaternion.Euler(0, dx < 5 ? 6f : -10f, 0);
+                BuildChair(cg);
+            }
             void Plant(string model, Vector3 pos, float height, float yaw)
             {
                 if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ADM/Models/{model}.glb") == null) return;
@@ -328,47 +327,74 @@ namespace Adm.EditorTools
 
         static void BuildFurniture(Transform room)
         {
-            // модели из Meshy (стол, стул); если файлов нет — простые процедурные
-            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ADM/Models/desk.glb") != null)
+            // свои модели стола и стула (модели из Meshy выглядели «облезлыми»)
+            var dg = Group(room, "Desk");
+            // ближе к АДМ (левый борт АДМ на x ≈ −0,24): стол 1,2 м, зазор ≈0,25 м — дверь сейфа открывается вперёд и не задевает
+            dg.position = new Vector3(-1.09f, 0, 1.0f);
+            float topY = BuildDesk(dg);
+            Box(dg, "Papers", new Vector3(-0.3f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
+            // открытый ноутбук с MAI — правее, ближе к АДМ, экраном к стулу
+            var lap = Group(dg, "Laptop");
+            lap.localPosition = new Vector3(0.18f, topY, -0.06f);
+            lap.localRotation = Quaternion.Euler(0, 12f, 0);
+            BuildLaptop(lap);
+            lap.gameObject.AddComponent<LaptopTarget>(); // тап по ноутбуку открывает MAI
+            var cg = Group(room, "Chair");
+            cg.position = new Vector3(-1.0f, 0, 0.42f);
+            cg.rotation = Quaternion.Euler(0, -8f, 0);
+            BuildChair(cg);
+        }
+
+        /// <summary>Офисный стол 1200×600×750: ламинированная столешница (кромка ПВХ), чёрный металлокаркас 40×40, царги, фальшпанель сзади (+Z). Возвращает высоту верха.</summary>
+        static float BuildDesk(Transform g)
+        {
+            const float W = 1.2f, D = 0.6f, T = 0.025f, H = 0.75f, L = 0.04f;
+            float y0 = H - T;
+            Box(g, "Top", new Vector3(0, y0 + T / 2f, 0), new Vector3(W, T, D), "Wood", true, 0.003f);
+            Box(g, "EdgeBand", new Vector3(0, y0 + T / 2f, 0), new Vector3(W + 0.002f, T - 0.004f, D + 0.002f), "DeskEdge", false, 0.002f);
+            float lx = W / 2f - 0.05f, lz = D / 2f - 0.05f;
+            foreach (var p in new[] { new Vector2(-lx, -lz), new Vector2(lx, -lz), new Vector2(-lx, lz), new Vector2(lx, lz) })
             {
-                var dg = Group(room, "Desk");
-                // ближе к АДМ (левый борт АДМ на x ≈ −0,24): стол 1,2 м, зазор ≈0,25 м — дверь сейфа открывается вперёд и не задевает
-                dg.position = new Vector3(-1.09f, 0, 1.0f);
-                // у модели стола панель (царга) на стороне −Z — разворот на 180°: панелью к задней стене
-                var desk = PlaceModel("desk", dg, Vector3.zero, Quaternion.Euler(0, 180f, 0), 1.2f, 0);
-                float topY = 0.75f;
-                if (desk != null) { var rs = desk.GetComponentsInChildren<Renderer>(); var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); topY = bb.max.y; }
-                Box(dg, "Papers", new Vector3(-0.3f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
-                // открытый ноутбук с запущенным MAI — правее, ближе к АДМ, экраном к стулу
-                var lap = Group(dg, "Laptop");
-                lap.localPosition = new Vector3(0.18f, topY, -0.06f);
-                lap.localRotation = Quaternion.Euler(0, 12f, 0);
-                BuildLaptop(lap);
-                lap.gameObject.AddComponent<LaptopTarget>(); // тап по ноутбуку открывает MAI
-                var cg = Group(room, "Chair");
-                // у модели стула сиденье смотрит в +Z — к столу; чуть отодвинут и довёрнут
-                cg.position = new Vector3(-1.0f, 0, 0.3f);
-                cg.rotation = Quaternion.Euler(0, -8f, 0);
-                PlaceModel("office_chair", cg, Vector3.zero, Quaternion.identity, 0.86f, 1);
-                return;
+                Box(g, "Leg", new Vector3(p.x, (y0 - 0.008f) / 2f + 0.008f, p.y), new Vector3(L, y0 - 0.008f, L), "FrameBlack", false, 0.004f);
+                Box(g, "Glide", new Vector3(p.x, 0.004f, p.y), new Vector3(L - 0.004f, 0.008f, L - 0.004f), "Rubber", false, 0.002f);
             }
-            // стол и стул в дальнем левом углу у окна
-            var t = Group(room, "Desk");
-            float tx = -1.8f, tz = 1.0f;
-            Box(t, "Top", new Vector3(tx, 0.735f, tz), new Vector3(1.2f, 0.03f, 0.62f), "Wood", true, 0.004f);
-            foreach (var p in new[] { new Vector2(-0.56f, -0.27f), new Vector2(0.56f, -0.27f), new Vector2(-0.56f, 0.27f), new Vector2(0.56f, 0.27f) })
-                Box(t, "Leg", new Vector3(tx + p.x, 0.36f, tz + p.y), new Vector3(0.04f, 0.72f, 0.04f), "MetalGrey", false, 0.004f);
-            Box(t, "Modesty", new Vector3(tx, 0.55f, tz + 0.28f), new Vector3(1.08f, 0.3f, 0.015f), "MetalGrey", false, 0.003f);
-            Box(t, "Papers", new Vector3(tx + 0.25f, 0.7535f, tz - 0.05f), new Vector3(0.21f, 0.006f, 0.297f), "Paper", false, 0.001f);
-            var c = Group(room, "Chair");
-            c.position = new Vector3(-1.75f, 0, 0.42f);
-            c.rotation = Quaternion.Euler(0, 12f, 0);
-            Box(c, "Seat", new Vector3(0, 0.46f, 0), new Vector3(0.45f, 0.06f, 0.44f), "ChairFabric", true, 0.02f);
-            Box(c, "Back", new Vector3(0, 0.75f, -0.2f), new Vector3(0.44f, 0.4f, 0.05f), "ChairFabric", true, 0.02f);
-            foreach (var p in new[] { new Vector2(-0.19f, -0.19f), new Vector2(0.19f, -0.19f), new Vector2(-0.19f, 0.19f), new Vector2(0.19f, 0.19f) })
-                Box(c, "Leg", new Vector3(p.x, 0.215f, p.y), new Vector3(0.025f, 0.43f, 0.025f), "MetalGrey", false, 0.005f);
-            Box(c, "BackPost_L", new Vector3(-0.19f, 0.62f, -0.21f), new Vector3(0.022f, 0.36f, 0.022f), "MetalGrey", false, 0.005f);
-            Box(c, "BackPost_R", new Vector3(0.19f, 0.62f, -0.21f), new Vector3(0.022f, 0.36f, 0.022f), "MetalGrey", false, 0.005f);
+            // царги под столешницей
+            foreach (float sz in new[] { -lz, lz }) Box(g, "Apron", new Vector3(0, y0 - 0.03f, sz), new Vector3(2 * lx - L, 0.06f, 0.02f), "FrameBlack", false, 0.003f);
+            foreach (float sx in new[] { -lx, lx }) Box(g, "Apron", new Vector3(sx, y0 - 0.03f, 0), new Vector3(0.02f, 0.06f, 2 * lz - L), "FrameBlack", false, 0.003f);
+            // фальшпанель (к задней стене)
+            Box(g, "Modesty", new Vector3(0, y0 - 0.22f, lz + 0.012f), new Vector3(2 * lx - L, 0.3f, 0.016f), "Wood", false, 0.002f);
+            return H;
+        }
+
+        /// <summary>Офисный стул «ИЗО»: чёрная ткань, сиденье и спинка с мягкими скруглениями, гнутый чёрный каркас, заглушки на ножках. Сиденье смотрит в +Z.</summary>
+        static void BuildChair(Transform g)
+        {
+            var seat = Box(g, "Seat", new Vector3(0, 0.475f, 0.01f), new Vector3(0.47f, 0.075f, 0.45f), "ChairFabric", true, 0.03f);
+            seat.transform.localRotation = Quaternion.Euler(-3f, 0, 0);
+            Box(g, "SeatShell", new Vector3(0, 0.432f, 0.01f), new Vector3(0.44f, 0.014f, 0.42f), "PlasticBlack", false, 0.006f).transform.localRotation = Quaternion.Euler(-3f, 0, 0);
+            var back = Box(g, "Back", new Vector3(0, 0.79f, -0.215f), new Vector3(0.45f, 0.33f, 0.07f), "ChairFabric", true, 0.03f);
+            back.transform.localRotation = Quaternion.Euler(-9f, 0, 0);
+            Box(g, "BackCover", new Vector3(0, 0.788f, -0.252f), new Vector3(0.42f, 0.3f, 0.012f), "PlasticBlack", false, 0.006f).transform.localRotation = Quaternion.Euler(-9f, 0, 0);
+            const float r = 0.0095f;
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                float x = 0.215f * sx;
+                // боковина: передняя ножка → под сиденьем → задняя ножка (одна гнутая труба)
+                MeshObj(g, "FrameSide", AdmMeshKit.Tube("chair_side", new[] {
+                    new Vector3(0, 0.012f, 0.23f), new Vector3(0, 0.2f, 0.215f), new Vector3(0, 0.395f, 0.2f), new Vector3(0, 0.425f, 0.16f),
+                    new Vector3(0, 0.425f, -0.12f), new Vector3(0, 0.395f, -0.17f), new Vector3(0, 0.2f, -0.215f), new Vector3(0, 0.012f, -0.25f) }, r, 12, 6),
+                    new Vector3(x, 0, 0), Quaternion.identity, "FrameBlack", false);
+                // держатель спинки
+                MeshObj(g, "BackPost", AdmMeshKit.Tube("chair_post", new[] {
+                    new Vector3(0, 0.43f, -0.08f), new Vector3(0, 0.44f, -0.17f), new Vector3(0, 0.54f, -0.245f), new Vector3(0, 0.68f, -0.262f), new Vector3(0, 0.76f, -0.272f) }, 0.008f, 12, 6),
+                    new Vector3(x * 0.82f, 0, 0), Quaternion.identity, "FrameBlack", false);
+                foreach (var fz in new[] { 0.23f, -0.25f })
+                    MeshObj(g, "Foot", AdmMeshKit.Lathe("chair_foot", new[] { new Vector2(0.0001f, 0.012f), new Vector2(0.0115f, 0.012f), new Vector2(0.0125f, 0.004f), new Vector2(0.011f, 0f), new Vector2(0.0001f, 0f) }, 24),
+                        new Vector3(x, 0, fz), Quaternion.Euler(-90f, 0, 0), "PlasticBlack", false); // ось токарки Z → вверх
+            }
+            // поперечины под сиденьем
+            foreach (float z in new[] { 0.12f, -0.1f })
+                MeshObj(g, "CrossBar", AdmMeshKit.Tube("chair_cross", new[] { new Vector3(-0.215f, 0, 0), new Vector3(0.215f, 0, 0) }, 0.0075f, 10, 2), new Vector3(0, 0.425f, z), Quaternion.identity, "FrameBlack", false);
         }
 
         /// <summary>
@@ -1867,7 +1893,9 @@ namespace Adm.EditorTools
                 case "Wood": c = Color.white; albedo = "T_Wood"; smooth = 0.4f; tiling = new Vector2(0.2f, 0.2f); break;
                 case "WoodDoor": c = new Color(0.75f, 0.62f, 0.48f); albedo = "T_Wood"; smooth = 0.35f; tiling = new Vector2(0.2f, 0.2f); break;
                 case "MetalGrey": c = new Color(0.35f, 0.36f, 0.38f); metal = 0.7f; smooth = 0.5f; break;
-                case "ChairFabric": c = new Color(0.12f, 0.13f, 0.16f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 1.2f; break;
+                case "ChairFabric": c = new Color(0.07f, 0.075f, 0.085f); smooth = 0.04f; bump = "T_PowderCoat_N"; bumpScale = 1.6f; break;
+                case "FrameBlack": c = new Color(0.035f, 0.035f, 0.04f); smooth = 0.45f; bump = "T_PowderCoat_N"; bumpScale = 0.4f; break;
+                case "DeskEdge": c = new Color(0.55f, 0.43f, 0.30f); smooth = 0.35f; break;
                 case "LanBlue": c = new Color(0.35f, 0.55f, 0.75f); smooth = 0.4f; break;
                 case "Skirting": c = new Color(0.55f, 0.53f, 0.50f); smooth = 0.3f; break;
                 case "Steel": c = new Color(0.045f, 0.045f, 0.05f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
