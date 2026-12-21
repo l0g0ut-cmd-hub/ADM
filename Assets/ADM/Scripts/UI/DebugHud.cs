@@ -197,8 +197,10 @@ namespace Adm
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
+            int extra = c.Id == AdmMachine.ValidatorId ? 1 : 0;
             float titleH = _title.CalcHeight(new GUIContent(c.DisplayName), LW - Pad * 2 - 22);
             float btnH = 0; foreach (var act in actions) btnH += Mathf.Max(26f, _btn.CalcHeight(new GUIContent(AdmMachine.ActionLabel(c, act)), LW - Pad * 2 - 14) + 2f) + 4f;
+            btnH += extra * 30f;
             float height = Mathf.Min(titleH + 30 + btnH, h - top - 52);
             var a = Panel(new Rect(8, top, LW, height));
             GUI.Label(new Rect(a.x, a.y, a.width - 22, titleH), c.DisplayName, _title);
@@ -214,6 +216,10 @@ namespace Adm
             foreach (var act in actions)
                 if (Btn(AdmMachine.ActionLabel(c, act), a.width - 14))
                     machine.Perform(c, act);
+            // крышка тракта — отдельный узел внутри валидатора: её кнопка есть и в панели самого валидатора
+            if (c.Id == AdmMachine.ValidatorId && machine.Get("validator_lid") is AdmComponent vl)
+                if (Btn(vl.IsOpen ? "Закрыть крышку тракта" : "Открыть крышку тракта", a.width - 14))
+                    machine.Perform(vl, vl.IsOpen ? ActionType.Close : ActionType.Open);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
