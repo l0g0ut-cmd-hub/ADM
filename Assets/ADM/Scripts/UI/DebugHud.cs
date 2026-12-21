@@ -74,7 +74,7 @@ namespace Adm
 
         public static bool IsPointerOverHud(Vector2 screenPos)
         {
-            if (MaiApp.IsOpen) return true;
+            if (MaiApp.IsOpen || ActForm.IsOpen || CameraFocus.Busy || CameraFocus.OverButton(screenPos)) return true;
             var gui = new Vector2(screenPos.x, Screen.height - screenPos.y) / _scale;
             foreach (var r in _rects) if (r.Contains(gui)) return true;
             return false;
@@ -164,7 +164,7 @@ namespace Adm
         {
             if (machine == null) return;
             Styles();
-            if (MaiApp.IsOpen) return; // на экране ноутбука — MAI во весь экран
+            if (MaiApp.IsOpen || ActForm.IsOpen) return; // на экране ноутбука / бланк акта — MAI во весь экран
             _scale = Mathf.Clamp(Screen.height / 400f, 0.75f, 4f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(_scale, _scale, 1f));
             float w = Screen.width / _scale, h = Screen.height / _scale;
@@ -197,7 +197,7 @@ namespace Adm
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            int extra = c.Id == AdmMachine.ValidatorId ? 1 : 0;
+            int extra = c.Id == AdmMachine.ValidatorId || c.Id == AdmMachine.DisplayId ? 1 : 0;
             float titleH = _title.CalcHeight(new GUIContent(c.DisplayName), LW - Pad * 2 - 22);
             float btnH = 0; foreach (var act in actions) btnH += Mathf.Max(26f, _btn.CalcHeight(new GUIContent(AdmMachine.ActionLabel(c, act)), LW - Pad * 2 - 14) + 2f) + 4f;
             btnH += extra * 30f;
@@ -220,6 +220,13 @@ namespace Adm
             if (c.Id == AdmMachine.ValidatorId && machine.Get("validator_lid") is AdmComponent vl)
                 if (Btn(vl.IsOpen ? "Закрыть крышку тракта" : "Открыть крышку тракта", a.width - 14))
                     machine.Perform(vl, vl.IsOpen ? ActionType.Close : ActionType.Open);
+            // дисплей с кнопками: камера плавно наезжает на него (кнопки панели нажимаются как обычно), «Отдалить» — обратно
+            if (c.Id == AdmMachine.DisplayId && !CameraFocus.Active)
+                if (Btn("Приблизить", a.width - 14))
+                {
+                    var t = c.transform;
+                    CameraFocus.Focus(t.position + t.up * 0.004f, -t.forward, t.up, new Vector2(0.13f, 0.1f));
+                }
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

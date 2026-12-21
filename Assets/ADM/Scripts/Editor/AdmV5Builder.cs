@@ -529,7 +529,10 @@ namespace Adm.EditorTools
             // ближе к АДМ (левый борт АДМ на x ≈ −0,24): стол 1,2 м, зазор ≈0,25 м — дверь сейфа открывается вперёд и не задевает
             dg.position = new Vector3(-1.09f, 0, 1.0f);
             float topY = BuildDesk(dg);
-            Box(dg, "Papers", new Vector3(-0.3f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", false, 0.001f);
+            // лист на столе — бланк «Акт оказания услуг» (docx заказчика): по нажатию камера наезжает, открывается заполнение
+            var papers = Box(dg, "Papers", new Vector3(-0.3f, topY + 0.002f, -0.08f), new Vector3(0.21f, 0.004f, 0.297f), "Paper", true, 0.001f);
+            papers.AddComponent<Adm.PaperTarget>();
+            Decal(papers.transform.parent, "ActPrint", papers.transform.localPosition + new Vector3(0, 0.0022f, 0), new Vector2(0.21f, 0.297f), "T_ActPaper", Quaternion.Euler(90, 0, 0));
             // открытый ноутбук с MAI — правее, ближе к АДМ, экраном к стулу
             var lap = Group(dg, "Laptop");
             lap.localPosition = new Vector3(0.18f, topY, -0.06f);

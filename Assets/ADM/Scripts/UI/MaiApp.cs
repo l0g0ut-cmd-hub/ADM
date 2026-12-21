@@ -347,7 +347,7 @@ namespace Adm
                 Instance = go.AddComponent<MaiApp>();
             }
             if (Instance.machine == null) Instance.machine = FindAnyObjectByType<AdmMachine>();
-            if (Instance._open || Instance._fly != 0) return;
+            if (Instance._open || Instance._fly != 0 || ActForm.IsOpen || CameraFocus.Active) return;
             Instance.StartFly(1);
         }
 
