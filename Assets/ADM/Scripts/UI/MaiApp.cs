@@ -290,7 +290,7 @@ namespace Adm
     public class MaiApp : MonoBehaviour
     {
         public static MaiApp Instance { get; private set; }
-        public static bool IsOpen => Instance != null && Instance._open;
+        public static bool IsOpen => Instance != null && (Instance._open || Instance._fly != 0);
 
         public AdmMachine machine;
         bool _open;
@@ -347,7 +347,70 @@ namespace Adm
                 Instance = go.AddComponent<MaiApp>();
             }
             if (Instance.machine == null) Instance.machine = FindAnyObjectByType<AdmMachine>();
-            Instance._open = true;
+            if (Instance._open || Instance._fly != 0) return;
+            Instance.StartFly(1);
+        }
+
+        // ------------------------------------------------------------------ влёт камеры в экран ноутбука и вылет обратно
+        // Открытие: камера плавно подлетает к экрану, пока он не заполнит кадр, затем проступает рабочий стол.
+        // «Отойти»: рабочий стол гаснет, камера медленно отлетает от экрана назад на прежнее место.
+        int _fly;                    // 0 нет, 1 влёт, −1 вылет
+        float _flyT, _fadeIn = 1f;
+        const float FlyInTime = 1.1f, FlyOutTime = 1.3f;
+        Vector3 _camPos0, _scrPos; Quaternion _camRot0, _scrRot;
+        OrbitCamera _orbit;
+
+        bool ScreenPose(Camera cam, out Vector3 pos, out Quaternion rot)
+        {
+            pos = default; rot = default;
+            var lap = FindAnyObjectByType<LaptopTarget>(); if (lap == null) return false;
+            Transform scr = null;
+            foreach (var r in lap.GetComponentsInChildren<Renderer>(true)) if (r.name == "Screen") { scr = r.transform; break; }
+            if (scr == null) return false;
+            var n = -scr.forward;                                       // квад смотрит в −Z локально
+            if (Vector3.Dot(n, cam.transform.position - scr.position) < 0) n = -n;
+            float h = scr.lossyScale.y, w = scr.lossyScale.x;
+            float vf = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float d = Mathf.Max(h * 0.5f / vf, w * 0.5f / (vf * cam.aspect)) * 0.92f; // экран чуть больше кадра — край ноутбука не виден
+            pos = scr.position + n * d;
+            rot = Quaternion.LookRotation(-n, scr.up);
+            return true;
+        }
+
+        void StartFly(int dir)
+        {
+            var cam = Camera.main;
+            if (cam == null || !ScreenPose(cam, out var sp, out var sr))
+            {
+                _open = dir > 0; _fly = 0; _fadeIn = 1f; return;
+            }
+            _scrPos = sp; _scrRot = sr;
+            if (dir > 0)
+            {
+                _camPos0 = cam.transform.position; _camRot0 = cam.transform.rotation;
+                _orbit = cam.GetComponent<OrbitCamera>();
+                if (_orbit != null) _orbit.enabled = false;
+            }
+            _fly = dir; _flyT = 0f;
+        }
+
+        /// <summary>Отойти от ноутбука: окно закрывается, камера вылетает из экрана обратно в комнату.</summary>
+        void Leave() { _start = false; _open = false; StartFly(-1); }
+
+        void FlyTick()
+        {
+            if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + Time.unscaledDeltaTime / 0.3f); return; }
+            var cam = Camera.main; if (cam == null) { _fly = 0; return; }
+            _flyT += Time.unscaledDeltaTime / (_fly > 0 ? FlyInTime : FlyOutTime);
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_flyT));
+            if (_fly < 0) k = 1f - k;
+            // путь чуть дугой: в середине камера выше прямой — «влетает» сверху-спереди, а не проходит сквозь стол
+            var p = Vector3.Lerp(_camPos0, _scrPos, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.04f;
+            cam.transform.SetPositionAndRotation(p, Quaternion.Slerp(_camRot0, _scrRot, k));
+            if (_flyT < 1f) return;
+            if (_fly > 0) { _open = true; _fadeIn = 0f; }
+            else { cam.transform.SetPositionAndRotation(_camPos0, _camRot0); if (_orbit != null) _orbit.enabled = true; }
+            _fly = 0;
         }
 
         /// <summary>Сменить картинку на экране 3D-ноутбука: рабочий стол или окно MAI.</summary>
@@ -464,7 +527,7 @@ namespace Adm
 
             // подключения (вне Windows: это действия инженера руками) и выход
             DrawWires(new Rect(W - 236, 44, 228, 152));
-            if (GUI.Button(new Rect(W - 236, 8, 228, 28), "← Отойти от ноутбука", _btn)) { _open = false; _start = false; }
+            if (GUI.Button(new Rect(W - 236, 8, 228, 28), "← Отойти от ноутбука", _btn)) Leave();
         }
 
         // двойной тап по значку (как двойной клик в Windows)
@@ -504,7 +567,7 @@ namespace Adm
             var pw = new Rect(r.xMax - 52, r.yMax - 44, 34, 34);
             if (pw.Contains(Event.current.mousePosition)) Fill(pw, new Color(1, 1, 1, 0.1f), 6);
             Img(new Rect(pw.x + 8, pw.y + 8, 18, 18), "power");
-            if (GUI.Button(pw, GUIContent.none, GUIStyle.none)) { _start = false; _open = false; }   // «питание» — отойти от ноутбука
+            if (GUI.Button(pw, GUIContent.none, GUIStyle.none)) Leave();   // «питание» — отойти от ноутбука
         }
 
         void DrawToast(float W, float H)
@@ -531,6 +594,7 @@ namespace Adm
         void Update()
         {
             MaiCables.Tick();
+            FlyTick();
             if (!_open) return;
             float t = Time.unscaledTime;
             while (_queue.Count > 0 && _queue.Peek().at <= t) _queue.Dequeue().act();
@@ -1117,6 +1181,7 @@ namespace Adm
         {
             if (!_open) return;
             Styles();
+            GUI.color = new Color(1f, 1f, 1f, _fadeIn);
             _s = Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(_s, _s, 1f));
             float W = Screen.width / _s, H = Screen.height / _s;
@@ -1136,7 +1201,7 @@ namespace Adm
             GUI.Label(new Rect(28, 2, W - 140, 20), "Moniron ADM Inspector 1.1.0.75", _title);
             if (GUI.Button(new Rect(W - 44, 0, 44, 22), GUIContent.none, _menuBtn)) { Quit(); return; }
             GUI.DrawTexture(new Rect(W - 30, 3, 16, 16), _gClose);              // закрыть MAI → рабочий стол
-            if (GUI.Button(new Rect(W - 88, 0, 44, 22), "—", _menuBtn)) { _open = false; return; }       // свернуть: отойти, MAI остаётся на экране
+            if (GUI.Button(new Rect(W - 88, 0, 44, 22), "—", _menuBtn)) { Leave(); return; }       // свернуть: отойти, MAI остаётся на экране
             float mx = 6;
             for (int i = 0; i < Menus.Length; i++)
             {
