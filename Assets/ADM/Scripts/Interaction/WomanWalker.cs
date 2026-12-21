@@ -19,11 +19,11 @@ namespace Adm
         // Обычно кассир ходит по соседнему кабинету. По кнопке «Вызвать кассира» идёт через проём к АДМ и встаёт справа
         // от сейфа (дверь сейфа на левых петлях открывается влево — справа она не мешает); «Кассир уходит» — обратно.
         // место ожидания: соседний кабинет, за глухой частью перегородки (x 2.5, z > −0.7) — из проёма не видно
-        public Vector3 waitSpot = new Vector3(2.85f, 0, 0.25f);
-        public Vector3 waitFace = new Vector3(2.85f, 0, -1.0f);
+        public Vector3 waitSpot = new Vector3(3.05f, 0, 0.25f);   // ≥0,5 м от перегородки: руки в стойке отведены и не проходят сквозь стену
+        public Vector3 waitFace = new Vector3(3.05f, 0, -1.0f);
         public Vector3[] path => new[] { waitSpot };
         public Vector3[] toSafe = { new Vector3(3.0f, 0, -1.2f), new Vector3(2.5f, 0, -1.5f), new Vector3(1.2f, 0, -1.3f), new Vector3(0.75f, 0, -0.45f), new Vector3(0.62f, 0, 0.02f) };
-        public Vector3[] toOffice = { new Vector3(0.9f, 0, -0.6f), new Vector3(1.4f, 0, -1.35f), new Vector3(2.5f, 0, -1.5f), new Vector3(3.0f, 0, -1.2f), new Vector3(2.85f, 0, 0.25f) };
+        public Vector3[] toOffice = { new Vector3(0.9f, 0, -0.6f), new Vector3(1.4f, 0, -1.35f), new Vector3(2.5f, 0, -1.5f), new Vector3(3.0f, 0, -1.2f), new Vector3(3.05f, 0, 0.25f) };
         public Vector3 faceTarget = new Vector3(0f, 0, 0.6f); // центр АДМ
 
         // Расхождение фигур (кассир и инкассатор): идущий останавливается, если впереди ближе personalSpace другая

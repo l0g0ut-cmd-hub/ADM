@@ -400,10 +400,18 @@ namespace Adm.EditorTools
             {
                 var gb = Group(g, "Gift" + (++gi));
                 gb.localPosition = pos; gb.localRotation = Quaternion.Euler(0, yaw, 0);
-                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                box.name = "Wrap"; box.transform.SetParent(gb, false);
-                box.transform.localPosition = new Vector3(0, size.y / 2f, 0); box.transform.localScale = size;
-                box.GetComponent<Renderer>().sharedMaterial = TexMat("T_GiftHendz" + paper, false, 0.35f);
+                // обёртка — шесть граней-наклеек, каждая лицом наружу и не зеркальная (у куба Unity часть граней зеркалит надписи)
+                var core = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                core.name = "Box"; core.transform.SetParent(gb, false);
+                core.transform.localPosition = new Vector3(0, size.y / 2f, 0); core.transform.localScale = size - Vector3.one * 0.002f;
+                core.GetComponent<Renderer>().sharedMaterial = Mat(paper == "A" ? "White" : "GiftRibbonGreen");
+                string wt = "T_GiftHendz" + paper; const float e = 0.0004f;
+                Vector3 c0 = new Vector3(0, size.y / 2f, 0);
+                Decal(gb, "Wrap", c0 + new Vector3(0, 0, -size.z / 2f - e), new Vector2(size.x, size.y), wt, Quaternion.identity);
+                Decal(gb, "Wrap", c0 + new Vector3(0, 0, size.z / 2f + e), new Vector2(size.x, size.y), wt, Quaternion.Euler(0, 180, 0));
+                Decal(gb, "Wrap", c0 + new Vector3(-size.x / 2f - e, 0, 0), new Vector2(size.z, size.y), wt, Quaternion.Euler(0, 90, 0));
+                Decal(gb, "Wrap", c0 + new Vector3(size.x / 2f + e, 0, 0), new Vector2(size.z, size.y), wt, Quaternion.Euler(0, -90, 0));
+                Decal(gb, "Wrap", new Vector3(0, size.y + e, 0), new Vector2(size.x, size.z), wt, Quaternion.Euler(90, 0, 0));
                 string rib = paper == "A" ? "GiftRibbonGreen" : "GiftRibbonWhite";
                 const float rw = 0.026f;
                 Box(gb, "Ribbon", new Vector3(0, size.y / 2f, 0), new Vector3(size.x + 0.003f, size.y + 0.003f, rw), rib, false, 0.0005f);
