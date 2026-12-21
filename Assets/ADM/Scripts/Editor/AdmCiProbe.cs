@@ -321,6 +321,10 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "43_validator_open", 70, 35, 0.6f, log, vt.position - tg + new Vector3(0, 0.05f, 0));
             Shot(cam, orbit, dir, "44_validator_rear", 200, 15, 0.45f, log, vt.position - tg);
             C("validator_lid").ForceOpen(false); Pose();
+            // крышку тракта открывают и не снимая валидатор — в выдвинутой зоне (так кассиры устраняют замятия)
+            C("validator").ForceInstalled(true); C("validator_drawer").ForceOpen(true); C("top_cover").ForceInstalled(true); C("validator_lid").ForceOpen(true); Pose();
+            Shot(cam, orbit, dir, "45_lid_in_place", 55, 25, 1.0f, log, C("validator").transform.position - tg);
+            C("validator_lid").ForceOpen(false); Pose();
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }

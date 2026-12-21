@@ -132,7 +132,7 @@ namespace Adm.EditorTools
                 // Зона валидатора
                 new D { id = "validator", name = "Валидатор Moniron DS", pn = "T-06767", zone = AdmZone.ValidatorDrawer, rem = true, repl = true, clean = true, adj = true, pOff = true, reqOpen = new[] { VD },
                         desc = "Датчики ST1, ST2, UV, END, CIS. Переключатели: работа с АДМ 1-OFF 2-ON 3-OFF 4-ON" },
-                new D { id = "validator_lid", name = "Крышка тракта валидатора", zone = AdmZone.ValidatorDrawer, open = true, clean = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" },
+                new D { id = "validator_lid", name = "Крышка тракта валидатора", zone = AdmZone.ValidatorDrawer, open = true, clean = true, reqOpen = new[] { VD },
                         desc = "Верхняя половина валидатора с серой губой входа: откидывается назад на шарнире у задней панели. Внутри — тракт: ролики, датчики, стекло сканера CIS" },
                 new D { id = "validator_rear_cover", name = "Задняя крышка валидатора DS STOPPER 2", pn = "T-06698", zone = AdmZone.ValidatorDrawer, repl = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" } },
                 new D { id = "pedestal", name = "Пьедестал валидатора V3", pn = "T-07001", zone = AdmZone.ValidatorDrawer, rem = true, repl = true, adj = true, pOff = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" },
@@ -1325,7 +1325,7 @@ namespace Adm.EditorTools
             // ---- зона валидатора (правый ящик): купюроприёмник с ручкой-козырьком слева, дисплей с клавиатурой справа
             var vd = Node("validator_drawer", _root, new Vector3(hw - ValW / 2f - 0.002f, y0, 0));
             var vdc = vd.GetComponent<AdmComponent>();
-            vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
+            vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.31f;   // выдвигается так, что шарнир крышки тракта выходит из-под крышки головы: её открывают прямо в выдвинутой зоне
             var v = vd.transform;
             Box(v, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(ValW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
@@ -1458,7 +1458,7 @@ namespace Adm.EditorTools
             // петля едет на половину хода зоны. Сервисная — у перегородки, валидатора — справа от валидатора.
             float cy = y0 + HeadH - 0.008f - 0.012f;
             BuildChain("CableChain_Service", sd.transform, -0.025f, -0.062f, -0.01f, 0.2f, cy, 0.42f, -0.008f);
-            BuildChain("CableChain_Validator", vd.transform, 0.15f, 0.185f, 0.06f, 0.2f, cy, 0.25f, hw - NicheD);
+            BuildChain("CableChain_Validator", vd.transform, 0.15f, 0.185f, 0.04f, 0.2f, cy, 0.31f, hw - NicheD);
         }
 
         /// <summary>

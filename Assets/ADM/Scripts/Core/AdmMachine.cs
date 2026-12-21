@@ -578,8 +578,8 @@ namespace Adm
             }
             if (a == ActionType.Close && c.Id == ServiceDrawerId && Get("psu") is AdmComponent p && p.IsOpen)
                 return "Сначала опустите площадку блока питания на место";
-            if (a == ActionType.Open && c.Id == "validator_lid" && Get(ValidatorId) is AdmComponent vv && vv.Installed)
-                return "Крышку тракта открывают у снятого валидатора: выключите АДМ, отсоедините кабель [XP1] и снимите валидатор";
+            if (a == ActionType.Close && c.Id == ValidatorDrawerId && Get("validator_lid") is AdmComponent vlc && vlc.IsOpen)
+                return "Сначала закройте крышку тракта валидатора";
             if (a == ActionType.Install && c.Id == ValidatorId && Get("validator_lid") is AdmComponent vl && vl.IsOpen)
                 return "Сначала закройте крышку тракта валидатора";
             if (a == ActionType.Remove && c.Id == ValidatorId && GetLine("XP21") != LineState.Unplugged)
