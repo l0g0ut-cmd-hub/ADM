@@ -1561,7 +1561,7 @@ namespace Adm.EditorTools
             var vdc = vd.GetComponent<AdmComponent>();
             vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
             var v = vd.transform;
-            Box(v, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(ValW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
+
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
             // внутрь стенками, губой на высоте ≈60 мм и ручкой ≈97 мм на уровне верха; под карманом паз под пальцы.
             // Справа — дисплейная часть: пояс ≈80 мм с клавиатурой, грань ≈40° с экраном и кнопками; логотип — на поясе.
@@ -1604,6 +1604,14 @@ namespace Adm.EditorTools
                 new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH - 0.026f), new Vector2(F + PanelD, HeadH - 0.026f), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
             float ValX = pcx;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
+            // Ложемент зоны — только под валидатором, справа от него стальная стенка (с хомутом жгута); дальше, под дисплейной
+            // частью панели, в реальности пусто (фото заказчика сверху 21.12) — раньше лист шёл на всю ширину зоны.
+            {
+                float tx0 = -ValW / 2f + 0.01f, tx1 = ValX + 0.06f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
+                Box(v, "Tray", new Vector3((tx0 + tx1) / 2f, 0.012f, tz), new Vector3(tx1 - tx0, 0.006f, td), "Steel");
+                Box(v, "TrayWallR", new Vector3(tx1 - 0.0015f, 0.05f, tz), new Vector3(0.003f, 0.07f, td), "Steel", true, 0.001f);
+                Box(v, "HarnessTie", new Vector3(tx1 + 0.002f, 0.07f, tz - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
+            }
             {
                 float l0 = L, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = L + EW;
             }
