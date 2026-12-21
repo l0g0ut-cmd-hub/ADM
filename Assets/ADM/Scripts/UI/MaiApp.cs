@@ -45,9 +45,9 @@ namespace Adm
             // кабель USB A–B (≈1,5 м) свободно уложен на столе справа от ноутбука: две широкие петли и концы со штекерами
             Vector3 L(float x, float z, float y = 0f) => l.TransformPoint(new Vector3(x, 0.0024f + y, z));
             var ctrl = new[] {
-                L(0.20f, -0.075f, 0.002f), L(0.235f, -0.095f, 0.0005f), L(0.30f, -0.10f), L(0.36f, -0.06f), L(0.37f, 0.02f), L(0.33f, 0.075f), L(0.26f, 0.08f),
-                L(0.215f, 0.035f, 0.0045f), L(0.225f, -0.04f, 0.0045f), L(0.29f, -0.08f, 0.0045f), L(0.345f, -0.04f, 0.0045f), L(0.35f, 0.035f, 0.0045f),
-                L(0.31f, 0.09f), L(0.27f, 0.125f, 0.001f), L(0.24f, 0.15f, 0.0042f) }; // концы чуть приподняты: корпуса штекеров лежат на столе
+                L(0.235f, -0.075f, 0.002f), L(0.270f, -0.095f, 0.0005f), L(0.335f, -0.10f), L(0.395f, -0.06f), L(0.405f, 0.02f), L(0.365f, 0.075f), L(0.295f, 0.08f),
+                L(0.250f, 0.035f, 0.0045f), L(0.260f, -0.04f, 0.0045f), L(0.325f, -0.08f, 0.0045f), L(0.380f, -0.04f, 0.0045f), L(0.385f, 0.035f, 0.0045f),
+                L(0.345f, 0.09f), L(0.305f, 0.125f, 0.001f), L(0.275f, 0.15f, 0.0042f) }; // концы чуть приподняты: корпуса штекеров лежат на столе
             var pts = Spline(ctrl, 10);
             Tube(_usbCoil, pts, 0.0022f, CableMat());
             UsbPlug(_usbCoil.transform, pts[0], (pts[0] - pts[2]).normalized, l.up, false);
@@ -90,26 +90,51 @@ namespace Adm
             var sr = new List<Vector3>(); for (int i = 0; i <= 6; i++) sr.Add(g.TransformPoint(new Vector3(0, 0, i * 0.002f)));
             var srg = new GameObject("Strain"); srg.transform.SetParent(g, true);
             TubeTaper(srg, sr, 0.0026f, 0.0042f, black);
-            float h = typeB ? 0.013f : 0.0085f;
-            Cube(g, new Vector3(0, 0, 0.012f + 0.013f), new Vector3(0.016f, h, 0.026f), black);
-            Cube(g, new Vector3(0, 0, 0.012f + 0.0262f), new Vector3(0.0165f * 0.94f, h * 0.9f, 0.0012f), black); // уступ к металлу
+            // корпус: A — плоский 16×8 мм, B — почти квадратный 16×15 мм и короче
+            float h = typeB ? 0.015f : 0.0085f, bl = typeB ? 0.022f : 0.026f, z1 = 0.012f + bl;
+            Cube(g, new Vector3(0, 0, 0.012f + bl / 2f), new Vector3(0.016f, h, bl), black);
+            Cube(g, new Vector3(0, 0, z1 + 0.0006f), new Vector3(0.0145f, h * 0.88f, 0.0012f), black); // уступ к металлу
+            z1 += 0.0012f;
             if (!typeB)
             {
-                Cube(g, new Vector3(0, 0, 0.038f + 0.006f), new Vector3(0.012f, 0.0045f, 0.012f), MetalMat());
-                Cube(g, new Vector3(0, 0.0007f, 0.038f + 0.0062f), new Vector3(0.0105f, 0.0018f, 0.0118f), black); // язычок внутри
-                Cube(g, new Vector3(-0.003f, 0.00226f, 0.046f), new Vector3(0.002f, 0.0002f, 0.002f), black);       // окошки фиксаторов
-                Cube(g, new Vector3(0.003f, 0.00226f, 0.046f), new Vector3(0.002f, 0.0002f, 0.002f), black);
+                // вилка USB-A: плоская металлическая гильза 12×4,5 мм, внутри пластиковый язычок
+                var shell = new[] { new Vector2(-0.006f, -0.00225f), new Vector2(0.006f, -0.00225f), new Vector2(0.006f, 0.00225f), new Vector2(-0.006f, 0.00225f) };
+                Prism(g, "ShellA", shell, z1, z1 + 0.012f, MetalMat());
+                Prism(g, "TongueA", new[] { new Vector2(-0.0052f, -0.0002f), new Vector2(0.0052f, -0.0002f), new Vector2(0.0052f, 0.0016f), new Vector2(-0.0052f, 0.0016f) }, z1 + 0.011f, z1 + 0.0122f, black);
+                Cube(g, new Vector3(-0.003f, 0.00228f, z1 + 0.008f), new Vector3(0.002f, 0.0002f, 0.002f), black);  // окошки фиксаторов
+                Cube(g, new Vector3(0.003f, 0.00228f, z1 + 0.008f), new Vector3(0.002f, 0.0002f, 0.002f), black);
             }
             else
             {
-                Cube(g, new Vector3(0, -0.0008f, 0.038f + 0.0055f), new Vector3(0.012f, 0.0095f, 0.011f), MetalMat());
-                Cube(g, new Vector3(-0.0045f, 0.0039f, 0.038f + 0.0055f), new Vector3(0.0042f, 0.0042f, 0.011f), MetalMat(), new Vector3(0, 0, 45f)); // скосы
-                Cube(g, new Vector3(0.0045f, 0.0039f, 0.038f + 0.0055f), new Vector3(0.0042f, 0.0042f, 0.011f), MetalMat(), new Vector3(0, 0, 45f));
-                Cube(g, new Vector3(0, 0.0015f, 0.038f + 0.0058f), new Vector3(0.0075f, 0.0012f, 0.0106f), black);
+                // вилка USB-B: гильза 12×11 мм со скошенными верхними углами, внутри — чёрная вставка с пазом
+                float c = 0.0028f;
+                var shell = new[] { new Vector2(-0.006f, -0.0055f), new Vector2(0.006f, -0.0055f), new Vector2(0.006f, 0.0055f - c), new Vector2(0.006f - c, 0.0055f), new Vector2(-0.006f + c, 0.0055f), new Vector2(-0.006f, 0.0055f - c) };
+                Prism(g, "ShellB", shell, z1, z1 + 0.009f, MetalMat());
+                var ins = new[] { new Vector2(-0.0052f, -0.0047f), new Vector2(0.0052f, -0.0047f), new Vector2(0.0052f, 0.0047f - c), new Vector2(0.0052f - c, 0.0047f), new Vector2(-0.0052f + c, 0.0047f), new Vector2(-0.0052f, 0.0047f - c) };
+                Prism(g, "InsertB", ins, z1 + 0.0085f, z1 + 0.0092f, black);
+                Prism(g, "SlotB", new[] { new Vector2(-0.0034f, -0.0022f), new Vector2(0.0034f, -0.0022f), new Vector2(0.0034f, 0.0022f), new Vector2(-0.0034f, 0.0022f) }, z1 + 0.0091f, z1 + 0.0094f, MetalMat());
             }
-            // «трезубец» USB на корпусе — светлый значок сверху
-            Cube(g, new Vector3(0, h / 2f + 0.0001f, 0.026f), new Vector3(0.0012f, 0.0002f, 0.007f), Mat(ref _grey2, new Color(0.6f, 0.6f, 0.62f)));
-            Cube(g, new Vector3(0, h / 2f + 0.0001f, 0.0235f), new Vector3(0.0045f, 0.0002f, 0.001f), _grey2);
+            // значок USB на корпусе — светлый, сверху
+            Cube(g, new Vector3(0, h / 2f + 0.0001f, 0.012f + bl * 0.55f), new Vector3(0.0012f, 0.0002f, 0.007f), Mat(ref _grey2, new Color(0.6f, 0.6f, 0.62f)));
+            Cube(g, new Vector3(0, h / 2f + 0.0001f, 0.012f + bl * 0.45f), new Vector3(0.0045f, 0.0002f, 0.001f), _grey2);
+        }
+
+        /// <summary>Призма: выпуклый контур в плоскости XY (против часовой), вытянутый по Z от z0 до z1, с торцами.</summary>
+        static void Prism(Transform parent, string name, Vector2[] poly, float z0, float z1, Material m)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            var v = new List<Vector3>(); var tri = new List<int>(); int n = poly.Length;
+            for (int i = 0; i < n; i++)
+            {
+                var p0 = poly[i]; var p1 = poly[(i + 1) % n]; int b0 = v.Count;
+                v.Add(new Vector3(p0.x, p0.y, z0)); v.Add(new Vector3(p1.x, p1.y, z0)); v.Add(new Vector3(p1.x, p1.y, z1)); v.Add(new Vector3(p0.x, p0.y, z1));
+                tri.AddRange(new[] { b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2 });
+            }
+            int f0 = v.Count; foreach (var p in poly) v.Add(new Vector3(p.x, p.y, z0));
+            int f1 = v.Count; foreach (var p in poly) v.Add(new Vector3(p.x, p.y, z1));
+            for (int i = 1; i < n - 1; i++) { tri.AddRange(new[] { f0, f0 + i, f0 + i + 1 }); tri.AddRange(new[] { f1, f1 + i + 1, f1 + i }); }
+            var mesh = new Mesh(); mesh.SetVertices(v); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
         static Material _grey2;
 
