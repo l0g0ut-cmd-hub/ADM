@@ -250,6 +250,7 @@ namespace Adm.EditorTools
             BuildOffice(room);
             BuildXmasTree(room, WR - T / 2f, ZB - T / 2f);
             BuildWoman(room, report);
+            BuildCollector(room, report);
             // светильник на потолке
             Box(room, "CeilingLamp", new Vector3(-0.3f, 2.99f, -0.5f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
 
@@ -2010,7 +2011,7 @@ namespace Adm.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { TexDir }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (path.Contains("/Woman/")) { ConfigureHiRes(path); continue; }
+                if (path.Contains("/Woman/") || path.Contains("/Collector/")) { ConfigureHiRes(path); continue; }
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
                 string n = System.IO.Path.GetFileNameWithoutExtension(path);
                 bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile" || n == "T_Wood";
@@ -2067,21 +2068,29 @@ namespace Adm.EditorTools
         /// сетка как у риггинга Meshy (30 000 треугольников), текстуры из GLB байт в байт (цвет 8192², нормали 4096²),
         /// металл-шероховатость переложены в формат Standard. Ходит по соседнему кабинету; по кнопке «Вызвать кассира» встаёт у сейфа (WomanWalker).
         /// </summary>
-        static void BuildWoman(Transform room, StringBuilder report)
+        static void BuildWoman(Transform room, StringBuilder report) =>
+            BuildFigure(room, report, "Woman", "woman", 1.80f, "Woman", "Walking_Woman", false);
+
+        /// <summary>Инкассатор по картинке заказчика (Meshy: image-to-3D, риг Mixamo, ходьба walking_man). Мелкого роста — так задумано.</summary>
+        static void BuildCollector(Transform room, StringBuilder report) =>
+            BuildFigure(room, report, "Collector", "collector", 1.55f, "Collector", "walking", true);
+
+        static void BuildFigure(Transform room, StringBuilder report, string goName, string model, float height, string tex, string clipKey, bool collector)
         {
-            var g = new GameObject("Woman").transform;
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ADM/Models/{model}.glb") == null) { report?.Append($"PROBE|scene|модель {model}: нет\n"); return; }
+            var g = new GameObject(goName).transform;
             g.SetParent(room, false);
-            var w = PlaceModel("woman", g, Vector3.zero, Quaternion.identity, 1.80f, 1, report);
+            var w = PlaceModel(model, g, Vector3.zero, Quaternion.identity, height, 1, report);
             if (w == null) return;
-            var path = $"{MatDir}/M_Woman.mat";
+            var path = $"{MatDir}/M_{goName}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(_shader); AssetDatabase.CreateAsset(m, path); }
             m.SetColor("_Color", Color.white);
-            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/Woman/T_Woman_Base.png"));
-            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/Woman/T_Woman_N.png"));
+            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{tex}/T_{tex}_Base.png"));
+            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{tex}/T_{tex}_N.png"));
             m.SetFloat("_BumpScale", 1f);
             m.EnableKeyword("_NORMALMAP");
-            m.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/Woman/T_Woman_MS.png"));
+            m.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/{tex}/T_{tex}_MS.png"));
             m.SetFloat("_GlossMapScale", 1f);
             m.EnableKeyword("_METALLICGLOSSMAP");
             EditorUtility.SetDirty(m);
@@ -2094,14 +2103,14 @@ namespace Adm.EditorTools
             }
             // анимация: glTFast импортирует клипы как Mecanim — Animator с контроллером, состояние Walking_Woman
             var clips = new List<AnimationClip>();
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/ADM/Models/woman.glb"))
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath($"Assets/ADM/Models/{model}.glb"))
                 if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips.Add(c);
             foreach (var old in w.GetComponentsInChildren<Animation>()) UnityEngine.Object.DestroyImmediate(old);
-            var walk = clips.Find(c => c.name.Contains("Walking_Woman")) ?? clips.Find(c => c.name.Contains("Walking"));
+            var walk = clips.Find(c => c.name.Contains(clipKey)) ?? clips.Find(c => c.name.IndexOf("walk", StringComparison.OrdinalIgnoreCase) >= 0);
             Animator animr = null;
             if (walk != null)
             {
-                const string ctrlPath = "Assets/ADM/Materials/Woman_Walk.controller";
+                string ctrlPath = $"Assets/ADM/Materials/{goName}_Walk.controller";
                 AssetDatabase.DeleteAsset(ctrlPath);
                 var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPathWithClip(ctrlPath, walk);
                 animr = w.GetComponent<Animator>() ?? w.AddComponent<Animator>();
@@ -2110,10 +2119,19 @@ namespace Adm.EditorTools
                 animr.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
             var anim = (UnityEngine.Object)animr;
-            report?.Append("PROBE|woman|клипы: " + string.Join(", ", clips.ConvertAll(c => c.name + (c.legacy ? "(legacy)" : "(mecanim)")))
+            report?.Append($"PROBE|{model}|клипы: " + string.Join(", ", clips.ConvertAll(c => c.name + (c.legacy ? "(legacy)" : "(mecanim)")))
                            + "; Animation=" + (anim != null) + "\n");
-            var walker = g.gameObject.AddComponent<Adm.WomanWalker>();
+            Adm.WomanWalker walker;
+            if (collector)
+            {
+                var cw = g.gameObject.AddComponent<Adm.CollectorWalker>();
+                cw.SetupDefaults();
+                cw.machine = UnityEngine.Object.FindAnyObjectByType<Adm.AdmMachine>();
+                walker = cw;
+            }
+            else walker = g.gameObject.AddComponent<Adm.WomanWalker>();
             g.position = walker.path[0];
+            { var wf = walker.waitFace - walker.waitSpot; wf.y = 0; if (wf.sqrMagnitude > 1e-6f) g.rotation = Quaternion.LookRotation(wf.normalized); }
             // подошвы на пол уже в сцене: самая низкая точка запечённой сетки → y = 0 (габариты скелетной модели врут)
             var smr = w.GetComponentInChildren<SkinnedMeshRenderer>();
             if (smr != null)
@@ -2122,7 +2140,7 @@ namespace Adm.EditorTools
                 var mm = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
                 float low = float.MaxValue; foreach (var v in bake.vertices) low = Mathf.Min(low, mm.MultiplyPoint3x4(v).y);
                 if (Mathf.Abs(low) < 0.5f) w.transform.position -= Vector3.up * low;
-                report?.Append($"PROBE|woman|низ сетки до посадки {low:F3} м\n");
+                report?.Append($"PROBE|{model}|низ сетки до посадки {low:F3} м\n");
                 UnityEngine.Object.DestroyImmediate(bake);
             }
         }

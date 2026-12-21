@@ -314,7 +314,9 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "23_niche", -62, 28, 0.36f, log, new Vector3(0.2215f, 0.615f, -0.07f));
             {
                 // кассир вызвана к сейфу: ставим в точку ожидания, лицом к АДМ
-                var wk = UnityEngine.Object.FindAnyObjectByType<WomanWalker>();
+                var wk = UnityEngine.Object.FindObjectsByType<WomanWalker>(FindObjectsSortMode.None).FirstOrDefault(w => w.GetType() == typeof(WomanWalker));
+                var cwk = UnityEngine.Object.FindAnyObjectByType<CollectorWalker>();
+                Vector3 keepC = Vector3.zero; Quaternion keepCR = Quaternion.identity;
                 Vector3 keep = Vector3.zero; Quaternion keepR = Quaternion.identity;
                 if (wk != null)
                 {
@@ -326,6 +328,22 @@ namespace Adm.EditorTools
                 Shot(cam, orbit, dir, "24_woman_at_safe", -25, 4, 1.6f, log, new Vector3(0.62f, 0.85f, -0.58f));
                 Shot(cam, orbit, dir, "25_woman_at_safe_b", 60, 2, 1.2f, log, new Vector3(0.62f, 0.4f, -0.58f));
                 if (wk != null) wk.transform.SetPositionAndRotation(keep, keepR);
+                if (cwk != null)
+                {
+                    keepC = cwk.transform.position; keepCR = cwk.transform.rotation;
+                    var st = cwk.toSafe[cwk.toSafe.Length - 1];
+                    cwk.transform.SetPositionAndRotation(st, Quaternion.LookRotation(new Vector3(cwk.faceTarget.x - st.x, 0, cwk.faceTarget.z - st.z)));
+                    cwk.PoseStandingNow();
+                    if (wk != null)
+                    {
+                        var sw = wk.toSafe[wk.toSafe.Length - 1];
+                        wk.transform.SetPositionAndRotation(sw, Quaternion.LookRotation(new Vector3(wk.faceTarget.x - sw.x, 0, wk.faceTarget.z - sw.z)));
+                    }
+                    Shot(cam, orbit, dir, "48_collector_at_safe", 15, 8, 2.6f, log, new Vector3(0.2f, 0.6f, -0.9f));
+                    Shot(cam, orbit, dir, "49_collector_close", -10, 4, 1.4f, log, cwk.transform.position + new Vector3(0, 0.8f, 0) - (orbit.target != null ? orbit.target.position : Vector3.zero));
+                    if (wk != null) wk.transform.SetPositionAndRotation(keep, keepR);
+                    cwk.transform.SetPositionAndRotation(keepC, keepCR);
+                }
             }
             var rmax = orbit.roomMax; orbit.roomMax = new Vector3(6.83f, 2.9f, 1.23f);
             Shot(cam, orbit, dir, "26_office", 200, 18, 2.4f, log, new Vector3(4.75f, 0.9f, -0.9f));
