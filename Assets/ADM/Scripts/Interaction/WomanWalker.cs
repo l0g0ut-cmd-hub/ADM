@@ -26,6 +26,30 @@ namespace Adm
         public Vector3[] toOffice = { new Vector3(0.9f, 0, -0.6f), new Vector3(1.4f, 0, -1.35f), new Vector3(2.5f, 0, -1.5f), new Vector3(3.0f, 0, -1.2f), new Vector3(2.85f, 0, 0.25f) };
         public Vector3 faceTarget = new Vector3(0f, 0, 0.6f); // центр АДМ
 
+        // Расхождение фигур (кассир и инкассатор): идущий останавливается, если впереди ближе personalSpace другая
+        // фигура, которая стоит или имеет больший приоритет (инкассатор — 1, кассир — 0: кассир уступает).
+        public int priority = 0;
+        public float personalSpace = 0.8f;
+        public static readonly System.Collections.Generic.List<WomanWalker> All = new System.Collections.Generic.List<WomanWalker>();
+        public bool Moving { get; private set; }
+        public bool Yielding { get; private set; }
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDisable() { All.Remove(this); }
+
+        bool BlockedAhead(Vector3 dir)
+        {
+            foreach (var o in All)
+            {
+                if (o == null || o == this || !o.isActiveAndEnabled) continue;
+                var d = o.transform.position - transform.position; d.y = 0;
+                float dist = d.magnitude;
+                if (dist > personalSpace || dist < 1e-3f) continue;
+                if (Vector3.Dot(dir, d / dist) < 0.35f) continue;            // не впереди
+                if (!o.Moving || o.Yielding || o.priority > priority) return true;
+            }
+            return false;
+        }
+
         public enum Mode { Office, Coming, AtSafe, Leaving }
         public Mode State { get; private set; } = Mode.Office;
         public bool AtSafeOrComing => State == Mode.Coming || State == Mode.AtSafe;
@@ -34,9 +58,9 @@ namespace Adm
         int _ri;
         float _idleTime = -1f;
 
-        void Awake()
+        protected virtual void Awake()
         {
-            Instance = this;
+            if (GetType() == typeof(WomanWalker)) Instance = this;
             // старт — стоит в соседнем кабинете за стеной
             transform.position = waitSpot;
             var f = waitFace - waitSpot; f.y = 0;
@@ -99,7 +123,16 @@ namespace Adm
             Go(Mode.Coming, toSafe); return "Кассир идёт к АДМ";
         }
 
-        void Go(Mode m, Vector3[] route)
+        /// <summary>Мгновенно вернуть на место ожидания (для проверки в редакторе).</summary>
+        public void ResetToOffice()
+        {
+            State = Mode.Office; Moving = Yielding = false;
+            transform.position = waitSpot;
+            var f = waitFace - waitSpot; f.y = 0;
+            if (f.sqrMagnitude > 1e-6f) transform.rotation = Quaternion.LookRotation(f.normalized);
+        }
+
+        protected void Go(Mode m, Vector3[] route)
         {
             State = m; _route = route; _ri = 0; _standing = false;
             if (_animator != null) { _animator.enabled = true; _animator.speed = animSpeed; }
@@ -172,15 +205,19 @@ namespace Adm
 
         void OnDestroy() { if (_bake != null) Destroy(_bake); }
 
-        void Update()
+        void Update() => Step(Time.deltaTime);
+
+        /// <summary>Шаг поведения на dt секунд (Update; проверка в редакторе зовёт напрямую).</summary>
+        public virtual void Step(float dt)
         {
+            Moving = false;
             if (_animator == null) { _animator = GetComponentInChildren<Animator>(); if (_animator != null) _animator.speed = animSpeed; }
             if (_needFreeze && _animator != null && _smr != null) { _needFreeze = false; FreezeStanding(); }
             if (State == Mode.Office) return; // ждёт за стеной, не ходит
             if (State == Mode.AtSafe)
             {
                 var f = faceTarget - transform.position; f.y = 0;
-                if (f.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(f), turnSpeed * Time.deltaTime);
+                if (f.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(f), turnSpeed * dt);
                 return;
             }
             // клип из glTF может быть без флага «Loop Time» — зацикливаем вручную
@@ -213,11 +250,19 @@ namespace Adm
                 }
                 return;
             }
+            // впереди другая фигура — стоим на месте (походка на паузе), пока путь не освободится
+            if (BlockedAhead(to.normalized))
+            {
+                if (!Yielding && _animator != null) _animator.speed = 0f;
+                Yielding = true; return;
+            }
+            if (Yielding && _animator != null) _animator.speed = animSpeed;
+            Yielding = false; Moving = true;
             var want = Quaternion.LookRotation(to.normalized);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * dt);
             // на развороте шаг короче — меньше «скольжения»
             float align = Mathf.Clamp01(Vector3.Dot(transform.forward, to.normalized));
-            transform.position = pos + transform.forward * moveSpeed * Mathf.Lerp(0.35f, 1f, align) * Time.deltaTime;
+            transform.position = pos + transform.forward * moveSpeed * Mathf.Lerp(0.35f, 1f, align) * dt;
         }
     }
 }

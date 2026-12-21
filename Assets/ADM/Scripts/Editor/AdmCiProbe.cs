@@ -115,9 +115,48 @@ namespace Adm.EditorTools
             var r3 = M.Perform(C("safe_door"), ActionType.Unlock);
             L.Append($"PROBE|safety|{(!r3.Success ? "OK  " : "FAIL")} сейф без инкассатора: {r3.Message}\n");
 
+            failed += Walkers();
             M.ResetAll();
             L.Append($"PROBE|logic|итог: причин {total}, провалов {failed}, без видимого симптома {noSymptom}\n");
             return failed;
+        }
+
+        /// <summary>Кассир и инкассатор вызваны одновременно: не сближаются ближе 0,5 м по пути, оба доходят до своих
+        /// мест (разных), потом оба уходят. Возвращает число провалов.</summary>
+        static int Walkers()
+        {
+            var all = UnityEngine.Object.FindObjectsByType<Adm.WomanWalker>(FindObjectsSortMode.None);
+            var woman = all.FirstOrDefault(w => w.GetType() == typeof(Adm.WomanWalker));
+            var col = all.OfType<Adm.CollectorWalker>().FirstOrDefault();
+            if (woman == null || col == null) { L.Append($"PROBE|walk|пропуск: кассир {woman != null}, инкассатор {col != null}\n"); return 0; }
+            Adm.WomanWalker.All.Clear(); Adm.WomanWalker.All.Add(woman); Adm.WomanWalker.All.Add(col);
+            col.machine = M;
+            int fails = 0;
+            M.ResetAll(); M.PowerOnImmediate();
+            woman.ResetToOffice(); col.ResetToOffice();
+            float Run(System.Func<bool> done)
+            {
+                float min = float.MaxValue;
+                for (int i = 0; i < 6000 && !done(); i++)
+                {
+                    woman.Step(0.02f); col.Step(0.02f);
+                    var d = woman.transform.position - col.transform.position; d.y = 0;
+                    min = Mathf.Min(min, d.magnitude);
+                }
+                return min;
+            }
+            woman.Toggle(); Do("terminal", ActionType.CallCollector, false);
+            float m1 = Run(() => woman.State == Adm.WomanWalker.Mode.AtSafe && col.State == Adm.WomanWalker.Mode.AtSafe);
+            var gap = woman.transform.position - col.transform.position; gap.y = 0;
+            bool ok1 = woman.State == Adm.WomanWalker.Mode.AtSafe && col.State == Adm.WomanWalker.Mode.AtSafe && m1 >= 0.5f && gap.magnitude >= 0.6f;
+            L.Append($"PROBE|walk|{(ok1 ? "OK  " : "FAIL")} вызваны оба: кассир {woman.State}, инкассатор {col.State}, мин. расстояние {m1:F2} м, между местами {gap.magnitude:F2} м\n");
+            M.ResetAll(); woman.Toggle();
+            float m2 = Run(() => woman.State == Adm.WomanWalker.Mode.Office && col.State == Adm.WomanWalker.Mode.Office);
+            bool ok2 = woman.State == Adm.WomanWalker.Mode.Office && col.State == Adm.WomanWalker.Mode.Office && m2 >= 0.5f;
+            L.Append($"PROBE|walk|{(ok2 ? "OK  " : "FAIL")} уходят оба: кассир {woman.State}, инкассатор {col.State}, мин. расстояние {m2:F2} м\n");
+            if (!ok1) fails++; if (!ok2) fails++;
+            woman.ResetToOffice(); col.ResetToOffice();
+            return fails;
         }
 
         // ------------------------------------------------------------------ эталонный ремонт
