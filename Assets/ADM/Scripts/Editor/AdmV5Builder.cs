@@ -248,6 +248,7 @@ namespace Adm.EditorTools
             }
             BuildFurniture(room);
             BuildOffice(room);
+            BuildXmasTree(room, WR - T / 2f, ZB - T / 2f);
             BuildWoman(room, report);
             // светильник на потолке
             Box(room, "CeilingLamp", new Vector3(-0.3f, 2.99f, -0.5f), new Vector3(0.6f, 0.02f, 0.6f), "Lamp", false, 0.004f);
@@ -299,6 +300,126 @@ namespace Adm.EditorTools
             r.sharedMaterial = SkyMat();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+        }
+
+        /// <summary>Новогодняя ёлка в углу справа от АДМ (просьба заказчика 21.12.2026): ель с игрушками, гирляндой, мишурой
+        /// и звездой; под ней подарки в обёртке с логотипом hendz holding, как на картине на стене.</summary>
+        static void BuildXmasTree(Transform room, float wallX, float wallZ)
+        {
+            const float H = 1.85f, R = 0.56f;
+            var g = Group(room, "XmasTree");
+            g.position = new Vector3(wallX - R - 0.05f, 0, wallZ - R - 0.05f);
+            g.rotation = Quaternion.Euler(0, 17f, 0);
+            var rnd = new System.Random(2027);
+            float Rf() => (float)rnd.NextDouble();
+
+            // подставка: ведро с золотым ободком и белая «снежная» юбка
+            Cyl(g, "TreeSkirt", new Vector3(0, 0.006f, 0), new Vector3(1.0f, 0.012f, 1.0f), "SnowFelt");
+            MeshObj(g, "Bucket", AdmMeshKit.Lathe("xmas_bucket", new[] {
+                new Vector2(0.001f, 0.012f), new Vector2(0.12f, 0.012f), new Vector2(0.15f, 0.25f), new Vector2(0.16f, 0.26f), new Vector2(0.001f, 0.26f) }, 48),
+                Vector3.zero, Quaternion.Euler(-90f, 0, 0), "XmasRed", false);
+            MeshObj(g, "BucketRim", AdmMeshKit.Torus(0.155f, 0.008f), new Vector3(0, 0.255f, 0), Quaternion.Euler(90f, 0, 0), "OrnGold", false);
+            Cyl(g, "Soil", new Vector3(0, 0.258f, 0), new Vector3(0.29f, 0.006f, 0.29f), "Bark");
+            Cyl(g, "Trunk", new Vector3(0, 0.3f, 0), new Vector3(0.05f, 0.25f, 0.05f), "Bark");
+
+            // крона: тёмный внутренний конус (закрывает просветы) и лапы
+            MeshObj(g, "CrownCore", AdmMeshKit.Lathe("xmas_core", new[] {
+                new Vector2(0.001f, 0.3f), new Vector2(R * 0.62f, 0.34f), new Vector2(0.03f, H - 0.12f), new Vector2(0.001f, H - 0.1f) }, 32),
+                Vector3.zero, Quaternion.Euler(-90f, 0, 0), "FirDark", false);
+            var tips = new List<Vector3>();
+            MeshObj(g, "Branches", AdmMeshKit.Fir("xmas_fir", H, R, 7, tips), Vector3.zero, Quaternion.identity, "FirNeedle", false);
+
+            // шары на концах лап (через одну-две), крупнее внизу
+            string[] orn = { "OrnRed", "OrnGold", "OrnSilver", "OrnGreen", "OrnBlue", "OrnRed", "OrnGold" };
+            int oi = 0;
+            for (int i = 0; i < tips.Count; i++)
+            {
+                if (Rf() > 0.55f) continue;
+                var p = tips[i];
+                float r = Mathf.Lerp(0.045f, 0.026f, p.y / H);
+                var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                ball.name = "Ornament"; ball.transform.SetParent(g, false);
+                ball.transform.localPosition = p + Vector3.down * r; ball.transform.localScale = Vector3.one * r * 2f;
+                UnityEngine.Object.DestroyImmediate(ball.GetComponent<Collider>());
+                ball.GetComponent<Renderer>().sharedMaterial = Mat(orn[oi++ % orn.Length]);
+                Cyl(g, "OrnCap", p + Vector3.up * 0.004f, new Vector3(r * 0.45f, r * 0.35f, r * 0.45f), "OrnGold");
+            }
+
+            // гирлянда (провод с лампочками) и золотая мишура — спиралями по кроне
+            Vector3 Spiral(float t, float turns, float phase, float k)
+            {
+                float y = Mathf.Lerp(0.42f, H - 0.18f, t);
+                float r = (R * (1f - (y - 0.32f) / (H - 0.32f)) + 0.07f) * k;
+                float a = phase + t * turns * Mathf.PI * 2f;
+                return new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r);
+            }
+            var wire = new List<Vector3>();
+            for (int i = 0; i <= 240; i++) wire.Add(Spiral(i / 240f, 6f, 0f, 0.93f));
+            MeshObj(g, "GarlandWire", AdmMeshKit.Tube("xmas_wire", wire.ToArray(), 0.0025f, 6, 2), Vector3.zero, Quaternion.identity, "FirDark", false);
+            string[] bulbs = { "BulbWarm", "BulbRed", "BulbBlue", "BulbYellow", "BulbGreen" };
+            for (int i = 0; i <= 120; i++)
+            {
+                var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                bulb.name = "Bulb"; bulb.transform.SetParent(g, false);
+                bulb.transform.localPosition = Spiral(i / 120f, 6f, 0f, 0.95f); bulb.transform.localScale = new Vector3(0.016f, 0.022f, 0.016f);
+                UnityEngine.Object.DestroyImmediate(bulb.GetComponent<Collider>());
+                var br = bulb.GetComponent<Renderer>(); br.sharedMaterial = Mat(bulbs[i % bulbs.Length]);
+                br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var tinsel = new List<Vector3>();
+            for (int i = 0; i <= 200; i++)
+            {
+                float t = i / 200f;
+                var p = Spiral(t, 3.5f, 2.2f, 0.9f);
+                p.y -= Mathf.Abs(Mathf.Sin(t * 3.5f * Mathf.PI * 2f * 2f)) * 0.04f;   // провисает между лапами
+                tinsel.Add(p);
+            }
+            MeshObj(g, "Tinsel", AdmMeshKit.Tube("xmas_tinsel", tinsel.ToArray(), 0.011f, 8, 2), Vector3.zero, Quaternion.identity, "Tinsel", false);
+
+            // звезда на макушке (лицом в комнату) и тёплый свет гирлянды
+            MeshObj(g, "Star", AdmMeshKit.Star("xmas_star", 0.1f, 0.042f, 0.025f), new Vector3(0, H + 0.075f, 0), Quaternion.Euler(0, -17f - 20f, 0), "StarGold", false);
+            Cyl(g, "StarStem", new Vector3(0, H - 0.005f, 0), new Vector3(0.025f, 0.05f, 0.025f), "OrnGold");
+            var glow = new GameObject("Garland Glow").AddComponent<Light>();
+            glow.transform.SetParent(g, false); glow.transform.localPosition = new Vector3(0, 0.95f, 0);
+            glow.type = LightType.Point; glow.range = 1.3f; glow.intensity = 0.55f; glow.color = new Color(1f, 0.78f, 0.45f);
+            glow.shadows = LightShadows.None;
+
+            // подарки — перед ёлкой и сбоку, в обёртке с логотипом hendz (A — белая, B — зелёная)
+            var gifts = new (Vector3 pos, Vector3 size, float yaw, string paper)[] {
+                (new Vector3(-0.36f, 0, -0.42f), new Vector3(0.32f, 0.22f, 0.26f), 12f, "A"),
+                (new Vector3(0.04f, 0, -0.55f), new Vector3(0.24f, 0.24f, 0.24f), -20f, "B"),
+                (new Vector3(-0.62f, 0, -0.06f), new Vector3(0.18f, 0.30f, 0.18f), 30f, "A"),
+                (new Vector3(0.40f, 0, -0.36f), new Vector3(0.42f, 0.12f, 0.30f), 8f, "B"),
+                (new Vector3(0.41f, 0.12f, -0.37f), new Vector3(0.16f, 0.14f, 0.16f), 35f, "A"),
+                (new Vector3(-0.58f, 0, -0.52f), new Vector3(0.20f, 0.16f, 0.20f), -5f, "B"),
+                (new Vector3(-0.12f, 0, -0.2f), new Vector3(0.26f, 0.18f, 0.22f), -32f, "B"),
+            };
+            int gi = 0;
+            foreach (var (pos, size, yaw, paper) in gifts)
+            {
+                var gb = Group(g, "Gift" + (++gi));
+                gb.localPosition = pos; gb.localRotation = Quaternion.Euler(0, yaw, 0);
+                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                box.name = "Wrap"; box.transform.SetParent(gb, false);
+                box.transform.localPosition = new Vector3(0, size.y / 2f, 0); box.transform.localScale = size;
+                box.GetComponent<Renderer>().sharedMaterial = TexMat("T_GiftHendz" + paper, false, 0.35f);
+                string rib = paper == "A" ? "GiftRibbonGreen" : "GiftRibbonWhite";
+                const float rw = 0.026f;
+                Box(gb, "Ribbon", new Vector3(0, size.y / 2f, 0), new Vector3(size.x + 0.003f, size.y + 0.003f, rw), rib, false, 0.0005f);
+                Box(gb, "Ribbon", new Vector3(0, size.y / 2f, 0), new Vector3(rw, size.y + 0.003f, size.z + 0.003f), rib, false, 0.0005f);
+                // бант: две петли и узелок
+                float bs = Mathf.Clamp(Mathf.Min(size.x, size.z) * 0.16f, 0.022f, 0.04f);
+                foreach (int sg in new[] { -1, 1 })
+                {
+                    var loop = MeshObj(gb, "BowLoop", AdmMeshKit.Torus(bs, 0.006f), new Vector3(sg * bs * 0.95f, size.y + bs * 0.55f, 0), Quaternion.Euler(0, 0, sg * 28f), rib, false);
+                    loop.transform.localScale = new Vector3(1f, 0.7f, 2.2f);
+                }
+                var knot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                knot.name = "BowKnot"; knot.transform.SetParent(gb, false);
+                knot.transform.localPosition = new Vector3(0, size.y + 0.008f, 0); knot.transform.localScale = new Vector3(0.022f, 0.016f, 0.028f);
+                UnityEngine.Object.DestroyImmediate(knot.GetComponent<Collider>());
+                knot.GetComponent<Renderer>().sharedMaterial = Mat(rib);
+            }
         }
 
         /// <summary>Соседний кабинет: два рабочих места у задней стены; офисные растения в обеих комнатах.</summary>
@@ -2049,6 +2170,25 @@ namespace Adm.EditorTools
             string albedo = null, bump = null; float bumpScale = 1f; Vector2 tiling = Vector2.one;
             switch (key)
             {
+                case "FirNeedle": c = new Color(0.06f, 0.24f, 0.10f); smooth = 0.18f; bump = "T_PowderCoat_N"; bumpScale = 2.2f; tiling = new Vector2(4, 4); break;
+                case "FirDark": c = new Color(0.02f, 0.08f, 0.035f); smooth = 0.1f; break;
+                case "Bark": c = new Color(0.26f, 0.17f, 0.10f); smooth = 0.15f; bump = "T_PowderCoat_N"; bumpScale = 2f; break;
+                case "SnowFelt": c = new Color(0.96f, 0.96f, 0.97f); smooth = 0.05f; bump = "T_PowderCoat_N"; bumpScale = 1.2f; break;
+                case "XmasRed": c = new Color(0.62f, 0.04f, 0.05f); smooth = 0.7f; break;
+                case "OrnRed": c = new Color(0.78f, 0.04f, 0.06f); metal = 0.35f; smooth = 0.9f; break;
+                case "OrnGold": c = new Color(0.95f, 0.74f, 0.30f); metal = 1f; smooth = 0.85f; break;
+                case "OrnSilver": c = new Color(0.86f, 0.87f, 0.91f); metal = 1f; smooth = 0.92f; break;
+                case "OrnGreen": c = new Color(0.01f, 0.51f, 0.38f); metal = 0.35f; smooth = 0.9f; break;
+                case "OrnBlue": c = new Color(0.10f, 0.25f, 0.78f); metal = 0.35f; smooth = 0.9f; break;
+                case "Tinsel": c = new Color(0.98f, 0.80f, 0.36f); metal = 1f; smooth = 0.7f; bump = "T_PowderCoat_N"; bumpScale = 3f; tiling = new Vector2(20, 1); break;
+                case "StarGold": c = new Color(1f, 0.82f, 0.36f); metal = 0.8f; smooth = 0.8f; emit = new Color(0.55f, 0.38f, 0.06f); break;
+                case "BulbWarm": c = new Color(1f, 0.9f, 0.6f); emit = new Color(1.6f, 1.25f, 0.6f); break;
+                case "BulbRed": c = new Color(1f, 0.3f, 0.25f); emit = new Color(1.6f, 0.2f, 0.15f); break;
+                case "BulbBlue": c = new Color(0.4f, 0.55f, 1f); emit = new Color(0.25f, 0.45f, 1.8f); break;
+                case "BulbYellow": c = new Color(1f, 0.85f, 0.3f); emit = new Color(1.6f, 1.2f, 0.2f); break;
+                case "BulbGreen": c = new Color(0.4f, 1f, 0.6f); emit = new Color(0.2f, 1.4f, 0.5f); break;
+                case "GiftRibbonGreen": c = new Color(0.01f, 0.50f, 0.38f); smooth = 0.75f; break;
+                case "GiftRibbonWhite": c = new Color(0.95f, 0.95f, 0.94f); smooth = 0.75f; metal = 0.2f; break;
                 case "Tile": c = Color.white; smooth = 0.55f; albedo = "T_FloorTile"; tiling = new Vector2(1f / 6f, 1f / 6f); break;
                 case "Wall": c = new Color(0.86f, 0.86f, 0.84f); smooth = 0.1f; break;
                 case "Ceiling": c = new Color(0.93f, 0.93f, 0.92f); smooth = 0.05f; break;

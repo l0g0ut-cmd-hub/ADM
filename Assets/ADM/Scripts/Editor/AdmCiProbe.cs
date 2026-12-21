@@ -252,6 +252,13 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
             Shot(cam, orbit, dir, "15_room", 150, 14, 3.5f, log);
             Shot(cam, orbit, dir, "33_picture", 0, 12, 1.9f, log, new Vector3(0f, 1.2f, 0.5f));
+            var xt = GameObject.Find("XmasTree");
+            if (xt != null)
+            {
+                var tg0 = orbit.target != null ? orbit.target.position : Vector3.zero;
+                Shot(cam, orbit, dir, "46_xmas_tree", 18, 8, 3.0f, log, xt.transform.position + new Vector3(-0.6f, 0.95f, 0) - tg0);
+                Shot(cam, orbit, dir, "47_xmas_gifts", 10, 28, 1.3f, log, xt.transform.position + new Vector3(-0.2f, 0.2f, -0.35f) - tg0);
+            }
             Shot(cam, orbit, dir, "16_top_terminal_card", 25, 50, 0.6f, log, new Vector3(0.07f, 0.68f, 0.03f));
             M.PressPanel("play");
             Shot(cam, orbit, dir, "17_menu_deposit", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));

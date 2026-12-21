@@ -295,6 +295,98 @@ namespace Adm.EditorTools
             return Save(key, b.Build());
         }
 
+        // ------------------------------------------------------------------ ёлка: ярусы веток-«лап» с боковыми веточками
+        /// <summary>Ветви ели: каждая лапа — сплющенный конус от ствола, с провисанием, и парами боковых веточек.
+        /// Возвращает меш и точки концов лап (для игрушек).</summary>
+        public static Mesh Fir(string key, float H, float R, int seed, List<Vector3> tips)
+        {
+            var rnd = new System.Random(seed);
+            float Rf() => (float)rnd.NextDouble();
+            var b = new B();
+            void Cone(Vector3 p0, Vector3 p1, Vector3 up, float w0, float h0)
+            {
+                var dir = (p1 - p0).normalized;
+                var sx = Vector3.Cross(dir, up).normalized; if (sx.sqrMagnitude < 1e-6f) sx = Vector3.right;
+                var ux = Vector3.Cross(sx, dir).normalized;
+                const int S = 5;
+                var ring = new int[S + 1]; var tip = new int[S];
+                for (int i = 0; i <= S; i++)
+                {
+                    float a = i * Mathf.PI * 2 / S, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                    var off = sx * ca * w0 / 2f + ux * sa * h0 / 2f;
+                    var nn = (sx * ca * h0 + ux * sa * w0).normalized;
+                    ring[i] = b.Add(p0 + off, nn, new Vector2(i / (float)S, 0));
+                    if (i < S) tip[i] = b.Add(p1, nn, new Vector2((i + 0.5f) / S, 1));
+                }
+                for (int i = 0; i < S; i++)
+                {
+                    var o = (b.n[ring[i]] + b.n[ring[i + 1]]).normalized;
+                    b.Tri(ring[i], ring[i + 1], tip[i], o);
+                }
+            }
+            float y0 = 0.32f, yTop = H - 0.1f;
+            int K = 17;
+            for (int k = 0; k < K; k++)
+            {
+                float t = k / (float)(K - 1);
+                float y = Mathf.Lerp(y0, yTop, Mathf.Pow(t, 0.92f));
+                float Lb = R * Mathf.Pow(1f - (y - y0) / (H - y0), 0.95f) + 0.06f;
+                int n = Mathf.Max(5, Mathf.RoundToInt(Mathf.Lerp(11, 5, t)));
+                float a0 = Rf() * Mathf.PI * 2;
+                for (int j = 0; j < n; j++)
+                {
+                    float a = a0 + j * Mathf.PI * 2 / n + (Rf() - 0.5f) * 0.35f;
+                    float L = Lb * (0.85f + 0.25f * Rf());
+                    var radial = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                    var p0 = new Vector3(0, y + 0.02f, 0) + radial * 0.012f;
+                    // лапа слегка поднимается от ствола и провисает к концу
+                    var pm = p0 + radial * L * 0.55f + Vector3.up * (L * 0.04f);
+                    var p1 = p0 + radial * L + Vector3.down * (L * 0.18f);
+                    float w = L * 0.28f;
+                    Cone(p0, pm, Vector3.up, w * 0.55f, w * 0.18f);
+                    Cone(pm - radial * 0.01f, p1, Vector3.up, w * 0.9f, w * 0.22f);
+                    tips.Add(Vector3.Lerp(pm, p1, 0.75f) + Vector3.down * 0.03f);
+                    var side = Vector3.Cross(Vector3.up, radial);
+                    foreach (float s in new[] { 0.3f, 0.5f, 0.68f, 0.84f })
+                        foreach (int sg in new[] { -1, 1 })
+                        {
+                            var q0 = s < 0.55f ? Vector3.Lerp(p0, pm, s / 0.55f) : Vector3.Lerp(pm, p1, (s - 0.55f) / 0.45f);
+                            float tl = L * (0.42f * (1f - s) + 0.08f) * (0.8f + 0.4f * Rf());
+                            var d = (radial * 0.75f + side * sg * 0.85f + Vector3.down * 0.25f).normalized;
+                            Cone(q0, q0 + d * tl, Vector3.up, tl * 0.45f, tl * 0.14f);
+                        }
+                }
+            }
+            // макушка
+            Cone(new Vector3(0, yTop - 0.05f, 0), new Vector3(0, H, 0), Vector3.forward, 0.05f, 0.05f);
+            return Save(key, b.Build());
+        }
+
+        /// <summary>Пятиконечная звезда: лицом в −Z, объёмная (центр выдавлен на depth с обеих сторон).</summary>
+        public static Mesh Star(string key, float rOut, float rIn, float depth)
+        {
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B();
+            var pts = new Vector3[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float a = Mathf.PI / 2 + i * Mathf.PI / 5, r = i % 2 == 0 ? rOut : rIn;
+                pts[i] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0);
+            }
+            foreach (int s in new[] { -1, 1 })
+            {
+                var c = new Vector3(0, 0, s * depth);
+                for (int i = 0; i < 10; i++)
+                {
+                    var p0 = pts[i]; var p1 = pts[(i + 1) % 10];
+                    var nn = Vector3.Cross(p1 - p0, c - p0).normalized; if (nn.z * s < 0) nn = -nn;
+                    int a = b.Add(p0, nn, Vector2.zero), bb = b.Add(p1, nn, Vector2.zero), cc = b.Add(c, nn, Vector2.zero);
+                    b.Tri(a, bb, cc, nn);
+                }
+            }
+            return Save(key, b.Build());
+        }
+
         public static Mesh Disc(float rOuter, float rInner, int seg = 64)
         {
             string key = $"disc_{rOuter * 1000:0.#}_{rInner * 1000:0.#}";
