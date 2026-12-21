@@ -145,6 +145,11 @@ jobs:
           fi
           if [ -f "$GITHUB_WORKSPACE/build/probe.txt" ]; then sudo cp "$GITHUB_WORKSPACE/build/probe.txt" ./probe.txt; fi
           if ls "$GITHUB_WORKSPACE"/build/shots/*.png >/dev/null 2>&1; then mkdir -p shots; sudo cp "$GITHUB_WORKSPACE"/build/shots/*.png shots/; fi
+          # .meta исходных ассетов (текстуры, модели, Resources, скрипты) — чтобы закоммитить их в main: тогда настройки
+          # импорта и GUID не сбрасываются между сборками и тяжёлые текстуры (фигуры 8192 ASTC) не переимпортируются каждый раз
+          (cd "$GITHUB_WORKSPACE" && sudo find Assets/ADM/Textures Assets/ADM/Models Assets/ADM/Resources Assets/ADM/Scripts Assets/ADM \
+              -maxdepth 6 -name '*.meta' -not -path 'Assets/ADM/Meshes*' -not -path 'Assets/ADM/Materials*' -not -path 'Assets/ADM/Scenes*' 2>/dev/null \
+              | sort -u | sudo tar -cf "$D/metas.tar" -T - ) || true
           sudo chown -R "$(id -u)" .
           echo "run ${GITHUB_RUN_NUMBER} mode ${MODE} sha ${GITHUB_SHA} status ${{ job.status }}" > info.txt
           git -c user.name=ci -c user.email=ci@local add -A

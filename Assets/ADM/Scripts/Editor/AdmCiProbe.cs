@@ -403,7 +403,7 @@ namespace Adm.EditorTools
             foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
             foreach (var rd in UnityEngine.Object.FindObjectsByType<RigelDriver>(FindObjectsSortMode.None)) rd.Snap();
             const int w = 1280, h = 720;
-            var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
+            var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 };   // рендер на CPU раннера: 4× MSAA удваивал время кадров
             var prevTarget = cam.targetTexture;
             var prevActive = RenderTexture.active;
             cam.targetTexture = rt;
