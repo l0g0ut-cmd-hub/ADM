@@ -1470,23 +1470,23 @@ namespace Adm.EditorTools
         /// </summary>
         static Transform BuildValidator(Transform val)
         {
-            const float W = 0.12f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sp = 0.015f;   // sp — плоскость разъёма корпус/крышка
+            const float W = 0.12f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sj = 0.015f;   // sj — плоскость разъёма корпус/крышка
             // ---- нижняя половина (неподвижна относительно валидатора)
             Box(val, "BasePlate", new Vector3(0, -hy + 0.002f, 0), new Vector3(W, 0.004f, L), "ValidatorBlack", true, 0.002f);
             Decal(val, "BaseMark", new Vector3(0, -hy - 0.0002f, 0), new Vector2(L, W), "T_ValBottom", Quaternion.Euler(-90, 90, 0));
             foreach (float sx in new[] { -1f, 1f })
-                Box(val, "SideLow", new Vector3(sx * (W / 2f - t / 2f), (sp - hy) / 2f, 0), new Vector3(t, sp + hy - 0.002f, L - 0.006f), "ValidatorBlack", true, 0.0015f);
+                Box(val, "SideLow", new Vector3(sx * (W / 2f - t / 2f), (sj - hy) / 2f, 0), new Vector3(t, sj + hy - 0.002f, L - 0.006f), "ValidatorBlack", true, 0.0015f);
             Box(val, "FrontLow", new Vector3(0, -hy + 0.016f, -hz + 0.002f), new Vector3(W, 0.024f, 0.004f), "ValidatorBlack", false, 0.0015f);
-            Box(val, "RearBlock", new Vector3(0, (sp - hy) / 2f, hz - 0.016f), new Vector3(W - 2 * t, sp + hy, 0.026f), "ValidatorBlack", false, 0.002f);
-            Box(val, "TractLow", new Vector3(0, sp - 0.005f, -0.012f), new Vector3(W - 2 * t - 0.002f, 0.002f, L - 0.05f), "PlasticDark", false, 0.0005f);
+            Box(val, "RearBlock", new Vector3(0, (sj - hy) / 2f, hz - 0.016f), new Vector3(W - 2 * t, sj + hy, 0.026f), "ValidatorBlack", false, 0.002f);
+            Box(val, "TractLow", new Vector3(0, sj - 0.005f, -0.012f), new Vector3(W - 2 * t - 0.002f, 0.002f, L - 0.05f), "PlasticDark", false, 0.0005f);
             foreach (float rz in new[] { -0.075f, 0.0f, 0.075f })
                 foreach (float rx in new[] { -0.026f, 0.026f })
-                    Cyl(val, "RollerLow", new Vector3(rx, sp - 0.0045f, rz), new Vector3(0.011f, 0.007f, 0.011f), "Rubber", Quaternion.Euler(0, 0, 90));
-            Box(val, "CisGlassLow", new Vector3(0, sp - 0.0035f, -0.112f), new Vector3(W - 0.022f, 0.002f, 0.012f), "CisGlass", false, 0.0005f);
+                    Cyl(val, "RollerLow", new Vector3(rx, sj - 0.0045f, rz), new Vector3(0.011f, 0.007f, 0.011f), "Rubber", Quaternion.Euler(0, 0, 90));
+            Box(val, "CisGlassLow", new Vector3(0, sj - 0.0035f, -0.112f), new Vector3(W - 0.022f, 0.002f, 0.012f), "CisGlass", false, 0.0005f);
             foreach (float sx in new[] { -0.036f, 0.036f })
             {
-                Box(val, "SensorStLow", new Vector3(sx, sp - 0.0038f, -0.132f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
-                Box(val, "SensorEndLow", new Vector3(sx, sp - 0.0038f, 0.105f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
+                Box(val, "SensorStLow", new Vector3(sx, sj - 0.0038f, -0.132f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
+                Box(val, "SensorEndLow", new Vector3(sx, sj - 0.0038f, 0.105f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
             }
 
             // ---- откидная крышка тракта: шарнир у задней панели, сверху
