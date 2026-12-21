@@ -1354,10 +1354,13 @@ namespace Adm.EditorTools
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
             // внутрь стенками, губой на высоте ≈60 мм и ручкой ≈97 мм на уровне верха; под карманом паз под пальцы.
             // Справа — дисплейная часть: пояс ≈80 мм с клавиатурой, грань ≈40° с экраном и кнопками; логотип — на поясе.
-            const float EW = 0.138f, CW = 0.008f, LipH = 0.05f, PB = 0.068f; // PB — глубина кармана до задней стенки
-            float L = -ValW / 2f, ex = L + EW / 2f, PW = EW - 2 * CW;
+            // Фото заказчика 21.12 (спереди): карман уже дисплейной части; слева у кармана широкий борт ≈20 мм, справа рукоятка
+            // почти вплотную к дисплейной части; рукоятка заподлицо с верхом панели и закрывает весь карман по ширине.
+            const float EW = 0.118f, CL = 0.020f, CR = 0.003f, LipH = 0.05f, PB = 0.068f; // PB — глубина кармана до задней стенки
+            float L = -ValW / 2f, ex = L + EW / 2f, PW = EW - CL - CR, pc = L + CL + PW / 2f; // pc — ось кармана (= ось валидатора)
             float RW = ValW - EW, xd = L + EW + RW / 2f;
             const float Cut = 0.012f; // срез внешнего переднего угла правой панели в плане (изометрия 004-014)
+            float xk = -L - 0.0555f - Cut / 2f;                     // экран и кнопки — у правого края, как были
             MeshObj(v, "DisplaySection", AdmMeshKit.Prism("val_display", SlopedProfile(F), RW - Cut, 0.004f), new Vector3(xd - Cut / 2f, 0, 0), Quaternion.identity, "Panel", true);
             {
                 var a = SlopedProfile(F); var b = new Vector2[a.Length];
@@ -1370,14 +1373,14 @@ namespace Adm.EditorTools
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
             MeshObj(v, "PocketFloorFront", AdmMeshKit.Prism("pocket_floor1", new[] {
                 new Vector2(F + 0.004f, LipH), new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
-                new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
+                new Vector3(pc, 0, 0), Quaternion.identity, "PanelTray", false);
             MeshObj(v, "PocketFloorBack", AdmMeshKit.Prism("pocket_floor2", new[] {
                 new Vector2(F + 0.045f, LipH + 0.016f), new Vector2(F + PB + 0.001f, LipH + 0.04f), new Vector2(F + PB + 0.001f, LipH - 0.001f), new Vector2(F + 0.045f, LipH - 0.001f) }, PW, 0.0005f),
-                new Vector3(ex, 0, 0), Quaternion.identity, "PanelTray", false);
+                new Vector3(pc, 0, 0), Quaternion.identity, "PanelTray", false);
             foreach (int sg in new[] { -1, 1 })
             {
-                float xr = ex + sg * (EW / 2f - CW / 2f);
-                MeshObj(v, "PocketRim", AdmMeshKit.Prism("pocket_rim", SlopedProfile(F), CW, 0.002f), new Vector3(xr, 0, 0), Quaternion.identity, "Panel", true);
+                float CW = sg < 0 ? CL : CR, xr = sg < 0 ? L + CL / 2f : L + EW - CR / 2f;
+                MeshObj(v, sg < 0 ? "PocketRim" : "PocketRimR", AdmMeshKit.Prism(sg < 0 ? "pocket_rim_l" : "pocket_rim_r", SlopedProfile(F), CW, sg < 0 ? 0.002f : 0.0008f), new Vector3(xr, 0, 0), Quaternion.identity, "Panel", true);
                 // скошенная внутрь стенка кармана: клин вдоль глубины (профиль в плоскости X–Y)
                 MeshObj(v, "PocketWall", AdmMeshKit.Prism("pocket_wall", new[] {
                     new Vector2(0f, LipH + 0.002f), new Vector2(0f, 0.088f), new Vector2(0.022f, LipH + 0.002f) }, PB - 0.02f, 0.0005f),
@@ -1385,24 +1388,24 @@ namespace Adm.EditorTools
             }
             // задняя стенка кармана: сверху посередине — проём под серую рукоятку валидатора (рукоятка — часть валидатора,
             // уходит вместе с ним), по бокам от проёма стенка до верха головы
-            const float HW = 0.097f;                               // ширина рукоятки
+            const float HW = 0.095f;                               // ширина рукоятки
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
                 new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH - 0.026f), new Vector2(F + PanelD, HeadH - 0.026f), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            float ValX = ex;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
+            float ValX = pc;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
             {
-                float l0 = ex - EW / 2f, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = ex + EW / 2f;
+                float l0 = L, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = L + EW;
                 Box(v, "EntryBackSide", new Vector3((l0 + l1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(l1 - l0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
                 Box(v, "EntryBackSide", new Vector3((r0 + r1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(r1 - r0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
             }
-            Box(v, "BanknoteSlot", new Vector3(ex, LipH + 0.043f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
-            Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
+            Box(v, "BanknoteSlot", new Vector3(pc, LipH + 0.043f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
+            Decal(v, "InsertArrow", new Vector3(pc, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
             // надпись MONIRON на корпусе убрана по просьбе заказчика
-            Decal(v, "Keypad", new Vector3(xd - Cut / 2f, 0.0245f, F - 0.0006f), new Vector2(RW - Cut - 0.01f, 0.042f), "T_KeypadV5");
+            Decal(v, "Keypad", new Vector3(xk, 0.0245f, F - 0.0006f), new Vector2(0.089f, 0.042f), "T_KeypadV5");
 
             // экран и кнопки — на грани ≈40°
             // экран и кнопки — на наклонной грани над клавиатурой (по фото)
-            var disp = Node("display_module", v, new Vector3(xd - Cut / 2f, SlopeMid.y - 0.0003f, F + SlopeMid.x - 0.0005f));
+            var disp = Node("display_module", v, new Vector3(xk, SlopeMid.y - 0.0003f, F + SlopeMid.x - 0.0005f));
             disp.transform.localRotation = Quaternion.Euler(SlopeDeg, 0, 0);
             Decal(disp.transform, "ScreenPanel", new Vector3(0, 0, -0.0007f), new Vector2(0.095f, 0.07f), "T_ScreenPanel");
             // графический ЖК 128×64 (3″): точечный шрифт рисует DisplayScreen → LcdRenderer
@@ -1432,14 +1435,14 @@ namespace Adm.EditorTools
                 {
                     var kgo = new GameObject("Key_" + keys[r, c]);
                     kgo.transform.SetParent(v, false);
-                    kgo.transform.localPosition = new Vector3(xd - Cut / 2f + kxs[c], 0.0245f + kys[r], F - 0.002f);
+                    kgo.transform.localPosition = new Vector3(xk + kxs[c], 0.0245f + kys[r], F - 0.002f);
                     var kc = kgo.AddComponent<BoxCollider>(); kc.size = new Vector3(0.018f, 0.011f, 0.004f);
                     var kb = kgo.AddComponent<PanelButton>(); kb.machine = mach; kb.key = keys[r, c];
                 }
             // приёмник купюр: тап по карману при внесении — банкнота
             var noteGo = new GameObject("BanknoteEntry");
             noteGo.transform.SetParent(v, false);
-            noteGo.transform.localPosition = new Vector3(ex, LipH + 0.02f, F + 0.035f);
+            noteGo.transform.localPosition = new Vector3(pc, LipH + 0.02f, F + 0.035f);
             noteGo.AddComponent<BoxCollider>().size = new Vector3(PW, 0.04f, 0.05f);
             var nb = noteGo.AddComponent<PanelButton>(); nb.machine = mach; nb.key = "note";
 
@@ -1451,10 +1454,15 @@ namespace Adm.EditorTools
                 // серая рукоятка валидатора на переднем конце крышки тракта: выходит вперёд над карманом приёма и чуть выше
                 // верха головы (тот же профиль, что раньше стоял на панели). Профиль задан в координатах зоны v — переводим в крышку.
                 var o = val.transform.localPosition + vlid.localPosition;
-                MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle", new[] {
-                    new Vector2(F + PB - 0.012f, HeadH - 0.024f), new Vector2(F + PB - 0.018f, HeadH - 0.008f), new Vector2(F + PB - 0.014f, HeadH + 0.002f),
-                    new Vector2(F + PB - 0.006f, HeadH + 0.004f), new Vector2(F + PanelD + 0.012f, HeadH + 0.004f), new Vector2(F + PanelD + 0.012f, HeadH - 0.024f) }, 0.097f, 0.005f),
-                    new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);   // по центру валидатора
+                // фото спереди 21.12: верх рукоятки заподлицо с верхом панели, передняя грань ≈35 мм вниз, ширина — весь карман
+                MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle2", new[] {
+                    new Vector2(F + PB - 0.001f, HeadH - 0.024f), new Vector2(F + PB - 0.001f, HeadH), new Vector2(F + PanelD + 0.012f, HeadH),
+                    new Vector2(F + PanelD + 0.012f, HeadH - 0.024f) }, HW, 0.004f),
+                    new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
+                MeshObj(vlid, "HandleLip", AdmMeshKit.Prism("val_handle_lip", new[] {
+                    new Vector2(F + PB - 0.014f, HeadH - 0.035f), new Vector2(F + PB - 0.016f, HeadH - 0.003f), new Vector2(F + PB - 0.013f, HeadH),
+                    new Vector2(F + PB - 0.0005f, HeadH), new Vector2(F + PB - 0.0005f, HeadH - 0.035f) }, HW, 0.004f),
+                    new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
             }
 
             var ped = Node("pedestal", v, new Vector3(ValX, 0.025f, F + PanelD + 0.002f + 0.17f));
