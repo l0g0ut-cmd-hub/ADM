@@ -1742,10 +1742,21 @@ namespace Adm.EditorTools
             var lc = lid.GetComponent<AdmComponent>();
             lc.motion = MotionKind.Hinge; lc.axis = Vector3.right; lc.amount = 40f;   // передний край с рукояткой поднимается вверх (угол по замечанию заказчика: 72° было много)
             var lt = lid.transform; float ll = L - RB - 0.003f, lz = -ll / 2f;
-            Box(lt, "LidTop", new Vector3(0, -0.0015f, lz), new Vector3(W, 0.003f, ll), "ValidatorBlack", true, 0.0015f);
-            Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, lz), new Vector2(ll, W), "T_ValTop", Quaternion.Euler(90, -90, 0));
+            // Вид сверху (фото заказчика 21.12): у шарнира крышка сужается в «язык» ≈69 мм шириной и ≈25 мм длиной, по бокам
+            // от него — неподвижные «плечи» заднего блока; прорези между ними и показывают, где ось. Основная часть — на всю ширину.
+            const float TW = 0.069f, TL = 0.025f;
+            float ml = ll - TL, mz = -(TL + ll) / 2f;
+            Box(lt, "LidTop", new Vector3(0, -0.0015f, mz), new Vector3(W, 0.003f, ml), "ValidatorBlack", true, 0.0015f);
+            Box(lt, "LidTongue", new Vector3(0, -0.0015f, -TL / 2f - 0.0005f), new Vector3(TW, 0.003f, TL + 0.001f), "ValidatorBlack", true, 0.0012f);
+            Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -TL / 2f), new Vector3(TW, 0.024f, TL), "ValidatorBlack", false, 0.0012f);
+            Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, mz), new Vector2(ml, W), "T_ValTop", Quaternion.Euler(90, -90, 0));
             foreach (float sx in new[] { -1f, 1f })
-                Box(lt, "LidSide", new Vector3(sx * (W / 2f - t / 2f), -0.0135f, lz), new Vector3(t, 0.024f, ll - 0.004f), "ValidatorBlack", true, 0.0015f);
+            {
+                Box(lt, "LidSide", new Vector3(sx * (W / 2f - t / 2f), -0.0135f, mz), new Vector3(t, 0.024f, ml - 0.004f), "ValidatorBlack", true, 0.0015f);
+                // неподвижные плечи заднего блока по бокам от языка (прорезь 1,5 мм)
+                float shw = (W - TW) / 2f - 0.0015f;
+                Box(val, "RearShoulder", new Vector3(sx * (W / 2f - shw / 2f), hy - 0.0135f, hz - RB - 0.0015f - TL / 2f), new Vector3(shw, 0.027f, TL), "ValidatorBlack", true, 0.0012f);
+            }
             Box(lt, "LidFront", new Vector3(0, -0.012f, -ll + 0.002f), new Vector3(W, 0.018f, 0.004f), "ValidatorBlack", false, 0.0015f);
             // верхняя сторона тракта (видна, когда крышка открыта)
             Box(lt, "TractUp", new Vector3(0, -0.0235f, lz - 0.01f), new Vector3(W - 2 * t - 0.002f, 0.002f, ll - 0.05f), "PlasticDark", false, 0.0005f);
