@@ -80,14 +80,14 @@ namespace Adm
         {
             if (arm == null || fore == null) return;
             var dir = (fore.position - arm.position).normalized;
-            var target = (-transform.up + outward * 0.14f + transform.forward * 0.03f).normalized;
+            var target = (-transform.up + outward * 0.30f + transform.forward * 0.03f).normalized;   // у модели широкие бёдра: при 0.14 кисти уходили в бёдра
             arm.rotation = Quaternion.FromToRotation(dir, target) * arm.rotation;
             // локоть чуть согнут вперёд — естественнее, чем «палкой»
             var hand = fore.childCount > 0 ? fore.GetChild(0) : null;
             if (hand != null)
             {
                 var fd = (hand.position - fore.position).normalized;
-                var ft = (-transform.up + outward * 0.08f + transform.forward * 0.18f).normalized;
+                var ft = (-transform.up + outward * 0.30f + transform.forward * 0.16f).normalized;
                 fore.rotation = Quaternion.FromToRotation(fd, ft) * fore.rotation;
             }
         }
