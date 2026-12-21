@@ -72,7 +72,7 @@ jobs:
       - name: Compile check
         run: |
           out=$(tools/compilecheck/run.sh); echo "$out" | tee "$RUNNER_TEMP/ci.log"
-          echo "$out" | grep -q " 0 Error(s)"
+          echo "$out" | grep -q "^COMPILECHECK OK$"
 
       - name: Free disk space
         run: |

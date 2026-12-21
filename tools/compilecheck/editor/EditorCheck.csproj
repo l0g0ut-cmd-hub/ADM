@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Проверка Editor-скриптов без Unity: все скрипты (вместе с Editor/) против UnityEngine.*Module. Сборки UnityEditor
+       нет, поэтому ошибки «тип/имя из UnityEditor не найден» отсеивает filter_editor.py; всё остальное — дубли имён
+       (CS0128, CS0136), использование до объявления, неверные типы аргументов, синтаксис — валит проверку до Unity. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>CS8632;CS0414;CS0169;CS0649;CS0219;CS0162;CS1701;CS1702</NoWarn>
+    <DefineConstants>$(DefineConstants);UNITY_EDITOR</DefineConstants>
+    <UnityRefs Condition="'$(UnityRefs)'==''">$(MSBuildThisFileDirectory)../.unity-refs/refs/2022.3.62f3/Managed</UnityRefs>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/**/*.cs" />
+    <Reference Include="$(UnityRefs)/UnityEngine.*Module.dll" />
+  </ItemGroup>
+</Project>
