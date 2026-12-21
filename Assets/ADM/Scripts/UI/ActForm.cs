@@ -5,7 +5,7 @@ namespace Adm
 {
     /// <summary>
     /// Акт оказания услуг к заявке — точная копия бланка заказчика: страница docx, отрендеренная целиком
-    /// (Resources/ActPage, 150 dpi, A4 595,3×841,9 pt). Поля ввода лежат ровно поверх пустых мест бланка
+    /// (PDF из Word заказчика, шрифт Tahoma; Resources/ActPage, 150 dpi, A4 595,25×842 pt). Поля ввода лежат ровно поверх пустых мест бланка
     /// (координаты в пунктах страницы, сняты из PDF того же документа). Камера плавно наезжает на лист на столе,
     /// «Закончить заполнение» — плавный отъезд. Заполненное хранится, пока открыт тренажёр.
     /// </summary>
@@ -15,47 +15,47 @@ namespace Adm
         public static bool IsOpen => Instance != null && (Instance._open || Instance._fly != 0);
         bool _open;
 
-        const float PW = 595.3f, PH = 841.9f;   // страница, пункты
+        const float PW = 595.25f, PH = 842f;   // страница, пункты
 
         enum K { Text, Area, Pick }
         struct Fld { public string key; public K kind; public Rect r; public string a, b; }
         static Fld T(string k, float x, float y, float w, float h) => new Fld { key = k, kind = K.Text, r = new Rect(x, y, w, h) };
         static Fld A(string k, float x, float y, float w, float h) => new Fld { key = k, kind = K.Area, r = new Rect(x, y, w, h) };
-        static Fld P(string k, float y0, float y1, string a, string b) => new Fld { key = k, kind = K.Pick, r = new Rect(495.3f, y0 + 0.5f, 62.8f, y1 - y0 - 1f), a = a, b = b };
+        static Fld P(string k, float y0, float y1, string a, string b) => new Fld { key = k, kind = K.Pick, r = new Rect(495.4f, y0 + 0.4f, 62.9f, y1 - y0 - 0.8f), a = a, b = b };
 
         static readonly Fld[] Fields =
         {
-            T("req", 200.5f, 29f, 98f, 12f), T("reqDate", 316.6f, 29f, 45f, 12f),
-            T("customer", 150f, 57f, 395f, 12.5f), T("object", 150f, 75.2f, 395f, 12.5f),
-            T("city", 150f, 93.4f, 395f, 12.5f), T("address", 150f, 111.5f, 395f, 12.5f),
-            T("arrTime", 195f, 129.7f, 130f, 12.5f), T("arrDate", 360f, 129.7f, 185f, 12.5f),
-            T("doneTime", 150f, 147.8f, 175f, 12.5f), T("doneDate", 360f, 147.8f, 185f, 12.5f),
-            T("sn", 149f, 242.3f, 139.5f, 16.3f),
-            A("row2", 72f, 259.6f, 216.6f, 22.8f),
-            T("vyezd", 495.3f, 242.3f, 62.8f, 16.3f),
-            P("anchor", 259.1f, 282.9f, "да", "нет"),
-            P("door", 282.9f, 300.2f, "да", "нет"),
-            P("bag", 300.2f, 317.5f, "есть", "нет"),
-            P("twisted", 317.5f, 334.8f, "есть", "нет"),
-            P("link", 334.8f, 352.1f, "успешно", "ошибка"),
-            P("cards", 352.1f, 369.4f, "есть", "нет"),
-            P("auth", 369.4f, 393.2f, "успешно", "отказ"),
-            P("deposit", 393.2f, 417.0f, "успешно", "не успешно"),
-            P("ready", 417.0f, 434.3f, "да", "нет"),
-            T("extra1", 289.7f, 434.6f, 204.8f, 16.7f), T("extra1v", 495.3f, 434.6f, 62.8f, 16.7f),
-            T("extra2", 289.7f, 451.9f, 204.8f, 16.7f), T("extra2v", 495.3f, 451.9f, 62.8f, 16.7f),
-            A("works", 43.5f, 331f, 245.4f, 137.6f),
-            T("execSign", 48f, 560f, 63f, 12f), T("execName", 119.6f, 560f, 90f, 12f),
-            T("custSign", 281.6f, 560f, 63f, 12f), T("custName", 353.2f, 560f, 90f, 12f),
-            A("custRemarks", 171f, 595f, 374.5f, 48f), A("execRemarks", 171f, 643.8f, 374.5f, 48f),
-            A("recommend", 171f, 692.6f, 374.5f, 48f), A("remarks", 171f, 741.4f, 374.5f, 33.4f),
+            T("req", 206f, 29f, 133.5f, 12f), T("reqDate", 356.8f, 29f, 63.6f, 12f),
+            T("customer", 150f, 57.5f, 395.5f, 12.8f), T("object", 150f, 76f, 395.5f, 12.8f),
+            T("city", 150f, 94.8f, 395.5f, 12.8f), T("address", 150f, 113.3f, 395.5f, 12.8f),
+            T("arrTime", 199f, 131.8f, 126.5f, 12.8f), T("arrDate", 383.5f, 131.8f, 162f, 12.8f),
+            T("doneTime", 199f, 150.3f, 126.5f, 12.8f), T("doneDate", 383.5f, 150.3f, 162f, 12.8f),
+            T("sn", 148f, 246f, 140.8f, 17f),
+            A("row2", 71.8f, 263.8f, 217f, 17.2f),
+            T("vyezd", 495.4f, 246f, 62.9f, 17f),
+            P("anchor", 263.6f, 281.1f, "да", "нет"),
+            P("door", 281.6f, 298.9f, "да", "нет"),
+            P("bag", 299.4f, 316.6f, "есть", "нет"),
+            P("twisted", 317.1f, 334.4f, "есть", "нет"),
+            P("link", 334.9f, 352.1f, "успешно", "ошибка"),
+            P("cards", 352.6f, 370.1f, "есть", "нет"),
+            P("auth", 370.6f, 394.6f, "успешно", "отказ"),
+            P("deposit", 395.1f, 419.4f, "успешно", "не успешно"),
+            P("ready", 419.9f, 437.1f, "да", "нет"),
+            T("extra1", 289.8f, 437.8f, 204.7f, 16.9f), T("extra1v", 495.4f, 437.8f, 62.9f, 16.9f),
+            T("extra2", 289.8f, 455.6f, 204.7f, 16.8f), T("extra2v", 495.4f, 455.6f, 62.9f, 16.8f),
+            A("works", 43f, 331f, 245.9f, 141.4f),
+            T("execSign", 48f, 567f, 76.7f, 12.5f), T("execName", 134.8f, 567f, 109.1f, 12.5f),
+            T("custSign", 281.6f, 567f, 76.7f, 12.5f), T("custName", 368.4f, 567f, 109.1f, 12.5f),
+            A("custRemarks", 170.6f, 602.1f, 374.9f, 48.4f), A("execRemarks", 170.6f, 651.4f, 374.9f, 48.4f),
+            A("recommend", 170.6f, 700.7f, 374.9f, 48.6f), A("remarks", 170.6f, 750.2f, 374.9f, 33.6f),
         };
         // «Вид работ … (нужное подчеркнуть)»: слова на бланке, по которым подчёркивается выбранное
         static readonly Rect[][] Kinds =
         {
-            new[] { new Rect(102.5f, 302f, 87f, 10f) },                                         // монтаж-демонтаж
-            new[] { new Rect(190.5f, 302f, 81.3f, 10f), new Rect(48f, 319.5f, 24.5f, 10f) },     // протяжка витой пары
-            new[] { new Rect(78.1f, 319.5f, 85.5f, 10f) },                                      // работы инженера
+            new[] { new Rect(101.5f, 301.4f, 83.8f, 10f) },                                     // монтаж-демонтаж
+            new[] { new Rect(189.1f, 301.4f, 73.7f, 10f), new Rect(48f, 319.4f, 24f, 10f) },     // протяжка витой пары
+            new[] { new Rect(78.5f, 319.4f, 82f, 10f) },                                        // работы инженера
         };
 
         readonly Dictionary<string, string> _v = new Dictionary<string, string>();
@@ -138,7 +138,7 @@ namespace Adm
             GUI.color = new Color(1, 1, 1, _fadeIn);
             float W = Screen.width / s, H = Screen.height / s;
             float pw = Mathf.Min(W - 24, 760f), k = pw / PW, ph = PH * k;
-            int fs = Mathf.Max(6, Mathf.RoundToInt(9.5f * k));          // кегль заполнения = кеглю бланка (9,5 pt)
+            int fs = Mathf.Max(6, Mathf.RoundToInt(9.5f * k));          // кегль заполнения = кеглю бланка (Tahoma 9,5 pt)
             var ink = new Color(0.07f, 0.17f, 0.55f);
             if (_in == null || _in.fontSize != fs)
             {
