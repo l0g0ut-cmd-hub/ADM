@@ -1530,8 +1530,6 @@ namespace Adm.EditorTools
             float ValX = pcx;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
             {
                 float l0 = L, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = L + EW;
-                Box(v, "EntryBackSide", new Vector3((l0 + l1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(l1 - l0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
-                Box(v, "EntryBackSide", new Vector3((r0 + r1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(r1 - r0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
             }
             Box(v, "BanknoteSlot", new Vector3(pcx, LipH + 0.043f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
             Decal(v, "InsertArrow", new Vector3(pcx, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
@@ -1590,13 +1588,13 @@ namespace Adm.EditorTools
                 // верха головы (тот же профиль, что раньше стоял на панели). Профиль задан в координатах зоны v — переводим в крышку.
                 var o = val.transform.localPosition + vlid.localPosition;
                 // фото спереди 21.12: верх рукоятки заподлицо с верхом панели, передняя грань ≈35 мм вниз, ширина — весь карман
-                MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle2", new[] {
-                    new Vector2(F + PB - 0.001f, HeadH - 0.024f), new Vector2(F + PB - 0.001f, HeadH), new Vector2(F + PanelD + 0.012f, HeadH),
-                    new Vector2(F + PanelD + 0.012f, HeadH - 0.024f) }, HW, 0.004f),
+                MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle3", new[] {
+                    new Vector2(F + PB - 0.0005f, HeadH - 0.024f), new Vector2(F + PB - 0.0005f, HeadH - 0.0006f), new Vector2(F + PanelD + 0.012f, HeadH - 0.0006f),
+                    new Vector2(F + PanelD + 0.012f, HeadH - 0.024f) }, HW - 0.0012f, 0.004f),
                     new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
-                MeshObj(vlid, "HandleLip", AdmMeshKit.Prism("val_handle_lip", new[] {
-                    new Vector2(F + PB - 0.014f, HeadH - 0.035f), new Vector2(F + PB - 0.016f, HeadH - 0.003f), new Vector2(F + PB - 0.013f, HeadH),
-                    new Vector2(F + PB - 0.0005f, HeadH), new Vector2(F + PB - 0.0005f, HeadH - 0.035f) }, HW, 0.004f),
+                MeshObj(vlid, "HandleLip", AdmMeshKit.Prism("val_handle_lip2", new[] {
+                    new Vector2(F + PB - 0.014f, HeadH - 0.035f), new Vector2(F + PB - 0.016f, HeadH - 0.003f), new Vector2(F + PB - 0.013f, HeadH - 0.0006f),
+                    new Vector2(F + PB - 0.0005f, HeadH - 0.0006f), new Vector2(F + PB - 0.0005f, HeadH - 0.035f) }, HW - 0.0012f, 0.004f),
                     new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
             }
 
