@@ -864,7 +864,7 @@ namespace Adm.EditorTools
                 // мешок: чёрная ткань, книзу шире, лежит на дне; по швам кант; прозрачный карман для сопроводительной описи
                 float top = -BagFrameH / 2f + 0.004f, bottom = 0.082f - BagFrameY;
                 float H = top - bottom;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth", 0.112f, 0.148f, H, 0.29f, 0.30f), new Vector3(0, top, 0.05f), Quaternion.identity, "Cloth", true);
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth", 0.112f, 0.148f, H, 0.15f, 0.19f), new Vector3(0, top, 0.05f), Quaternion.identity, "Cloth", true);
                 var edge = new System.Collections.Generic.List<Vector3>();
                 for (int k = 0; k <= 24; k++)
                 {
@@ -875,7 +875,7 @@ namespace Adm.EditorTools
                 MeshObj(bag.transform, "Piping_R", AdmMeshKit.Tube("bag_pipe_r", edge.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
                 MeshObj(bag.transform, "Piping_L", AdmMeshKit.Tube("bag_pipe_l", edgeL.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
                 // карман: по центру ниже середины, ≈ 70×110 мм, чёрная окантовка; внутри опись (белый лист)
-                float py = top - H * 0.58f, pz = 0.05f - BagFrontDepth(0.29f, 0.30f, 0.5f, 0.58f) - 0.002f;
+                float py = top - H * 0.58f, pz = 0.05f - BagFrontDepth(0.15f, 0.19f, 0.5f, 0.58f) - 0.002f;
                 var pocket = Group(bag.transform, "LabelPocket");
                 pocket.localPosition = new Vector3(0.004f, py, pz);
                 pocket.localRotation = Quaternion.Euler(-6, 0, 0);
@@ -1038,6 +1038,16 @@ namespace Adm.EditorTools
                 Cyl(t, "RailPin", new Vector3(s * (W / 2f + 0.01f), H / 2f - 0.012f, bz1 - 0.022f), new Vector3(0.008f, 0.01f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
             }
             Box(t, "FrameBack", new Vector3(0, 0, bz1 - 0.006f), new Vector3(W - 0.024f, H, 0.012f), "PlasticDark", false, 0.003f);
+            // днище рамы: закрыто вокруг горловины мешка (горловина 224×150 мм, центр на 50 мм от середины рамы) — снизу и через
+            // окно не видно пустоты между рамой и тканью
+            {
+                const float MZ = 0.05f, MD = 0.15f, MW = 0.224f; float fy = -H / 2f + 0.002f;
+                float mz0 = MZ - MD / 2f, mz1 = MZ + MD / 2f;
+                Box(t, "FrameFloorFront", new Vector3(0, fy, (zf + mz0) / 2f), new Vector3(W - 0.024f, 0.004f, mz0 - zf), "PlasticDark", false, 0.001f);
+                Box(t, "FrameFloorBack", new Vector3(0, fy, (mz1 + bz1) / 2f), new Vector3(W - 0.024f, 0.004f, bz1 - mz1), "PlasticDark", false, 0.001f);
+                foreach (float s2 in new[] { -1f, 1f })
+                    Box(t, "FrameFloorSide", new Vector3(s2 * (MW / 2f + (W / 2f - 0.012f - MW / 2f) / 2f), fy, MZ), new Vector3(W / 2f - 0.012f - MW / 2f, 0.004f, MD), "PlasticDark", false, 0.001f);
+            }
             Box(t, "FrameTopBack", new Vector3(0, H / 2f - 0.004f, bz1 - RearStrip / 2f), new Vector3(HoleX, 0.008f, RearStrip), "PlasticDark", false, 0.002f);
             Box(t, "HoleRimBack", new Vector3(0, H / 2f - 0.0015f, hz1 - 0.003f), new Vector3(HoleX, 0.004f, 0.006f), "Red", false, 0.0008f);
             Box(t, "InstallSticker", new Vector3(0, H / 2f + 0.0002f, bz1 - RearStrip / 2f), new Vector3(0.13f, 0.0006f, 0.026f), "White", false, 0.0002f);
