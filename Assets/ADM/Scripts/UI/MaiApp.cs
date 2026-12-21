@@ -334,7 +334,7 @@ namespace Adm
         // качество приёма
         bool _showQuality;
 
-        GUIStyle _win, _txt, _txtSmall, _menuBtn, _item, _btn, _btnDis, _field, _outBox, _mono, _title, _hdr;
+        GUIStyle _win, _txt, _txtSmall, _menuBtn, _item, _itemSel, _btn, _btnDis, _field, _outBox, _mono, _title, _hdr;
         float _s = 1f;
 
         void Awake() { Instance = this; }
@@ -788,14 +788,15 @@ namespace Adm
         {
             var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
             Log("Сценарий: " + sc.Name);
+            string fw = machine != null ? machine.firmwareVersion : "", vv = machine != null ? machine.validatorVersion : "";
             int n = 1;
-            if (sc.Adm != null)
+            if (sc.Adm)
             {
-                LaterLog(0.6f, $"{n++}. Загрузчик (bootloader): уже загружен (Error -11) — необязательный шаг сценария, пропущен");
-                Progress($"{n}. ПО АДМ {sc.Adm}" + (sc.AdmCrc != "" ? $" / CRC {sc.AdmCrc}" : ""), 4); n++;
+                LaterLog(0.6f, $"{n++}. Bootloader (загрузчик) контроллера: уже загружен (Error -11) — шаг пропущен");
+                Progress($"{n}. ПО контроллера АДМ {fw} (из базы 1.0.1.475)", 4); n++;
                 LaterLog(0.3f, "   Code 7. Успешная загрузка ПО главной платы АДМ");
             }
-            if (sc.Val != null)
+            if (sc.Val)
             {
                 if (!ValidatorOkForBoard(out var err))
                 {
@@ -803,34 +804,32 @@ namespace Adm
                     Later(0.3f, () => { Log($"{step}. " + err); Box("Ошибка выполнения процесса", $"Процесс \"validator_write.exe\" завершился с ошибкой. Код возврата: -9.\n{err}\n\nДа — повторить выполнение шага\nНет — продолжить выполнение сценария\nОтмена — прервать выполнение сценария"); });
                     return;
                 }
-                Progress($"{n}. ПО валидатора {sc.Val}" + (sc.ValCrc != "" ? $" / CRC {sc.ValCrc}" : ""), 4); n++;
+                Progress($"{n}. ПО валидатора {vv}", 4); n++;
                 LaterLog(0.3f, "   Code 2. Успешная загрузка ПО валидатора");
                 LaterLog(0.5f, "   Code 14. Успешная загрузка компонентов валидатора (файл Data)");
             }
-            if (sc.Adm != null)
+            if (sc.Adm && sc.Kind != "conf_adm")
             {
                 LaterLog(0.5f, $"{n++}. Серийный номер АДМ {ClientMenu.SerialNumber} — Code 0. Записываемый СН и СН в плате одинаковые");
                 if (sc.Mon != null) LaterLog(0.5f, $"{n++}. Точка доступа мониторинга {sc.Mon} — Code 0");
-                LaterLog(0.5f, $"{n++}. Конфигурация {sc.Cfg}" + (sc.CfgCrc != "" ? $" / CRC {sc.CfgCrc}" : "") + " — Code 0. Успешная загрузка конфигурации");
+                LaterLog(0.5f, $"{n++}. Конфигурация АДМ ({sc.Kind}" + (sc.Bank != null ? ", " + sc.Bank : "") + (sc.Term != null ? ", " + sc.Term : ", без терминала") + ") — Code 0. Успешная загрузка конфигурации");
             }
-            if (sc.Cards != null) LaterLog(0.5f, $"{n++}. Диапазон карт {sc.Cards}" + (sc.CardsCrc != "" ? $" / CRC {sc.CardsCrc}" : "") + " — Code 8. Успешная загрузка диапазона с картами");
-            if (sc.Arcus != null) LaterLog(0.5f, $"{n++}. Аркус ключ ({sc.Arcus}) — Code 6. Успешная загрузка Arcus ключа");
-            if (sc.Adm != null)
+            else if (sc.Kind == "conf_adm")
             {
-                LaterLog(0.5f, $"{n++}. Сетевые настройки АДМ: " + (sc.Net ?? "DHCP (0.0.0.0)") + " — Code 0");
-                if (sc.Val != null) LaterLog(0.5f, $"{n++}. Привязка валидатора — Code 0. Успешная привязка валидатора");
+                LaterLog(0.5f, $"{n++}. Точка доступа мониторинга — выбирается — Code 0");
+                LaterLog(0.5f, $"{n++}. Конфигурация АДМ — выбирается — Code 0. Успешная загрузка конфигурации");
+            }
+            if (sc.Cards != null) LaterLog(0.5f, $"{n++}. Диапазон карт ({sc.Cards}) — Code 8. Успешная загрузка диапазона с картами");
+            if (sc.Key != null) LaterLog(0.5f, $"{n++}. Ключ АДМ (Arcus): {sc.Key} — Code 6. Успешная загрузка Arcus ключа");
+            if (sc.Adm)
+            {
+                LaterLog(0.5f, $"{n++}. Сетевые настройки АДМ: " + (sc.Net ?? Dhcp) + " — Code 0");
+                if (sc.Val) LaterLog(0.5f, $"{n++}. Привязка валидатора — Code 0. Успешная привязка валидатора");
             }
             Later(0.5f, () =>
             {
                 Log("Сценарий выполнен.");
-                var chk = "Сверьте контрольные суммы с сервисным чеком АДМ:\n";
-                if (sc.AdmCrc != "") chk += $"  АДМ Vers {sc.Adm.Split(' ')[0].TrimEnd('r')}, CRC {sc.AdmCrc}\n";
-                if (sc.CfgCrc != "") chk += $"  CRC config {sc.CfgCrc}\n";
-                if (sc.CardsCrc != "") chk += $"  CRC Card {sc.CardsCrc}\n";
-                if (sc.ValCrc != "") chk += $"  Валидатор Vers {sc.Val}, CRC {sc.ValCrc}\n";
-                if (sc.Mon != null && sc.Mon != Sel) chk += $"  Monitoring point {sc.Mon}\n";
-                foreach (var l in chk.Split('\n')) if (l.Length > 0) Log(l);
-                Box("Сценарий", "Сценарий «" + sc.Name + "» выполнен.\n\n" + chk + "\nПосле обновления ПО проведите калибровку валидатора.");
+                Box("Сценарий", "Сценарий «" + sc.Name + "» выполнен.\n\nРаспечатайте сервисный чек на АДМ и сверьте версии ПО и CRC с данными по сценарию (Инструкции → MAI → Данные по сценариям MAI)." + (sc.Val ? "\nПосле обновления ПО валидатора проведите калибровку." : ""));
             });
         }
 
@@ -890,65 +889,95 @@ namespace Adm
 
         // ------------------------------------------------------------------ данные экрана
 
-        static readonly string[] Menus = { "Прошивка", "Компоненты", "Диагностика", "?" };
-        static readonly (Cmd c, string t)[][] Items =
+        // Меню MAI 1.1.0.75 (по видео с рабочего ноутбука, 21.12.2026)
+        sealed class MI { public string t; public Cmd c; public MI[] sub; public string doc; }
+        static MI I(string t, Cmd c) => new MI { t = t, c = c };
+        static MI G(string t, params MI[] sub) => new MI { t = t, sub = sub };
+        static MI D(string t) => new MI { t = t, c = Cmd.Docs, doc = t };
+        static MI DG(string t, params string[] docs) => new MI { t = t, sub = System.Array.ConvertAll(docs, D) };
+        static readonly string[] Menus = { "Прошивка", "Компоненты", "Диагностика", "Инструкции", "?" };
+        static readonly MI[][] Items =
         {
-            new[] { (Cmd.Scenario, "Сценарий"), (Cmd.Bootloader, "Bootloader (загрузчик) контроллера"), (Cmd.Controller, "Контроллер"), (Cmd.Validator, "Валидатор"), (Cmd.Display, "Дисплей") },
-            new[] { (Cmd.None, "— Контроллер АДМ —"), (Cmd.WriteSn, "Записать серийный номер АДМ"), (Cmd.AccessPoint, "Загрузить точку доступа мониторинга"), (Cmd.Config, "Загрузить конфигурацию АДМ"),
-                    (Cmd.Cards, "Диапазон карт"), (Cmd.Arcus, "Загрузить Arcus ключ"), (Cmd.Network, "Загрузить сетевые настройки"), (Cmd.BindValidator, "Привязать валидатор"),
-                    (Cmd.ReadSn, "Считать серийный номер АДМ"), (Cmd.VirtPrinter, "Виртуальный принтер"),
-                    (Cmd.None, "— Валидатор —"), (Cmd.ValUsbMode, "Перевод валидатора в USB режим"), (Cmd.ValSensors, "Считать показания датчиков"), (Cmd.ValCalibSensors, "Откалибровать датчики"),
-                    (Cmd.ValCalibPaper, "Откалибровать сканер (CIS) бумагой"), (Cmd.ValFwDirect, "Загрузить ПО валидатора напрямую"), (Cmd.ValInfo, "Считать информацию о валидаторе") },
-            new[] { (Cmd.ReadLogs, "Считать логи"), (Cmd.StaticIp, "Задать статический IP адрес в ПК"), (Cmd.DynamicIp, "Задать динамический IP адрес в ПК (DHCP)"), (Cmd.CommTest, "Общий тест связи") },
-            new[] { (Cmd.About, "MAI — О программе"), (Cmd.Docs, "Сервисные инструкции") },
+            new[] { I("Сценарии", Cmd.Scenario), I("Bootloader (загрузчик) контроллера", Cmd.Bootloader), I("Контроллер", Cmd.Controller), I("Валидатор", Cmd.Validator), I("Дисплей", Cmd.Display) },
+            new[] {
+                G("Контроллер АДМ", I("Записать серийный номер АДМ", Cmd.WriteSn), I("Загрузить точку доступа мониторинга", Cmd.AccessPoint), I("Загрузить конфигурацию АДМ", Cmd.Config),
+                    I("Загрузить диапазон карт", Cmd.Cards), I("Загрузить ключ АДМ (Arcus)", Cmd.Arcus), I("Загрузить сетевые настройки АДМ", Cmd.Network), I("Привязать валидатор", Cmd.BindValidator),
+                    I("Считать серийный номер АДМ", Cmd.ReadSn), I("Виртуальный принтер", Cmd.VirtPrinter)),
+                G("Валидатор", I("Считать показания датчиков", Cmd.ValSensors), I("Откалибровать датчики", Cmd.ValCalibSensors), I("Откалибровать сканнер (CIS) бумагой", Cmd.ValCalibPaper),
+                    I("Загрузить ПО валидатора напрямую", Cmd.ValFwDirect), I("Считать информацию о валидаторе", Cmd.ValInfo)) },
+            new[] { I("Считать логи", Cmd.ReadLogs), I("Задать статический IP адрес в ПК", Cmd.StaticIp), I("Задать динамический IP адрес ПК (DHCP)", Cmd.DynamicIp), I("Общий тест связи", Cmd.CommTest) },
+            new[] {
+                DG("MAI", "Работа с MAI", "Данные по сценариям MAI"),
+                DG("АДМ", "Описание сервисного режима", "Отличия АДМ с мониторингом от АДМ с Proxy мониторингом", "Коды автозавершений", "Настройка функционала \"Виртуальная карта\"",
+                    "Замена главной платы АДМ", "Маркировка главной платы АДМ ver.1", "Маркировка главной платы АДМ ver.2, 3", "Диапазоны напряжений ИБП и БП", "Диагностика и замена ИБП", "Регламент профилактического обслуживания АДМ"),
+                DG("Бот", "Состояния АДМ в боте АДМ ИНСПЕКТОР"),
+                DG("Валидатор", "Замена входных датчиков валидатора", "Замена датчика каретки валидатора", "Замена пломбы основания валидатора", "Замятие в валидаторе", "Замятие в каретке валидатора",
+                    "Сервисное внесение после устранения замятия", "Обновление валидатора напрямую"),
+                DG("Валидатор - ошибки на экране АДМ", "Сообщение \"ОТК. ЗОНА ВАЛИДАТОРА\"", "Сообщение \"ВАЛИДАТОР НЕ ГОТОВ -1\"", "Сообщение \"ВАЛИДАТОР НЕ ГОТОВ -2, -3, -4\"",
+                    "Сообщение \"ВАЛИДАТОР НЕ ГОТОВ 0, 1, -5\"", "Сообщение \"ВАЛИДАТОР НЕ ГОТОВ 6\""),
+                DG("Дисплей", "Замена блока дисплея", "Кнопки блока дисплея не работают"),
+                DG("Зона сейфа", "Демонтаж и диагностика клавиатуры замка сейфа", "Заклинило мешок не вынимается", "Замена платы шифрования", "Замок не фиксируется",
+                    "Клавиатура замка не реагирует на нажатия", "Проверка замка двери сейфа и ригельной системы"),
+                DG("Зона сейфа - ошибки на экране АДМ", "Сообщение \"ДАТЧИК! И010\" или \"ОТК. ЗОНА СЕЙФА\"", "Сообщение \"ДАТЧИК! И020\" или \"ОТСУТСТВУЕТ МЕШОК\"", "Сообщение \"ДАТЧИК! И030\"",
+                    "Сообщение \"ДАТЧИК! И200\" или \"ОТК. ЗАМОК СЕЙФА\"", "Сообщение \"ДАТЧИК! И210\"", "Сообщение \"ДАТЧИК! И220\"", "Сообщение \"ДАТЧИК! И230\"", "Сообщение \"НЕТ СВЯЗИ С ЗАМКОМ\""),
+                DG("Ошибки на экране АДМ", "Блокировки АДМ", "Сообщение \"Неизвестная карта\"", "Сообщение \"Обратиться в сервис\""),
+                DG("ПНР", "ПНР Альфа Банк Ingenico", "ПНР Альфа Банк PAX", "ПНР ВТБ ФПК Ingenico", "ПНР Газпромбанк PAX", "ПНР Газпромбанк без терминала", "ПНР Сбербанк Inversum",
+                    "ПНР, перемещённой с другой точки АДМ (краткая)", "ПНР, перемещённой с другой точки АДМ (на примере Магнита)", "Подготовка АДМ к демонтажу",
+                    "Подключение АДМ к мониторингу MONIRON MOST™ через режим Proxy", "Выбор места установки АДМ ver 1, 2, 3 (ключ слева)", "Выбор места установки АДМ ver 4, (ключ спереди)", "Выбор места установки АДМ ver 5, (ключ спереди)"),
+                DG("Связь", "Подключение АДМ к сети Интернет чрез ноутбук и телефон", "Сетевые параметры мониторинга MONIRON MOST™, банков, магазинов", "Тестирование канала связи между АДМ и банком",
+                    "Проверка связи в Магнит", "Особенности настройки магазинов «Ароматный мир»", "Тестирования связи на роутере IRZ"),
+                DG("Терминал", "Ingenico - описание работы терминала в составе АДМ", "Ingenico - коды ответов", "Ingenico - Откат ПО с ver.691 до ver.684 (ГПБ)", "Ingenico - замена при Alert Irruption",
+                    "Ingenico - замена при FlashFull", "Ingenico - замена при Unauthorized", "Ingenico - печатается половина чека", "Ingenico - подготовка терминала (ВТБ)", "Inversum - настройка Proxy"),
+                DG("Терминала - ошибки на экране", "Сообщение \"АДМ КАССИР ДА - НЕТ, АДМ ИНКАССАТОР ДА - НЕТ\"", "Сообщение \"Вставьте карту\"", "Сообщение \"Нет связи с мониторингом\"",
+                    "Сообщение \"Ошибка формата данных карты\"", "Сообщение \"Ошибка шифрования протокола\""),
+            },
+            new[] { I("О Программе", Cmd.About) },
         };
+        string _doc;          // открытая инструкция
+        int _sub = -1;        // раскрытое подменю
 
         /// <summary>Сценарий прошивки: данные из «Scripts guide MAI» (база 0.1.0.70, канал Service, 18.01.2022).
         /// Статические адреса конкретных точек не переносим — в тренажёре они «вводятся вручную».</summary>
-        sealed class Scn
-        {
-            public string Name, Adm, AdmCrc, Cfg, CfgCrc, Arcus, Cards, CardsCrc, Val, ValCrc, Mon, Net;
-        }
-        static Scn S(string n, string adm, string admCrc, string cfg, string cfgCrc, string arcus, string cards, string cardsCrc, string val, string valCrc, string mon, string net)
-            => new Scn { Name = n, Adm = adm, AdmCrc = admCrc, Cfg = cfg, CfgCrc = cfgCrc, Arcus = arcus, Cards = cards, CardsCrc = cardsCrc, Val = val, ValCrc = valCrc, Mon = mon, Net = net };
-        const string Mst = "5.200.48.157:17888", V70 = "70.61.8", V70c = "ACD769DC", V90 = "90.61.8", V90c = "1449AB88", A33 = "33.97.112r", A33c = "70F4B522", A94 = "33.94.12r", A94c = "113FA846";
-        const string Sel = "выбирается", Man = "вводятся вручную", Prx = "1.1.1.1 / 0.0.0.0 / 0.0.0.0 (Proxy)";
+        sealed class Scn { public string Name, Kind, Bank, Term, Mon, Net, Key, Cards; public bool Adm = true, Val = true; }
+        const string Mst = "5.200.48.157:17888", Prx = "IP 1.1.1.1, остальные 0.0.0.0 (Proxy)", Dhcp = "DHCP (все параметры 0.0.0.0)", Stat = "статический IP точки (из заявки)";
+        static Scn M(string bank, string term, string point, string mon = Mst, string net = Dhcp, string key = null, string cards = null)
+            => new Scn { Kind = "АДМ с мониторингом", Bank = bank, Term = term, Mon = mon, Net = net, Key = key ?? ("ключ " + bank + " (" + term + ")"), Cards = cards ?? ("диапазон карт " + bank),
+                         Name = "АДМ с мониторингом - " + bank + (term != null ? " - " + term : "") + (point != null ? " - " + point : "") + ".yaml" };
+        static Scn P(string bank, string term, string point)
+            => new Scn { Kind = "АДМ с Proxy мониторингом", Bank = bank, Term = term, Mon = Mst, Net = Prx, Key = "ключ " + bank + " (" + term + ")", Cards = "диапазон карт " + bank,
+                         Name = "АДМ с Proxy мониторингом - " + bank + " - " + term + (point != null ? " - " + point : "") + ".yaml" };
+        // Список сценариев MAI 1.1.0.75 / база 1.0.1.475 (видео заказчика). Точки доступа — из инструкции MAI; ключи и диапазоны карт — по банку, имена файлов в тренажёре условные.
         static readonly Scn[] ScnTable =
         {
-            S("АДМ Moniron6 – Без мониторинга – Газпромбанк [каретка с обгонной муфтой не установлена]", A94, A94c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V70, V70c, null, null),
-            S("АДМ Moniron6 – Без мониторинга – Газпромбанк [каретка с обгонной муфтой установлена]", A33, A33c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, null, null),
-            S("АДМ Moniron6 – Без мониторинга – Инкахран (ex Финчер) [каретка с обгонной муфтой не установлена]", A94, A94c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", "INKAHRAN (ex FINCHER) key", "Cards Prod ADM INKAHRAN (ex FINCHER)", "C2855DC5", V70, V70c, null, null),
-            S("АДМ Moniron6 – Без мониторинга – Инкахран (ex Финчер) [каретка с обгонной муфтой установлена]", A33, A33c, "Config Prod GAZPROMBANK INKAHRAN not monitoring", "3507084A", "INKAHRAN (ex FINCHER) key", "Cards Prod ADM INKAHRAN (ex FINCHER)", "C2855DC5", V90, V90c, null, null),
-            S("АДМ Moniron6 – Мониторинг – PayPRO (PSP) – Карты с магнитной полосой цветные", A33, A33c, "Config Prod PAYPRO Color magnet card", "EF074EA6", "PAYPRO key (выбирается)", "Cards Prod ADM PAYPRO Color magnet card", "44BDCACA", V90, V90c, Mst, Man),
-            S("АДМ Moniron6 – Мониторинг – PayPRO (PSP) – Карты с чипом белые", A33, A33c, "Config Prod PAYPRO White chip card", "AF4100D5", "PAYPRO key (выбирается)", "Cards Prod ADM PAYPRO White chip card", "0DCA4D23", V90, V90c, "193.104.87.208:7501", Man),
-            S("АДМ Moniron6 – Мониторинг – PayPRO (PSP) – Сбербанк – Inversum – Универсальный", "33.94.223r Inversum PAYPRO", "3C3235BD", "Config Prod PAYPRO White chip card", "AF4100D5", "PAYPRO key (выбирается)", "Cards Prod ADM PAYPRO White chip card", "0DCA4D23", V90, V90c, "193.104.87.208:7501", Man),
-            S("АДМ Moniron6 – Мониторинг – Альфа-Банк – Ароматный Мир", A33, A33c, "Config Prod ALFA BANK", "EE5C6C00", "ALFA key", "Cards Prod ADM ALFA1 / ALFA2 / ALFA3 (выбирается)", "AC06B7D0 / A16DD55B / F839EE27", V90, V90c, "10.1.1.1:17888", Man),
-            S("АДМ Moniron6 – Мониторинг – Альфа-Банк – Магнит", A33, A33c, "Config Prod ALFA BANK", "EE5C6C00", "ALFA key", "Cards Prod ADM ALFA1 / ALFA2 / ALFA3 (выбирается)", "AC06B7D0 / A16DD55B / F839EE27", V90, V90c, Mst, "статический IP точки (из таблицы сценариев)"),
-            S("АДМ Moniron6 – Мониторинг – Альфа-Банк – Универсальный", A33, A33c, "Config Prod ALFA BANK", "EE5C6C00", "ALFA key", "Cards Prod ADM ALFA1 / ALFA2 / ALFA3 (выбирается)", "AC06B7D0 / A16DD55B / F839EE27", V90, V90c, Mst, Man),
-            S("АДМ Moniron6 – Мониторинг – Газпромбанк – Ароматный Мир", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, "10.1.1.1:17888", Man),
-            S("АДМ Moniron6 – Мониторинг – Газпромбанк – Магнит", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, Mst, "статический IP точки (из таблицы сценариев)"),
-            S("АДМ Moniron6 – Мониторинг – Газпромбанк – Универсальный", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, Mst, Man),
-            S("АДМ Moniron6 – Мониторинг – Перекрёсток – Карты с магнитной полосой цветные", "33.94.239r Inversum PEREKRESTOK", "D354FE4D", "Config Prod PEREKRESTOK", "B3E5C637", "X5 key", "Cards Prod ADM PEREKRESTOK Color magnet card", "965CF203", V90, V90c, Mst, Man),
-            S("АДМ Moniron6 – Мониторинг – Росбанк – Inversum – Универсальный", "ADM_33_94_243r Inversum ROSBANK", "E53F40AC", "Config Prod ROSBANK Inversum", "F479BEC8", "ROSBANK key", "Cards Prod ADM ROSBANK", "C0C11348", V90, V90c, Mst, Man),
-            S("АДМ Moniron6 – Мониторинг – Росбанк", A33, A33c, "Config Prod ROSBANK", "08192733", "ROSBANK key", "Cards Prod ADM ROSBANK", "C0C11348", V90, V90c, Mst, Man),
-            S("АДМ Moniron6 – Proxy мониторинг – ВТБ (Мультикарта)", A33, A33c, "Config Prod VTB MULTICARTA", "BFCF6382", "VTB MULTICARTA key", "Cards Prod ADM VTB MULTICARTA", "CCAF70BC", V90, V90c, Mst, Prx),
-            S("АДМ Moniron6 – Proxy мониторинг – Газпромбанк [каретка с обгонной муфтой не установлена]", A94, A94c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V70, V70c, Mst, Prx),
-            S("АДМ Moniron6 – Proxy мониторинг – Газпромбанк [каретка с обгонной муфтой установлена]", A33, A33c, "Config Prod GAZPROMBANK monitoring & proxy", "8B76A9AE", Sel, "Cards Prod ADM GAZPROMBANK", "81A01B2C", V90, V90c, Mst, Prx),
-            S("АДМ Moniron6 BIG – Proxy мониторинг – ВТБ (Мультикарта) – ФПК", A94, A94c, "Config Prod VTB MULTICARTA FPK", "BB01D35B", "VTB MULTICARTA key", "Cards Prod ADM VTB MULTICARTA FPK", "08C73670", V70, V70c, Mst, Prx),
-            S("Сконфигурировать АДМ", Sel, "", Sel, "", Sel, Sel, "", Sel, "", Sel, Sel),
-            S("Сконфигурировать валидатор", null, "", null, "", null, null, "", "выбирается (ПО и файл Data)", "", null, null),
-            S("Сконфигурировать терминал", null, "", null, "", Sel, Sel, "", null, "", null, null),
-            S("Тестовый терминал", null, "", null, "", "ingenico_key1", "Cards Prod ADM TEST", "7B7A20E1", null, "", null, null),
+            new Scn { Name = "АДМ бестерминальная - Универсальный.yaml", Kind = "АДМ бестерминальная", Mon = Mst, Net = Dhcp },
+            M("PayPRO (PSP) РСХБ", "Ingenico", "Карты с магнитной полосой"),
+            M("PayPRO (PSP) Сбербанк", "Inversum", null, "193.104.87.208:7501"),
+            M("Абсолют Банк", "Inversum", null, "91.185.92.163:17888"),
+            M("Альфа-Банк", "Ingenico", "Магнит", Mst, Stat),
+            M("Альфа-Банк", "Ingenico", "Универсальный"),
+            M("Альфа-Банк", "PAX", "Универсальный"),
+            M("ВТБ", "Ingenico", "Универсальный (Moniron6)"),
+            M("Газпромбанк", "Ingenico", "Ароматный Мир", "10.1.1.1:17888"),
+            M("Газпромбанк", "Ingenico", "Магнит", Mst, Stat),
+            M("Газпромбанк", "Ingenico", "Универсальный"),
+            M("Газпромбанк", "PAX", "Универсальный"),
+            P("ВТБ", "Ingenico", "Универсальный"),
+            P("ВТБ", "Ingenico", "ФПК (Moniron6 BIG)"),
+            P("ВТБ", "Ingenico", "ФПК (Moniron6)"),
+            P("Газпромбанк", "Ingenico", null),
+            P("Перекрёсток", "Inversum", "Виртуальная карта"),
+            new Scn { Name = "Сконфигурировать АДМ.yaml", Kind = "conf_adm", Val = false },
+            new Scn { Name = "Сконфигурировать валидатор.yaml", Kind = "conf_val", Adm = false },
+            new Scn { Name = "Сконфигурировать терминал.yaml", Kind = "conf_term", Adm = false, Val = false, Key = "ключ терминала (выбирается)", Cards = "диапазон карт (выбирается)" },
+            new Scn { Name = "Тестовый терминал.yaml", Kind = "test_term", Adm = false, Val = false, Key = "ingenico_key1", Cards = "Prod_ADM_cards_TEST" },
         };
         static readonly string[] Scenarios = System.Array.ConvertAll(ScnTable, x => x.Name);
-
-        static string[] Distinct(Func<Scn, string> f, params string[] extra)
-        {
-            var l = new List<string>();
-            foreach (var x in ScnTable) { var v = f(x); if (v != null && !l.Contains(v)) l.Add(v); }
-            foreach (var e in extra) if (!l.Contains(e)) l.Add(e);
-            return l.ToArray();
-        }
+        // имена файлов конфигураций и диапазонов карт из Scripts guide MAI (CRC в тренажёре не показываем — в базе 1.0.1.475 они другие)
+        static readonly string[] ConfigFiles = { "Config Prod ALFA BANK", "Config Prod GAZPROMBANK monitoring & proxy", "Config Prod GAZPROMBANK INKAHRAN not monitoring", "Config Prod PAYPRO Color magnet card",
+            "Config Prod PAYPRO White chip card", "Config Prod PEREKRESTOK", "Config Prod ROSBANK", "Config Prod ROSBANK Inversum", "Config Prod VTB MULTICARTA", "Config Prod VTB MULTICARTA FPK" };
+        static readonly string[] CardFiles = { "Cards Prod ADM ALFA1", "Cards Prod ADM ALFA2", "Cards Prod ADM ALFA3", "Cards Prod ADM GAZPROMBANK", "Cards Prod ADM INKAHRAN (ex FINCHER)",
+            "Cards Prod ADM PAYPRO Color magnet card", "Cards Prod ADM PAYPRO White chip card", "Cards Prod ADM PEREKRESTOK Color magnet card", "Cards Prod ADM ROSBANK",
+            "Cards Prod ADM VTB MULTICARTA", "Cards Prod ADM VTB MULTICARTA FPK", "Cards Prod ADM TEST" };
 
         string[] Files(Cmd c)
         {
@@ -960,8 +989,8 @@ namespace Adm
                 case Cmd.Validator: case Cmd.ValFwDirect: return new[] { "ПО валидатора " + (machine != null ? machine.validatorVersion : ""), "Validator_prog_Data34.bin", "Validator_prog_Loader_L19_150038AA" };
                 case Cmd.Display: return new[] { "ПО ADM DISPLAY 3" };
                 case Cmd.WriteSn: return new[] { "ADM Moniron 6 с мониторингом", "ADM Moniron 6 без мониторинга" }; // модели из config.yml MAI
-                case Cmd.Config: return Distinct(x => x.CfgCrc != "" ? $"{x.Cfg} ({x.CfgCrc})" : null);
-                case Cmd.Cards: return Distinct(x => x.CardsCrc != "" && !x.CardsCrc.Contains("/") ? $"{x.Cards} ({x.CardsCrc})" : null, "Cards Prod ADM ALFA1 (AC06B7D0)", "Cards Prod ADM ALFA2 (A16DD55B)", "Cards Prod ADM ALFA3 (F839EE27)");
+                case Cmd.Config: return ConfigFiles;
+                case Cmd.Cards: return CardFiles;
                 default: return new string[0];
             }
         }
@@ -970,10 +999,10 @@ namespace Adm
         {
             switch (c)
             {
-                case Cmd.Scenario: return "Данная команда позволяет автоматизировать загрузку ПО в АДМ.\n\nНазвание сценария состоит из: типа подключения АДМ (без мониторинга, с мониторингом, с Proxy мониторингом), банка / точки и особенностей подключения. Универсальный — для всех точек указанного банка.\n\nВыберите сценарий и нажмите кнопку «Выполнить».";
+                case Cmd.Scenario: return "Данная команда позволяет автоматизировать загрузку ПО в АДМ.\n\nНазвание сценария состоит из:\n1. Тип подключения АДМ (АДМ с мониторингом, АДМ с Proxy мониторингом).\n2. Наименования банка / точки.\n3. Подключаемый терминал. Ingenico, Inversum, PAX, Без терминала.\n4. Особенности подключения.\nУниверсальный – сценарий для установки на всех точках указанного в названии банка.\nАроматный Мир, Магнит, ФПК (Moniron6 BIG) и т.д. – сценарий для установки в определённых точках.\nВиртуальная карта – сценарий для установки на точках, где в терминалах прописаны виртуальные карты кассира.\n\nВыберите сценарий и нажмите кнопку \"Выполнить\"";
                 case Cmd.Bootloader: return "Загрузка bootloader (загрузчика) контроллера. Загрузчик загружается в главную плату один раз! Если он уже загружен — код возврата -11.";
                 case Cmd.Controller: return "Загрузка ПО главной платы АДМ.\nЕсли ПО не устанавливается: выключите питание, зажмите на главной плате SW2 «+» и SW3 «–», включите питание (горит только подсветка экрана) и обновите ПО.";
-                case Cmd.Validator: return "Загрузка ПО валидатора и его компонентов через главную плату АДМ. После прошивки загрузите файл Data; при переходе со старого ПО — loader (CRC должна быть ECC7F469 / 150038AA). Затем почистите датчики и откалибруйте валидатор.";
+                case Cmd.Validator: return "Данная команда позволяет загрузить ПО валидатора и его компоненты (файл Data) через главную плату АДМ.\nСначала загружается ПО валидатора, затем загружается файл Data.\nВыберите ПО валидатора или файл Data и нажмите кнопку \"Выполнить\"";
                 case Cmd.Display: return "Загрузка ПО дисплея через главную плату АДМ. Только для ADM DISPLAY 3 (чёрный текстолит).";
                 case Cmd.WriteSn: return "Запись серийного номера (СН) в главную плату и выбор типа АДМ.\nЗаписать СН можно только один раз! Если СН записан неправильно — замена главной платы.";
                 case Cmd.AccessPoint: return "Загрузка точки доступа мониторинга Moniron MOST™. По умолчанию IP 5.200.48.157, порт 17888 (PayPRO–Сбербанк: 193.104.87.208:7501; Абсолют Банк: 91.185.92.163:17888; Ароматный мир: 10.1.1.1:17888).\nЕсли на экране АДМ «НЕТ НАСТРОЕК МОНИТОРИНГА» — загрузите точку доступа.";
@@ -994,14 +1023,16 @@ namespace Adm
                 case Cmd.StaticIp: return "Задать статический IP адрес на ПК для тестирования локальной сети, к которой подключена АДМ.";
                 case Cmd.DynamicIp: return "Задать динамический адрес (DHCP) на ПК для тестирования локальной сети, к которой подключена АДМ.";
                 case Cmd.CommTest: return "Telnet до мониторинга MONIRON MOST™, TMS и процессингового центра; ping до мониторинга и шлюза; ipconfig. Параметры — из заявки или чеков «Тест связи» / «Печать настроек АДМ» (для Proxy — из чека «Инфо терминала»).";
-                case Cmd.About: return "Moniron ADM Inspector 1.1.0.75\nБаза: установлена\nЛицензия: Действительна\n\nВерсия программы, базы и состояние лицензии.";
-                case Cmd.Docs: return "Сервисные инструкции:\n• Инструкция по работе с MAI\n• Описание сервисного режима АДМ MONIRON 6\n• Отличия АДМ c мониторингом, Proxy и без мониторинга\n• Инструкция по работе с терминалом Ingenico\n\n(Для открытия нужен просмотрщик PDF.)";
+                case Cmd.About: return "Moniron ADM Inspector\nВерсия 1.1.0.75";
+                case Cmd.Docs: return "Инструкция «" + _doc + "»\n\nВ MAI инструкции открываются в просмотрщике PDF. Тексты инструкций в тренажёр не включены (документы для внутреннего пользования) — откройте эту инструкцию в MAI на рабочем ноутбуке.";
                 default: return "Выберите команду в меню: «Прошивка», «Компоненты», «Диагностика» или «?».\n\nПеред работой: откройте сервисную зону, подключите ПК кабелем USB (A-B) к главной плате АДМ (кнопки внизу окна). ПО АДМ не ниже 31.87, валидатора — не ниже 53.34.";
             }
         }
 
-        void Select(Cmd c)
+        void Select(Cmd c, string doc = null)
         {
+            if (c == Cmd.About) { _menu = -1; _sub = -1; Box("О Программе", "Moniron ADM Inspector\nВерсия: 1.1.0.75\nДата сборки: 07-06-2023 23:48:37"); return; }
+            _doc = doc; _sub = -1;
             _cmd = c; _sel = 0; _dropOpen = false; _menu = -1; _descScroll = Vector2.zero; _showQuality = false;
             switch (c)
             {
@@ -1027,6 +1058,7 @@ namespace Adm
             _hdr = new GUIStyle(_txt) { fontStyle = FontStyle.Bold, wordWrap = false, normal = { textColor = new Color(0.35f, 0.35f, 0.4f) } };
             _menuBtn = new GUIStyle(_title) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset(6, 6, 0, 0), hover = { background = Px(new Color(0.8f, 0.88f, 0.98f)), textColor = ink } };
             _item = new GUIStyle(_title) { padding = new RectOffset(10, 8, 2, 2), normal = { background = Px(new Color(0.97f, 0.97f, 0.97f)), textColor = ink }, hover = { background = Px(new Color(0.8f, 0.88f, 0.98f)), textColor = ink } };
+            _itemSel = new GUIStyle(_item) { normal = { background = Px(new Color(0.8f, 0.88f, 0.98f)), textColor = ink } };
             _btn = new GUIStyle(GUI.skin.button) { fontSize = 12, normal = { background = Px(new Color(0.88f, 0.88f, 0.88f)), textColor = ink }, hover = { background = Px(new Color(0.82f, 0.9f, 0.98f)), textColor = ink }, active = { background = Px(new Color(0.7f, 0.82f, 0.96f)), textColor = ink } };
             _btnDis = new GUIStyle(_btn) { normal = { background = Px(new Color(0.93f, 0.93f, 0.93f)), textColor = new Color(0.6f, 0.6f, 0.6f) } };
             _field = new GUIStyle(GUI.skin.textField) { fontSize = 12, normal = { background = Px(new Color(0.98f, 0.98f, 0.98f)), textColor = ink }, focused = { background = Px(Color.white), textColor = ink } };
@@ -1052,7 +1084,7 @@ namespace Adm
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _win);
 
             // 1. заголовок и меню
-            GUI.DrawTexture(new Rect(8, 7, 14, 10), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.8f, 0.15f, 0.2f), 0, 0);
+            Img(new Rect(6, 3, 18, 16), "mai"); // настоящий значок MAI в заголовке окна
             GUI.Label(new Rect(28, 2, W - 140, 20), "Moniron ADM Inspector 1.1.0.75", _title);
             if (GUI.Button(new Rect(W - 44, 0, 44, 22), "✕", _menuBtn)) { Quit(); return; }              // закрыть MAI → рабочий стол
             if (GUI.Button(new Rect(W - 88, 0, 44, 22), "—", _menuBtn)) { _open = false; return; }       // свернуть: отойти, MAI остаётся на экране
@@ -1060,39 +1092,99 @@ namespace Adm
             for (int i = 0; i < Menus.Length; i++)
             {
                 float mw = _menuBtn.CalcSize(new GUIContent(Menus[i])).x + 4;
-                if (GUI.Button(new Rect(mx, 22, mw, 20), Menus[i], _menuBtn)) _menu = _menu == i ? -1 : i;
+                if (GUI.Button(new Rect(mx, 22, mw, 20), Menus[i], _menuBtn)) { _menu = _menu == i ? -1 : i; _sub = -1; }
                 mx += mw;
             }
             GUI.DrawTexture(new Rect(0, 42, W, 1), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.85f, 0.85f, 0.85f), 0, 0);
 
             float top = 48, bottomBar = 30;
             float split = top + (H - top - bottomBar) * 0.5f;
-            // 2. поле параметров
-            DrawParams(new Rect(8, top, W - 16, split - top - 4));
-            // 3. поле вывода
-            DrawOutput(new Rect(8, split, W - 16, H - split - bottomBar - 4));
+            if (_cmd == Cmd.None) DrawHome(new Rect(8, top, W - 16, H - top - bottomBar - 4));
+            else
+            {
+                // 2. поле параметров
+                DrawParams(new Rect(8, top, W - 16, split - top - 4));
+                // 3. поле вывода
+                DrawOutput(new Rect(8, split, W - 16, H - split - bottomBar - 4));
+            }
             // строка подключения
             DrawUsbBar(new Rect(0, H - bottomBar, W, bottomBar));
 
+            if (_menu >= 0 && Event.current.type == EventType.MouseDown && Event.current.mousePosition.y > 44 && !MenuHit(Event.current.mousePosition)) { _menu = -1; _sub = -1; }
             if (_menu >= 0) DrawMenu(_menu);
             if (_msg != null) DrawMsg(W, H);
             DrawToast(W, H);
         }
+
+        Rect _menuRect, _subRect;
+        bool MenuHit(Vector2 p) => _menuRect.Contains(p) || (_sub >= 0 && _subRect.Contains(p));
 
         void DrawMenu(int m)
         {
             float x = 6;
             for (int i = 0; i < m; i++) x += _menuBtn.CalcSize(new GUIContent(Menus[i])).x + 4;
             var its = Items[m];
-            float w = 0; foreach (var it in its) w = Mathf.Max(w, _item.CalcSize(new GUIContent(it.t)).x + 10);
+            float w = 0; foreach (var it in its) w = Mathf.Max(w, _item.CalcSize(new GUIContent(it.t)).x + 26);
             float h = its.Length * 20;
-            GUI.Box(new Rect(x - 1, 41, w + 2, h + 2), GUIContent.none, _outBox);
+            _menuRect = new Rect(x - 1, 41, w + 2, h + 2);
+            GUI.Box(_menuRect, GUIContent.none, _outBox);
             for (int i = 0; i < its.Length; i++)
             {
                 var r = new Rect(x, 42 + i * 20, w, 20);
-                if (its[i].c == Cmd.None) GUI.Label(r, its[i].t, _hdr);
-                else if (GUI.Button(r, its[i].t, _item)) Select(its[i].c);
+                var it = its[i];
+                // подменю раскрывается по наведению (мышь) или касанию (телефон)
+                if (it.sub != null && Event.current.type == EventType.Repaint && r.Contains(Event.current.mousePosition) && Input.touchCount == 0) _sub = i;
+                if (GUI.Button(r, it.t, _sub == i && it.sub != null ? _itemSel : _item))
+                {
+                    if (it.sub != null) _sub = _sub == i ? -1 : i;
+                    else Select(it.c, it.doc);
+                }
+                if (it.sub != null) GUI.Label(new Rect(r.xMax - 16, r.y, 14, 20), "▸", _title);
             }
+            if (_sub >= 0 && _sub < its.Length && its[_sub].sub != null)
+            {
+                var sub = its[_sub].sub;
+                float sw = 0; foreach (var it in sub) sw = Mathf.Max(sw, _item.CalcSize(new GUIContent(it.t)).x + 12);
+                float W = Screen.width / _s, H = Screen.height / _s;
+                float sx = x + w, sy = 42 + _sub * 20;
+                if (sx + sw > W - 2) sx = Mathf.Max(2, W - 2 - sw);
+                if (sy + sub.Length * 20 > H - 2) sy = Mathf.Max(44, H - 2 - sub.Length * 20);
+                _subRect = new Rect(sx - 1, sy - 1, sw + 2, sub.Length * 20 + 2);
+                GUI.Box(_subRect, GUIContent.none, _outBox);
+                for (int i = 0; i < sub.Length; i++)
+                    if (GUI.Button(new Rect(sx, sy + i * 20, sw, 20), sub[i].t, _item)) Select(sub[i].c, sub[i].doc);
+            }
+        }
+
+        // ------------------------------------------------------------------ стартовое окно MAI 1.1.0.75: приложение, базы, лицензия
+        void DrawHome(Rect r)
+        {
+            var hdr = new GUIStyle(_txt) { fontStyle = FontStyle.Bold, wordWrap = false };
+            var key = new GUIStyle(_txtSmall) { wordWrap = false };
+            float y = r.y + 4, x0 = r.x + 12, x1 = r.x + 150;
+            void Block(string title, string[,] rows, float extra = 0)
+            {
+                var box = new Rect(r.x + 4, y, r.width - 8, 24 + rows.GetLength(0) * 17 + 8 + extra);
+                GUI.Box(box, GUIContent.none, _outBox);
+                GUI.Label(new Rect(x0, y + 3, 300, 20), title, hdr);
+                for (int i = 0; i < rows.GetLength(0); i++)
+                {
+                    GUI.Label(new Rect(x0 + 22, y + 24 + i * 17 + extra, 140, 18), rows[i, 0], key);
+                    GUI.Label(new Rect(x1 + 30, y + 24 + i * 17 + extra, r.width - 200, 18), rows[i, 1], key);
+                }
+                y = box.yMax + 6;
+            }
+            Block("▣  Приложение", new[,] { { "Версия:", "1.1.0.75" }, { "Дата сборки:", "07-06-2023 23:48:37" }, { "GIT:", "c664f5a8166dbedf91cd55a857ed31cc9a70f496" } });
+            Block("≡  Базы", new[,] { { "Версия:", "1.0.1.475" }, { "Дата сборки:", "25-11-2026 12:28:58" }, { "Обновлены из канала:", "service" } });
+            float ly = y;
+            Block("◉  Лицензия", new[,] { { "Выдана:", "service" }, { "Действительна до:", "12-12-2027 00:00:00" } }, 26);
+            GUI.Label(new Rect(x0 + 22, ly + 24, 120, 20), "✓ Действительна", key);
+            if (GUI.Button(new Rect(x0 + 140, ly + 23, 72, 20), "Изменить", _btn)) Box("Лицензия", "Лицензия выдана: service\nДействительна до: 12-12-2027 00:00:00\n\nВ тренажёре изменить лицензию нельзя.");
+            var bar = new Rect(r.x + 4, y, r.width - 8, 26);
+            GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.86f, 0.95f, 0.86f), 0, 0);
+            GUI.Label(new Rect(bar.x + 8, bar.y + 4, 300, 18), "✓ Последние обновления установлены", key);
+            if (GUI.Button(new Rect(bar.xMax - 80, bar.y + 3, 72, 20), "Проверить", _btn))
+                Box("Обновления", MaiCables.LanOnLaptop ? "Последние обновления установлены.\nБазы: 1.0.1.475 (канал service)." : "Нет подключения к сети Интернет.\nПроверка обновлений невозможна.");
         }
 
         void DrawParams(Rect r)
