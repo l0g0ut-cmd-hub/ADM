@@ -821,8 +821,23 @@ namespace Adm.EditorTools
         static void BuildBagFrame(Transform t, string shutterId, bool bracket)
         {
             float W = BagFrameW, H = BagFrameH, FD = BagFrameD, zf = -FD / 2f;
-            // корпус: задняя часть сплошная, спереди рамка окна
-            Box(t, "FrameBody", new Vector3(0, 0, 0.03f), new Vector3(W, H, FD - 0.06f), "PlasticDark", true, 0.004f);
+            // корпус: за рамкой окна — короб, открытый сверху большим квадратным отверстием (через него купюры падают в мешок)
+            float bz0 = zf + 0.06f, bz1 = FD / 2f, bzc = (bz0 + bz1) / 2f, bd = bz1 - bz0;
+            const float HoleX = 0.15f;                    // сторона квадратного отверстия
+            float holeZ = Mathf.Min(HoleX, bd - 0.016f);
+            var bodyCol = new GameObject("FrameBodyCollider"); bodyCol.transform.SetParent(t, false);
+            var bc = bodyCol.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0, bzc); bc.size = new Vector3(W, H, bd);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Box(t, "FrameSide", new Vector3(s * (W / 2f - 0.006f), 0, bzc), new Vector3(0.012f, H, bd), "PlasticDark", false, 0.003f);
+                // верх короба: планки по бокам от отверстия
+                Box(t, "FrameTopSide", new Vector3(s * (HoleX / 2f + (W / 2f - HoleX / 2f) / 2f), H / 2f - 0.004f, bzc), new Vector3(W / 2f - HoleX / 2f, 0.008f, bd), "PlasticDark", false, 0.002f);
+            }
+            Box(t, "FrameBack", new Vector3(0, 0, bz1 - 0.006f), new Vector3(W - 0.024f, H, 0.012f), "PlasticDark", false, 0.003f);
+            float stripZ = (bd - holeZ) / 2f;
+            Box(t, "FrameTopFront", new Vector3(0, H / 2f - 0.004f, bz0 + stripZ / 2f), new Vector3(HoleX, 0.008f, stripZ), "PlasticDark", false, 0.002f);
+            Box(t, "FrameTopBack", new Vector3(0, H / 2f - 0.004f, bz1 - stripZ / 2f), new Vector3(HoleX, 0.008f, stripZ), "PlasticDark", false, 0.002f);
+            Box(t, "HoleShade", new Vector3(0, -H / 2f + 0.004f, bzc), new Vector3(W - 0.024f, 0.002f, bd - 0.012f), "PlasticBlack", false, 0.0005f);   // темнота мешка в глубине
             Box(t, "FrameTop", new Vector3(0, H / 2f - 0.012f, zf + 0.03f), new Vector3(W, 0.024f, 0.06f), "PlasticDark", false, 0.003f);
             Box(t, "FrameBottom", new Vector3(0, -H / 2f + 0.014f, zf + 0.03f), new Vector3(W, 0.028f, 0.06f), "PlasticDark", false, 0.003f);
             foreach (float s in new[] { -1f, 1f })
@@ -861,14 +876,22 @@ namespace Adm.EditorTools
             if (!bracket) return;
             // стальная скоба сверху: полка с вырезом-ручкой спереди, отгибы по бокам заходят на губы направляющих
             float by = H / 2f + 0.026f;
-            Box(t, "BracketTop", new Vector3(0, by, 0.01f), new Vector3(W + 0.01f, 0.003f, FD - 0.02f), "Rail", true, 0.0008f);
+            // полка скобы — с тем же квадратным отверстием над коробом
+            {
+                float tz0 = 0.01f - (FD - 0.02f) / 2f, tz1 = 0.01f + (FD - 0.02f) / 2f, hz0 = bzc - holeZ / 2f, hz1 = bzc + holeZ / 2f;
+                foreach (float s in new[] { -1f, 1f })
+                    Box(t, "BracketTopSide", new Vector3(s * (HoleX / 2f + (W + 0.01f - HoleX) / 4f), by, 0.01f), new Vector3((W + 0.01f - HoleX) / 2f, 0.003f, FD - 0.02f), "Rail", s < 0, 0.0008f);
+                Box(t, "BracketTopFront", new Vector3(0, by, (tz0 + hz0) / 2f), new Vector3(HoleX, 0.003f, hz0 - tz0), "Rail", false, 0.0008f);
+                Box(t, "BracketTopBack", new Vector3(0, by, (hz1 + tz1) / 2f), new Vector3(HoleX, 0.003f, tz1 - hz1), "Rail", false, 0.0008f);
+            }
             Box(t, "BracketFront", new Vector3(0, by - 0.012f, zf + 0.006f), new Vector3(W + 0.01f, 0.024f, 0.003f), "Rail", false, 0.0008f);
             Box(t, "HandleCut", new Vector3(0, by - 0.006f, zf + 0.0044f), new Vector3(0.09f, 0.008f, 0.0008f), "PlasticBlack", false, 0.003f);
             foreach (float s in new[] { -1f, 1f })
             {
-                // отгиб опускается на 18 мм и ложится наружной полкой на губу направляющей
                 Box(t, "BracketSide", new Vector3(s * (W / 2f + 0.006f), by - 0.009f, 0.01f), new Vector3(0.003f, 0.019f, FD - 0.02f), "Rail", false, 0.0008f);
-                Box(t, "BracketFlange", new Vector3(s * (W / 2f + 0.0115f), by - 0.0185f, 0.01f), new Vector3(0.011f, 0.003f, FD - 0.02f), "Rail", false, 0.0008f);
+                // мешок вставляется на направляющие двумя штырьками — по одному с каждой стороны (слова заказчика 21.12.2026);
+                // штырёк выходит из боковины и лежит на губе направляющей
+                Cyl(t, "RailPin", new Vector3(s * (W / 2f + 0.016f), by - 0.0145f, 0.01f), new Vector3(0.008f, 0.012f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
             }
         }
 
