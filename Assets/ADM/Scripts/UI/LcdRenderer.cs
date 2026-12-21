@@ -76,7 +76,7 @@ namespace Adm
                     for (int x = 0; x < qr[y].Length; x++)
                         Fill(x0 + x, y0 + y, w, h, qr[y][x] == '1' ? DotOn : DotOff, Back);
                 int tl = lines[0] != null ? lines[0].Length * 6 - 1 : 0;
-                for (int x = 0; x < tl; x++) Fill(Margin + x, Margin + 7, w, h, DotOn, Back);              // подчёркивание заголовка
+                for (int x = 0; x < tl; x++) Fill(Margin + x, Margin + 8, w, h, DotOn, Back);              // подчёркивание заголовка — на точку ниже строки, чтобы не срезать «хвосты» Д
                 for (int x = 0; x < x0 - Margin - 3; x++) Fill(Margin + x, Margin + 6 * 8 + 7, w, h, DotOn, Back); // черта над нижней строкой
             }
             tex.SetPixels32(_buf);
