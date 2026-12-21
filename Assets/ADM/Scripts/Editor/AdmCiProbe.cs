@@ -314,6 +314,13 @@ namespace Adm.EditorTools
             C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
+            // валидатор снят: вблизи закрытый и с откинутой крышкой тракта; задняя панель
+            var vt = C("validator").transform; var tg = orbit.target != null ? orbit.target.position : Vector3.zero;
+            Shot(cam, orbit, dir, "42_validator_closed", 35, 25, 0.55f, log, vt.position - tg);
+            C("validator_lid").ForceOpen(true); Pose();
+            Shot(cam, orbit, dir, "43_validator_open", 70, 35, 0.6f, log, vt.position - tg + new Vector3(0, 0.05f, 0));
+            Shot(cam, orbit, dir, "44_validator_rear", 200, 15, 0.45f, log, vt.position - tg);
+            C("validator_lid").ForceOpen(false); Pose();
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }

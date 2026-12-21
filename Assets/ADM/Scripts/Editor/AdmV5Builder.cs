@@ -132,6 +132,8 @@ namespace Adm.EditorTools
                 // Зона валидатора
                 new D { id = "validator", name = "Валидатор Moniron DS", pn = "T-06767", zone = AdmZone.ValidatorDrawer, rem = true, repl = true, clean = true, adj = true, pOff = true, reqOpen = new[] { VD },
                         desc = "Датчики ST1, ST2, UV, END, CIS. Переключатели: работа с АДМ 1-OFF 2-ON 3-OFF 4-ON" },
+                new D { id = "validator_lid", name = "Крышка тракта валидатора", zone = AdmZone.ValidatorDrawer, open = true, clean = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" },
+                        desc = "Верхняя половина валидатора с серой губой входа: откидывается назад на шарнире у задней панели. Внутри — тракт: ролики, датчики, стекло сканера CIS" },
                 new D { id = "validator_rear_cover", name = "Задняя крышка валидатора DS STOPPER 2", pn = "T-06698", zone = AdmZone.ValidatorDrawer, repl = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" } },
                 new D { id = "pedestal", name = "Пьедестал валидатора V3", pn = "T-07001", zone = AdmZone.ValidatorDrawer, rem = true, repl = true, adj = true, pOff = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" },
                         desc = "Опломбирован (пломба на задний винт). Валидатор в пьедестале — на 2–3 мм дальше пьедестала" },
@@ -1416,10 +1418,7 @@ namespace Adm.EditorTools
             // валидатор — вплотную за лицевой панелью (фото v5_drawers_open_ups_psu: зазора между панелью и валидатором нет)
             var val = Node("validator", v, new Vector3(-0.035f, 0.075f, F + PanelD + 0.002f + 0.15f));
             val.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.22f, -0.1f);
-            Box(val.transform, "Body", Vector3.zero, new Vector3(0.12f, 0.085f, 0.30f), "ValidatorBlack", true, 0.008f);
-            Box(val.transform, "Logo", new Vector3(0, 0.0f, -0.151f), new Vector3(0.07f, 0.012f, 0.002f), "PanelDark");
-            var rc = Node("validator_rear_cover", val.transform, new Vector3(0, 0, 0.152f));
-            Box(rc.transform, "Cover", Vector3.zero, new Vector3(0.11f, 0.075f, 0.006f), "PlasticDark", true, 0.002f);
+            BuildValidator(val.transform);
 
             var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, F + PanelD + 0.002f + 0.17f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
@@ -1450,6 +1449,84 @@ namespace Adm.EditorTools
             float cy = y0 + HeadH - 0.008f - 0.012f;
             BuildChain("CableChain_Service", sd.transform, -0.025f, -0.062f, -0.01f, 0.2f, cy, 0.42f, -0.008f);
             BuildChain("CableChain_Validator", vd.transform, 0.15f, 0.185f, 0.06f, 0.2f, cy, 0.25f, hw - NicheD);
+        }
+
+        /// <summary>
+        /// Валидатор Moniron (по видео заказчика 21.12.2026: снятый валидатор, крышка тракта раскрыта). Габарит 120×85×300,
+        /// вход купюр спереди (−Z), разъёмы сзади (+Z). Нижняя половина — монтажная плита с надписью MONIRON, боковины,
+        /// нижняя сторона тракта (ролики, стекло CIS, окна датчиков). Верхняя половина — откидная крышка тракта (шарнир у задней
+        /// панели): верх со ступенью и прорезями у входа, знак «V», наклейка со штрихкодом; спереди серая изогнутая губа входа;
+        /// снизу — верхняя сторона тракта (ролики, линейка CIS, датчики). Задняя панель — табличка, USB-B, разъём 2×5, плата DIP.
+        /// </summary>
+        static void BuildValidator(Transform val)
+        {
+            const float W = 0.12f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f;
+            // ---- нижняя половина (неподвижна относительно валидатора)
+            Box(val, "BasePlate", new Vector3(0, -hy + 0.002f, 0), new Vector3(W, 0.004f, L), "ValidatorBlack", true, 0.002f);
+            Decal(val, "BaseMark", new Vector3(0, -hy - 0.0002f, 0), new Vector2(L, W), "T_ValBottom", Quaternion.Euler(-90, 90, 0));
+            foreach (float sx in new[] { -1f, 1f })
+                Box(val, "SideLow", new Vector3(sx * (W / 2f - t / 2f), -hy / 2f, 0), new Vector3(t, hy - 0.002f, L - 0.006f), "ValidatorBlack", true, 0.0015f);
+            Box(val, "FrontLow", new Vector3(0, -hy + 0.016f, -hz + 0.002f), new Vector3(W, 0.024f, 0.004f), "ValidatorBlack", false, 0.0015f);
+            Box(val, "RearBlock", new Vector3(0, -hy / 2f, hz - 0.016f), new Vector3(W - 2 * t, hy, 0.026f), "ValidatorBlack", false, 0.002f);
+            Box(val, "TractLow", new Vector3(0, -0.005f, -0.012f), new Vector3(W - 2 * t - 0.002f, 0.002f, L - 0.05f), "PlasticDark", false, 0.0005f);
+            foreach (float rz in new[] { -0.075f, 0.0f, 0.075f })
+                foreach (float rx in new[] { -0.026f, 0.026f })
+                    Cyl(val, "RollerLow", new Vector3(rx, -0.0045f, rz), new Vector3(0.011f, 0.007f, 0.011f), "Rubber", Quaternion.Euler(0, 0, 90));
+            Box(val, "CisGlassLow", new Vector3(0, -0.0035f, -0.112f), new Vector3(W - 0.022f, 0.002f, 0.012f), "CisGlass", false, 0.0005f);
+            foreach (float sx in new[] { -0.036f, 0.036f })
+            {
+                Box(val, "SensorStLow", new Vector3(sx, -0.0038f, -0.132f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
+                Box(val, "SensorEndLow", new Vector3(sx, -0.0038f, 0.105f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
+            }
+
+            // ---- откидная крышка тракта: шарнир у задней панели, сверху
+            var lid = Node("validator_lid", val, new Vector3(0, hy, hz - 0.003f));
+            var lc = lid.GetComponent<AdmComponent>();
+            lc.motion = MotionKind.Hinge; lc.axis = Vector3.right; lc.amount = 72f;   // передний край с губой поднимается вверх и назад
+            var lt = lid.transform; float ll = L - 0.003f, lz = -ll / 2f;
+            Box(lt, "LidTop", new Vector3(0, -0.0015f, lz), new Vector3(W, 0.003f, ll), "ValidatorBlack", true, 0.0015f);
+            Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, lz), new Vector2(ll, W), "T_ValTop", Quaternion.Euler(90, -90, 0));
+            foreach (float sx in new[] { -1f, 1f })
+                Box(lt, "LidSide", new Vector3(sx * (W / 2f - t / 2f), -0.021f, lz), new Vector3(t, 0.036f, ll - 0.004f), "ValidatorBlack", true, 0.0015f);
+            Box(lt, "LidFront", new Vector3(0, -0.016f, -ll + 0.002f), new Vector3(W, 0.026f, 0.004f), "ValidatorBlack", false, 0.0015f);
+            // верхняя сторона тракта (видна, когда крышка открыта)
+            Box(lt, "TractUp", new Vector3(0, -0.036f, lz - 0.01f), new Vector3(W - 2 * t - 0.002f, 0.002f, ll - 0.05f), "PlasticDark", false, 0.0005f);
+            foreach (float rz in new[] { -0.075f, -0.15f, -0.225f })
+                foreach (float rx in new[] { -0.026f, 0.026f })
+                    Cyl(lt, "RollerUp", new Vector3(rx, -0.0375f, rz), new Vector3(0.011f, 0.007f, 0.011f), "Rubber", Quaternion.Euler(0, 0, 90));
+            Box(lt, "CisBar", new Vector3(0, -0.0375f, -ll + 0.04f), new Vector3(W - 0.022f, 0.003f, 0.014f), "CisGlass", false, 0.0008f);
+            Box(lt, "CisLight", new Vector3(0, -0.0392f, -ll + 0.04f), new Vector3(W - 0.03f, 0.0006f, 0.0025f), "White", false, 0.0002f);
+            foreach (float sx in new[] { -0.036f, 0.036f })
+                foreach (float sz in new[] { -ll + 0.016f, -0.045f })
+                    Box(lt, "SensorUp", new Vector3(sx, -0.0372f, sz), new Vector3(0.007f, 0.0015f, 0.007f), "White", false, 0.0005f);
+            // серая губа входа: изогнутый лист спереди крышки, загнут вниз
+            const int seg = 7; const float R = 0.018f, th = 0.003f;
+            float cz = -ll, cy = -R;
+            for (int i = 0; i < seg; i++)
+            {
+                float a0 = i * 90f / seg, a1 = (i + 1) * 90f / seg, am = (a0 + a1) / 2f * Mathf.Deg2Rad;
+                var p = new Vector3(0, cy + R * Mathf.Cos(am), cz - R * Mathf.Sin(am));
+                float len = 2f * R * Mathf.Sin((a1 - a0) / 2f * Mathf.Deg2Rad) + 0.0006f;
+                Box(lt, "GreyLip", p, new Vector3(W, th, len), "GreyLip", i == seg / 2, 0.0003f).transform.localRotation = Quaternion.Euler(-(a0 + a1) / 2f, 0, 0);
+            }
+            Box(lt, "GreyLipDown", new Vector3(0, cy - 0.006f, cz - R), new Vector3(W, 0.012f, th), "GreyLip", false, 0.0003f);
+            // ---- задняя панель — узел «Задняя крышка валидатора»
+            var rc = Node("validator_rear_cover", val, new Vector3(0, 0, hz + 0.0015f));
+            var rt = rc.transform;
+            Box(rt, "Cover", Vector3.zero, new Vector3(W, H, 0.003f), "ValidatorBlack", true, 0.0015f);
+            Decal(rt, "Label", new Vector3(0, 0, 0.0016f), new Vector2(W, H), "T_ValRear", Quaternion.Euler(0, 180, 0));
+            foreach (var sp in new[] { new Vector2(-0.052f, 0.036f), new Vector2(0.052f, 0.036f), new Vector2(-0.052f, -0.036f), new Vector2(0.052f, -0.036f) })
+                Cyl(rt, "Screw", new Vector3(sp.x, sp.y, 0.0022f), new Vector3(0.0055f, 0.0008f, 0.0055f), "Zinc", Quaternion.Euler(90, 0, 0));
+            // разъём 2×5 и USB-B — под табличкой
+            Box(rt, "Conn2x5", new Vector3(-0.012f, -0.022f, 0.004f), new Vector3(0.02f, 0.009f, 0.006f), "PlasticBlack", false, 0.0006f);
+            for (int i = 0; i < 5; i++) for (int j = 0; j < 2; j++)
+                    Box(rt, "Pin", new Vector3(-0.0195f + i * 0.0038f, -0.0242f + j * 0.0044f, 0.0071f), new Vector3(0.0022f, 0.0022f, 0.0004f), "PlasticBlack", false);
+            Box(rt, "UsbB", new Vector3(0.014f, -0.022f, 0.0035f), new Vector3(0.012f, 0.011f, 0.005f), "Zinc", false, 0.0006f);
+            Box(rt, "UsbBInsert", new Vector3(0.014f, -0.0215f, 0.0061f), new Vector3(0.008f, 0.0065f, 0.0004f), "PlasticBlack", false);
+            // плата переключателей (4 DIP) — торчит под задней панелью
+            Box(rt, "DipPcb", new Vector3(0, -0.038f, 0.008f), new Vector3(0.062f, 0.0016f, 0.016f), "PcbGreen", false, 0.0003f);
+            Box(rt, "DipBody", new Vector3(0.008f, -0.0362f, 0.009f), new Vector3(0.022f, 0.0035f, 0.009f), "PlasticDark", false, 0.0004f);
+            for (int i = 0; i < 4; i++) Box(rt, "DipSw", new Vector3(-0.0015f + i * 0.0055f, -0.0342f, 0.009f), new Vector3(0.0024f, 0.0012f, 0.004f), "White", false, 0.0002f);
         }
 
         /// <summary>Кабель-цепь: звенья (две щеки + перемычки), кронштейны концов и жгуты в оплётке вниз.</summary>
@@ -1956,7 +2033,9 @@ namespace Adm.EditorTools
                 case "PlasticDark": c = new Color(0.10f, 0.10f, 0.11f); smooth = 0.3f; break;
                 case "PlasticBlack": c = new Color(0.03f, 0.03f, 0.035f); smooth = 0.4f; break;
                 case "PlasticClear": c = new Color(0.75f, 0.78f, 0.8f); smooth = 0.85f; break;
-                case "ValidatorBlack": c = new Color(0.11f, 0.11f, 0.12f); smooth = 0.5f; break;
+                case "ValidatorBlack": c = new Color(0.075f, 0.077f, 0.085f); smooth = 0.38f; break;
+                case "GreyLip": c = new Color(0.56f, 0.57f, 0.6f); smooth = 0.3f; break;
+                case "CisGlass": c = new Color(0.62f, 0.66f, 0.7f); smooth = 0.85f; break;
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
                 case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
                 case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
