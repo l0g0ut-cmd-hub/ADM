@@ -1709,7 +1709,7 @@ namespace Adm.EditorTools
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
 
             // датчик положения валидатора (по фото v5): белый концевик на кронштейне с пазами + защёлка с роликами
-            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX, y0 + 0.06f, 0.20f));
+            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX, y0 + 0.06f, 0.175f));   // кронштейн раньше на 2,5 мм выходил сквозь заднюю стенку головы
             Box(vp.transform, "Bracket", new Vector3(0, -0.015f, 0.01f), new Vector3(0.06f, 0.004f, 0.035f), "Steel");
             Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.04f, 0.03f, 0.02f), "White", true, 0.002f);
             Cyl(vp.transform, "Plunger", new Vector3(0, 0, -0.018f), new Vector3(0.01f, 0.02f, 0.01f), "White", Quaternion.Euler(90, 0, 0));
