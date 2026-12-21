@@ -1490,7 +1490,7 @@ namespace Adm.EditorTools
             }
 
             // ---- неподвижный задний блок сверху (≈45 мм, с тёмным окном) — по видео крышка тракта крепится перед ним, не на самом торце
-            const float RB = 0.045f;
+            const float RB = 0.05f;    // шарнир крышки тракта ≈5 см от заднего торца (уточнение заказчика)
             Box(val, "RearCap", new Vector3(0, hy - 0.0135f, hz - RB / 2f), new Vector3(W, 0.027f, RB), "ValidatorBlack", true, 0.0015f);
             Box(val, "RearCapWindow", new Vector3(0, hy + 0.0002f, hz - RB / 2f - 0.002f), new Vector3(0.056f, 0.0006f, 0.018f), "PlasticBlack", false, 0.0004f);
             // ---- откидная крышка тракта: шарнир сверху у заднего блока
