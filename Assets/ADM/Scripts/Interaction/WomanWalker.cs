@@ -46,6 +46,8 @@ namespace Adm
                 if (dist > personalSpace || dist < 1e-3f) continue;
                 if (Vector3.Dot(dir, d / dist) < 0.35f) continue;            // не впереди
                 if (!o.Moving || o.Yielding || o.priority > priority) return true;
+                // впереди идёт в ту же сторону — держим дистанцию, а не наступаем на пятки (даже с приоритетом)
+                if (Vector3.Dot(o.transform.forward, dir) > 0.3f) return true;
             }
             return false;
         }
