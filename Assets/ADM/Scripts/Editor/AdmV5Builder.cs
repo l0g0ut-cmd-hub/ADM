@@ -817,9 +817,19 @@ namespace Adm.EditorTools
             // гофра с кабелем двери
             Cyl(body, "DoorConduit", new Vector3(-0.2f, 0.42f, SafeFront + 0.06f), new Vector3(0.015f, 0.06f, 0.015f), "Rubber");
             // УЗО — в голове справа у зоны валидатора; ввод питания — короб справа сзади
-            var uzo = Node("uzo", _root, new Vector3(SafeW / 2f - 0.025f, SafeH + 0.065f, HeadFront + PanelD + 0.045f));
-            Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.07f), "White");
-            Box(uzo.transform, "UZO_Lever", new Vector3(0, 0.01f, -0.037f), new Vector3(0.012f, 0.02f, 0.01f), "Blue");
+            // Фото заказчика 22.12: двухполюсный автомат стоит на неподвижной стенке головы за дисплейной частью панели
+            // (справа от зоны валидатора), вверху у правого края, лицом вперёд; синие рычажки внизу; левее — два винта стенки.
+            {
+                float wz = HeadFront + PanelD + 0.004f - 0.0015f;           // передняя плоскость стенки HeadInnerWallR
+                float ux = HeadW / 2f - 0.012f - 0.032f, uy = SafeH + HeadH - 0.062f;
+                var uzo = Node("uzo", _root, new Vector3(ux, uy, wz - 0.035f));
+                Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.07f), "White", true, 0.002f);
+                Box(uzo.transform, "UZO_Label", new Vector3(0, 0.022f, -0.0352f), new Vector3(0.032f, 0.022f, 0.0006f), "Blue", false, 0.0004f);
+                foreach (float lx in new[] { -0.009f, 0.009f })
+                    Box(uzo.transform, "UZO_Lever", new Vector3(lx, -0.012f, -0.038f), new Vector3(0.014f, 0.018f, 0.008f), "Blue", false, 0.001f);
+                foreach (float sy in new[] { 0.01f, -0.025f })
+                    Cyl(_root, "WallScrew", new Vector3(ux - 0.06f, uy + sy, wz - 0.001f), new Vector3(0.007f, 0.002f, 0.007f), "Zinc", Quaternion.Euler(90, 0, 0));
+            }
 
             // ---- датчики сейфа
             var sDoor = Node("sens_safe_door", _root, new Vector3(-hw + Wall + 0.015f, SafeH - 0.08f, SafeFront + 0.03f));
