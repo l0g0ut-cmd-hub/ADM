@@ -27,7 +27,7 @@ namespace Adm
         public string firmwareVersion = "33.103.204";   // актуальная версия ПО контроллера (заказчик, 15.12.2026)
         public string validatorVersion = "97.78";       // ПО валидатора 97.78, третье поле строки версии — 39
         /// <summary>Строка версий — в новом ПО только на экране «СЕРВИС» клиентского меню.</summary>
-        public string VersionLine => $"{firmwareVersion},{validatorVersion},39" + (LineOk("XP6") ? "EM" : "");
+        public string VersionLine => $"{firmwareVersion},{validatorVersion},39".PadRight(21) + (LineOk("XP6") ? "EM" : ""); // ЕМ в тех же колонках, что и на других экранах
 
         public FirmwareMode Mode { get; private set; } = FirmwareMode.Off;
         public bool Powered { get; private set; }

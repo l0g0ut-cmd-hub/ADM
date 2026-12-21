@@ -702,7 +702,7 @@ namespace Adm
                     if (!BoardLink(out err)) { Fail(err); return; }
                     Log("Чтение данных виртуального принтера (на плате АДМ удерживайте SET 5 с до сигнала)…");
                     LaterLog(1.2f, "---- Чек сервисной информации ----");
-                    LaterLog(0.1f, $"Версия: {machine.VersionLine}");
+                    LaterLog(0.1f, $"Версия: {machine.firmwareVersion},{machine.validatorVersion},39");
                     LaterLog(0.1f, $"Состояние: {machine.StateCode}   Маска: {machine.Mask}   Ошибка сейфа: {machine.SafeError}");
                     LaterLog(0.1f, $"Валидатор: состояние {machine.ValidatorState}, самотест {machine.Selftest}");
                     LaterLog(0.1f, "Экран: " + string.Join(" | ", machine.DisplayLines()).Replace("  ", " ").Trim());
