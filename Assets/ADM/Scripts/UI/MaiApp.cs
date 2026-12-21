@@ -353,10 +353,10 @@ namespace Adm
 
         // ------------------------------------------------------------------ влёт камеры в экран ноутбука и вылет обратно
         // Открытие: камера плавно подлетает к экрану, пока он не заполнит кадр, затем проступает рабочий стол.
-        // «Отойти»: рабочий стол гаснет, камера медленно отлетает от экрана назад на прежнее место.
+        // «Отойти»: рабочий стол гаснет, камера плавно отлетает от экрана назад на прежнее место.
         int _fly;                    // 0 нет, 1 влёт, −1 вылет
         float _flyT, _fadeIn = 1f;
-        const float FlyInTime = 1.1f, FlyOutTime = 1.3f;
+        const float FlyInTime = 0.9f, FlyOutTime = 0.9f;   // плавно (разгон и торможение), но не медленно
         Vector3 _camPos0, _scrPos; Quaternion _camRot0, _scrRot;
         OrbitCamera _orbit;
 
@@ -402,7 +402,7 @@ namespace Adm
             if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + Time.unscaledDeltaTime / 0.3f); return; }
             var cam = Camera.main; if (cam == null) { _fly = 0; return; }
             _flyT += Time.unscaledDeltaTime / (_fly > 0 ? FlyInTime : FlyOutTime);
-            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_flyT));
+            float u = Mathf.Clamp01(_flyT), k = u * u * u * (u * (u * 6f - 15f) + 10f);   // smootherstep: мягкий старт и мягкая остановка
             if (_fly < 0) k = 1f - k;
             // путь чуть дугой: в середине камера выше прямой — «влетает» сверху-спереди, а не проходит сквозь стол
             var p = Vector3.Lerp(_camPos0, _scrPos, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.04f;
