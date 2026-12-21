@@ -821,31 +821,29 @@ namespace Adm.EditorTools
         static void BuildBagFrame(Transform t, string shutterId, bool bracket)
         {
             float W = BagFrameW, H = BagFrameH, FD = BagFrameD, zf = -FD / 2f;
-            // корпус: за рамкой окна — короб, открытый сверху большим квадратным отверстием (через него купюры падают в мешок)
+            // корпус за рамкой окна — короб, открытый сверху (фото заказчика 21.12: вид на снятый мешок сверху):
+            // чёрный верх с большим отверстием; переднюю часть отверстия закрывает зелёная сдвижная шторка, дальше — открытый
+            // проём с красной окантовкой (видна ткань мешка), сзади полоса с наклейкой «Установка мешка в АДМ»; по бокам у заднего
+            // края — два штырька, на них мешок висит на направляющих.
             float bz0 = zf + 0.06f, bz1 = FD / 2f, bzc = (bz0 + bz1) / 2f, bd = bz1 - bz0;
-            const float HoleX = 0.15f;                    // сторона квадратного отверстия
-            float holeZ = Mathf.Min(HoleX, bd - 0.016f);
+            const float HoleX = 0.15f, RearStrip = 0.045f;
+            float hz0 = bz0, hz1 = bz1 - RearStrip;
             var bodyCol = new GameObject("FrameBodyCollider"); bodyCol.transform.SetParent(t, false);
             var bc = bodyCol.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0, bzc); bc.size = new Vector3(W, H, bd);
             foreach (float s in new[] { -1f, 1f })
             {
                 Box(t, "FrameSide", new Vector3(s * (W / 2f - 0.006f), 0, bzc), new Vector3(0.012f, H, bd), "PlasticDark", false, 0.003f);
-                // верх короба: планки по бокам от отверстия
                 Box(t, "FrameTopSide", new Vector3(s * (HoleX / 2f + (W / 2f - HoleX / 2f) / 2f), H / 2f - 0.004f, bzc), new Vector3(W / 2f - HoleX / 2f, 0.008f, bd), "PlasticDark", false, 0.002f);
+                Box(t, "HoleRimSide", new Vector3(s * (HoleX / 2f - 0.003f), H / 2f - 0.0015f, (hz0 + hz1) / 2f), new Vector3(0.006f, 0.004f, hz1 - hz0), "Red", false, 0.0008f);
+                // штырёк у заднего края боковины
+                Cyl(t, "RailPin", new Vector3(s * (W / 2f + 0.01f), H / 2f - 0.012f, bz1 - 0.022f), new Vector3(0.008f, 0.01f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
             }
             Box(t, "FrameBack", new Vector3(0, 0, bz1 - 0.006f), new Vector3(W - 0.024f, H, 0.012f), "PlasticDark", false, 0.003f);
-            float stripZ = (bd - holeZ) / 2f;
-            Box(t, "FrameTopFront", new Vector3(0, H / 2f - 0.004f, bz0 + stripZ / 2f), new Vector3(HoleX, 0.008f, stripZ), "PlasticDark", false, 0.002f);
-            Box(t, "FrameTopBack", new Vector3(0, H / 2f - 0.004f, bz1 - stripZ / 2f), new Vector3(HoleX, 0.008f, stripZ), "PlasticDark", false, 0.002f);
-            Box(t, "HoleShade", new Vector3(0, -H / 2f + 0.004f, bzc), new Vector3(W - 0.024f, 0.002f, bd - 0.012f), "PlasticBlack", false, 0.0005f);   // темнота мешка в глубине
-            Box(t, "FrameTop", new Vector3(0, H / 2f - 0.012f, zf + 0.03f), new Vector3(W, 0.024f, 0.06f), "PlasticDark", false, 0.003f);
-            Box(t, "FrameBottom", new Vector3(0, -H / 2f + 0.014f, zf + 0.03f), new Vector3(W, 0.028f, 0.06f), "PlasticDark", false, 0.003f);
-            foreach (float s in new[] { -1f, 1f })
-            {
-                Box(t, "FramePost", new Vector3(s * (W / 2f - 0.019f), 0, zf + 0.03f), new Vector3(0.038f, H, 0.06f), "PlasticDark", false, 0.003f);
-                // угловые накладки сверху (выступают над коробом)
-                Box(t, "CornerBlock", new Vector3(s * (W / 2f - 0.02f), H / 2f + 0.01f, zf + 0.025f), new Vector3(0.04f, 0.03f, 0.05f), "PlasticDark", false, 0.003f);
-            }
+            Box(t, "FrameTopBack", new Vector3(0, H / 2f - 0.004f, bz1 - RearStrip / 2f), new Vector3(HoleX, 0.008f, RearStrip), "PlasticDark", false, 0.002f);
+            Box(t, "HoleRimBack", new Vector3(0, H / 2f - 0.0015f, hz1 - 0.003f), new Vector3(HoleX, 0.004f, 0.006f), "Red", false, 0.0008f);
+            Box(t, "InstallSticker", new Vector3(0, H / 2f + 0.0002f, bz1 - RearStrip / 2f), new Vector3(0.13f, 0.0006f, 0.026f), "White", false, 0.0002f);
+            Box(t, "InstallStickerPic", new Vector3(0.042f, H / 2f + 0.0006f, bz1 - RearStrip / 2f), new Vector3(0.032f, 0.0004f, 0.018f), "PlasticDark", false, 0.0002f);
+            Box(t, "BagInside", new Vector3(0, H / 2f - 0.03f, (hz0 + hz1) / 2f), new Vector3(HoleX - 0.01f, 0.002f, hz1 - hz0 - 0.008f), "BagFabric", false, 0.0005f);   // ткань мешка в проёме
             // гребёнка внизу окна
             Box(t, "CombBase", new Vector3(0, -H / 2f + 0.03f, zf + 0.012f), new Vector3(W - 0.076f, 0.004f, 0.014f), "PlasticBlack", false, 0.0008f);
             for (int k = 0; k < 7; k++)
@@ -857,6 +855,9 @@ namespace Adm.EditorTools
             Box(sh, "GreenBody", new Vector3(0, H / 2f - 0.03f, zf + 0.035f), new Vector3(W - 0.08f, 0.024f, 0.03f), "Green", shutterId != null, 0.002f);
             for (int k = 0; k < 6; k++)
                 Box(sh, "Tooth" + k, new Vector3(-0.065f + k * 0.026f, H / 2f - 0.05f, zf + 0.03f), new Vector3(0.014f, 0.018f, 0.016f), "Green", false, 0.0015f);
+            // сдвижная шторка сверху: закрывает переднюю часть проёма, с углублением под палец и стрелками
+            Box(sh, "ShutterTop", new Vector3(0, H / 2f + 0.002f, (zf + 0.006f + bz0 + 0.05f) / 2f), new Vector3(HoleX + 0.012f, 0.004f, bz0 + 0.05f - zf - 0.006f), "Green", false, 0.001f);
+            Box(sh, "ShutterGrip", new Vector3(0, H / 2f + 0.0042f, bz0 + 0.018f), new Vector3(0.09f, 0.0006f, 0.014f), "GreenDark", false, 0.0005f);
             Box(sh, "RedBar", new Vector3(0, H / 2f - 0.066f, zf + 0.034f), new Vector3(W - 0.08f, 0.016f, 0.02f), "Red", false, 0.0015f);
             foreach (float sx in new[] { -0.06f, 0f, 0.035f })
                 Cyl(sh, "BarScrew", new Vector3(sx, H / 2f - 0.066f, zf + 0.0235f), new Vector3(0.007f, 0.001f, 0.007f), "Zinc", Quaternion.Euler(90, 0, 0));
@@ -874,11 +875,13 @@ namespace Adm.EditorTools
                 Cyl(sh, "SealPin", new Vector3(0, H / 2f - 0.026f, zf + 0.02f), new Vector3(0.006f, 0.004f, 0.006f), "Chrome", Quaternion.Euler(90, 0, 0));
             }
             if (!bracket) return;
-            // стальная скоба сверху: полка с вырезом-ручкой спереди, отгибы по бокам заходят на губы направляющих
+            // серая стальная скоба над рамой — часть сейфа (на снятом мешке её нет): остаётся на месте, когда мешок вынимают
+            var gb = Group(t.parent, "BagGuideBracket"); gb.localPosition = t.localPosition; gb.localRotation = t.localRotation;
+            t = gb;
             float by = H / 2f + 0.026f;
-            // полка скобы — с тем же квадратным отверстием над коробом
+            // полка скобы — с большим отверстием над проёмом мешка
             {
-                float tz0 = 0.01f - (FD - 0.02f) / 2f, tz1 = 0.01f + (FD - 0.02f) / 2f, hz0 = bzc - holeZ / 2f, hz1 = bzc + holeZ / 2f;
+                float tz0 = 0.01f - (FD - 0.02f) / 2f, tz1 = 0.01f + (FD - 0.02f) / 2f;
                 foreach (float s in new[] { -1f, 1f })
                     Box(t, "BracketTopSide", new Vector3(s * (HoleX / 2f + (W + 0.01f - HoleX) / 4f), by, 0.01f), new Vector3((W + 0.01f - HoleX) / 2f, 0.003f, FD - 0.02f), "Rail", s < 0, 0.0008f);
                 Box(t, "BracketTopFront", new Vector3(0, by, (tz0 + hz0) / 2f), new Vector3(HoleX, 0.003f, hz0 - tz0), "Rail", false, 0.0008f);
@@ -889,9 +892,6 @@ namespace Adm.EditorTools
             foreach (float s in new[] { -1f, 1f })
             {
                 Box(t, "BracketSide", new Vector3(s * (W / 2f + 0.006f), by - 0.009f, 0.01f), new Vector3(0.003f, 0.019f, FD - 0.02f), "Rail", false, 0.0008f);
-                // мешок вставляется на направляющие двумя штырьками — по одному с каждой стороны (слова заказчика 21.12.2026);
-                // штырёк выходит из боковины и лежит на губе направляющей
-                Cyl(t, "RailPin", new Vector3(s * (W / 2f + 0.016f), by - 0.0145f, 0.01f), new Vector3(0.008f, 0.012f, 0.008f), "Zinc", Quaternion.Euler(0, 0, 90));
             }
         }
 
@@ -2061,6 +2061,8 @@ namespace Adm.EditorTools
                 case "PlasticBlack": c = new Color(0.03f, 0.03f, 0.035f); smooth = 0.4f; break;
                 case "PlasticClear": c = new Color(0.75f, 0.78f, 0.8f); smooth = 0.85f; break;
                 case "ValidatorBlack": c = new Color(0.075f, 0.077f, 0.085f); smooth = 0.38f; break;
+                case "GreenDark": c = new Color(0.05f, 0.42f, 0.22f); smooth = 0.3f; break;
+                case "BagFabric": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.1f; break;
                 case "GreyLip": c = new Color(0.56f, 0.57f, 0.6f); smooth = 0.3f; break;
                 case "CisGlass": c = new Color(0.62f, 0.66f, 0.7f); smooth = 0.85f; break;
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
