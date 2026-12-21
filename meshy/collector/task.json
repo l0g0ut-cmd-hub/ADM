@@ -1,0 +1,12 @@
+{
+ "id": "collector",
+ "photos": [
+  "refs/collector.jpg"
+ ],
+ "model": "01a299e4-356d-7047-b7bf-17d5cab10b93",
+ "credits": 30,
+ "glb_bytes": 11345952,
+ "stage": "done",
+ "rig": "01a299e5-6a3b-7121-ab2c-e2c0d314a84f",
+ "rig_credits": 5
+}
