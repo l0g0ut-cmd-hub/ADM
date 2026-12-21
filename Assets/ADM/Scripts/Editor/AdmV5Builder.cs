@@ -1389,8 +1389,12 @@ namespace Adm.EditorTools
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
                 new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH - 0.026f), new Vector2(F + PanelD, HeadH - 0.026f), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            foreach (int sg in new[] { -1, 1 })
-                Box(v, "EntryBackSide", new Vector3(ex + sg * (HW / 2f + (EW - HW) / 4f), HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3((EW - HW) / 2f, 0.026f, PanelD - PB), "Panel", true, 0.002f);
+            const float ValX = -0.035f;                            // центр валидатора в зоне (рукоятка — по его центру)
+            {
+                float l0 = ex - EW / 2f, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = ex + EW / 2f;
+                Box(v, "EntryBackSide", new Vector3((l0 + l1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(l1 - l0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
+                Box(v, "EntryBackSide", new Vector3((r0 + r1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(r1 - r0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
+            }
             Box(v, "BanknoteSlot", new Vector3(ex, LipH + 0.043f, F + PB - 0.0005f), new Vector3(PW - 0.02f, 0.004f, 0.002f), "PlasticBlack", false, 0.0008f);
             Decal(v, "InsertArrow", new Vector3(ex, LipH + 0.0085f, F + 0.0244f), new Vector2(0.026f, 0.013f), "T_Arrow", Quaternion.Euler(68.7f, 0, 0), true);
             // надпись MONIRON на корпусе убрана по просьбе заказчика
@@ -1440,7 +1444,7 @@ namespace Adm.EditorTools
             var nb = noteGo.AddComponent<PanelButton>(); nb.machine = mach; nb.key = "note";
 
             // валидатор — вплотную за лицевой панелью (фото v5_drawers_open_ups_psu: зазора между панелью и валидатором нет)
-            var val = Node("validator", v, new Vector3(-0.035f, 0.075f, F + PanelD + 0.002f + 0.15f));
+            var val = Node("validator", v, new Vector3(ValX, 0.075f, F + PanelD + 0.002f + 0.15f));
             val.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.22f, -0.1f);
             var vlid = BuildValidator(val.transform);
             {
@@ -1450,7 +1454,7 @@ namespace Adm.EditorTools
                 MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle", new[] {
                     new Vector2(F + PB - 0.012f, HeadH - 0.024f), new Vector2(F + PB - 0.018f, HeadH - 0.008f), new Vector2(F + PB - 0.014f, HeadH + 0.002f),
                     new Vector2(F + PB - 0.006f, HeadH + 0.004f), new Vector2(F + PanelD + 0.012f, HeadH + 0.004f), new Vector2(F + PanelD + 0.012f, HeadH - 0.024f) }, 0.097f, 0.005f),
-                    new Vector3(ex - o.x, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
+                    new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);   // по центру валидатора
             }
 
             var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, F + PanelD + 0.002f + 0.17f));
