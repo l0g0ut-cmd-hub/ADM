@@ -1325,7 +1325,7 @@ namespace Adm.EditorTools
             // ---- зона валидатора (правый ящик): купюроприёмник с ручкой-козырьком слева, дисплей с клавиатурой справа
             var vd = Node("validator_drawer", _root, new Vector3(hw - ValW / 2f - 0.002f, y0, 0));
             var vdc = vd.GetComponent<AdmComponent>();
-            vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.31f;   // выдвигается так, что шарнир крышки тракта выходит из-под крышки головы: её открывают прямо в выдвинутой зоне
+            vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.25f;
             var v = vd.transform;
             Box(v, "Tray", new Vector3(0, 0.012f, (F + PanelD + SafeBack) / 2f), new Vector3(ValW - 0.02f, 0.006f, SafeBack - F - PanelD - 0.01f), "Steel");
             // Правая панель (рендер/изометрия v5 + фото): слева карман купюроприёмника ≈140 мм со скошенными
@@ -1458,7 +1458,7 @@ namespace Adm.EditorTools
             // петля едет на половину хода зоны. Сервисная — у перегородки, валидатора — справа от валидатора.
             float cy = y0 + HeadH - 0.008f - 0.012f;
             BuildChain("CableChain_Service", sd.transform, -0.025f, -0.062f, -0.01f, 0.2f, cy, 0.42f, -0.008f);
-            BuildChain("CableChain_Validator", vd.transform, 0.15f, 0.185f, 0.04f, 0.2f, cy, 0.31f, hw - NicheD);
+            BuildChain("CableChain_Validator", vd.transform, 0.15f, 0.185f, 0.06f, 0.2f, cy, 0.25f, hw - NicheD);
         }
 
         /// <summary>
@@ -1489,11 +1489,15 @@ namespace Adm.EditorTools
                 Box(val, "SensorEndLow", new Vector3(sx, sj - 0.0038f, 0.105f), new Vector3(0.006f, 0.0015f, 0.006f), "White", false, 0.0005f);
             }
 
-            // ---- откидная крышка тракта: шарнир у задней панели, сверху
-            var lid = Node("validator_lid", val, new Vector3(0, hy, hz - 0.003f));
+            // ---- неподвижный задний блок сверху (≈45 мм, с тёмным окном) — по видео крышка тракта крепится перед ним, не на самом торце
+            const float RB = 0.045f;
+            Box(val, "RearCap", new Vector3(0, hy - 0.0135f, hz - RB / 2f), new Vector3(W, 0.027f, RB), "ValidatorBlack", true, 0.0015f);
+            Box(val, "RearCapWindow", new Vector3(0, hy + 0.0002f, hz - RB / 2f - 0.002f), new Vector3(0.056f, 0.0006f, 0.018f), "PlasticBlack", false, 0.0004f);
+            // ---- откидная крышка тракта: шарнир сверху у заднего блока
+            var lid = Node("validator_lid", val, new Vector3(0, hy, hz - RB - 0.0015f));
             var lc = lid.GetComponent<AdmComponent>();
             lc.motion = MotionKind.Hinge; lc.axis = Vector3.right; lc.amount = 40f;   // передний край с рукояткой поднимается вверх (угол по замечанию заказчика: 72° было много)
-            var lt = lid.transform; float ll = L - 0.003f, lz = -ll / 2f;
+            var lt = lid.transform; float ll = L - RB - 0.003f, lz = -ll / 2f;
             Box(lt, "LidTop", new Vector3(0, -0.0015f, lz), new Vector3(W, 0.003f, ll), "ValidatorBlack", true, 0.0015f);
             Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, lz), new Vector2(ll, W), "T_ValTop", Quaternion.Euler(90, -90, 0));
             foreach (float sx in new[] { -1f, 1f })
