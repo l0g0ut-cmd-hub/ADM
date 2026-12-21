@@ -1389,7 +1389,7 @@ namespace Adm.EditorTools
             MeshObj(v, "EntryBack", AdmMeshKit.Prism("entry_back", new[] {
                 new Vector2(F + PB, 0f), new Vector2(F + PB, HeadH - 0.026f), new Vector2(F + PanelD, HeadH - 0.026f), new Vector2(F + PanelD, 0f) }, EW, 0.002f),
                 new Vector3(ex, 0, 0), Quaternion.identity, "Panel", true);
-            const float ValX = -0.035f;                            // центр валидатора в зоне (рукоятка — по его центру)
+            float ValX = ex;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
             {
                 float l0 = ex - EW / 2f, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = ex + EW / 2f;
                 Box(v, "EntryBackSide", new Vector3((l0 + l1) / 2f, HeadH - 0.013f, F + PB + (PanelD - PB) / 2f), new Vector3(l1 - l0, 0.026f, PanelD - PB), "Panel", true, 0.002f);
@@ -1457,7 +1457,7 @@ namespace Adm.EditorTools
                     new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);   // по центру валидатора
             }
 
-            var ped = Node("pedestal", v, new Vector3(-0.035f, 0.025f, F + PanelD + 0.002f + 0.17f));
+            var ped = Node("pedestal", v, new Vector3(ValX, 0.025f, F + PanelD + 0.002f + 0.17f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
             Box(ped.transform, "Base", Vector3.zero, new Vector3(0.14f, 0.02f, 0.34f), "PlasticDark");
             Box(ped.transform, "Seal", new Vector3(0.0f, 0.0105f, 0.03f), new Vector3(0.03f, 0.001f, 0.055f), "Hologram", false, 0.0003f);
@@ -1469,7 +1469,7 @@ namespace Adm.EditorTools
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
 
             // датчик положения валидатора (по фото v5): белый концевик на кронштейне с пазами + защёлка с роликами
-            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.035f, y0 + 0.06f, 0.20f));
+            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX, y0 + 0.06f, 0.20f));
             Box(vp.transform, "Bracket", new Vector3(0, -0.015f, 0.01f), new Vector3(0.06f, 0.004f, 0.035f), "Steel");
             Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.04f, 0.03f, 0.02f), "White", true, 0.002f);
             Cyl(vp.transform, "Plunger", new Vector3(0, 0, -0.018f), new Vector3(0.01f, 0.02f, 0.01f), "White", Quaternion.Euler(90, 0, 0));
