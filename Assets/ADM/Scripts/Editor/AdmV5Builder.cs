@@ -276,6 +276,7 @@ namespace Adm.EditorTools
             var inner = new GameObject("Safe Inner Light").AddComponent<Light>();
             inner.type = LightType.Point; inner.range = 0.9f; inner.intensity = 0.35f;
             inner.transform.position = new Vector3(0.0f, 0.55f, 0.35f);
+            MarkRoomStatic(room);
         }
 
         static void BuildWindow(Transform room, float wallX)
@@ -429,6 +430,65 @@ namespace Adm.EditorTools
                 UnityEngine.Object.DestroyImmediate(knot.GetComponent<Collider>());
                 knot.GetComponent<Renderer>().sharedMaterial = Mat(rib);
             }
+            // ~250 мелких объектов (шары, лампочки, колпачки, ленты, банты, грани обёртки) — по материалам в несколько сеток:
+            // сотни вызовов отрисовки (×3 прохода от точечных светильников) заметно роняли FPS на телефоне
+            CombineByMaterial(g, "XmasTree");
+        }
+
+        /// <summary>Сливает все неподвижные сетки под root в одну сетку на материал (тени — как у исходных: включены, если были
+        /// у кого-то в группе). Объекты со светом и компонентами поведения не трогаются. Коллайдеры исходников удаляются.</summary>
+        static void CombineByMaterial(Transform root, string key)
+        {
+            var groups = new Dictionary<Material, List<CombineInstance>>();
+            var shadows = new Dictionary<Material, bool>();
+            var drop = new List<GameObject>();
+            var w2l = root.worldToLocalMatrix;
+            foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mf = mr.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null || mr.sharedMaterial == null) continue;
+                if (mr.GetComponentsInChildren<MonoBehaviour>(true).Length > 0) continue;
+                var mesh = mf.sharedMesh;
+                for (int sm = 0; sm < mesh.subMeshCount && sm < mr.sharedMaterials.Length; sm++)
+                {
+                    var mat = mr.sharedMaterials[sm];
+                    if (!groups.TryGetValue(mat, out var list)) { list = new List<CombineInstance>(); groups[mat] = list; shadows[mat] = false; }
+                    list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sm, transform = w2l * mr.transform.localToWorldMatrix });
+                    if (mr.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) shadows[mat] = true;
+                }
+                drop.Add(mr.gameObject);
+            }
+            int n = 0;
+            foreach (var kv in groups)
+            {
+                var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                m.CombineMeshes(kv.Value.ToArray(), true, true);
+                AdmMeshKit.Save($"comb_{key}_{n}", m);
+                var go = new GameObject("Combined_" + kv.Key.name);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = m;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = kv.Key;
+                r.shadowCastingMode = shadows[kv.Key] ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                n++;
+            }
+            foreach (var go in drop)
+            {
+                foreach (var c in go.GetComponents<Component>())
+                    if (c is MeshRenderer || c is MeshFilter || c is Collider) UnityEngine.Object.DestroyImmediate(c);
+            }
+        }
+
+        /// <summary>Неподвижная обстановка комнаты — статическое объединение отрисовки (Static Batching). Фигуры с
+        /// поведением (кассир, инкассатор) и всё под ними исключаются.</summary>
+        static void MarkRoomStatic(Transform room)
+        {
+            void Walk(Transform t)
+            {
+                if (t.GetComponent<MonoBehaviour>() != null || t.GetComponent<Animator>() != null) return;
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+                foreach (Transform c in t) Walk(c);
+            }
+            foreach (Transform c in room) Walk(c);
         }
 
         /// <summary>Соседний кабинет: два рабочих места у задней стены; офисные растения в обеих комнатах.</summary>

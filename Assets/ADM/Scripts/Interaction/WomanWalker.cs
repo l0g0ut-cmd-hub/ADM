@@ -182,25 +182,67 @@ namespace Adm
         Mesh _bake;
         SkinnedMeshRenderer _smr;
 
+        // Посадка на пол без запекания сетки каждые 3 кадра (30 тыс. вершин + выделение памяти → просадка FPS, особенно
+        // при двух идущих фигурах). Сетка запекается только в стойке (несколько кадров); там же запоминается, на сколько
+        // подошва ниже костей стоп. При ходьбе низ = самая низкая кость стопы/носка + эта поправка.
+        Transform[] _feet;
+        float _footOffset; bool _footOffsetOk;
+        readonly System.Collections.Generic.List<Vector3> _vbuf = new System.Collections.Generic.List<Vector3>();
+
+        float FeetLow()
+        {
+            if (_feet == null)
+            {
+                var l = new System.Collections.Generic.List<Transform>();
+                if (_smr.bones != null)
+                    foreach (var b in _smr.bones)
+                        if (b != null && (b.name.EndsWith("LeftFoot") || b.name.EndsWith("RightFoot") || b.name.EndsWith("LeftToeBase") || b.name.EndsWith("RightToeBase")))
+                            l.Add(b);
+                _feet = l.ToArray();
+            }
+            if (_feet.Length == 0) return float.NaN;
+            float low = float.MaxValue;
+            foreach (var b in _feet) if (b.position.y < low) low = b.position.y;
+            return low;
+        }
+
+        float BakedLow()
+        {
+            if (_bake == null) _bake = new Mesh();
+            _smr.BakeMesh(_bake, true);
+            var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
+            _bake.GetVertices(_vbuf);
+            float low = float.MaxValue;
+            for (int i = 0; i < _vbuf.Count; i++) { float y = m.MultiplyPoint3x4(_vbuf[i]).y; if (y < low) low = y; }
+            return low;
+        }
+
         void LateUpdate()
         {
             if (_smr == null) { _smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (_smr == null || transform.childCount == 0) return; }
             // стоя — ноги прямые (поза привязки) поверх кадра походки; посадка на пол ниже учитывает эту позу
             if (_standing) ApplyStanding();
-            // при ходьбе — раз в 3 кадра с ограничением шага; стоя — первые кадры сразу точно, дальше поза не меняется
             bool settle = _standing && _settle > 0;
-            if (settle) _settle--;
-            else if (_standing || ++_frame % 3 != 0) return;
-            if (_bake == null) _bake = new Mesh();
-            _smr.BakeMesh(_bake, true);
-            var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
-            float low = float.MaxValue;
-            var verts = _bake.vertices;
-            for (int i = 0; i < verts.Length; i += settle ? 1 : 2) { float y = m.MultiplyPoint3x4(verts[i]).y; if (y < low) low = y; }
+            float low;
+            if (settle)
+            {
+                _settle--;
+                low = BakedLow();
+                float fl = FeetLow();
+                if (!float.IsNaN(fl) && !_footOffsetOk) { _footOffset = low - fl; _footOffsetOk = true; }
+            }
+            else
+            {
+                if (_standing) return;                       // стоит — поза не меняется
+                float fl = FeetLow();
+                if (float.IsNaN(fl) || !_footOffsetOk) { if (++_frame % 3 != 0) return; low = BakedLow(); }
+                else low = fl + _footOffset;
+            }
             float err = low - (transform.position.y + 0.002f);
             if (!settle && Mathf.Abs(err) > 0.3f) return;
             float step = settle ? err : Mathf.Clamp(err, -0.01f, 0.01f);
             transform.GetChild(0).position -= Vector3.up * step;
+            if (settle && Mathf.Abs(err) < 0.0005f) _settle = 0;   // сел точно — дальше не запекаем
         }
 
         void OnDestroy() { if (_bake != null) Destroy(_bake); }
