@@ -1033,7 +1033,7 @@ namespace Adm
         {
             if (c == Cmd.About) { _menu = -1; _sub = -1; Box("О Программе", "Moniron ADM Inspector\nВерсия: 1.1.0.75\nДата сборки: 07-06-2023 23:48:37"); return; }
             _doc = doc; _sub = -1;
-            _cmd = c; _sel = 0; _dropOpen = false; _menu = -1; _descScroll = Vector2.zero; _showQuality = false;
+            _cmd = c; _sel = Files(c).Length == 1 ? 0 : -1; _dropOpen = false; _menu = -1; _descScroll = Vector2.zero; _showQuality = false;
             switch (c)
             {
                 case Cmd.AccessPoint: _tf1 = "5.200.48.157"; _tf2 = "17888"; break;
@@ -1046,8 +1046,48 @@ namespace Adm
 
         // ------------------------------------------------------------------ интерфейс
 
+        // Значки окна рисуем сами: в шрифте приложения нет ▾ ▸ ✓ ✕ ▣ ◉ — на телефоне они выглядели пустыми квадратиками
+        static Texture2D _gChevDown, _gChevRight, _gCheck, _gClose, _gApp, _gDb, _gLic, _gBox, _gBoxOn;
+        static Texture2D Glyph(int n, System.Func<float, float, float> sdf, Color c)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n, v = 1f - (y + 0.5f) / n;                 // v: 0 сверху
+                    float a = Mathf.Clamp01(0.5f - sdf(u, v) * n);
+                    px[y * n + x] = new Color(c.r, c.g, c.b, c.a * a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+        static float Seg(float px, float py, float ax, float ay, float bx, float by, float w)
+        {
+            float dx = bx - ax, dy = by - ay, h = Mathf.Clamp01(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy));
+            float ex = px - ax - dx * h, ey = py - ay - dy * h; return Mathf.Sqrt(ex * ex + ey * ey) - w;
+        }
+        static float RectD(float px, float py, float x0, float y0, float x1, float y1)
+        {
+            float dx = Mathf.Max(x0 - px, px - x1), dy = Mathf.Max(y0 - py, py - y1); return Mathf.Max(dx, dy);
+        }
+        static void Glyphs()
+        {
+            if (_gChevDown != null) return;
+            var ink = new Color(0.2f, 0.2f, 0.22f);
+            _gChevDown = Glyph(32, (u, v) => Mathf.Min(Seg(u, v, 0.25f, 0.38f, 0.5f, 0.63f, 0.035f), Seg(u, v, 0.5f, 0.63f, 0.75f, 0.38f, 0.035f)), ink);
+            _gChevRight = Glyph(32, (u, v) => Mathf.Min(Seg(u, v, 0.4f, 0.25f, 0.62f, 0.5f, 0.035f), Seg(u, v, 0.62f, 0.5f, 0.4f, 0.75f, 0.035f)), ink);
+            _gCheck = Glyph(32, (u, v) => Mathf.Min(Seg(u, v, 0.2f, 0.52f, 0.42f, 0.74f, 0.05f), Seg(u, v, 0.42f, 0.74f, 0.82f, 0.28f, 0.05f)), new Color(0.2f, 0.6f, 0.25f));
+            _gClose = Glyph(32, (u, v) => Mathf.Min(Seg(u, v, 0.3f, 0.3f, 0.7f, 0.7f, 0.025f), Seg(u, v, 0.7f, 0.3f, 0.3f, 0.7f, 0.025f)), ink);
+            _gApp = Glyph(32, (u, v) => Mathf.Min(Mathf.Abs(RectD(u, v, 0.14f, 0.2f, 0.86f, 0.66f)) - 0.035f, Mathf.Min(Seg(u, v, 0.5f, 0.66f, 0.5f, 0.8f, 0.035f), Seg(u, v, 0.32f, 0.82f, 0.68f, 0.82f, 0.04f))), ink);
+            _gDb = Glyph(32, (u, v) => Mathf.Min(RectD(u, v, 0.22f, 0.18f, 0.78f, 0.34f), Mathf.Min(RectD(u, v, 0.22f, 0.42f, 0.78f, 0.58f), RectD(u, v, 0.22f, 0.66f, 0.78f, 0.82f))), ink);
+            _gLic = Glyph(32, (u, v) => { float d = Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)); return Mathf.Min(Mathf.Abs(d - 0.32f) - 0.05f, RectD(u, v, 0.44f, 0.3f, 0.56f, 0.7f)); }, ink);
+            _gBox = Glyph(32, (u, v) => Mathf.Abs(RectD(u, v, 0.12f, 0.12f, 0.88f, 0.88f)) - 0.03f, new Color(0.35f, 0.35f, 0.38f));
+            _gBoxOn = Glyph(32, (u, v) => Mathf.Min(Mathf.Abs(RectD(u, v, 0.12f, 0.12f, 0.88f, 0.88f)) - 0.03f, Mathf.Min(Seg(u, v, 0.26f, 0.52f, 0.43f, 0.7f, 0.045f), Seg(u, v, 0.43f, 0.7f, 0.76f, 0.3f, 0.045f))), new Color(0.1f, 0.35f, 0.75f));
+        }
+
         void Styles()
         {
+            Glyphs();
             if (_win != null) return;
             Color ink = new Color(0.1f, 0.1f, 0.12f);
             Texture2D Px(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
@@ -1081,12 +1121,14 @@ namespace Adm
                 DrawToast(W, H);
                 return;
             }
+            if (_cmd != Cmd.None) DropInput(H);
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _win);
 
             // 1. заголовок и меню
             Img(new Rect(6, 3, 18, 16), "mai"); // настоящий значок MAI в заголовке окна
             GUI.Label(new Rect(28, 2, W - 140, 20), "Moniron ADM Inspector 1.1.0.75", _title);
-            if (GUI.Button(new Rect(W - 44, 0, 44, 22), "✕", _menuBtn)) { Quit(); return; }              // закрыть MAI → рабочий стол
+            if (GUI.Button(new Rect(W - 44, 0, 44, 22), GUIContent.none, _menuBtn)) { Quit(); return; }
+            GUI.DrawTexture(new Rect(W - 30, 3, 16, 16), _gClose);              // закрыть MAI → рабочий стол
             if (GUI.Button(new Rect(W - 88, 0, 44, 22), "—", _menuBtn)) { _open = false; return; }       // свернуть: отойти, MAI остаётся на экране
             float mx = 6;
             for (int i = 0; i < Menus.Length; i++)
@@ -1110,6 +1152,7 @@ namespace Adm
             // строка подключения
             DrawUsbBar(new Rect(0, H - bottomBar, W, bottomBar));
 
+            if (_cmd != Cmd.None) DrawDrop(H);
             if (_menu >= 0 && Event.current.type == EventType.MouseDown && Event.current.mousePosition.y > 44 && !MenuHit(Event.current.mousePosition)) { _menu = -1; _sub = -1; }
             if (_menu >= 0) DrawMenu(_menu);
             if (_msg != null) DrawMsg(W, H);
@@ -1139,7 +1182,7 @@ namespace Adm
                     if (it.sub != null) _sub = _sub == i ? -1 : i;
                     else Select(it.c, it.doc);
                 }
-                if (it.sub != null) GUI.Label(new Rect(r.xMax - 16, r.y, 14, 20), "▸", _title);
+                if (it.sub != null) GUI.DrawTexture(new Rect(r.xMax - 16, r.y + 3, 14, 14), _gChevRight);
             }
             if (_sub >= 0 && _sub < its.Length && its[_sub].sub != null)
             {
@@ -1166,7 +1209,8 @@ namespace Adm
             {
                 var box = new Rect(r.x + 4, y, r.width - 8, 24 + rows.GetLength(0) * 17 + 8 + extra);
                 GUI.Box(box, GUIContent.none, _outBox);
-                GUI.Label(new Rect(x0, y + 3, 300, 20), title, hdr);
+                GUI.DrawTexture(new Rect(x0, y + 5, 15, 15), title == "Приложение" ? _gApp : title == "Базы" ? _gDb : _gLic);
+                GUI.Label(new Rect(x0 + 20, y + 3, 300, 20), title, hdr);
                 for (int i = 0; i < rows.GetLength(0); i++)
                 {
                     GUI.Label(new Rect(x0 + 22, y + 24 + i * 17 + extra, 140, 18), rows[i, 0], key);
@@ -1174,17 +1218,99 @@ namespace Adm
                 }
                 y = box.yMax + 6;
             }
-            Block("▣  Приложение", new[,] { { "Версия:", "1.1.0.75" }, { "Дата сборки:", "07-06-2023 23:48:37" }, { "GIT:", "c664f5a8166dbedf91cd55a857ed31cc9a70f496" } });
-            Block("≡  Базы", new[,] { { "Версия:", "1.0.1.475" }, { "Дата сборки:", "25-11-2026 12:28:58" }, { "Обновлены из канала:", "service" } });
+            Block("Приложение", new[,] { { "Версия:", "1.1.0.75" }, { "Дата сборки:", "07-06-2023 23:48:37" }, { "GIT:", "c664f5a8166dbedf91cd55a857ed31cc9a70f496" } });
+            Block("Базы", new[,] { { "Версия:", "1.0.1.475" }, { "Дата сборки:", "25-11-2026 12:28:58" }, { "Обновлены из канала:", "service" } });
             float ly = y;
-            Block("◉  Лицензия", new[,] { { "Выдана:", "service" }, { "Действительна до:", "12-12-2027 00:00:00" } }, 26);
-            GUI.Label(new Rect(x0 + 22, ly + 24, 120, 20), "✓ Действительна", key);
+            Block("Лицензия", new[,] { { "Выдана:", "service" }, { "Действительна до:", "12-12-2027 00:00:00" } }, 26);
+            GUI.DrawTexture(new Rect(x0 + 22, ly + 27, 13, 13), _gCheck);
+            GUI.Label(new Rect(x0 + 38, ly + 24, 120, 20), "Действительна", key);
             if (GUI.Button(new Rect(x0 + 140, ly + 23, 72, 20), "Изменить", _btn)) Box("Лицензия", "Лицензия выдана: service\nДействительна до: 12-12-2027 00:00:00\n\nВ тренажёре изменить лицензию нельзя.");
             var bar = new Rect(r.x + 4, y, r.width - 8, 26);
             GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.86f, 0.95f, 0.86f), 0, 0);
-            GUI.Label(new Rect(bar.x + 8, bar.y + 4, 300, 18), "✓ Последние обновления установлены", key);
+            GUI.DrawTexture(new Rect(bar.x + 8, bar.y + 6, 14, 14), _gCheck);
+            GUI.Label(new Rect(bar.x + 26, bar.y + 4, 300, 18), "Последние обновления установлены", key);
             if (GUI.Button(new Rect(bar.xMax - 80, bar.y + 3, 72, 20), "Проверить", _btn))
                 Box("Обновления", MaiCables.LanOnLaptop ? "Последние обновления установлены.\nБазы: 1.0.1.475 (канал service)." : "Нет подключения к сети Интернет.\nПроверка обновлений невозможна.");
+        }
+
+        Rect _dropRect; float _dropScroll; bool _dropDrag; float _dropDragY, _dropDragStart;
+
+        /// <summary>Раскрытый список ComboBox поверх окна: под полем, той же ширины, до 12 строк с прокруткой (колесо / протяжка пальцем).</summary>
+        Rect DropListRect(int count, float H)
+        {
+            float rowH = 20, maxRows = Mathf.Min(12, count);
+            float below = H - _dropRect.yMax - 4, above = _dropRect.y - 46;
+            float h = Mathf.Min(maxRows * rowH, Mathf.Max(below, above)) + 2;
+            float y = below >= Mathf.Min(maxRows * rowH, 120) || below >= above ? _dropRect.yMax : _dropRect.y - h;
+            return new Rect(_dropRect.x, y, _dropRect.width, h);
+        }
+
+        /// <summary>Ввод для раскрытого списка — до отрисовки окна, чтобы касание не ушло в элементы под списком.</summary>
+        void DropInput(float H)
+        {
+            if (!_dropOpen) return;
+            var files = Files(_cmd); if (files.Length == 0) { _dropOpen = false; return; }
+            var lr = DropListRect(files.Length, H); var e = Event.current;
+            float maxScroll = Mathf.Max(0, files.Length * 20f - (lr.height - 2));
+            if (e.type == EventType.ScrollWheel && lr.Contains(e.mousePosition)) { _dropScroll = Mathf.Clamp(_dropScroll + e.delta.y * 20f, 0, maxScroll); e.Use(); }
+            else if (e.type == EventType.MouseDown)
+            {
+                if (lr.Contains(e.mousePosition)) { _dropDrag = true; _dropDragY = e.mousePosition.y; _dropDragStart = _dropScroll; e.Use(); }
+                else if (!_dropRect.Contains(e.mousePosition)) { _dropOpen = false; e.Use(); }   // касание мимо — закрыть, как в Windows
+            }
+            else if (e.type == EventType.MouseDrag && _dropDrag) { _dropScroll = Mathf.Clamp(_dropDragStart - (e.mousePosition.y - _dropDragY), 0, maxScroll); e.Use(); }
+            else if (e.type == EventType.MouseUp && _dropDrag)
+            {
+                _dropDrag = false;
+                if (Mathf.Abs(e.mousePosition.y - _dropDragY) < 6 && lr.Contains(e.mousePosition))
+                {
+                    int i = Mathf.FloorToInt((e.mousePosition.y - lr.y - 1 + _dropScroll) / 20f);
+                    if (i >= 0 && i < files.Length) { _sel = i; _dropOpen = false; }
+                }
+                e.Use();
+            }
+        }
+
+        void DrawDrop(float H)
+        {
+            if (!_dropOpen) return;
+            var files = Files(_cmd); if (files.Length == 0) return;
+            var lr = DropListRect(files.Length, H);
+            GUI.DrawTexture(new Rect(lr.x + 2, lr.y + 3, lr.width, lr.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0, 0, 0, 0.18f), 0, 0);
+            GUI.DrawTexture(lr, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.48f, 0.48f, 0.48f), 0, 0);
+            var inner = new Rect(lr.x + 1, lr.y + 1, lr.width - 2, lr.height - 2);
+            GUI.DrawTexture(inner, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, Color.white, 0, 0);
+            float maxScroll = Mathf.Max(0, files.Length * 20f - inner.height);
+            _dropScroll = Mathf.Clamp(_dropScroll, 0, maxScroll);
+            GUI.BeginClip(inner);
+            var mp = Event.current.mousePosition;
+            for (int i = 0; i < files.Length; i++)
+            {
+                var r = new Rect(0, i * 20 - _dropScroll, inner.width - (maxScroll > 0 ? 8 : 0), 20);
+                if (r.yMax < 0 || r.y > inner.height) continue;
+                bool hov = !_dropDrag && r.Contains(mp) && Input.touchCount == 0;
+                if (i == _sel) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.0f, 0.47f, 0.84f), 0, 0);
+                else if (hov) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.9f, 0.94f, 0.99f), 0, 0);
+                var st = new GUIStyle(_title) { normal = { textColor = i == _sel ? Color.white : _title.normal.textColor } };
+                GUI.Label(new Rect(r.x + 4, r.y, r.width - 6, r.height), files[i], st);
+            }
+            if (maxScroll > 0)   // полоса прокрутки
+            {
+                float th = Mathf.Max(18, inner.height * inner.height / (files.Length * 20f));
+                float ty = (inner.height - th) * (_dropScroll / maxScroll);
+                GUI.DrawTexture(new Rect(inner.width - 7, 0, 7, inner.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.94f, 0.94f, 0.94f), 0, 0);
+                GUI.DrawTexture(new Rect(inner.width - 6, ty, 5, th), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.65f, 0.65f, 0.65f), 0, 0);
+            }
+            GUI.EndClip();
+        }
+
+        bool Check(bool v, string label)
+        {
+            var r = GUILayoutUtility.GetRect(10, 20, GUILayout.ExpandWidth(true));
+            GUI.DrawTexture(new Rect(r.x, r.y + 3, 14, 14), v ? _gBoxOn : _gBox);
+            GUI.Label(new Rect(r.x + 18, r.y, r.width - 18, 20), label.Trim(), _title);
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) v = !v;
+            return v;
         }
 
         void DrawParams(Rect r)
@@ -1197,10 +1323,21 @@ namespace Adm
             var files = Files(_cmd);
             if (files.Length > 0)
             {
-                if (GUILayout.Button((files[Mathf.Clamp(_sel, 0, files.Length - 1)]) + "   ▾", _field, GUILayout.Height(22))) _dropOpen = !_dropOpen;
-                if (_dropOpen)
-                    for (int i = 0; i < files.Length; i++)
-                        if (GUILayout.Button(files[i], _item, GUILayout.Height(20))) { _sel = i; _dropOpen = false; }
+                // закрытый выпадающий список (ComboBox): белое поле с рамкой, текст выбранного пункта и стрелка справа;
+                // сам список рисуется поверх окна в DrawDrop — как в Windows, он не раздвигает окно
+                var cr = GUILayoutUtility.GetRect(10, 22, GUILayout.ExpandWidth(true));
+                bool hot = cr.Contains(Event.current.mousePosition);
+                var border = _sel < 0 ? new Color(0.85f, 0.25f, 0.25f) : (_dropOpen || hot ? new Color(0.0f, 0.47f, 0.84f) : new Color(0.48f, 0.48f, 0.48f));
+                GUI.DrawTexture(cr, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, border, 0, 0);
+                GUI.DrawTexture(new Rect(cr.x + 1, cr.y + 1, cr.width - 2, cr.height - 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, Color.white, 0, 0);
+                if (_sel >= 0) GUI.Label(new Rect(cr.x + 5, cr.y + 2, cr.width - 30, cr.height - 2), files[Mathf.Min(_sel, files.Length - 1)], _title);
+                GUI.DrawTexture(new Rect(cr.xMax - 20, cr.y + 4, 14, 14), _gChevDown);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    var p0 = GUIUtility.GUIToScreenPoint(new Vector2(cr.x, cr.y)); var p1 = GUIUtility.GUIToScreenPoint(new Vector2(cr.xMax, cr.yMax));
+                    _dropRect = Rect.MinMaxRect(p0.x / _s, p0.y / _s, p1.x / _s, p1.y / _s);   // в координатах окна (масштаб _s)
+                }
+                if (GUI.Button(cr, GUIContent.none, GUIStyle.none) && !Busy) { _dropOpen = !_dropOpen; _dropScroll = Mathf.Max(0, _sel - 3) * 20f; }
             }
             switch (_cmd)
             {
@@ -1211,13 +1348,13 @@ namespace Adm
                 case Cmd.StaticIp: GUILayout.Label("Интерфейс: Ethernet", _txt); Row("IP адрес:", ref _tf1); Row("Маска:", ref _tf2); Row("Шлюз:", ref _tf3); break;
                 case Cmd.DynamicIp: GUILayout.Label("Интерфейс: Ethernet", _txt); break;
                 case Cmd.CommTest:
-                    _chkMon = GUILayout.Toggle(_chkMon, " Сервер мониторинга", _txt); Row("IP:порт", ref _tf1);
-                    _chkTms = GUILayout.Toggle(_chkTms, " Сервер TMS", _txt); Row("IP:порт", ref _tf2);
-                    _chkPc = GUILayout.Toggle(_chkPc, " Сервер ПЦ", _txt); Row("IP:порт", ref _tf3);
-                    _chkGw = GUILayout.Toggle(_chkGw, " Основной шлюз", _txt); Row("Шлюз:", ref _tf4); Row("IP ПК:", ref _tf5);
+                    _chkMon = Check(_chkMon, " Сервер мониторинга"); Row("IP:порт", ref _tf1);
+                    _chkTms = Check(_chkTms, " Сервер TMS"); Row("IP:порт", ref _tf2);
+                    _chkPc = Check(_chkPc, " Сервер ПЦ"); Row("IP:порт", ref _tf3);
+                    _chkGw = Check(_chkGw, " Основной шлюз"); Row("Шлюз:", ref _tf4); Row("IP ПК:", ref _tf5);
                     break;
             }
-            bool runnable = _cmd != Cmd.None && _cmd != Cmd.About && _cmd != Cmd.Docs && _cmd != Cmd.ValUsbMode;
+            bool runnable = _cmd != Cmd.None && _cmd != Cmd.About && _cmd != Cmd.Docs && _cmd != Cmd.ValUsbMode && (files.Length == 0 || _sel >= 0);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Выполнить", runnable && !busy ? _btn : _btnDis, GUILayout.Width(90), GUILayout.Height(24)) && runnable && !busy) Execute();
             if (GUILayout.Button("Отмена", busy ? _btn : _btnDis, GUILayout.Width(70), GUILayout.Height(24))) Cancel();
