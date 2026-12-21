@@ -1607,7 +1607,7 @@ namespace Adm.EditorTools
             // Ложемент зоны — только под валидатором, справа от него стальная стенка (с хомутом жгута); дальше, под дисплейной
             // частью панели, в реальности пусто (фото заказчика сверху 21.12) — раньше лист шёл на всю ширину зоны.
             {
-                float tx0 = -ValW / 2f + 0.01f, tx1 = ValX + 0.05f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
+                float tx0 = -ValW / 2f + 0.01f, tx1 = ValX + 0.06f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
                 Box(v, "Tray", new Vector3((tx0 + tx1) / 2f, 0.012f, tz), new Vector3(tx1 - tx0, 0.006f, td), "Steel");
                 Box(v, "TrayWallR", new Vector3(tx1 - 0.0015f, 0.05f, tz), new Vector3(0.003f, 0.07f, td), "Steel", true, 0.001f);
                 Box(v, "HarnessTie", new Vector3(tx1 + 0.002f, 0.07f, tz - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
@@ -1684,11 +1684,11 @@ namespace Adm.EditorTools
 
             var ped = Node("pedestal", v, new Vector3(ValX, 0.025f, F + PanelD + 0.002f + 0.17f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.11f, 0.02f, 0.34f), "PlasticDark");
+            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.14f, 0.02f, 0.34f), "PlasticDark");
             Box(ped.transform, "Seal", new Vector3(0.0f, 0.0105f, 0.03f), new Vector3(0.03f, 0.001f, 0.055f), "Hologram", false, 0.0003f);
             var car = Node("carriage", ped.transform, new Vector3(0, -0.035f, 0.19f));
-            Box(car.transform, "Body", Vector3.zero, new Vector3(0.10f, 0.08f, 0.05f), "PlasticDark");
-            Cyl(car.transform, "Gear", new Vector3(0.053f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
+            Box(car.transform, "Body", Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), "PlasticDark");
+            Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
             var ep = Node("end_plate", car.transform, new Vector3(-0.05f, -0.02f, -0.028f));
             Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.02f, 0.004f), "PcbGreen");
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
@@ -1722,7 +1722,7 @@ namespace Adm.EditorTools
         /// </summary>
         static Transform BuildValidator(Transform val)
         {
-            const float W = 0.10f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sj = 0.015f;   // sj — плоскость разъёма корпус/крышка
+            const float W = 0.12f, WL = 0.10f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sj = 0.015f;   // sj — плоскость разъёма корпус/крышка
             // ---- нижняя половина (неподвижна относительно валидатора)
             Box(val, "BasePlate", new Vector3(0, -hy + 0.002f, 0), new Vector3(W, 0.004f, L), "ValidatorBlack", true, 0.002f);
             Decal(val, "BaseMark", new Vector3(0, -hy - 0.0002f, 0), new Vector2(L, W), "T_ValBottom", Quaternion.Euler(-90, 90, 0));
@@ -1754,25 +1754,29 @@ namespace Adm.EditorTools
             // от него — неподвижные «плечи» заднего блока; прорези между ними и показывают, где ось. Основная часть — на всю ширину.
             const float TW = 0.0575f, TL = 0.025f;   // язык ≈57% ширины крышки
             float ml = ll - TL, mz = -(TL + ll) / 2f;
-            Box(lt, "LidTop", new Vector3(0, -0.0015f, mz), new Vector3(W, 0.003f, ml), "ValidatorBlack", true, 0.0015f);
+            Box(lt, "LidTop", new Vector3(0, -0.0015f, mz), new Vector3(WL, 0.003f, ml), "ValidatorBlack", true, 0.0015f);
             Box(lt, "LidTongue", new Vector3(0, -0.0015f, -TL / 2f - 0.0005f), new Vector3(TW, 0.003f, TL + 0.001f), "ValidatorBlack", true, 0.0012f);
             Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -TL / 2f), new Vector3(TW, 0.024f, TL), "ValidatorBlack", false, 0.0012f);
-            Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, mz), new Vector2(ml, W), "T_ValTop", Quaternion.Euler(90, -90, 0));
+            Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, mz), new Vector2(ml, WL), "T_ValTop", Quaternion.Euler(90, -90, 0));
             foreach (float sx in new[] { -1f, 1f })
             {
-                Box(lt, "LidSide", new Vector3(sx * (W / 2f - t / 2f), -0.0135f, mz), new Vector3(t, 0.024f, ml - 0.004f), "ValidatorBlack", true, 0.0015f);
+                Box(lt, "LidSide", new Vector3(sx * (WL / 2f - t / 2f), -0.0135f, mz), new Vector3(t, 0.024f, ml - 0.004f), "ValidatorBlack", true, 0.0015f);
                 // неподвижные плечи заднего блока по бокам от языка (прорезь 1,5 мм)
-                float shw = (W - TW) / 2f - 0.0015f;
-                Box(val, "RearShoulder", new Vector3(sx * (W / 2f - shw / 2f), hy - 0.0135f, hz - RB - 0.0015f - TL / 2f), new Vector3(shw, 0.027f, TL), "ValidatorBlack", true, 0.0012f);
+                float shw = (WL - TW) / 2f - 0.0015f;
+                Box(val, "RearShoulder", new Vector3(sx * (WL / 2f - shw / 2f), hy - 0.0135f, hz - RB - 0.0015f - TL / 2f), new Vector3(shw, 0.027f, TL), "ValidatorBlack", true, 0.0012f);
+                // боковые стенки нижней половины поднимаются до верха по обе стороны крышки (крышка ≈100 мм утоплена между ними,
+                // корпус ≈120 мм — фото сверху)
+                float sw = (W - WL) / 2f - 0.001f;
+                Box(val, "SideHigh", new Vector3(sx * (W / 2f - sw / 2f), (sj + hy) / 2f, -RB / 2f), new Vector3(sw, hy - sj, L - RB), "ValidatorBlack", true, 0.0012f);
             }
-            Box(lt, "LidFront", new Vector3(0, -0.012f, -ll + 0.002f), new Vector3(W, 0.018f, 0.004f), "ValidatorBlack", false, 0.0015f);
+            Box(lt, "LidFront", new Vector3(0, -0.012f, -ll + 0.002f), new Vector3(WL, 0.018f, 0.004f), "ValidatorBlack", false, 0.0015f);
             // верхняя сторона тракта (видна, когда крышка открыта)
-            Box(lt, "TractUp", new Vector3(0, -0.0235f, lz - 0.01f), new Vector3(W - 2 * t - 0.002f, 0.002f, ll - 0.05f), "PlasticDark", false, 0.0005f);
+            Box(lt, "TractUp", new Vector3(0, -0.0235f, lz - 0.01f), new Vector3(WL - 2 * t - 0.002f, 0.002f, ll - 0.05f), "PlasticDark", false, 0.0005f);
             foreach (float rz in new[] { -0.075f, -0.15f, -0.225f })
                 foreach (float rx in new[] { -0.026f, 0.026f })
                     Cyl(lt, "RollerUp", new Vector3(rx, -0.025f, rz), new Vector3(0.011f, 0.007f, 0.011f), "Rubber", Quaternion.Euler(0, 0, 90));
-            Box(lt, "CisBar", new Vector3(0, -0.025f, -ll + 0.04f), new Vector3(W - 0.022f, 0.003f, 0.014f), "CisGlass", false, 0.0008f);
-            Box(lt, "CisLight", new Vector3(0, -0.0267f, -ll + 0.04f), new Vector3(W - 0.03f, 0.0006f, 0.0025f), "White", false, 0.0002f);
+            Box(lt, "CisBar", new Vector3(0, -0.025f, -ll + 0.04f), new Vector3(WL - 0.012f, 0.003f, 0.014f), "CisGlass", false, 0.0008f);
+            Box(lt, "CisLight", new Vector3(0, -0.0267f, -ll + 0.04f), new Vector3(WL - 0.02f, 0.0006f, 0.0025f), "White", false, 0.0002f);
             foreach (float sx in new[] { -0.036f, 0.036f })
                 foreach (float sz in new[] { -ll + 0.016f, -0.045f })
                     Box(lt, "SensorUp", new Vector3(sx, -0.0247f, sz), new Vector3(0.007f, 0.0015f, 0.007f), "White", false, 0.0005f);
@@ -1781,7 +1785,7 @@ namespace Adm.EditorTools
             var rt = rc.transform;
             Box(rt, "Cover", Vector3.zero, new Vector3(W, H, 0.003f), "ValidatorBlack", true, 0.0015f);
             Decal(rt, "Label", new Vector3(0, 0, 0.0016f), new Vector2(W, H), "T_ValRear", Quaternion.Euler(0, 180, 0));
-            foreach (var sp in new[] { new Vector2(-0.042f, 0.036f), new Vector2(0.042f, 0.036f), new Vector2(-0.042f, -0.036f), new Vector2(0.042f, -0.036f) })
+            foreach (var sp in new[] { new Vector2(-0.052f, 0.036f), new Vector2(0.052f, 0.036f), new Vector2(-0.052f, -0.036f), new Vector2(0.052f, -0.036f) })
                 Cyl(rt, "Screw", new Vector3(sp.x, sp.y, 0.0022f), new Vector3(0.0055f, 0.0008f, 0.0055f), "Zinc", Quaternion.Euler(90, 0, 0));
             // разъём 2×5 и USB-B — под табличкой
             Box(rt, "Conn2x5", new Vector3(-0.012f, -0.022f, 0.004f), new Vector3(0.02f, 0.009f, 0.006f), "PlasticBlack", false, 0.0006f);
