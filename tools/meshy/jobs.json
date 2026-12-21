@@ -63,12 +63,25 @@
    "id": "plant_monstera",
    "prompt": "office potted plant, monstera deliciosa with large glossy green split leaves, in a tall matte white ceramic cylinder pot, realistic, 1.1 m tall",
    "texture_prompt": "realistic glossy green monstera leaves, matte white ceramic pot, dark soil",
-   "polycount": 30000
+   "polycount": 30000,
+   "skip": true
   },
   {
    "id": "plant_ficus",
    "prompt": "office potted plant, ficus benjamina small tree with many small green leaves on thin trunk, in a dark grey square planter, realistic, 1.4 m tall",
    "texture_prompt": "realistic green ficus leaves, brown bark, dark grey matte planter, dark soil",
+   "polycount": 30000,
+   "skip": true
+  },
+  {
+   "id": "collector",
+   "photos": [
+    "refs/collector.jpg"
+   ],
+   "rig": true,
+   "height_meters": 1.72,
+   "pose_mode": "a-pose",
+   "texture_prompt": "stylized cartoon cash-in-transit guard, chubby man with black mustache, dark green cap with gold shield badge, dark green short-sleeve shirt with gold shield patches, black tactical vest with white INKASSATSIYA label, black radio, black gloves, black belt with pouch, dark green cargo trousers, black boots",
    "polycount": 30000
   }
  ]

@@ -14,6 +14,7 @@ KEY = KEYS[1]
 import base64
 
 MI23 = "https://api.meshy.ai/openapi/v1/multi-image-to-3d"
+RIG = "https://api.meshy.ai/openapi/v1/rigging"
 
 def data_uri(path):
     ext = os.path.splitext(path)[1].lower()
@@ -184,6 +185,7 @@ def run_photo(jobs, out, base):
                     "should_remesh": True, "topology": "triangle", "target_polycount": int(j.get("polycount", 30000)),
                     "target_formats": ["glb"]}
             if j.get("texture_prompt"): body["texture_prompt"] = j["texture_prompt"][:600]
+            if j.get("pose_mode"): body["pose_mode"] = j["pose_mode"]
             if len(imgs) == 1: url = I23; body["image_url"] = imgs[0]
             else: url = MI23; body["image_urls"] = imgs
             mid = call("POST", url, body, key=key)["result"]; print(jid, "3D по фото", mid)
@@ -191,6 +193,18 @@ def run_photo(jobs, out, base):
             size = fetch(t["model_urls"]["glb"], os.path.join(d, "model.glb"))
             if t.get("thumbnail_url"): fetch(t["thumbnail_url"], os.path.join(d, "thumb.png"))
             info.update({"model": mid, "credits": t.get("consumed_credits"), "glb_bytes": size, "stage": "done"})
+            if j.get("rig"):
+                # скелет Mixamo + базовые анимации (ходьба/бег) — Meshy Rigging API
+                rb = {"input_task_id": mid, "height_meters": float(j.get("height_meters", 1.7)), "skeleton_template": "mixamo"}
+                rid = call("POST", RIG, rb, key=key)["result"]; print(jid, "риггинг", rid)
+                r = poll(RIG + "/" + rid, key, jid + " риг")
+                res = r.get("result") or {}
+                fetch(res["rigged_character_glb_url"], os.path.join(d, "rigged.glb"))
+                anims = res.get("basic_animations") or {}
+                for k in ("walking_glb_url", "running_glb_url"):
+                    if anims.get(k): fetch(anims[k], os.path.join(d, k.replace("_glb_url", "") + ".glb"))
+                info.update({"rig": rid, "rig_credits": r.get("consumed_credits")})
+                print(jid, "риг ГОТОВ")
             print(jid, "ГОТОВО", size, "байт, кредиты", t.get("consumed_credits"))
         except Exception as e:
             info["stage"] = "error"; info["error"] = str(e); print(jid, "ОШИБКА", e)
