@@ -1492,7 +1492,7 @@ namespace Adm.EditorTools
             // ---- откидная крышка тракта: шарнир у задней панели, сверху
             var lid = Node("validator_lid", val, new Vector3(0, hy, hz - 0.003f));
             var lc = lid.GetComponent<AdmComponent>();
-            lc.motion = MotionKind.Hinge; lc.axis = Vector3.right; lc.amount = 72f;   // передний край с губой поднимается вверх и назад
+            lc.motion = MotionKind.Hinge; lc.axis = Vector3.right; lc.amount = 40f;   // передний край с рукояткой поднимается вверх (угол по замечанию заказчика: 72° было много)
             var lt = lid.transform; float ll = L - 0.003f, lz = -ll / 2f;
             Box(lt, "LidTop", new Vector3(0, -0.0015f, lz), new Vector3(W, 0.003f, ll), "ValidatorBlack", true, 0.0015f);
             Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, lz), new Vector2(ll, W), "T_ValTop", Quaternion.Euler(90, -90, 0));
