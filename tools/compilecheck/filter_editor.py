@@ -10,7 +10,7 @@ for f in glob.glob(os.path.join(root, 'Assets', '**', '*.cs'), recursive=True):
 declared_types = set(re.findall(r'\b(?:class|struct|enum|interface|delegate\s+\w+)\s+(\w+)', src))
 declared_names = declared_types | set(re.findall(r'\b(?:const|static|readonly)\s+[\w<>\[\],. ]+?\s+(\w+)\s*[=;(]', src))
 line_re = re.compile(r'^(.*?)\((\d+),(\d+)\): error (CS\d+): (.*?)(?: \[.*\])?$')
-keep, dropped = [], 0
+keep, dropped, canary = [], 0, False
 seen = set()
 for raw in sys.stdin:
     m = line_re.match(raw.strip())
@@ -19,6 +19,8 @@ for raw in sys.stdin:
     key = (os.path.basename(path), ln, col, code)
     if key in seen: continue
     seen.add(key)
+    if os.path.basename(path) == 'Canary.cs':
+        canary = canary or code == 'CS0136'; continue
     q = re.findall(r"'([^']+)'", msg)
     name = q[0] if q else ''
     base = name.split('<')[0].split('.')[-1]
@@ -27,8 +29,13 @@ for raw in sys.stdin:
     elif code == 'CS0103' and base[:1].isupper() and base not in declared_names: external = True
     elif code == 'CS0234' and len(q) > 1 and q[1].startswith('UnityEditor'): external = True
     elif 'UnityEditor' in msg: external = True
-    if external: dropped += 1; continue
+    if external:
+        dropped += 1; continue
     keep.append(f'{os.path.relpath(path, root) if os.path.isabs(path) else path}({ln},{col}): error {code}: {msg}')
 for k in keep: print(k)
+if not canary:
+    print('Editor: тела методов не проверены (контрольная ошибка Canary.cs не найдена) — вероятно, новая ошибка объявлений '
+          'из-за UnityEditor: добавьте заглушку в tools/compilecheck/editor/UnityEditorStubs.cs')
+    keep.append('canary')
 print(f'Editor: {len(keep)} Error(s) (отсеяно как «нет UnityEditor»: {dropped})')
 sys.exit(1 if keep else 0)
