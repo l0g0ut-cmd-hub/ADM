@@ -230,6 +230,21 @@ namespace Adm
 
         public bool SafeClosedAndLocked { get { var d = Get(SafeDoorId); return d != null && !d.IsOpen && d.IsLocked; } }
 
+        /// <summary>Кнопка HUD «Инкассатор уходит»: инкассатор уходит без смены мешка. При открытом или незапертом сейфе
+        /// не уходит — сейф без присмотра не оставляют.</summary>
+        public string DismissCollector()
+        {
+            if (!CollectorPresent) return "Инкассатора нет у АДМ";
+            var d = Get(SafeDoorId);
+            if (d != null && d.IsOpen) return "Инкассатор не уйдёт при открытом сейфе: закройте дверь сейфа и заприте замок";
+            if (d != null && !d.IsLocked) return "Инкассатор не уйдёт, пока сейф не заперт: заприте замок сейфа";
+            CollectorPresent = false; _collectorOpenedSafe = false;
+            Menu.Reset();
+            if (Mode == FirmwareMode.Collection) SetMode(FirmwareMode.Ready);
+            Evaluate();
+            return "Инкассатор уходит в соседний кабинет";
+        }
+
         /// <summary>Инкассатор нажал ■ после смены мешка и закрытия двери (п. 5.11): «Сверка итогов», ГОТОВ К РАБОТЕ.</summary>
         public void FinishCollection()
         {

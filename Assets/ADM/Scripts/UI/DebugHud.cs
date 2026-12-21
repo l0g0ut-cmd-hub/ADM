@@ -251,6 +251,16 @@ namespace Adm
             string label = here ? "Кассир уходит" : "Вызвать кассира";
             if (FitButton(new Rect(a.x, a.y, a.width, 24), label, here ? _topOn : _btnTop))
             { _message = wk.Toggle(); _messageUnsafe = false; }
+            // инкассатор у АДМ (вызван из терминала или ПИН через меню) — кнопка, чтобы отпустить его
+            if (machine != null && machine.CollectorPresent)
+            {
+                const string cl = "Инкассатор уходит";
+                float cw = Mathf.Max(_btnTop.CalcSize(new GUIContent(cl)).x + 4, 116f) + Pad * 2;
+                var rc = new Rect(r.x - 4 - cw, 8, cw, 34);
+                var ac = Panel(rc);
+                if (FitButton(new Rect(ac.x, ac.y, ac.width, 24), cl, _topOn))
+                { _message = machine.DismissCollector(); _messageUnsafe = false; }
+            }
         }
 
         void DrawRightPanel(float w, float h)
