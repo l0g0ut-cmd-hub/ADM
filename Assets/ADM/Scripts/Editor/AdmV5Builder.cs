@@ -1672,9 +1672,9 @@ namespace Adm.EditorTools
                 // верха головы (тот же профиль, что раньше стоял на панели). Профиль задан в координатах зоны v — переводим в крышку.
                 var o = val.transform.localPosition + vlid.localPosition;
                 // фото спереди 21.12: верх рукоятки заподлицо с верхом панели, передняя грань ≈35 мм вниз, ширина — весь карман
-                MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle3", new[] {
-                    new Vector2(F + PB - 0.0005f, HeadH - 0.024f), new Vector2(F + PB - 0.0005f, HeadH - 0.0006f), new Vector2(F + PanelD + 0.012f, HeadH - 0.0006f),
-                    new Vector2(F + PanelD + 0.012f, HeadH - 0.024f) }, HW - 0.0012f, 0.004f),
+                MeshObj(vlid, "Handle", AdmMeshKit.Prism("val_handle4", new[] {
+                    new Vector2(F + PB - 0.0005f, HeadH - 0.024f), new Vector2(F + PB - 0.0005f, HeadH - 0.0006f), new Vector2(F + PanelD - 0.0005f, HeadH - 0.0006f),
+                    new Vector2(F + PanelD - 0.0005f, HeadH - 0.024f) }, HW - 0.0012f, 0.004f),
                     new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
                 MeshObj(vlid, "HandleLip", AdmMeshKit.Prism("val_handle_lip2", new[] {
                     new Vector2(F + PB - 0.014f, HeadH - 0.035f), new Vector2(F + PB - 0.016f, HeadH - 0.003f), new Vector2(F + PB - 0.013f, HeadH - 0.0006f),
