@@ -1607,7 +1607,7 @@ namespace Adm.EditorTools
             // Ложемент зоны — только под валидатором, справа от него стальная стенка (с хомутом жгута); дальше, под дисплейной
             // частью панели, в реальности пусто (фото заказчика сверху 21.12) — раньше лист шёл на всю ширину зоны.
             {
-                float tx0 = -ValW / 2f + 0.01f, tx1 = ValX + 0.06f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
+                float tx0 = -ValW / 2f + 0.01f, tx1 = ValX + 0.05f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
                 Box(v, "Tray", new Vector3((tx0 + tx1) / 2f, 0.012f, tz), new Vector3(tx1 - tx0, 0.006f, td), "Steel");
                 Box(v, "TrayWallR", new Vector3(tx1 - 0.0015f, 0.05f, tz), new Vector3(0.003f, 0.07f, td), "Steel", true, 0.001f);
                 Box(v, "HarnessTie", new Vector3(tx1 + 0.002f, 0.07f, tz - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
@@ -1684,11 +1684,11 @@ namespace Adm.EditorTools
 
             var ped = Node("pedestal", v, new Vector3(ValX, 0.025f, F + PanelD + 0.002f + 0.17f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.14f, 0.02f, 0.34f), "PlasticDark");
+            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.11f, 0.02f, 0.34f), "PlasticDark");
             Box(ped.transform, "Seal", new Vector3(0.0f, 0.0105f, 0.03f), new Vector3(0.03f, 0.001f, 0.055f), "Hologram", false, 0.0003f);
             var car = Node("carriage", ped.transform, new Vector3(0, -0.035f, 0.19f));
-            Box(car.transform, "Body", Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), "PlasticDark");
-            Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
+            Box(car.transform, "Body", Vector3.zero, new Vector3(0.10f, 0.08f, 0.05f), "PlasticDark");
+            Cyl(car.transform, "Gear", new Vector3(0.053f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
             var ep = Node("end_plate", car.transform, new Vector3(-0.05f, -0.02f, -0.028f));
             Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.02f, 0.004f), "PcbGreen");
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
@@ -1722,7 +1722,7 @@ namespace Adm.EditorTools
         /// </summary>
         static Transform BuildValidator(Transform val)
         {
-            const float W = 0.12f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sj = 0.015f;   // sj — плоскость разъёма корпус/крышка
+            const float W = 0.10f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sj = 0.015f;   // sj — плоскость разъёма корпус/крышка
             // ---- нижняя половина (неподвижна относительно валидатора)
             Box(val, "BasePlate", new Vector3(0, -hy + 0.002f, 0), new Vector3(W, 0.004f, L), "ValidatorBlack", true, 0.002f);
             Decal(val, "BaseMark", new Vector3(0, -hy - 0.0002f, 0), new Vector2(L, W), "T_ValBottom", Quaternion.Euler(-90, 90, 0));
@@ -1752,7 +1752,7 @@ namespace Adm.EditorTools
             var lt = lid.transform; float ll = L - RB - 0.003f, lz = -ll / 2f;
             // Вид сверху (фото заказчика 21.12): у шарнира крышка сужается в «язык» ≈69 мм шириной и ≈25 мм длиной, по бокам
             // от него — неподвижные «плечи» заднего блока; прорези между ними и показывают, где ось. Основная часть — на всю ширину.
-            const float TW = 0.069f, TL = 0.025f;
+            const float TW = 0.0575f, TL = 0.025f;   // язык ≈57% ширины крышки
             float ml = ll - TL, mz = -(TL + ll) / 2f;
             Box(lt, "LidTop", new Vector3(0, -0.0015f, mz), new Vector3(W, 0.003f, ml), "ValidatorBlack", true, 0.0015f);
             Box(lt, "LidTongue", new Vector3(0, -0.0015f, -TL / 2f - 0.0005f), new Vector3(TW, 0.003f, TL + 0.001f), "ValidatorBlack", true, 0.0012f);
@@ -1781,7 +1781,7 @@ namespace Adm.EditorTools
             var rt = rc.transform;
             Box(rt, "Cover", Vector3.zero, new Vector3(W, H, 0.003f), "ValidatorBlack", true, 0.0015f);
             Decal(rt, "Label", new Vector3(0, 0, 0.0016f), new Vector2(W, H), "T_ValRear", Quaternion.Euler(0, 180, 0));
-            foreach (var sp in new[] { new Vector2(-0.052f, 0.036f), new Vector2(0.052f, 0.036f), new Vector2(-0.052f, -0.036f), new Vector2(0.052f, -0.036f) })
+            foreach (var sp in new[] { new Vector2(-0.042f, 0.036f), new Vector2(0.042f, 0.036f), new Vector2(-0.042f, -0.036f), new Vector2(0.042f, -0.036f) })
                 Cyl(rt, "Screw", new Vector3(sp.x, sp.y, 0.0022f), new Vector3(0.0055f, 0.0008f, 0.0055f), "Zinc", Quaternion.Euler(90, 0, 0));
             // разъём 2×5 и USB-B — под табличкой
             Box(rt, "Conn2x5", new Vector3(-0.012f, -0.022f, 0.004f), new Vector3(0.02f, 0.009f, 0.006f), "PlasticBlack", false, 0.0006f);
