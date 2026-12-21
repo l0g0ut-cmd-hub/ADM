@@ -486,6 +486,11 @@ namespace Adm.EditorTools
             {
                 if (t.GetComponent<MonoBehaviour>() != null || t.GetComponent<Animator>() != null) return;
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+                // соседний кабинет (за перегородкой x > 2,55): солнце из окна туда не попадает — стены уже затеняют его
+                // целиком, поэтому тени мебели и растений там ничего не меняют в картинке, но их отрисовка в карту теней
+                // роняла FPS, когда камера смотрит в тот кабинет. Принимать тени они продолжают.
+                var rr = t.GetComponent<Renderer>();
+                if (rr != null && rr.bounds.min.x > 2.55f && !t.name.StartsWith("Wall")) rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 foreach (Transform c in t) Walk(c);
             }
             foreach (Transform c in room) Walk(c);
@@ -859,7 +864,7 @@ namespace Adm.EditorTools
                 // мешок: чёрная ткань, книзу шире, лежит на дне; по швам кант; прозрачный карман для сопроводительной описи
                 float top = -BagFrameH / 2f + 0.004f, bottom = 0.082f - BagFrameY;
                 float H = top - bottom;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth", 0.112f, 0.148f, H, 0.26f, 0.28f), new Vector3(0, top, 0.05f), Quaternion.identity, "Cloth", true);
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth", 0.112f, 0.148f, H, 0.29f, 0.30f), new Vector3(0, top, 0.05f), Quaternion.identity, "Cloth", true);
                 var edge = new System.Collections.Generic.List<Vector3>();
                 for (int k = 0; k <= 24; k++)
                 {
@@ -870,7 +875,7 @@ namespace Adm.EditorTools
                 MeshObj(bag.transform, "Piping_R", AdmMeshKit.Tube("bag_pipe_r", edge.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
                 MeshObj(bag.transform, "Piping_L", AdmMeshKit.Tube("bag_pipe_l", edgeL.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
                 // карман: по центру ниже середины, ≈ 70×110 мм, чёрная окантовка; внутри опись (белый лист)
-                float py = top - H * 0.58f, pz = 0.05f - BagFrontDepth(0.26f, 0.28f, 0.5f, 0.58f) - 0.002f;
+                float py = top - H * 0.58f, pz = 0.05f - BagFrontDepth(0.29f, 0.30f, 0.5f, 0.58f) - 0.002f;
                 var pocket = Group(bag.transform, "LabelPocket");
                 pocket.localPosition = new Vector3(0.004f, py, pz);
                 pocket.localRotation = Quaternion.Euler(-6, 0, 0);
@@ -1025,7 +1030,8 @@ namespace Adm.EditorTools
             var bc = bodyCol.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0, bzc); bc.size = new Vector3(W, H, bd);
             foreach (float s in new[] { -1f, 1f })
             {
-                Box(t, "FrameSide", new Vector3(s * (W / 2f - 0.006f), 0, bzc), new Vector3(0.012f, H, bd), "PlasticDark", false, 0.003f);
+                // боковина — на всю длину рамы, от передней кромки (под зелёной плитой не должно быть пустоты)
+                Box(t, "FrameSide", new Vector3(s * (W / 2f - 0.006f), 0, (zf + bz1) / 2f), new Vector3(0.012f, H, bz1 - zf), "PlasticDark", false, 0.003f);
                 Box(t, "FrameTopSide", new Vector3(s * (HoleX / 2f + (W / 2f - HoleX / 2f) / 2f), H / 2f - 0.004f, bzc), new Vector3(W / 2f - HoleX / 2f, 0.008f, bd), "PlasticDark", false, 0.002f);
                 Box(t, "HoleRimSide", new Vector3(s * (HoleX / 2f - 0.003f), H / 2f - 0.0015f, (hz0 + hz1) / 2f), new Vector3(0.006f, 0.004f, hz1 - hz0), "Red", false, 0.0008f);
                 // штырёк у заднего края боковины
