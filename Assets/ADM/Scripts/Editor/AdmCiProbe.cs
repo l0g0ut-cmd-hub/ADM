@@ -378,6 +378,10 @@ namespace Adm.EditorTools
             C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
+            {   // снятый мешок сверху: вид как на фото заказчика (зелёная плита, проём с красной окантовкой, полоса с наклейкой)
+                var bt = C("bag").transform; var tgb = orbit.target != null ? orbit.target.position : Vector3.zero;
+                Shot(cam, orbit, dir, "50_bag_top", 0, 80, 0.7f, log, bt.position - tgb + new Vector3(0, 0.05f, 0.05f));
+            }
             // валидатор снят: вблизи закрытый и с откинутой крышкой тракта; задняя панель
             var vt = C("validator").transform; var tg = orbit.target != null ? orbit.target.position : Vector3.zero;
             Shot(cam, orbit, dir, "42_validator_closed", 35, 25, 0.55f, log, vt.position - tg);
