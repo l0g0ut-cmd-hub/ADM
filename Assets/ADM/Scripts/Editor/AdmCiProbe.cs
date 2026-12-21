@@ -339,8 +339,8 @@ namespace Adm.EditorTools
                         var sw = wk.toSafe[wk.toSafe.Length - 1];
                         wk.transform.SetPositionAndRotation(sw, Quaternion.LookRotation(new Vector3(wk.faceTarget.x - sw.x, 0, wk.faceTarget.z - sw.z)));
                     }
-                    Shot(cam, orbit, dir, "48_collector_at_safe", 15, 8, 2.6f, log, new Vector3(0.2f, 0.6f, -0.9f));
-                    Shot(cam, orbit, dir, "49_collector_close", -10, 4, 1.4f, log, cwk.transform.position + new Vector3(0, 0.8f, 0) - (orbit.target != null ? orbit.target.position : Vector3.zero));
+                    Shot(cam, orbit, dir, "48_collector_at_safe", -15, 10, 2.8f, log, new Vector3(-0.1f, 0.6f, -0.5f));
+                    Shot(cam, orbit, dir, "49_collector_close", 200, 4, 1.4f, log, cwk.transform.position + new Vector3(0, 0.8f, 0) - (orbit.target != null ? orbit.target.position : Vector3.zero));
                     if (wk != null) wk.transform.SetPositionAndRotation(keep, keepR);
                     cwk.transform.SetPositionAndRotation(keepC, keepCR);
                 }
