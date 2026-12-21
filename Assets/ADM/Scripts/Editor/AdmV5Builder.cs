@@ -820,7 +820,7 @@ namespace Adm.EditorTools
             // Фото заказчика 22.12: двухполюсный автомат стоит на неподвижной стенке головы за дисплейной частью панели
             // (справа от зоны валидатора), вверху у правого края, лицом вперёд; синие рычажки внизу; левее — два винта стенки.
             {
-                float wz = HeadFront + PanelD + 0.004f - 0.0015f;           // передняя плоскость стенки HeadInnerWallR
+                float wz = HeadFront + PanelD + 0.078f - 0.0015f;           // передняя плоскость стенки HeadInnerWallR
                 float ux = HeadW / 2f - 0.012f - 0.032f, uy = SafeH + HeadH - 0.062f;
                 var uzo = Node("uzo", _root, new Vector3(ux, uy, wz - 0.035f));
                 Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.07f), "White", true, 0.002f);
@@ -1621,10 +1621,11 @@ namespace Adm.EditorTools
                 Box(v, "Tray", new Vector3((tx0 + tx1) / 2f, 0.012f, tz), new Vector3(tx1 - tx0, 0.006f, td), "Steel");
                 Box(v, "TrayWallR", new Vector3(tx1 - 0.0015f, 0.05f, tz), new Vector3(0.003f, 0.07f, td), "Steel", true, 0.001f);
                 Box(v, "HarnessTie", new Vector3(tx1 + 0.002f, 0.07f, tz - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
-                // неподвижная стенка головы за дисплейной частью панели: справа от зоны валидатора, от стенки зоны до правого
+                // неподвижная стенка головы за дисплейной частью панели — утоплена на ≈8 см (на фото УЗО стоит в нише, лицом почти вровень
+                // с проёмом, а не торчит наружу): справа от зоны валидатора, от стенки зоны до правого
                 // борта, на всю высоту головы. При выдвинутой зоне внутрь головы не видно (замечание заказчика 22.12).
                 float wx0 = vd.transform.localPosition.x + tx1 + 0.003f, wx1 = hw - 0.012f;
-                Box(_root, "HeadInnerWallR", new Vector3((wx0 + wx1) / 2f, y0 + HeadH / 2f, F + PanelD + 0.004f), new Vector3(wx1 - wx0, HeadH - 0.02f, 0.003f), "Steel", true, 0.001f);
+                Box(_root, "HeadInnerWallR", new Vector3((wx0 + wx1) / 2f, y0 + HeadH / 2f, F + PanelD + 0.078f), new Vector3(wx1 - wx0, HeadH - 0.02f, 0.003f), "Steel", true, 0.001f);
             }
             {
                 float l0 = L, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = L + EW;
