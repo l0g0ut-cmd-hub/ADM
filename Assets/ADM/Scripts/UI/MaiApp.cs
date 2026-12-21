@@ -934,6 +934,7 @@ namespace Adm
             new[] { I("О Программе", Cmd.About) },
         };
         string _doc;          // открытая инструкция
+
         int _sub = -1;        // раскрытое подменю
 
         /// <summary>Сценарий прошивки: данные из «Scripts guide MAI» (база 0.1.0.70, канал Service, 18.01.2022).
@@ -1032,6 +1033,12 @@ namespace Adm
         void Select(Cmd c, string doc = null)
         {
             if (c == Cmd.About) { _menu = -1; _sub = -1; Box("О Программе", "Moniron ADM Inspector\nВерсия: 1.1.0.75\nДата сборки: 07-06-2023 23:48:37"); return; }
+            if (c == Cmd.Docs)
+            {
+                _menu = -1; _sub = -1;
+                Box("Инструкции", "«" + doc + "»\n\nИнструкции в тренажёре не открываются.\nЧитайте их в боте «Монирон Инженер» и в настоящем приложении MAI на рабочем ноутбуке.");
+                return;
+            }
             _doc = doc; _sub = -1;
             _cmd = c; _sel = Files(c).Length == 1 ? 0 : -1; _dropOpen = false; _menu = -1; _descScroll = Vector2.zero; _showQuality = false;
             switch (c)
