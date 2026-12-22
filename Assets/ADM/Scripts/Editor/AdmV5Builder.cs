@@ -1550,7 +1550,8 @@ namespace Adm.EditorTools
                 Box(top.transform, "PlateMid", new Vector3(-NicheD / 2f, 0, (za + zb2) / 2f), new Vector3(wN, 0.008f, zb2 - za), "Steel", true, 0.003f);
                 Box(top.transform, "PlateRear", new Vector3(0, 0, (zb2 + zt1) / 2f), new Vector3(HeadW + 0.004f, 0.008f, zt1 - zb2), "Steel", true, 0.003f);
             }
-            Decal(top.transform, "ServiceSticker", new Vector3(0.17f, 0.0042f, -tdep / 2 + 0.03f), new Vector2(0.11f, 0.035f), "T_InfoLabel", Quaternion.Euler(90, 0, 0));
+            // шильдик АДМ (фото v5_top_view): белая наклейка ≈60×90 мм справа у переднего края крышки, текст вдоль глубины
+            Decal(top.transform, "ServiceSticker", new Vector3(0.15f, 0.0042f, -tdep / 2 + 0.07f), new Vector2(0.06f, 0.09f), "T_Nameplate", Quaternion.Euler(90, 0, 0), true);
 
             // ---- сервисная зона (левый ящик): выдвигается вперёд на 375 мм
             var sd = Node("service_drawer", _root, new Vector3(-hw + SvcW / 2f + 0.002f, y0, 0));

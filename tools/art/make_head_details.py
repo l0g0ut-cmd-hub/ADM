@@ -110,3 +110,30 @@ def bag_note():
 
 
 bag_note()
+
+
+def nameplate_top():
+    """Шильдик на верхней крышке (фото v5_top_view): белая наклейка со скруглёнными углами, логотип MONIRON, модель
+    «MONIRON ADM 6 Ver.5», серийный номер (замаскирован), зелёный кружок с галочкой, штрихкод, строки характеристик
+    (на фото не читаются — штрихами). Наклеена поперёк: текст идёт вдоль глубины."""
+    W, H = 900, 600
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=36, fill=(246, 246, 244, 255))
+    k = (40, 40, 44, 255); g = (120, 120, 124, 255)
+    d.polygon([(40, 52), (70, 52), (86, 90), (70, 106)], fill=k); d.polygon([(118, 52), (88, 52), (72, 90), (88, 106)], fill=k)
+    d.text((128, 44), "MONIRON", font=F(64), fill=k)
+    d.text((40, 150), "MONIRON ADM 6 Ver.5", font=F(40), fill=k)
+    reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
+    d.text((40, 210), "Серийный номер:", font=reg, fill=k)
+    d.text((40, 250), "2600000XXXXXX", font=F(34), fill=k)
+    d.ellipse((40, 330, 150, 440), fill=(120, 205, 70, 255))
+    d.line((70, 385, 92, 410, 126, 356), fill=(255, 255, 255, 255), width=12)
+    for i in range(0, 300, 7):
+        d.rectangle((180 + i, 330, 180 + i + (3 if (i // 7) % 3 else 5), 440), fill=k)
+    d.text((180, 450), "2600000XXXXXX", font=reg, fill=k)
+    for i, w in enumerate((250, 220, 270, 200, 250, 190)):
+        d.rectangle((610, 230 + i * 40, 610 + w, 244 + i * 40), fill=g)
+    im.rotate(90, expand=True).save(os.path.join(OUT, "T_Nameplate.png"))
+
+
+nameplate_top()
