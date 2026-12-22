@@ -66,7 +66,8 @@ namespace Adm
         static GameObject Cube(Transform parent, Vector3 pos, Vector3 size, Material m, Vector3 euler = default)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            UnityEngine.Object.Destroy(g.GetComponent<Collider>());
+            var col = g.GetComponent<Collider>();
+            if (Application.isPlaying) UnityEngine.Object.Destroy(col); else UnityEngine.Object.DestroyImmediate(col);
             g.transform.SetParent(parent, false);
             g.transform.localPosition = pos; g.transform.localRotation = Quaternion.Euler(euler); g.transform.localScale = size;
             g.GetComponent<Renderer>().sharedMaterial = m;

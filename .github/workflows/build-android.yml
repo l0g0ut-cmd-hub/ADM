@@ -104,11 +104,13 @@ jobs:
           cat Assets/ADM/Resources/BuildInfo.txt
 
       - name: Build APK
+        timeout-minutes: 60   # обычно 20–25 мин; сборка 106 повисла на кадрах и держала лицензию 2 часа
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           set -o pipefail
+          ok=0
           game-ci build . \
             --engine unity \
             --engine-version "$UNITY_VERSION" \
@@ -116,7 +118,15 @@ jobs:
             --android-export-type androidPackage \
             --build-name ADMTrainer \
             --versioning-strategy None \
-            --build-method "Adm.EditorTools.AdmCiBuild.$([ "$MODE" = preview ] && echo Preview || echo BuildAndroid)" 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+            --build-method "Adm.EditorTools.AdmCiBuild.$([ "$MODE" = preview ] && echo Preview || echo BuildAndroid)" 2>&1 | tee -a "$RUNNER_TEMP/ci.log" || ok=$?
+          if [ "$ok" != 0 ]; then
+            # сторож кадров завершил Unity, но APK уже собран — сборку считаем удачной, причина — в probe.txt
+            if [ -f build/probe_watchdog.txt ] && ls build/Android/*.apk >/dev/null 2>&1; then
+              cat build/probe_watchdog.txt | tee -a "$RUNNER_TEMP/ci.log"
+            else
+              exit "$ok"
+            fi
+          fi
 
       - name: Upload APK
         if: always()

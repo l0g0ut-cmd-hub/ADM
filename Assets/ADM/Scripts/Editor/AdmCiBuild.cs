@@ -32,12 +32,8 @@ namespace Adm.EditorTools
                 ApplyVersion(probe);
                 AdmV5Builder.Build(probe);
 
-                try { AdmCiProbe.RunLogic(probe); } catch (Exception e) { probe.Append("PROBE|logic|fatal " + e + "\n"); }
-                try { AdmCiProbe.Shots(Path.Combine(buildDir, "shots"), probe); } catch (Exception e) { probe.Append("PROBE|shots|fatal " + e + "\n"); }
-                AdmCiProbe.ReloadScene();
-                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
-                Debug.Log(probe.ToString());
-
+                // Сначала APK (из сохранённой сцены), потом проверка логики и кадры: если рендер кадров зависнет (сборка 106),
+                // APK уже лежит в build/Android и уходит в релиз, а сторож кадров завершит процесс (AdmCiProbe.StartWatchdog).
                 var opts = new BuildPlayerOptions
                 {
                     scenes = new[] { AdmV5Builder.ScenePath },
@@ -49,6 +45,14 @@ namespace Adm.EditorTools
                 BuildReport report = BuildPipeline.BuildPlayer(opts);
                 BuildSummary sum = report.summary;
                 Debug.Log($"ADM: результат={sum.result}, ошибок={sum.totalErrors}, размер={sum.totalSize} байт");
+                probe.Append($"PROBE|build|APK {sum.result}, {sum.totalSize / 1048576} МБ, {sum.totalTime.TotalMinutes:F1} мин\n");
+
+                AdmCiProbe.ReloadScene();
+                try { AdmCiProbe.RunLogic(probe); } catch (Exception e) { probe.Append("PROBE|logic|fatal " + e + "\n"); }
+                try { AdmCiProbe.Shots(Path.Combine(buildDir, "shots"), probe); } catch (Exception e) { probe.Append("PROBE|shots|fatal " + e + "\n"); }
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                Debug.Log(probe.ToString());
+
                 if (sum.result == BuildResult.Succeeded)
                 {
                     Debug.Log("Build succeeded!");

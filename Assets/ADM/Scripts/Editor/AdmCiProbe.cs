@@ -271,9 +271,43 @@ namespace Adm.EditorTools
 
         // ------------------------------------------------------------------ кадры
 
+        // Сторож кадров: сборка 106 повисла на рендере кадра (≈1 ч 45 мин без вывода, отмена по таймауту). Каждый кадр пишет
+        // в лог начало и конец; если прогресса нет 6 минут — сторож сохраняет probe.txt и метку и завершает процесс (APK к этому
+        // времени уже собран — см. AdmCiBuild), чтобы общая лицензия Unity не простаивала.
+        static long _progressTicks;
+        static volatile string _phase = "";
+        static System.Threading.Thread _watchdog;
+        static void Progress(string phase)
+        {
+            _phase = phase;
+            System.Threading.Interlocked.Exchange(ref _progressTicks, DateTime.UtcNow.Ticks);
+            Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "PROBE|progress|{0:HH:mm:ss} {1}", DateTime.UtcNow, phase);
+        }
+        static void StartWatchdog(string buildDir, StringBuilder log)
+        {
+            if (_watchdog != null) return;
+            Progress("start");
+            _watchdog = new System.Threading.Thread(() =>
+            {
+                while (true)
+                {
+                    System.Threading.Thread.Sleep(5000);
+                    long t = System.Threading.Interlocked.Read(ref _progressTicks);
+                    if (t == 0 || DateTime.UtcNow.Ticks - t < TimeSpan.FromMinutes(6).Ticks) continue;
+                    string msg = "PROBE|watchdog|нет прогресса 6 мин, застряли на: " + _phase;
+                    try { File.WriteAllText(Path.Combine(buildDir, "probe_watchdog.txt"), msg + "\n"); } catch { }
+                    try { File.WriteAllText(Path.Combine(buildDir, "probe.txt"), log.ToString() + msg + "\n"); } catch { }
+                    try { Console.Error.WriteLine(msg); Console.Out.WriteLine(msg); Console.Out.Flush(); } catch { }
+                    System.Diagnostics.Process.GetCurrentProcess().Kill();
+                }
+            }) { IsBackground = true, Name = "AdmProbeWatchdog" };
+            _watchdog.Start();
+        }
+
         public static void Shots(string dir, StringBuilder log)
         {
             Directory.CreateDirectory(dir);
+            StartWatchdog(Path.GetDirectoryName(dir), log);
             var orbit = UnityEngine.Object.FindAnyObjectByType<OrbitCamera>();
             M = UnityEngine.Object.FindAnyObjectByType<AdmMachine>();
             if (orbit == null || M == null) { log.Append("PROBE|shots|нет камеры или машины\n"); return; }
@@ -451,6 +485,7 @@ namespace Adm.EditorTools
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView; float keepNear = cam.nearClipPlane;
             cam.transform.SetPositionAndRotation(root.TransformPoint(pos), Quaternion.LookRotation(root.TransformDirection(fwd), root.TransformDirection(up)));
             cam.fieldOfView = vfov; cam.nearClipPlane = 0.02f;
+            Progress("кадр " + name);
             foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
             var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 };
             var prevTarget = cam.targetTexture; var prevActive = RenderTexture.active;
@@ -462,6 +497,7 @@ namespace Adm.EditorTools
             UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
             cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; cam.nearClipPlane = keepNear;
             log.Append("PROBE|shots|" + name + "\n");
+            Progress("готов " + name);
         }
 
         static void Shot(Camera cam, OrbitCamera o, string dir, string name, float yaw, float pitch, float dist, StringBuilder log, Vector3? offset = null)
@@ -471,6 +507,7 @@ namespace Adm.EditorTools
             o.yaw = yaw; o.pitch = pitch; o.distance = dist;
             o.Apply();
             o.targetOffset = prevOffset;
+            Progress("кадр " + name);
             foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
             foreach (var rd in UnityEngine.Object.FindObjectsByType<RigelDriver>(FindObjectsSortMode.None)) rd.Snap();
             const int w = 1280, h = 720;
@@ -490,6 +527,7 @@ namespace Adm.EditorTools
             rt.Release();
             UnityEngine.Object.DestroyImmediate(rt);
             log.Append("PROBE|shots|" + name + "\n");
+            Progress("готов " + name);
         }
 
         public static void ReloadScene() =>
