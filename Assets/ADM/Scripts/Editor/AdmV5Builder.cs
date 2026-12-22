@@ -2087,15 +2087,19 @@ namespace Adm.EditorTools
             Box(val, "RearCap", new Vector3(0, hy - 0.0135f, hz - RB / 2f), new Vector3(W, 0.027f, RB), "ValidatorBlack", true, 0.0015f);
             // поверх — чёрная металлическая рамка (молотковая эмаль, фото 22.12 и v5_top_zones_full_out): 3 винта слева,
             // белый микровыключатель с роликом на левой кромке, белые стяжки
-            Box(val, "RearFrame", new Vector3(0, hy + 0.0009f, hz - RB / 2f), new Vector3(W + 0.002f, 0.0018f, RB + 0.002f), "SteelHammer", false, 0.0005f);
-            foreach (var (sx, sz) in new[] { (-0.046f, -0.016f), (-0.046f, 0.006f), (-0.052f + 0.012f, 0.02f) })
-                Cyl(val, "RearFrameScrew", new Vector3(sx, hy + 0.0022f, hz - RB / 2f + sz), new Vector3(0.0062f, 0.0012f, 0.0062f), "Zinc");
+            // видео 22.12 (0 с и 10 с): рамка ≈100 мм вдоль и ≈120 мм поперёк, заходит ≈5 см за торец валидатора и загнута
+            // вниз по заднему краю; спереди большое окно ≈100×36 мм; 4 винта: два у переднего края по бокам, два сзади слева
+            float rf0 = hz - RB - 0.001f, rfL = 0.10f, rfW = 0.118f;
+            Box(val, "RearFrame", new Vector3(0, hy + 0.0009f, rf0 + rfL / 2f), new Vector3(rfW, 0.0018f, rfL), "SteelHammer", false, 0.0005f);
+            Box(val, "RearFrameFlange", new Vector3(0, hy - 0.0115f, rf0 + rfL - 0.0009f), new Vector3(rfW, 0.025f, 0.0018f), "SteelHammer", false, 0.0005f);
+            foreach (var (sx, sz) in new[] { (-0.052f, 0.012f), (0.052f, 0.012f), (-0.048f, 0.065f), (-0.048f, 0.088f) })
+                Cyl(val, "RearFrameScrew", new Vector3(sx, hy + 0.0022f, rf0 + sz), new Vector3(0.0062f, 0.0012f, 0.0062f), "Zinc");
             Box(val, "RollerSwitch", new Vector3(-W / 2f - 0.004f, hy - 0.006f, hz - RB + 0.012f), new Vector3(0.007f, 0.012f, 0.016f), "White", false, 0.001f);
             Box(val, "RollerLever", new Vector3(-W / 2f - 0.008f, hy - 0.004f, hz - RB + 0.003f), new Vector3(0.0012f, 0.004f, 0.016f), "Zinc", false, 0.0004f);
             Cyl(val, "Roller", new Vector3(-W / 2f - 0.008f, hy - 0.004f, hz - RB - 0.005f), new Vector3(0.0055f, 0.004f, 0.0055f), "White", Quaternion.Euler(0, 0, 90));
             foreach (float cx in new[] { 0.03f, 0.05f })
                 Box(val, "RearClip", new Vector3(cx, hy + 0.003f, hz - 0.006f), new Vector3(0.004f, 0.0035f, 0.009f), "White", false, 0.0008f);
-            Box(val, "RearCapWindow", new Vector3(0, hy + 0.0019f, hz - RB / 2f - 0.002f), new Vector3(0.056f, 0.0006f, 0.018f), "PlasticBlack", false, 0.0004f);
+            Box(val, "RearCapWindow", new Vector3(0, hy + 0.0019f, rf0 + 0.028f), new Vector3(0.1f, 0.0006f, 0.036f), "PlasticBlack", false, 0.0004f);
             // ---- откидная крышка тракта: шарнир сверху у заднего блока
             var lid = Node("validator_lid", val, new Vector3(0, hy, hz - RB - 0.0015f));
             var lc = lid.GetComponent<AdmComponent>();
@@ -2808,7 +2812,7 @@ namespace Adm.EditorTools
                 case "Steel": c = new Color(0.045f, 0.045f, 0.05f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
-                case "SteelHammer": c = new Color(0.03f, 0.03f, 0.034f); smooth = 0.66f; bump = "T_Hammer_N"; bumpScale = 0.32f; break;   // фото/видео 22.12: глянцевая чёрная, молоток едва заметен
+                case "SteelHammer": c = new Color(0.022f, 0.022f, 0.025f); smooth = 0.7f; bump = "T_Hammer_N"; bumpScale = 0.2f; break;   // фото/видео 22.12: глянцевая чёрная, молоток едва заметен
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.60f, 0.63f, 0.68f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
@@ -2816,7 +2820,7 @@ namespace Adm.EditorTools
                 case "PanelDark": c = new Color(0.42f, 0.45f, 0.50f); break;
                 case "PlasticDark": c = new Color(0.10f, 0.10f, 0.11f); smooth = 0.3f; break;
                 case "PlasticBlack": c = new Color(0.03f, 0.03f, 0.035f); smooth = 0.4f; break;
-                case "ChainGrey": c = new Color(0.085f, 0.085f, 0.095f); smooth = 0.42f; break;     // звенья YChcn — тёмно-серый пластик
+                case "ChainGrey": c = new Color(0.055f, 0.055f, 0.06f); smooth = 0.4f; break;     // звенья YChcn — тёмно-серый пластик
                 case "Cream": c = new Color(0.84f, 0.80f, 0.68f); smooth = 0.3f; break;             // кабель DF-PI-06
                 case "TapeYellow": c = new Color(0.93f, 0.86f, 0.42f); smooth = 0.35f; break;        // лента трансформатора, плёночные конденсаторы
                 case "WireYellow": c = new Color(0.90f, 0.74f, 0.08f); smooth = 0.45f; break;
