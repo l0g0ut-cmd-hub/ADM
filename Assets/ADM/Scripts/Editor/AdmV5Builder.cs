@@ -2197,10 +2197,46 @@ namespace Adm.EditorTools
             var pts = new[] { start, ctr + dir * 0.012f, _termTail[0], _termTail[1], _termTail[2], _termTail[3] };
             var old = _cablesGroup.Find("TerminalCable");
             if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
-            MeshObj(_cablesGroup, "TerminalCable", AdmMeshKit.Tube("term_cable_joined", pts, rad), Vector3.zero, Quaternion.identity, "Rubber", false);
+            // шнур терминала витой (фото 22.12: спираль уходит с крышки в паз), у отверстия пластины — прямой участок
+            MeshObj(_cablesGroup, "TerminalCable", AdmMeshKit.Tube("term_cable_joined", Coil(pts, 0.0042f, 2.2f * rad, 0.02f, 0.78f), rad, 8, 1), Vector3.zero, Quaternion.identity, "Rubber", false);
             _termJoin = $"конец шнура {ctr.x:0.000},{ctr.y:0.000},{ctr.z:0.000}, r={rad * 1000:0.0} мм, напр. {dir.x:0.00},{dir.y:0.00},{dir.z:0.00}";
         }
         public static string _termJoin = "";
+
+        /// <summary>Витой шнур: спираль радиуса r с шагом pitch вокруг сплайна pts на участке [f0, f1] долей длины
+        /// (на краях участка радиус плавно сходит на нет). Возвращает плотные точки (для Tube с perSeg = 1).</summary>
+        static Vector3[] Coil(Vector3[] pts, float r, float pitch, float f0, float f1)
+        {
+            var path = new List<Vector3>();
+            for (int i = 0; i < pts.Length - 1; i++)
+            {
+                Vector3 p0 = pts[Mathf.Max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Mathf.Min(i + 2, pts.Length - 1)];
+                int n = Mathf.Max(4, Mathf.CeilToInt((p2 - p1).magnitude / (pitch / 8f)));
+                for (int k = 0; k < n; k++)
+                {
+                    float t = k / (float)n, t2 = t * t, t3 = t2 * t;
+                    path.Add(0.5f * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
+                }
+            }
+            path.Add(pts[pts.Length - 1]);
+            var len = new float[path.Count];
+            for (int i = 1; i < path.Count; i++) len[i] = len[i - 1] + (path[i] - path[i - 1]).magnitude;
+            float total = len[path.Count - 1], a0 = f0 * total, a1 = f1 * total, ramp = 0.012f;
+            var outp = new List<Vector3>(path.Count);
+            Vector3 nrm = Vector3.zero;
+            for (int i = 0; i < path.Count; i++)
+            {
+                var tan = (path[Mathf.Min(i + 1, path.Count - 1)] - path[Mathf.Max(i - 1, 0)]).normalized;
+                if (i == 0) nrm = Vector3.Cross(tan, Mathf.Abs(Vector3.Dot(tan, Vector3.up)) > 0.9f ? Vector3.right : Vector3.up).normalized;
+                else { nrm = Vector3.ProjectOnPlane(nrm, tan).normalized; if (nrm.sqrMagnitude < 0.5f) nrm = Vector3.Cross(tan, Vector3.right).normalized; }
+                var bin = Vector3.Cross(tan, nrm);
+                float s = len[i];
+                float w = Mathf.Clamp01(Mathf.Min(s - a0, a1 - s) / ramp);
+                float th = 2f * Mathf.PI * (s - a0) / pitch;
+                outp.Add(path[i] + w * r * (Mathf.Cos(th) * nrm + Mathf.Sin(th) * bin));
+            }
+            return outp.ToArray();
+        }
 
         static void BuildCables(float hw, float y0, float iecZ, float rjZ, float iecX, float iecY, float tmX, float tmY, float tmZ)
         {
