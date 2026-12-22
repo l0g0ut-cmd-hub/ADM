@@ -1875,30 +1875,39 @@ namespace Adm.EditorTools
                     new Vector3(hxo, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
             }
 
-            // пьедестал — между хромированными салазками зоны (фото v5_carriage_jam_banknote): 124 мм, чуть правее оси валидатора
-            var ped = Node("pedestal", v, new Vector3(ValX + 0.0005f, 0.025f, F + PanelD + 0.002f + 0.17f));
+            // пьедестал — НЕПОДВИЖЕН в голове (видео 22.12, 13,5–14,5 с: зона выдвинута, валидатор с рамкой уехал вперёд, а в зоне
+            // остаётся чёрный глянцевый блок ≈130×190 мм с зелёным цифровым окошком у левого края, сзади зубчатая рамка каретки).
+            // Стоит под передними 2/3 валидатора: от поперечины назад до z ≈ −0,045; верх ниже дна валидатора.
+            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0005f, y0 + 0.0235f, -0.14f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.124f, 0.02f, 0.34f), "PlasticDark");
+            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.126f, 0.015f, 0.19f), "ValidatorBlack");
             // голографическая пломба MONIRON со штрихкодом и номером (номер скрыт) — фото v5_validator_sensor_latch_pedestal
-            Decal(ped.transform, "Seal", new Vector3(0.0f, 0.0104f, 0.03f), new Vector2(0.065f, 0.023f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
-            var car = Node("carriage", ped.transform, new Vector3(0, -0.035f, 0.19f));
+            Decal(ped.transform, "Seal", new Vector3(0.02f, 0.0079f, 0.03f), new Vector2(0.065f, 0.023f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
+            Box(ped.transform, "StatusBezel", new Vector3(-0.038f, 0.0078f, -0.005f), new Vector3(0.022f, 0.0008f, 0.05f), "PlasticBlack", false, 0.0005f);
+            Box(ped.transform, "StatusDigits", new Vector3(-0.038f, 0.0083f, -0.005f), new Vector3(0.012f, 0.0004f, 0.03f), "LedGreen", false, 0.0002f);
+            // зубчатая рамка каретки у заднего края пьедестала
+            Box(ped.transform, "RackFrame", new Vector3(0, 0.002f, 0.104f), new Vector3(0.11f, 0.02f, 0.02f), "PlasticBlack", false, 0.001f);
+            for (int t = 0; t < 7; t++)
+                Box(ped.transform, "RackTooth", new Vector3(-0.045f + t * 0.015f, 0.0125f, 0.104f), new Vector3(0.005f, 0.003f, 0.016f), "PlasticBlack", false, 0.0005f);
+            var car = Node("carriage", ped.transform, new Vector3(0, -0.0335f, 0.241f));
             Box(car.transform, "Body", Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), "PlasticDark");
             Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
             var ep = Node("end_plate", car.transform, new Vector3(-0.05f, -0.02f, -0.028f));
             Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.02f, 0.004f), "PcbGreen");
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
 
-            // датчик положения валидатора (по фото v5): белый концевик на кронштейне с пазами + защёлка с роликами
-            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX, y0 + 0.06f, 0.175f));   // кронштейн раньше на 2,5 мм выходил сквозь заднюю стенку головы
-            Box(vp.transform, "Bracket", new Vector3(0, -0.015f, 0.01f), new Vector3(0.06f, 0.004f, 0.035f), "Steel");
-            Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.04f, 0.03f, 0.02f), "White", true, 0.002f);
-            Cyl(vp.transform, "Plunger", new Vector3(0, 0, -0.018f), new Vector3(0.01f, 0.02f, 0.01f), "White", Quaternion.Euler(90, 0, 0));
-            Box(vp.transform, "TermA", new Vector3(0.025f, 0.005f, 0), new Vector3(0.012f, 0.005f, 0.006f), "Red");
-            Box(vp.transform, "TermB", new Vector3(0.025f, -0.004f, 0), new Vector3(0.012f, 0.005f, 0.006f), "Red");
+            // датчик положения валидатора — белый концевик с красными наконечниками на дне головы сразу за пьедесталом (видео 22.12,
+            // 10–14,5 с: виден только при выдвинутой зоне, при задвинутой над ним задний конец валидатора); толкатель — вперёд
+            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX, y0 + 0.02f, 0.008f));
+            Box(vp.transform, "Bracket", new Vector3(0, -0.012f, 0.008f), new Vector3(0.06f, 0.003f, 0.035f), "Steel");
+            Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.04f, 0.021f, 0.02f), "White", true, 0.002f);
+            Cyl(vp.transform, "Plunger", new Vector3(0, -0.002f, -0.017f), new Vector3(0.008f, 0.014f, 0.008f), "White", Quaternion.Euler(90, 0, 0));
+            Box(vp.transform, "TermA", new Vector3(-0.006f, 0.0125f, 0.004f), new Vector3(0.005f, 0.004f, 0.012f), "Red");
+            Box(vp.transform, "TermB", new Vector3(0.006f, 0.0125f, 0.004f), new Vector3(0.005f, 0.004f, 0.012f), "Red");
             var latch = Group(vp.transform, "RollerLatch");
-            Box(latch, "Bracket", new Vector3(0.05f, -0.004f, 0), new Vector3(0.03f, 0.02f, 0.02f), "Zinc");
-            Cyl(latch, "Roller1", new Vector3(0.045f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
-            Cyl(latch, "Roller2", new Vector3(0.056f, -0.004f, -0.012f), new Vector3(0.009f, 0.02f, 0.009f), "White");
+            Box(latch, "Bracket", new Vector3(0.05f, -0.004f, 0), new Vector3(0.03f, 0.014f, 0.02f), "Zinc");
+            Cyl(latch, "Roller1", new Vector3(0.045f, -0.004f, -0.012f), new Vector3(0.009f, 0.014f, 0.009f), "White");
+            Cyl(latch, "Roller2", new Vector3(0.056f, -0.004f, -0.012f), new Vector3(0.009f, 0.014f, 0.009f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
 
             // кабель-цепи от выдвижных зон к корпусу — по фото и видео головы без крышки (22.12), размеры сняты по кадрам
