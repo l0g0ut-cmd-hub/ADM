@@ -17,10 +17,11 @@ namespace Adm
 
         const float PW = 595.25f, PH = 842f;   // страница, пункты
 
-        enum K { Text, Area, Pick }
+        enum K { Text, Area, Pick, Check }
         struct Fld { public string key; public K kind; public Rect r; public string a, b; }
         static Fld T(string k, float x, float y, float w, float h) => new Fld { key = k, kind = K.Text, r = new Rect(x, y, w, h) };
         static Fld A(string k, float x, float y, float w, float h) => new Fld { key = k, kind = K.Area, r = new Rect(x, y, w, h) };
+        static Fld C(string k, float x, float y, float w, float h) => new Fld { key = k, kind = K.Check, r = new Rect(x, y, w, h) };
         static Fld P(string k, float y0, float y1, string a, string b) => new Fld { key = k, kind = K.Pick, r = new Rect(495.4f, y0 + 0.4f, 62.9f, y1 - y0 - 0.8f), a = a, b = b };
 
         static readonly Fld[] Fields =
@@ -32,7 +33,7 @@ namespace Adm
             T("doneTime", 199f, 150.3f, 126.5f, 12.8f), T("doneDate", 383.5f, 150.3f, 162f, 12.8f),
             T("sn", 148f, 246f, 140.8f, 17f),
             A("row2", 71.8f, 263.8f, 217f, 17.2f),
-            T("vyezd", 495.4f, 246f, 62.9f, 17f),
+            C("vyezd", 495.4f, 246f, 62.9f, 17f),   // «Выезд к месту установки» — нажатием ставится галочка
             P("anchor", 263.6f, 281.1f, "да", "нет"),
             P("door", 281.6f, 298.9f, "да", "нет"),
             P("bag", 299.4f, 316.6f, "есть", "нет"),
@@ -61,8 +62,7 @@ namespace Adm
         readonly Dictionary<string, string> _v = new Dictionary<string, string>();
         readonly Dictionary<string, int> _pick = new Dictionary<string, int>();
         int _kind = -1;
-        Vector2 _scroll;
-        Texture2D _page, _ul;
+        Texture2D _page, _ul, _check;
 
         public static void Open()
         {
@@ -127,6 +127,22 @@ namespace Adm
         GUIStyle _in, _inArea, _pickSt, _btn, _bg;
         static Texture2D Px(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
 
+        /// <summary>Галочка ✔ текстурой (в шрифте IMGUI на телефоне этого знака нет — был бы «тофу»).</summary>
+        static Texture2D CheckTex(Color ink)
+        {
+            const int N = 64; var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            Vector2 a = new Vector2(10, 34), b = new Vector2(26, 16), c = new Vector2(55, 52);
+            float Seg(Vector2 p, Vector2 p0, Vector2 p1) { var d = p1 - p0; float u = Mathf.Clamp01(Vector2.Dot(p - p0, d) / d.sqrMagnitude); return (p - (p0 + d * u)).magnitude; }
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float dist = Mathf.Min(Seg(p, a, b), Seg(p, b, c));
+                    t.SetPixel(x, y, new Color(ink.r, ink.g, ink.b, Mathf.Clamp01(5.5f - dist)));
+                }
+            t.Apply(); return t;
+        }
+
         void OnGUI()
         {
             if (!_open) return;
@@ -137,8 +153,9 @@ namespace Adm
             GUI.depth = -12;
             GUI.color = new Color(1, 1, 1, _fadeIn);
             float W = Screen.width / s, H = Screen.height / s;
-            float pw = Mathf.Min(W - 24, 760f), k = pw / PW, ph = PH * k;
-            int fs = Mathf.Max(6, Mathf.RoundToInt(9.5f * k));          // кегль заполнения = кеглю бланка (Tahoma 9,5 pt)
+            // лист целиком на экране, без прокрутки; кнопка — справа от листа (на телефоне в альбомной ориентации там свободно)
+            float k = Mathf.Min((H - 8f) / PH, (W - 200f) / PW), pw = PW * k, ph = PH * k;
+            int fs = Mathf.Max(5, Mathf.RoundToInt(9.5f * k));          // кегль заполнения = кеглю бланка (Tahoma 9,5 pt)
             var ink = new Color(0.07f, 0.17f, 0.55f);
             if (_in == null || _in.fontSize != fs)
             {
@@ -156,8 +173,8 @@ namespace Adm
                 _bg = new GUIStyle(); _bg.normal.background = Px(new Color(0.12f, 0.12f, 0.13f, 0.92f));
             }
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _bg);
-            var view = new Rect((W - pw - 16) / 2f, 4, pw + 16, H - 44);
-            _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0, 0, pw, ph), false, true);
+            float px0 = Mathf.Max(4f, (W - pw - 180f) / 2f), py0 = (H - ph) / 2f;
+            GUI.BeginGroup(new Rect(px0, py0, pw, ph));
             if (_page != null) GUI.DrawTexture(new Rect(0, 0, pw, ph), _page, ScaleMode.StretchToFill);
             Rect R(Rect r) => new Rect(r.x * k, r.y * k, r.width * k, r.height * k);
 
@@ -168,6 +185,16 @@ namespace Adm
                 {
                     case K.Text: _v[f.key] = GUI.TextField(R(f.r), val, _in); break;
                     case K.Area: _v[f.key] = GUI.TextArea(R(f.r), val, _inArea); break;
+                    case K.Check:
+                        bool on = _pick.TryGetValue(f.key, out var cv) && cv == 1;
+                        if (GUI.Button(R(f.r), GUIContent.none, GUIStyle.none)) _pick[f.key] = on ? 0 : 1;
+                        if (on)
+                        {
+                            if (_check == null) _check = CheckTex(ink);
+                            var cr = R(f.r); float sz = cr.height * 0.9f;
+                            GUI.DrawTexture(new Rect(cr.center.x - sz / 2f, cr.center.y - sz / 2f, sz, sz), _check);
+                        }
+                        break;
                     default:
                         int p = _pick.TryGetValue(f.key, out var pv) ? pv : -1;
                         if (GUI.Button(R(f.r), p == 0 ? f.a : p == 1 ? f.b : "", _pickSt)) _pick[f.key] = p == -1 ? 0 : p == 0 ? 1 : -1;
@@ -183,8 +210,9 @@ namespace Adm
                 if (_kind == i)
                     foreach (var r in Kinds[i]) GUI.DrawTexture(new Rect(r.x * k, (r.yMax + 0.6f) * k, r.width * k, Mathf.Max(1.5f, 0.9f * k)), _ul);
             }
-            GUI.EndScrollView();
-            if (GUI.Button(new Rect((W - 230) / 2f, H - 36, 230, 30), "Закончить заполнение", _btn)) Finish();
+            GUI.EndGroup();
+            float bx = px0 + pw + 14f, bw = Mathf.Min(170f, W - bx - 6f);
+            if (GUI.Button(new Rect(bx, H - 52f, bw, 44f), "Закончить\nзаполнение", _btn)) Finish();
         }
     }
 }
