@@ -400,6 +400,16 @@ namespace Adm.EditorTools
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
                 Shot(cam, orbit, dir, "56_uzo_box", -20, 45, 0.45f, log, new Vector3(0.19f, 0.62f, -0.2f));
                 Shot(cam, orbit, dir, "57_head_rear", 0, 42, 0.42f, log, new Vector3(0.07f, 0.6f, 0.16f));
+                // двойники фото 22.12 (ракурс снят по фото: калибровка по габаритам головы)
+                var down = new Vector3(-0.0468f, -0.9818f, 0.1821f); var upz = new Vector3(0.0102f, 0.1818f, 0.9829f);
+                ShotAt(cam, dir, "T1_closed_like_video", new Vector3(0.023f, 1.146f, -0.111f), down, upz, 88f, 720, 1280, log);
+                C("validator_drawer").ForceOpen(true); Pose();
+                C("service_drawer").transform.localPosition += Vector3.back * 0.234f; Adm.EnergyChain.RefreshAll();
+                ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.023f, 1.146f, -0.111f), down, upz, 88f, 720, 1280, log);
+                ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.27f, 0.93f, -0.62f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
+                C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
+                ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
+                C("service_drawer").ForceOpen(false); Pose();
                 C("service_drawer").ForceOpen(true); Pose();
                 Shot(cam, orbit, dir, "58_service_rear", 0, 55, 0.42f, log, new Vector3(-0.12f, 0.6f, -0.24f));
                 C("service_drawer").ForceOpen(false); Pose();
@@ -433,6 +443,26 @@ namespace Adm.EditorTools
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }
+
+        /// <summary>Кадр-двойник фото: камера ставится прямо (позиция и направление в системе АДМ, вертикальный угол обзора, размер).</summary>
+        static void ShotAt(Camera cam, string dir, string name, Vector3 pos, Vector3 fwd, Vector3 up, float vfov, int w, int h, StringBuilder log)
+        {
+            var root = M.transform;
+            var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView; float keepNear = cam.nearClipPlane;
+            cam.transform.SetPositionAndRotation(root.TransformPoint(pos), Quaternion.LookRotation(root.TransformDirection(fwd), root.TransformDirection(up)));
+            cam.fieldOfView = vfov; cam.nearClipPlane = 0.02f;
+            foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
+            var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 };
+            var prevTarget = cam.targetTexture; var prevActive = RenderTexture.active;
+            cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+            cam.targetTexture = prevTarget; RenderTexture.active = prevActive;
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
+            cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; cam.nearClipPlane = keepNear;
+            log.Append("PROBE|shots|" + name + "\n");
+        }
 
         static void Shot(Camera cam, OrbitCamera o, string dir, string name, float yaw, float pitch, float dist, StringBuilder log, Vector3? offset = null)
         {

@@ -33,29 +33,50 @@ def perf(name, w_mm, h_mm, ppm, base, hole_d, pitch, field, stagger=False, cut=T
     return im
 
 # --- ИБП: чёрная порошковая краска, крупная прямая сетка Ø4/6 мм в квадратном поле сверху
-UW, UL = 135, 156   # 135×156 мм — по фото сверху 22.12 (ширина — против серой панели на том же уровне; глубина — по заднему торцу БП)
-perf("T_UpsTop.png", UW, UL, 5, (24, 24, 26), 4.0, 6.0, (8, 14, 127, UL - 46), cut=True, grain=5)
+UW, UL = 135, 148   # 135×156 мм — по фото сверху 22.12 (ширина — против серой панели на том же уровне; глубина — по заднему торцу БП)
+# верх ИБП (фото 22.12, крупно): мелкие круглые отверстия Ø2,6 мм в шахматку с шагом ≈5,2 мм — от переднего края почти
+# до ряда кнопки и светодиодов (≈53 мм от торца к БП свободны), справа поле не доходит до края на ≈14 мм
+perf("T_UpsTop.png", UW, UL, 5, (24, 24, 26), 2.6, 5.2, (UW - 118, 3, UW - 7, UL - 53), stagger=True, cut=True, grain=5)  # x отсчитан справа: текстура на крышке развёрнута
 perf("T_UpsSide.png", UL, 62, 5, (24, 24, 26), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
 
-# шильдик ИБП (белый, мелкий текст, штрихкод, знаки)
-def ups_label():
-    W, H = 560, 340; im = Image.new("RGB", (W, H), (244, 244, 240)); d = ImageDraw.Draw(im)
-    # мелкий текст на фото нечитаем — характеристики не выдумываем, только строки «как издали»
-    for i in range(7):
-        w = int(rng.integers(180, 330)); d.rectangle((18, 22 + i * 32, 18 + w, 34 + i * 32), fill=(120, 120, 124))
-    d.rectangle((370, 20, 540, 120), outline=(60, 60, 64), width=3)
-    for i in range(0, 160, 7): d.rectangle((378 + i, 30, 378 + i + (2 if i % 3 else 4), 96), fill=(30, 30, 30))
+REGF = lambda s: ImageFont.truetype(REG, s)
 
-    d.text((370, 250), "CE  EAC", font=F(40, True), fill=(30, 30, 34))
+# шильдик ИБП — по фото 22.12 (текст читается): белая наклейка со скруглёнными углами, серый текст, знаки EAC и CE
+# внизу справа, слева внизу поверх края — серебристая наклейка со штрихкодом (номер скрыт)
+def ups_label():
+    W, H = 580, 300; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=18, fill=(244, 244, 240, 255))
+    g = (120, 120, 124, 255)
+    for i, t in enumerate(["Model: 450VA_Ver.2", "Input: 220Vac 50/60Hz, 1\u0424", "Output: 220Vac 50/60Hz, 1\u0424", "Capacity: 450VA/270W"]):
+        d.text((26, 12 + i * 40), t, font=REGF(30), fill=g)
+    d.text((300, 212), "EAC", font=REGF(42), fill=g)
+    d.text((412, 212), "CE", font=REGF(42), fill=g)
+    d.rectangle((500, 216, 526, 254), outline=g, width=3); d.line((494, 264, 532, 264), fill=g, width=4)
+    # серебристая наклейка со штрихкодом, номер замаскирован
+    d.rounded_rectangle((4, 190, 262, 298), radius=8, fill=(196, 198, 202, 255))
+    for i in range(0, 210, 6): d.rectangle((22 + i, 200, 22 + i + (2 if (i // 6) % 3 else 4), 252), fill=(60, 60, 64, 255))
+    d.text((40, 258), "E2512XXXX", font=F(28, True), fill=(60, 60, 64, 255))
     im.save(os.path.join(OUT, "T_UpsLabel.png"))
 ups_label()
 
+# оранжевая наклейка «При демонтаже отключить ИБП» — две строки, на ИБП наклеена поперёк (читается снизу вверх)
 def ups_warn():
-    W, H = 200, 424; im = Image.new("RGB", (W, H), (236, 176, 96)); d = ImageDraw.Draw(im)
-    for i, t in enumerate(["При", "демон-", "таже", "выклю-", "чить", "ИБП"]):
-        b = d.textbbox((0, 0), t, font=F(34, True)); d.text(((W - (b[2] - b[0])) / 2, 28 + i * 64), t, font=F(34, True), fill=(40, 30, 20))
-    im.save(os.path.join(OUT, "T_UpsWarn.png"))
+    W, H = 440, 200; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=22, fill=(232, 182, 98, 255))
+    for i, t in enumerate(["При демонтаже", "отключить ИБП"]):
+        b = d.textbbox((0, 0), t, font=F(44, True)); d.text(((W - (b[2] - b[0])) / 2, 48 + i * 58), t, font=F(44, True), fill=(56, 44, 30, 255))
+    im.rotate(90, expand=True).save(os.path.join(OUT, "T_UpsWarn.png"))
 ups_warn()
+
+# значки над кнопкой и светодиодами: питание, сеть «~», батарея, неисправность
+def ups_icons():
+    W, H = 400, 60; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = (190, 190, 194, 255)
+    d.arc((18, 10, 58, 50), 300, 240, fill=c, width=5); d.line((38, 6, 38, 30), fill=c, width=5)            # ⏻
+    d.arc((120, 18, 140, 38), 180, 360, fill=c, width=4); d.arc((138, 18, 158, 38), 0, 180, fill=c, width=4)  # ~
+    d.rectangle((222, 14, 246, 48), outline=c, width=4); d.rectangle((229, 8, 239, 14), fill=c)              # батарея
+    d.rectangle((316, 14, 346, 48), outline=c, width=4); d.line((316, 48, 346, 14), fill=c, width=4)          # неисправность
+    im.save(os.path.join(OUT, "T_UpsIcons.png"))
+ups_icons()
 
 def qr_sticker():
     W, H = 300, 360; im = Image.new("RGB", (W, H), (250, 250, 250)); d = ImageDraw.Draw(im)
@@ -77,13 +98,22 @@ side = perf("T_PsuSide.png", PL, PH, 8, (196, 198, 200), 3.2, 4.6, (30, 4, 195, 
 side.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, "T_PsuSideB.png"))  # для противоположной боковины
 
 def psu_term_label():
+    # маркировка клемм по фото 22.12: L · N · ⏚ · +12V · COM · COM · +24V · COM · +5V на цветных полях
     W, H = 900, 70; im = Image.new("RGB", (W, H), (232, 232, 228)); d = ImageDraw.Draw(im)
-    names = ["L", "N", "FG", "COM", "COM", "+V", "+V", "+12V", "COM"]
-    cw = W / len(names)
-    for i, t in enumerate(names):
-        col = (200, 30, 30) if "+" in t else (30, 30, 30)
-        d.rectangle((i * cw + 3, 6, (i + 1) * cw - 3, H - 6), outline=(150, 150, 150), width=2)
-        b = d.textbbox((0, 0), t, font=F(30, True)); d.text((i * cw + cw / 2 - (b[2] - b[0]) / 2, 14), t, font=F(30, True), fill=col)
+    cells = [("L", (150, 120, 80), (240, 240, 236)), ("N", (40, 90, 200), (255, 255, 255)), ("PE", (60, 150, 60), None),
+             ("+12V", (236, 236, 232), (20, 20, 20)), ("COM", (25, 25, 28), (235, 235, 235)), ("COM", (25, 25, 28), (235, 235, 235)),
+             ("+24V", (130, 130, 134), (245, 245, 245)), ("COM", (25, 25, 28), (235, 235, 235)), ("+5V", (205, 40, 35), (255, 255, 255))]
+    cw = W / len(cells)
+    for i, (t, bg, fg) in enumerate(cells):
+        x0, x1 = i * cw + 4, (i + 1) * cw - 4
+        d.rectangle((x0, 6, x1, H - 6), fill=bg, outline=(150, 150, 150), width=2)
+        if t == "PE":   # знак заземления в жёлтом круге
+            cx, cy = (x0 + x1) / 2, H / 2
+            d.ellipse((cx - 24, cy - 24, cx + 24, cy + 24), fill=(235, 205, 30)); k = (20, 20, 18)
+            d.line((cx, cy - 16, cx, cy + 2), fill=k, width=4)
+            for j, hw_ in enumerate((14, 9, 4)): d.line((cx - hw_, cy + 4 + j * 6, cx + hw_, cy + 4 + j * 6), fill=k, width=3)
+            continue
+        b = d.textbbox((0, 0), t, font=F(30, True)); d.text((i * cw + cw / 2 - (b[2] - b[0]) / 2, 16), t, font=F(30, True), fill=fg)
     im.save(os.path.join(OUT, "T_PsuTerm.png"))
 psu_term_label()
 
