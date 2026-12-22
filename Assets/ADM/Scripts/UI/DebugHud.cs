@@ -197,7 +197,7 @@ namespace Adm
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            int extra = c.Id == AdmMachine.ValidatorId || c.Id == AdmMachine.DisplayId ? 1 : 0;
+            int extra = c.Id == AdmMachine.ValidatorId || c.Id == AdmMachine.DisplayId || c.Id == AdmMachine.ValidatorDrawerId ? 1 : 0;
             float titleH = _title.CalcHeight(new GUIContent(c.DisplayName), LW - Pad * 2 - 22);
             float btnH = 0; foreach (var act in actions) btnH += Mathf.Max(26f, _btn.CalcHeight(new GUIContent(AdmMachine.ActionLabel(c, act)), LW - Pad * 2 - 14) + 2f) + 4f;
             btnH += extra * 30f;
@@ -221,10 +221,11 @@ namespace Adm
                 if (Btn(vl.IsOpen ? "Закрыть крышку тракта" : "Открыть крышку тракта", a.width - 14))
                     machine.Perform(vl, vl.IsOpen ? ActionType.Close : ActionType.Open);
             // дисплей с кнопками: камера плавно наезжает на него (кнопки панели нажимаются как обычно), «Отдалить» — обратно
-            if (c.Id == AdmMachine.DisplayId && !CameraFocus.Active)
-                if (Btn("Приблизить", a.width - 14))
+            // (и из панели «Зона валидатора»: дисплей с кнопками стоит на её панели)
+            if ((c.Id == AdmMachine.DisplayId || c.Id == AdmMachine.ValidatorDrawerId) && !CameraFocus.Active && machine.Get(AdmMachine.DisplayId) != null)
+                if (Btn("Приблизить к дисплею", a.width - 14))
                 {
-                    var t = c.transform;
+                    var t = machine.Get(AdmMachine.DisplayId).transform;
                     CameraFocus.Focus(t.position + t.up * 0.004f, -t.forward, t.up, new Vector2(0.13f, 0.1f));
                 }
             GUILayout.EndScrollView();
