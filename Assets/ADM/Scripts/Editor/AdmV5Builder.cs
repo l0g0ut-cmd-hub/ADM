@@ -836,10 +836,13 @@ namespace Adm.EditorTools
                 float wz = HeadFront + PanelD + 0.025f - 0.0015f;           // передняя плоскость стенки HeadInnerWallR
                 // по фото 22.12: УЗО у правого края стенки (почти вплотную к борту), два винта левее — у левого края стенки
                 float ux = HeadW / 2f - 0.012f - 0.018f, uy = SafeH + HeadH - 0.062f;
-                var uzo = Node("uzo", _root, new Vector3(ux, uy, wz - 0.0145f));
-                Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.029f), "White", true, 0.002f);
+                // видео 22.12 (вид сверху): корпус УЗО — внутри короба (сверху в проёме видны его клеммы с проводами), через окно
+                // в стенке наружу выходит только лицевой выступ с синими рычажками (≈1 см перед стенкой)
+                var uzo = Node("uzo", _root, new Vector3(ux, uy, wz + 0.003f + 0.0275f));
+                Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.055f), "White", true, 0.002f);
+                Box(uzo.transform, "UZO_Front", new Vector3(0, 0, -0.0275f - 0.006f), new Vector3(0.036f, 0.045f, 0.012f), "White", true, 0.0015f);
                 foreach (float lx in new[] { -0.009f, 0.009f })
-                    Box(uzo.transform, "UZO_Lever", new Vector3(lx, -0.012f, -0.0175f), new Vector3(0.014f, 0.018f, 0.008f), "Blue", false, 0.001f);
+                    Box(uzo.transform, "UZO_Lever", new Vector3(lx, -0.008f, -0.0275f - 0.012f - 0.003f), new Vector3(0.012f, 0.016f, 0.008f), "Blue", false, 0.001f);
                 foreach (float sy in new[] { 0.01f, -0.025f })
                     Cyl(_root, "WallScrew", new Vector3(ux - 0.034f, uy + sy, wz - 0.001f), new Vector3(0.007f, 0.002f, 0.007f), "Zinc", Quaternion.Euler(90, 0, 0));
             }
@@ -1010,7 +1013,13 @@ namespace Adm.EditorTools
             Decal(p, "Side_L", new Vector3(-W / 2f, 0, 0), new Vector2(L, H), "T_PsuSideB", Quaternion.Euler(0, 90, 0), true);
             // внутренности
             Box(p, "Pcb", new Vector3(0, -H / 2f + 0.004f, 0.01f), new Vector3(W - 0.006f, 0.0016f, L - 0.03f), "PcbGreen", false);
-            Box(p, "Transformer", new Vector3(-0.012f, -H / 2f + 0.018f, 0.03f), new Vector3(0.03f, 0.026f, 0.03f), "Brass", false, 0.003f);
+            // сквозь перфорацию (фото и видео 22.12): посередине, ближе к заднему торцу — трансформатор в бледно-жёлтой ленте,
+            // вдоль левой кромки — жёлтые плёночные конденсаторы и синие дисковые
+            Box(p, "Transformer", new Vector3(0.004f, -H / 2f + 0.018f, 0.02f), new Vector3(0.024f, 0.026f, 0.024f), "TapeYellow", false, 0.003f);
+            foreach (float fz in new[] { -0.008f, -0.026f, -0.062f })
+                Box(p, "FilmCap", new Vector3(-0.03f, -H / 2f + 0.013f, fz), new Vector3(0.007f, 0.014f, 0.016f), "TapeYellow", false, 0.001f);
+            foreach (var bz in new[] { -0.014f, 0.076f })
+                Cyl(p, "YCap", new Vector3(-0.026f, -H / 2f + 0.014f, bz), new Vector3(0.009f, 0.003f, 0.009f), "Blue", Quaternion.Euler(0, 0, 90));
             Box(p, "Heatsink", new Vector3(0.03f, -H / 2f + 0.019f, 0.0f), new Vector3(0.004f, 0.028f, 0.09f), "Zinc", false);
             for (int k = 0; k < 4; k++)
                 Cyl(p, "Cap" + k, new Vector3(-0.03f + (k % 2) * 0.02f, -H / 2f + 0.017f, -0.03f + (k / 2) * 0.05f), new Vector3(0.014f, 0.012f, 0.014f), "PlasticDark");
@@ -1038,11 +1047,14 @@ namespace Adm.EditorTools
                     new Vector3(x * 0.3f, H / 2f + 0.008f, tz - 0.045f) }, 0.0012f, 8, 4),
                     Vector3.zero, Quaternion.identity, wire[k], false);
             }
-            Cyl(p, "PowerLed", new Vector3(0.03f, H / 2f - 0.01f, -L / 2f - 0.0004f), new Vector3(0.003f, 0.0008f, 0.003f), "LedGreen", Quaternion.Euler(90, 0, 0));
+            // зелёный светодиод — справа от клеммника, светит вверх (на фото сверху горит у правого конца клеммника)
+            Cyl(p, "PowerLed", new Vector3(0.0465f, H / 2f + 0.001f, tz - 0.002f), new Vector3(0.003f, 0.0015f, 0.003f), "LedGreen");
             Cyl(p, "VAdj", new Vector3(0.038f, H / 2f - 0.01f, -L / 2f - 0.0006f), new Vector3(0.004f, 0.0012f, 0.004f), "White", Quaternion.Euler(90, 0, 0));
             // наклейки: жёлтая предупреждающая — сверху у дальнего торца; шильдик T-120D — на боковине
             // жёлтая CAUTION — справа у заднего торца, читается спереди; за ней поперёк торца чёрная планка-прижим (фото 22.12)
-            Decal(p, "WarnSticker", new Vector3(0.028f, H / 2f + 0.0004f, L / 2f - 0.021f), new Vector2(0.04f, 0.019f), "T_PsuWarn", Quaternion.Euler(90, 0, 0));
+            Decal(p, "WarnSticker", new Vector3(0.027f, H / 2f + 0.0004f, L / 2f - 0.0125f), new Vector2(0.04f, 0.018f), "T_PsuWarn", Quaternion.Euler(90, 0, 0));   // верхнюю строку закрывает планка
+            // маленькая жёлтая наклейка у клеммного торца справа, на перфорации сразу за планкой маркировки (≈19×10 мм)
+            Decal(p, "InputSticker", new Vector3(0.039f, H / 2f + 0.0004f, -L / 2f + 0.0395f), new Vector2(0.019f, 0.010f), "T_PsuInput", Quaternion.Euler(90, 0, 0));
             Box(p, "RearClamp", new Vector3(0, H / 2f + 0.002f, L / 2f - 0.004f), new Vector3(W + 0.006f, 0.004f, 0.01f), "Steel", false, 0.001f);
             // белые стойки у правых углов (спереди и сзади) с винтами
             foreach (float pz in new[] { -L / 2f + 0.012f, L / 2f - 0.02f })
@@ -1586,6 +1598,14 @@ namespace Adm.EditorTools
             const float UpsH = 0.104f, UpsY = 0.015f + UpsH / 2f;   // верх ≈119 мм — проходит под передней поперечиной рамы головы
             var ups = Node("ups", s, new Vector3(0f, UpsY, F + PanelD + 0.004f + UpsL / 2f));
             BuildUps(ups.transform, 0.135f, UpsH, UpsL);   // ширина 135 мм — по фото 22.12 (сравнение с шириной серой панели на том же уровне)
+            {   // фото сверху 22.12 и видео (5.5–6 с): у левого борта ИБП, на его заднем торце — чёрный молотковый кронштейн
+                // ≈16×34 мм сверху, из него наружу (влево) торчит белый капроновый штырь
+                float bz = F + PanelD + 0.004f + UpsL - 0.006f, bx = -0.135f / 2f;
+                Box(s, "UpsBracketWall", new Vector3(bx - 0.001f, (0.015f + 0.112f) / 2f, bz), new Vector3(0.002f, 0.097f, 0.034f), "SteelHammer", false, 0.0006f);
+                Box(s, "UpsBracketTop", new Vector3(bx - 0.008f, 0.111f, bz), new Vector3(0.016f, 0.002f, 0.034f), "SteelHammer", false, 0.0006f);
+                Box(s, "UpsBracketOuter", new Vector3(bx - 0.015f, 0.1f, bz), new Vector3(0.002f, 0.024f, 0.034f), "SteelHammer", false, 0.0006f);
+                Cyl(s, "UpsBracketPin", new Vector3(bx - 0.0205f, 0.103f, bz - 0.003f), new Vector3(0.005f, 0.01f, 0.005f), "White", Quaternion.Euler(0, 0, 90));
+            }
             // По фото v5 (вид сверху, v5_drawers_open_ups_psu; mainboard_1_4_installed): за ИБП на дне сервисной зоны лежит
             // главная плата; над ней — чёрная стальная площадка с блоком питания T-120D (лежит плашмя, клеммы к ИБП).
             // Площадка на двух петлях по правой кромке откидывается вправо, как страница книги, и открывает плату.
@@ -1752,6 +1772,16 @@ namespace Adm.EditorTools
                 Box(_root, "HeadInnerWallR", new Vector3((wx0 + wx1) / 2f, y0 + HeadH / 2f, wzF), new Vector3(wx1 - wx0, HeadH - 0.02f, 0.003f), "SteelHammer", true, 0.001f);
                 Box(_root, "UzoBoxSide", new Vector3(wx0 + 0.0015f, y0 + HeadH / 2f, (wzF + wzB) / 2f), new Vector3(0.003f, HeadH - 0.02f, wzB - wzF), "SteelHammer", true, 0.001f);
                 Box(_root, "UzoBoxBack", new Vector3((wx0 + hw - 0.01f) / 2f, y0 + HeadH / 2f, wzB), new Vector3(hw - 0.01f - wx0, HeadH - 0.02f, 0.003f), "SteelHammer", true, 0.001f);
+                // видео 22.12 (9–14 с, зона валидатора выдвинута): перед стенкой короба УЗО, под лицевой частью УЗО с синими рычажками —
+                // чёрный молотковый короб во всю ширину короба УЗО, передняя грань скошена как панель, на верхней грани винт;
+                // при задвинутой зоне его закрывает дисплейная часть панели
+                {
+                    float bx0 = wx0 - 0.004f, bx1 = hw - 0.006f, top = y0 + 0.042f, zb0 = wzF - 0.0015f;   // верх ниже лицевого выступа УЗО и обоих винтов стенки
+                    MeshObj(_root, "UzoFrontBox", AdmMeshKit.Prism("uzo_front_box", new[] {
+                        new Vector2(zb0, y0 + 0.008f), new Vector2(zb0, top), new Vector2(zb0 - 0.024f, top), new Vector2(zb0 - 0.04f, y0 + 0.008f) }, bx1 - bx0, 0.0015f),
+                        new Vector3((bx0 + bx1) / 2f, 0, 0), Quaternion.identity, "SteelHammer", false);
+                    Cyl(_root, "UzoFrontBoxScrew", new Vector3(bx0 + 0.02f, top + 0.0006f, zb0 - 0.012f), new Vector3(0.0065f, 0.0014f, 0.0065f), "Zinc");
+                }
             }
             {
                 float l0 = L, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = L + EW;
@@ -1932,9 +1962,9 @@ namespace Adm.EditorTools
             // провода в коробе УЗО: от автомата через стенку назад к вводу, жёлтый петлёй и синий, два красных наконечника у задней стенки
             float uzF = F + PanelD + 0.025f, uzB = uzF + 0.106f;
             void W(string n, Vector3[] pts, string mat) => MeshObj(g, n, AdmMeshKit.Tube("uzo_" + n, pts, 0.0016f, 8, 6), Vector3.zero, Quaternion.identity, mat, false);
-            W("UzoWireYellow", new[] { new Vector3(0.208f, y0 + 0.105f, uzF + 0.002f), new Vector3(0.2f, y0 + 0.11f, uzF + 0.03f), new Vector3(0.183f, y0 + 0.095f, uzF + 0.06f),
+            W("UzoWireYellow", new[] { new Vector3(0.208f, y0 + 0.1165f, uzF + 0.02f), new Vector3(0.204f, y0 + 0.122f, uzF + 0.036f), new Vector3(0.183f, y0 + 0.1f, uzF + 0.065f),
                 new Vector3(0.19f, y0 + 0.07f, uzF + 0.085f), new Vector3(0.205f, y0 + 0.09f, uzB - 0.012f) }, "WireYellow");
-            W("UzoWireBlue", new[] { new Vector3(0.224f, y0 + 0.035f, uzF + 0.002f), new Vector3(0.222f, y0 + 0.03f, uzF + 0.04f), new Vector3(0.212f, y0 + 0.045f, uzF + 0.075f),
+            W("UzoWireBlue", new[] { new Vector3(0.224f, y0 + 0.0295f, uzF + 0.02f), new Vector3(0.223f, y0 + 0.022f, uzF + 0.045f), new Vector3(0.212f, y0 + 0.04f, uzF + 0.075f),
                 new Vector3(0.21f, y0 + 0.08f, uzB - 0.012f) }, "Blue");
             foreach (float lx in new[] { 0.196f, 0.214f })
                 Cyl(g, "UzoLug", new Vector3(lx, y0 + 0.095f, uzB - 0.008f), new Vector3(0.0055f, 0.014f, 0.0055f), "Red", Quaternion.Euler(90, 0, 0));
@@ -2767,6 +2797,7 @@ namespace Adm.EditorTools
                 case "PlasticBlack": c = new Color(0.03f, 0.03f, 0.035f); smooth = 0.4f; break;
                 case "ChainGrey": c = new Color(0.085f, 0.085f, 0.095f); smooth = 0.42f; break;     // звенья YChcn — тёмно-серый пластик
                 case "Cream": c = new Color(0.84f, 0.80f, 0.68f); smooth = 0.3f; break;             // кабель DF-PI-06
+                case "TapeYellow": c = new Color(0.93f, 0.86f, 0.42f); smooth = 0.35f; break;        // лента трансформатора, плёночные конденсаторы
                 case "WireYellow": c = new Color(0.90f, 0.74f, 0.08f); smooth = 0.45f; break;
                 case "WireYG": c = new Color(0.40f, 0.62f, 0.12f); smooth = 0.45f; break;
                 case "WireBrown": c = new Color(0.36f, 0.22f, 0.12f); smooth = 0.45f; break;

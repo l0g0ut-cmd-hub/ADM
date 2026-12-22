@@ -127,10 +127,24 @@ def psu_label():
 psu_label()
 
 def psu_warn():
-    W, H = 520, 120; im = Image.new("RGB", (W, H), (240, 205, 40)); d = ImageDraw.Draw(im)
-    d.polygon([(20, 100), (60, 20), (100, 100)], outline=(20, 20, 20), width=6); d.text((52, 48), "!", font=F(44, True), fill=(20, 20, 20))
-    for i in range(3):
-        w = int(rng.integers(240, 380)); d.rectangle((124, 22 + i * 30, 124 + w, 36 + i * 30), fill=(40, 34, 10))
+    # фото 22.12 (вид сверху): жёлтая наклейка у заднего торца, верхнюю строку закрывает прижимная планка; три строки текста
+    W, H = 760, 340; im = Image.new("RGB", (W, H), (238, 214, 38)); d = ImageDraw.Draw(im); k = (40, 34, 10)
+    N = lambda sz: ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf", sz)
+    d.text((24, 10), "CAUTION !", font=N(58), fill=(200, 40, 20))
+    for i, t in enumerate(["HIGH VOLTAGE PLS DO NOT REMOVE THE", "COVER! CHECK IT WHETHER THE VOLTAGES", "MATCHING BEFORE TURN ON THE POWER!"]):
+        sz = 48
+        while d.textlength(t, font=N(sz)) > W - 44: sz -= 1
+        d.text((24, 104 + i * 74), t, font=N(sz), fill=k)
     im.save(os.path.join(OUT, "T_PsuWarn.png"))
 psu_warn()
+
+def psu_input():
+    # маленькая жёлтая наклейка у клеммного торца справа (фото 22.12): строка текста и ряд из шести клеток
+    W, H = 320, 180; im = Image.new("RGB", (W, H), (236, 222, 60)); d = ImageDraw.Draw(im); k = (70, 62, 20)
+    d.rectangle((3, 3, W - 4, H - 4), outline=(150, 136, 30), width=4)
+    d.rectangle((60, 28, 270, 52), fill=(120, 108, 30))
+    for i in range(6):
+        x0 = 22 + i * 47; d.rectangle((x0, 88, x0 + 38, 150), outline=k, width=4)
+    im.save(os.path.join(OUT, "T_PsuInput.png"))
+psu_input()
 print("ok")
