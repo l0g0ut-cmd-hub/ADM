@@ -422,18 +422,6 @@ namespace Adm.EditorTools
                         log.Append($"PROBE|chain|{ch.name} {state}: звеньев {on}/{ch.transform.childCount}, шаг {ch.pitch * 1000f:F1} мм, петля до z={apex:F3}, передний край z={front:F3}\n");
                     }
                 }
-                ChainLog("задвинуты");
-                Shot(cam, orbit, dir, "51_chains_closed", 0, 72, 0.9f, log, new Vector3(0f, 0.68f, -0.03f));
-                C("service_drawer").ForceOpen(true); Pose(); ChainLog("сервисная выдвинута");
-                Shot(cam, orbit, dir, "52_chains_service_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
-                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(true); Pose(); ChainLog("валидатор выдвинут");
-                Shot(cam, orbit, dir, "53_chains_validator_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
-                C("service_drawer").ForceOpen(true); Pose();
-                Shot(cam, orbit, dir, "54_chains_both_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
-                Shot(cam, orbit, dir, "55_chains_side", 60, 30, 0.7f, log, new Vector3(0f, 0.62f, 0.0f));
-                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
-                Shot(cam, orbit, dir, "56_uzo_box", -20, 45, 0.45f, log, new Vector3(0.19f, 0.62f, -0.2f));
-                Shot(cam, orbit, dir, "57_head_rear", 0, 42, 0.42f, log, new Vector3(0.07f, 0.6f, 0.16f));
                 // двойники фото 22.12 (ракурс снят по фото: калибровка по габаритам головы)
                 var down = new Vector3(-0.0468f, -0.9818f, 0.1821f); var upz = new Vector3(0.0102f, 0.1818f, 0.9829f);
                 ShotAt(cam, dir, "T1_closed_like_video", new Vector3(0.023f, 1.146f, -0.111f), down, upz, 88f, 720, 1280, log);
@@ -443,7 +431,18 @@ namespace Adm.EditorTools
                 ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.27f, 0.93f, -0.62f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
                 C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
                 ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
-                C("service_drawer").ForceOpen(false); Pose();
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                ChainLog("задвинуты");
+                Shot(cam, orbit, dir, "51_chains_closed", 0, 72, 0.9f, log, new Vector3(0f, 0.68f, -0.03f));
+                C("service_drawer").ForceOpen(true); Pose(); ChainLog("сервисная выдвинута");
+                Shot(cam, orbit, dir, "52_chains_service_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(true); Pose(); ChainLog("валидатор выдвинут");
+                Shot(cam, orbit, dir, "53_chains_validator_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
+                C("service_drawer").ForceOpen(true); Pose();
+                Shot(cam, orbit, dir, "54_chains_both_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                Shot(cam, orbit, dir, "56_uzo_box", -20, 45, 0.45f, log, new Vector3(0.19f, 0.62f, -0.2f));
+                Shot(cam, orbit, dir, "57_head_rear", 0, 42, 0.42f, log, new Vector3(0.07f, 0.6f, 0.16f));
                 C("service_drawer").ForceOpen(true); Pose();
                 Shot(cam, orbit, dir, "58_service_rear", 0, 55, 0.42f, log, new Vector3(-0.12f, 0.6f, -0.24f));
                 C("service_drawer").ForceOpen(false); Pose();
@@ -474,6 +473,10 @@ namespace Adm.EditorTools
             C("validator").ForceInstalled(true); C("validator_drawer").ForceOpen(true); C("top_cover").ForceInstalled(true); C("validator_lid").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "45_lid_in_place", 55, 25, 1.0f, log, C("validator").transform.position - tg);
             C("validator_lid").ForceOpen(false); Pose();
+            // кадр 55 — последним: на нём повисла сборка 106; если повторится, сторож завершит процесс, остальные кадры уже есть
+            C("top_cover").ForceInstalled(false); C("validator_drawer").ForceOpen(true); C("service_drawer").ForceOpen(true); Pose();
+            Shot(cam, orbit, dir, "55_chains_side", 60, 30, 0.7f, log, new Vector3(0f, 0.62f, 0.0f));
+            C("top_cover").ForceInstalled(true); C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }
