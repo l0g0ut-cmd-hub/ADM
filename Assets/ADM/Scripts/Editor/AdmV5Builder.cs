@@ -2226,12 +2226,20 @@ namespace Adm.EditorTools
                 Box(drawer, name + "_Post", new Vector3(dx + sx * (Wp / 2f - 0.002f), (0.015f + yl - Tc / 2f) / 2f, dz - Le / 2f), new Vector3(0.002f, yl - Tc / 2f - 0.015f, 0.022f), "Zinc", false, 0.0005f);
                 Box(drawer, name + "_PostTab", new Vector3(dx, yl - Tc / 2f - 0.001f, dz - Le / 2f), new Vector3(Wp, 0.002f, 0.022f), "Zinc", false, 0.0005f);
             }
-            float ey = yl - Tc / 2f - 0.004f, ez = dz - Le + 0.004f, ho = moveOnWall ? 0.008f : -sx * 0.016f;
-            var hm = new[] { new Vector3(dx, ey, ez), new Vector3(dx + ho * 0.6f, ey - 0.02f, ez - 0.01f),
-                new Vector3(dx + ho, moveOnWall ? 0.072f : 0.058f, ez - 0.035f), new Vector3(dx + ho, moveOnWall ? 0.068f : 0.052f, ez - 0.08f) };
+            // жгут выходит из самого концевика (начинается внутри звена, между пластинами), загибается вниз и заканчивается
+            // разъёмом: у сервисной зоны — на левой кромке главной платы (ряд разъёмов XP), у валидатора — в правом боку валидатора
+            float ho = moveOnWall ? 0.008f : -sx * 0.016f, ez = dz - Le;
+            Vector3 hEnd; Vector3 plugSize;
+            var vtr = moveOnWall ? drawer.Find("validator") : null;
+            if (moveOnWall) { float vx = vtr != null ? vtr.localPosition.x + 0.0615f : dx + ho; hEnd = new Vector3(vx, 0.06f, ez - 0.05f); plugSize = new Vector3(0.006f, 0.014f, 0.02f); }
+            else { hEnd = new Vector3(dx + ho, 0.026f, ez - 0.02f); plugSize = new Vector3(0.012f, 0.009f, 0.022f); }
+            var hm = new[] { new Vector3(dx, yl, dz - Le * 0.5f), new Vector3(dx, yl - 0.001f, ez - 0.006f),
+                new Vector3((dx + hEnd.x) / 2f, (yl + hEnd.y) / 2f + 0.004f, ez - 0.018f),
+                new Vector3(hEnd.x, hEnd.y + 0.012f, hEnd.z + (moveOnWall ? 0.012f : 0.006f)), hEnd };
             MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm", hm, 0.0055f), Vector3.zero, Quaternion.identity, "Cloth", false);
+            Box(drawer, name + "_HarnessPlug", hEnd + (moveOnWall ? new Vector3(-0.002f, 0, 0) : new Vector3(0, -0.003f, 0)), plugSize, "PlasticBlack", false, 0.001f);
             // белые стяжки на оплётке (фото 22.12)
-            CableTie(drawer, name + "_TieMove", Vector3.Lerp(hm[2], hm[3], 0.45f), hm[3] - hm[2], 0.0055f);
+            CableTie(drawer, name + "_TieMove", Vector3.Lerp(hm[2], hm[3], 0.5f), hm[3] - hm[2], 0.0055f);
             ec.Refresh();
         }
 
