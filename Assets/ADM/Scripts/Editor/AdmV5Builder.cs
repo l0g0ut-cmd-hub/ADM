@@ -1847,7 +1847,10 @@ namespace Adm.EditorTools
             float zf0 = F + PanelD + 0.015f, zb1 = SafeBack - 0.01f;
             Box(g, "FlangeL", new Vector3(-hw + 0.01f + 0.006f, byc, (zf0 + zb1) / 2f), new Vector3(0.012f, 0.0075f, zb1 - zf0), "SteelHammer", false, 0.001f);
             Box(g, "FlangeR", new Vector3(hw - 0.01f - 0.006f, byc, (zf0 + NicheZ0) / 2f), new Vector3(0.012f, 0.0075f, NicheZ0 - zf0), "SteelHammer", false, 0.001f);
-            Box(g, "FlangeBack", new Vector3(0, byc, zb1 - 0.006f), new Vector3(HeadW - 0.02f, 0.0075f, 0.012f), "SteelHammer", false, 0.001f);
+            // задняя отбортовка с полукруглым вырезом под кабель посередине (≈32 мм, чуть левее оси — фото 22.12 и кадры видео)
+            float nx0 = -0.034f, nx1 = -0.002f, fl0 = -hw + 0.01f, fl1 = hw - 0.01f;
+            Box(g, "FlangeBackL", new Vector3((fl0 + nx0) / 2f, byc, zb1 - 0.006f), new Vector3(nx0 - fl0, 0.0075f, 0.012f), "SteelHammer", false, 0.001f);
+            Box(g, "FlangeBackR", new Vector3((nx1 + fl1) / 2f, byc, zb1 - 0.006f), new Vector3(fl1 - nx1, 0.0075f, 0.012f), "SteelHammer", false, 0.001f);
             // направляющие сервисной зоны: хромированные трубки, наружная неподвижна (стойки к борту / перегородке), внутренняя на зоне
             float rz0 = F + PanelD + 0.006f, rz1 = SafeBack - 0.035f, rl = rz1 - rz0, rzc = (rz0 + rz1) / 2f;
             var r90 = Quaternion.Euler(90, 0, 0);
