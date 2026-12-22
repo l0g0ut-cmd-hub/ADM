@@ -368,6 +368,39 @@ namespace Adm.EditorTools
             C("psu").ForceOpen(false); C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
             Shot(cam, orbit, dir, "39_head_nocover_closed", 180, 70, 0.75f, log, new Vector3(0f, 0.68f, 0f));
             Shot(cam, orbit, dir, "41_cover_lifted", 30, 25, 1.3f, log, new Vector3(0f, 0.75f, 0.1f));
+            {   // кабель-цепи сверху без крышки — ракурс как на фото коллеги заказчика (22.12): спереди сверху, задняя стенка вверху
+                var hide = new List<GameObject>();
+                foreach (var nm in new[] { "top_cover", "terminal", "EngineerCard" })
+                {
+                    var go = GameObject.Find(nm);
+                    if (go != null && go.activeSelf) { go.SetActive(false); hide.Add(go); }
+                }
+                void ChainLog(string state)
+                {
+                    foreach (var ch in UnityEngine.Object.FindObjectsByType<Adm.EnergyChain>(FindObjectsSortMode.None))
+                    {
+                        float apex = float.MinValue, front = float.MaxValue; int on = 0;
+                        foreach (Transform l in ch.transform)
+                        {
+                            if (!l.gameObject.activeSelf) continue;
+                            on++; apex = Mathf.Max(apex, l.localPosition.z); front = Mathf.Min(front, l.localPosition.z);
+                        }
+                        log.Append($"PROBE|chain|{ch.name} {state}: звеньев {on}/{ch.transform.childCount}, шаг {ch.pitch * 1000f:F1} мм, петля до z={apex:F3}, передний край z={front:F3}\n");
+                    }
+                }
+                ChainLog("задвинуты");
+                Shot(cam, orbit, dir, "51_chains_closed", 0, 72, 0.9f, log, new Vector3(0f, 0.68f, -0.03f));
+                C("service_drawer").ForceOpen(true); Pose(); ChainLog("сервисная выдвинута");
+                Shot(cam, orbit, dir, "52_chains_service_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(true); Pose(); ChainLog("валидатор выдвинут");
+                Shot(cam, orbit, dir, "53_chains_validator_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
+                C("service_drawer").ForceOpen(true); Pose();
+                Shot(cam, orbit, dir, "54_chains_both_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
+                Shot(cam, orbit, dir, "55_chains_side", 60, 30, 0.7f, log, new Vector3(0f, 0.62f, 0.0f));
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                Shot(cam, orbit, dir, "56_uzo_box", -20, 45, 0.45f, log, new Vector3(0.19f, 0.62f, -0.2f));
+                foreach (var go in hide) go.SetActive(true);
+            }
             C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
