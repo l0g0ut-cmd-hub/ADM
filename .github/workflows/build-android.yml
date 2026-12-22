@@ -130,6 +130,7 @@ jobs:
 
       - name: Upload APK
         if: always()
+        continue-on-error: true   # квота артефактов GitHub (сборка 108); APK всё равно уходит в релиз android-latest
         uses: actions/upload-artifact@v4
         with:
           name: ADMTrainer-Android-APK

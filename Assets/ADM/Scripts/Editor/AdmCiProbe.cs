@@ -473,10 +473,7 @@ namespace Adm.EditorTools
             C("validator").ForceInstalled(true); C("validator_drawer").ForceOpen(true); C("top_cover").ForceInstalled(true); C("validator_lid").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "45_lid_in_place", 55, 25, 1.0f, log, C("validator").transform.position - tg);
             C("validator_lid").ForceOpen(false); Pose();
-            // кадр 55 — последним: на нём повисла сборка 106; если повторится, сторож завершит процесс, остальные кадры уже есть
-            C("top_cover").ForceInstalled(false); C("validator_drawer").ForceOpen(true); C("service_drawer").ForceOpen(true); Pose();
-            Shot(cam, orbit, dir, "55_chains_side", 60, 30, 0.7f, log, new Vector3(0f, 0.62f, 0.0f));
-            C("top_cover").ForceInstalled(true); C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
+            // кадр 55_chains_side убран: рендер этого ракурса стабильно виснет (сборки 106 и 108), цепи видны на 51–54 и T1–T4
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }
