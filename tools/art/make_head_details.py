@@ -63,3 +63,27 @@ if __name__ == "__main__":
     ground_sign()
     net_box_face()
     print("ok")
+
+
+def val_seal():
+    """Голографическая пломба на пьедестале валидатора (фото v5_validator_sensor_latch_pedestal): жёлто-зелёная,
+    логотип MONIRON, штрихкод, номер (замаскирован), «ОПЕЧАТАНО! При вскрытии проявляется надпись», косые кресты голограммы."""
+    W, H = 560, 200
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=14, fill=(186, 204, 44, 255))
+    for x0 in range(-200, W, 140):                       # косые кресты голограммы
+        d.line((x0, 0, x0 + 200, H), fill=(214, 228, 110, 255), width=10)
+        d.line((x0 + 200, 0, x0, H), fill=(214, 228, 110, 255), width=10)
+    k = (40, 44, 30, 255)
+    d.polygon([(150, 22), (172, 22), (184, 46), (172, 58)], fill=k); d.polygon([(206, 22), (184, 22), (172, 46), (184, 58)], fill=k)
+    d.text((212, 14), "MONIRON", font=F(44), fill=k)
+    for i in range(0, 300, 6):
+        d.rectangle((150 + i, 74, 150 + i + (2 if (i // 6) % 3 else 4), 116), fill=k)
+    d.text((22, 118), "V05XXXX", font=F(34), fill=k)
+    small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 19)
+    d.text((22, 164), "ОПЕЧАТАНО! При вскрытии проявляется надпись", font=small, fill=k)
+    im.save(os.path.join(OUT, "T_ValSeal.png"))
+
+
+val_seal()
