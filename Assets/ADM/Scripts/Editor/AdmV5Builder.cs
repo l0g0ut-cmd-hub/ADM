@@ -971,8 +971,9 @@ namespace Adm.EditorTools
             float bw = Mathf.Min(0.095f, W * 0.48f), bx = -W / 2f + 0.004f + bw / 2f, pw = W - bw - 0.012f, px = W / 2f - 0.004f - pw / 2f;
             Box(u, "Battery", new Vector3(bx, -H / 2f + 0.002f + 0.048f, -0.012f), new Vector3(bw, 0.094f, bl), "PlasticDark", false, 0.003f);
             Box(u, "BatteryTop", new Vector3(bx, -H / 2f + 0.0965f, -0.012f), new Vector3(bw - 0.005f, 0.0008f, bl - 0.01f), "UpsBlack", false);
-            Box(u, "Pcb", new Vector3(px, -H / 2f + 0.012f, -0.005f), new Vector3(pw, 0.0016f, pl), "PcbGreen", false);
-            Box(u, "Transformer", new Vector3(px, -H / 2f + 0.035f, -0.04f), new Vector3(Mathf.Min(0.045f, pw - 0.006f), 0.044f, 0.04f), "Brass", false, 0.004f);
+            // фото 22.12: сквозь перфорацию ИБП внутри темно (лишь редкие красные блики) — плата и трансформатор тёмные
+            Box(u, "Pcb", new Vector3(px, -H / 2f + 0.012f, -0.005f), new Vector3(pw, 0.0016f, pl), "PcbDark", false);
+            Box(u, "Transformer", new Vector3(px, -H / 2f + 0.035f, -0.04f), new Vector3(Mathf.Min(0.045f, pw - 0.006f), 0.044f, 0.04f), "PlasticDark", false, 0.004f);
             for (int k = 0; k < 3; k++)
                 Cyl(u, "Cap" + k, new Vector3(px - pw / 2f + 0.011f + k * (pw - 0.022f) / 2f, -H / 2f + 0.028f, 0.035f), new Vector3(0.016f, 0.015f, 0.016f), "PlasticDark");
             // у торца к БП (фото 22.12, крупно; расстояния от левого края и от торца): оранжевая наклейка «При демонтаже
@@ -1013,7 +1014,7 @@ namespace Adm.EditorTools
             Decal(p, "Side_R", new Vector3(W / 2f, 0, 0), new Vector2(L, H), "T_PsuSide", Quaternion.Euler(0, -90, 0), true);
             Decal(p, "Side_L", new Vector3(-W / 2f, 0, 0), new Vector2(L, H), "T_PsuSideB", Quaternion.Euler(0, 90, 0), true);
             // внутренности
-            Box(p, "Pcb", new Vector3(0, -H / 2f + 0.004f, 0.01f), new Vector3(W - 0.006f, 0.0016f, L - 0.03f), "PcbGreen", false);
+            Box(p, "Pcb", new Vector3(0, -H / 2f + 0.004f, 0.01f), new Vector3(W - 0.006f, 0.0016f, L - 0.03f), "PcbDark", false);   // сквозь сетку плата почти не видна
             // сквозь перфорацию (фото и видео 22.12): посередине, ближе к заднему торцу — трансформатор в бледно-жёлтой ленте,
             // вдоль левой кромки — жёлтые плёночные конденсаторы и синие дисковые
             Box(p, "Transformer", new Vector3(0.004f, -H / 2f + 0.018f, 0.02f), new Vector3(0.024f, 0.026f, 0.024f), "TapeYellow", false, 0.003f);
@@ -1945,27 +1946,27 @@ namespace Adm.EditorTools
             var r90 = Quaternion.Euler(90, 0, 0);
             foreach (var (rx, ry, wallX) in new[] { (-0.2045f, y0 + 0.04f, -hw + 0.01f), (-0.030f, y0 + 0.05f, -hw + SvcW + 0.004f) })
             {
-                Cyl(g, "RailOuter", new Vector3(rx, ry, rzc), new Vector3(0.012f, rl, 0.012f), "Chrome", r90);
+                Cyl(g, "RailOuter", new Vector3(rx, ry, rzc), new Vector3(0.012f, rl, 0.012f), "RailChrome", r90);
                 foreach (float sz in new[] { rz0 + 0.012f, rz1 - 0.012f })
                 {
                     float x0 = Mathf.Min(rx, wallX), x1 = Mathf.Max(rx, wallX);
                     Box(g, "RailStandoff", new Vector3((x0 + x1) / 2f, ry, sz), new Vector3(x1 - x0, 0.01f, 0.012f), "SteelHammer", false, 0.001f);
                 }
-                Cyl(sd, "RailInner", new Vector3(rx - sd.localPosition.x, ry - y0, rzc), new Vector3(0.0085f, rl, 0.0085f), "Chrome", r90);
+                Cyl(sd, "RailInner", new Vector3(rx - sd.localPosition.x, ry - y0, rzc), new Vector3(0.0085f, rl, 0.0085f), "RailChrome", r90);
             }
             // салазки зоны валидатора (фото v5_carriage_jam_banknote, 22.12): хромированные телескопические, по бокам пьедестала;
             // левая — низко, на распорках к перегородке; правая — выше, на стойках от дна (рядом проходит кабель-цепь)
             foreach (var (vx, vy, vh, toDivider) in new[] { (0.0045f, y0 + 0.022f, 0.02f, true), (0.1505f, y0 + 0.0475f, 0.025f, false) })
             {
                 float vz0 = F + PanelD + 0.01f, vz1 = 0.17f;
-                Box(g, "ValRailOuter", new Vector3(vx, vy, (vz0 + vz1) / 2f), new Vector3(0.007f, vh, vz1 - vz0), "Chrome", false, 0.0008f);
+                Box(g, "ValRailOuter", new Vector3(vx, vy, (vz0 + vz1) / 2f), new Vector3(0.007f, vh, vz1 - vz0), "RailChrome", false, 0.0008f);
                 Box(g, "ValRailGroove", new Vector3(vx + (toDivider ? 0.0036f : -0.0036f), vy, (vz0 + vz1) / 2f), new Vector3(0.0006f, vh * 0.45f, vz1 - vz0 - 0.004f), "PcbBlack", false, 0.0002f);
                 foreach (float sz in new[] { vz0 + 0.015f, vz1 - 0.015f })
                 {
                     if (toDivider) Box(g, "ValRailSpacer", new Vector3((-hw + SvcW + 0.006f + 0.002f + vx - 0.0035f) / 2f, vy, sz), new Vector3(vx - 0.0035f - (-hw + SvcW + 0.008f), vh * 0.8f, 0.012f), "SteelHammer", false, 0.0006f);
                     else Box(g, "ValRailPost", new Vector3(vx, (y0 + 0.01f + vy - vh / 2f) / 2f, sz), new Vector3(0.008f, vy - vh / 2f - y0 - 0.01f, 0.012f), "SteelHammer", false, 0.0006f);
                 }
-                Box(vd, "ValRailInner", new Vector3(vx + (toDivider ? 0.0042f : -0.0042f) - vd.localPosition.x, vy - y0, (vz0 + vz1) / 2f), new Vector3(0.0014f, vh * 0.7f, vz1 - vz0), "Chrome", false, 0.0004f);
+                Box(vd, "ValRailInner", new Vector3(vx + (toDivider ? 0.0042f : -0.0042f) - vd.localPosition.x, vy - y0, (vz0 + vz1) / 2f), new Vector3(0.0014f, vh * 0.7f, vz1 - vz0), "RailChrome", false, 0.0004f);
             }
             // правая стенка сервисной зоны с двумя круглыми отверстиями (у БП)
             float wx = -0.040f - sd.localPosition.x;
@@ -2231,37 +2232,43 @@ namespace Adm.EditorTools
         /// Локально: Z — вдоль цепи (к следующему по ходу от неподвижного конца), Y — вверх.</summary>
         static void BuildChainLink(Transform l, float len, float Wp, float Tc, int kind)
         {
-            float z0 = kind == 0 ? -len / 2f + Wp / 2f : -len / 2f, z1 = len / 2f - Wp / 2f;
             bool pin = kind != 2;
-            foreach (float yy in new[] { Tc / 2f - 0.00125f, -Tc / 2f + 0.00125f })
-            {
-                Box(l, "Plate", new Vector3(0, yy, (z0 + z1) / 2f), new Vector3(Wp, 0.0025f, Mathf.Max(0.002f, z1 - z0)), "ChainGrey", false, 0.0004f);
-                if (pin) Cyl(l, "PlateEnd", new Vector3(0, yy, len / 2f), new Vector3(Wp, 0.0025f, Wp), "ChainGrey");
-            }
+            // Видео и фото 22.12: сверху цепь — сплошная лента изогнутых (с перегибом) пластин: передняя половина звена лежит
+            // поверх задней половины следующего, у шарнира скруглённый конец и небольшая бобышка оси; жил сверху не видно.
+            const float pt = 0.0025f;
+            float yT = Tc / 2f - pt / 2f, yL = yT - pt;                                  // верхняя половина и опущенная (под соседом)
+            Box(l, "PlateUp", new Vector3(0, yT, pin ? len / 4f : len / 4f), new Vector3(Wp, pt, len / 2f), "ChainGrey", false, 0.0004f);
+            if (pin) Cyl(l, "PlateEnd", new Vector3(0, yT, len / 2f), new Vector3(Wp, pt, Wp), "ChainGrey");
+            Box(l, "PlateLow", new Vector3(0, yL, -len / 4f), new Vector3(Wp - 0.0006f, pt, len / 2f), "ChainGrey", false, 0.0004f);
+            if (kind != 1) Cyl(l, "PlateLowEnd", new Vector3(0, yL, -len / 2f), new Vector3(Wp - 0.0006f, pt, Wp - 0.0006f), "ChainGrey");
+            Box(l, "PlateStep", new Vector3(0, yT - pt / 2f, 0.0008f), new Vector3(Wp, pt * 2f, 0.0016f), "ChainGrey", false, 0.0003f);
+            Box(l, "PlateBottom", new Vector3(0, -Tc / 2f + pt / 2f, 0), new Vector3(Wp, pt, len), "ChainGrey", false, 0.0004f);
             if (pin)
             {
-                // ось шарнира: тёмное кольцо с головкой и точкой в центре (фото 22.12, крупно)
-                Cyl(l, "PinRing", new Vector3(0, Tc / 2f + 0.0002f, len / 2f), new Vector3(0.0115f, 0.0006f, 0.0115f), "PlasticBlack");
-                Cyl(l, "Pin", new Vector3(0, Tc / 2f + 0.0006f, len / 2f), new Vector3(0.0085f, 0.0008f, 0.0085f), "ChainGrey");
-                Cyl(l, "PinHole", new Vector3(0, Tc / 2f + 0.0011f, len / 2f), new Vector3(0.0028f, 0.0004f, 0.0028f), "PlasticBlack");
+                // ось шарнира: небольшая бобышка с отверстием (≈40 % ширины пластины)
+                Cyl(l, "PinRing", new Vector3(0, Tc / 2f + 0.0002f, len / 2f), new Vector3(0.0095f, 0.0006f, 0.0095f), "PlasticBlack");
+                Cyl(l, "Pin", new Vector3(0, Tc / 2f + 0.0005f, len / 2f), new Vector3(0.0068f, 0.0006f, 0.0068f), "ChainGrey");
+                Cyl(l, "PinHole", new Vector3(0, Tc / 2f + 0.0009f, len / 2f), new Vector3(0.0026f, 0.0004f, 0.0026f), "PlasticBlack");
             }
             // квадратное окошко у заднего шарнира и выпуклая надпись YChcn вдоль звена (у концевика — маркировка 18.5.2PZ)
             if (kind == 0)
-                Box(l, "Window", new Vector3(-Wp / 2f + 0.005f, Tc / 2f + 0.0001f, z0 + 0.0028f), new Vector3(0.005f, 0.0004f, 0.005f), "PlasticBlack", false, 0.0004f);
+                Box(l, "Window", new Vector3(-Wp / 2f + 0.005f, Tc / 2f + 0.0001f, 0.0035f), new Vector3(0.005f, 0.0004f, 0.005f), "PlasticBlack", false, 0.0004f);
             if (kind == 0 || kind == 2 || len > 0.03f)
-                Decal(l, "Text", new Vector3(0.0012f, Tc / 2f + 0.0003f, kind == 0 ? (z0 + z1) / 2f + 0.003f : 0f),
+                Decal(l, "Text", new Vector3(0.0012f, Tc / 2f + 0.0003f, kind == 0 ? len / 4f - 0.002f : len / 4f),
                     kind == 0 ? new Vector2(0.0125f, 0.0038f) : new Vector2(0.018f, 0.0042f), kind == 0 ? "T_ChainText" : "T_ChainEnd", Quaternion.Euler(90f, 90f, 0f), true);
-            Box(l, "BarL", new Vector3(-Wp / 2f + 0.0015f, 0, (z0 + z1) / 2f), new Vector3(0.003f, Tc - 0.004f, 0.008f), "PlasticBlack", false, 0.0006f);
-            Box(l, "BarR", new Vector3(Wp / 2f - 0.0015f, 0, (z0 + z1) / 2f), new Vector3(0.003f, Tc - 0.004f, 0.008f), "PlasticBlack", false, 0.0006f);
+            // боковины звена (на петле снаружи и внутри видны тёмные сегменты, жилы — лишь в узких щелях)
+            float bl = Mathf.Max(0.008f, len - 0.008f);
+            Box(l, "BarL", new Vector3(-Wp / 2f + 0.0015f, 0, 0), new Vector3(0.003f, Tc - 0.004f, bl), "ChainGrey", false, 0.0006f);
+            Box(l, "BarR", new Vector3(Wp / 2f - 0.0015f, 0, 0), new Vector3(0.003f, Tc - 0.004f, bl), "ChainGrey", false, 0.0006f);
             if (kind == 0)
             {
                 // жилы в цепи — цветные (на фото сквозь окна звеньев видны фиолетовые, зелёные, красные, белые)
                 string[] wc = { "WirePurple", "Green", "Red", "White", "WirePurple", "Blue" };
-                float ih = Tc - 0.007f, iw = Wp - 0.007f;
+                float ih = Tc - 0.009f, iw = Wp - 0.012f;
                 for (int k = 0; k < wc.Length; k++)
                 {
                     float wy = -ih / 2f + ih * (k % 3 + 0.5f) / 3f, wxo = k < 3 ? -iw / 4f : iw / 4f;
-                    Box(l, "Wire" + k, new Vector3(wxo, wy, 0), new Vector3(iw / 2f - 0.0005f, ih / 3f - 0.0006f, len + 0.001f), wc[k], false, 0.0012f);
+                    Box(l, "Wire" + k, new Vector3(wxo, wy, 0), new Vector3(iw / 2f - 0.0005f, ih / 3f - 0.0006f, len * 0.72f), wc[k], false, 0.0012f);
                 }
             }
             foreach (var c in l.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
@@ -2801,7 +2808,7 @@ namespace Adm.EditorTools
                 case "Steel": c = new Color(0.045f, 0.045f, 0.05f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
-                case "SteelHammer": c = new Color(0.042f, 0.042f, 0.047f); smooth = 0.46f; bump = "T_Hammer_N"; bumpScale = 1.0f; break;
+                case "SteelHammer": c = new Color(0.03f, 0.03f, 0.034f); smooth = 0.66f; bump = "T_Hammer_N"; bumpScale = 0.32f; break;   // фото/видео 22.12: глянцевая чёрная, молоток едва заметен
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.60f, 0.63f, 0.68f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
@@ -2824,6 +2831,7 @@ namespace Adm.EditorTools
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
                 case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
                 case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
+                case "RailChrome": c = new Color(0.42f, 0.43f, 0.45f); metal = 0.95f; smooth = 0.6f; break;   // салазки: на фото тёмный металл с бликами, не белый
                 case "KeySilver": c = new Color(0.78f, 0.79f, 0.81f); metal = 0.35f; smooth = 0.45f; break;
                 // хром ригелей: тёмное альбедо металла, иначе кубокарта светлой комнаты делает их белыми
                 case "RigelChrome": c = new Color(0.42f, 0.43f, 0.45f); metal = 1f; smooth = 0.9f; break;
@@ -2850,6 +2858,7 @@ namespace Adm.EditorTools
                 case "PcbPurple": c = new Color(0.42f, 0.20f, 0.62f); smooth = 0.6f; break;
                 case "PcbBlack": c = new Color(0.05f, 0.05f, 0.06f); break;
                 case "PcbGreen": c = new Color(0.10f, 0.45f, 0.20f); break;
+                case "PcbDark": c = new Color(0.035f, 0.09f, 0.05f); smooth = 0.35f; break;
                 case "Hologram": c = new Color(0.55f, 0.75f, 0.25f); metal = 0.6f; smooth = 0.8f; break;
                 case "Screen": c = Color.white; emit = new Color(0.22f, 0.22f, 0.22f); smooth = 0.15f; break;
                 default: c = Color.gray; break;
