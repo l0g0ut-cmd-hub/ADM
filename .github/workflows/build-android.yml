@@ -128,15 +128,8 @@ jobs:
             fi
           fi
 
-      - name: Upload APK
-        if: always()
-        continue-on-error: true   # квота артефактов GitHub (сборка 108); APK всё равно уходит в релиз android-latest
-        uses: actions/upload-artifact@v4
-        with:
-          name: ADMTrainer-Android-APK
-          path: build/Android/*.apk
-          if-no-files-found: warn
-
+      # APK как артефакт больше не выкладываем: он и так уходит в релиз android-latest, а 56 копий по ~160 МБ
+      # переполнили бесплатные 500 МБ хранилища артефактов (сборка 108)
       - name: Publish APK, probe and shots to apk-latest
         if: always()
         env:
