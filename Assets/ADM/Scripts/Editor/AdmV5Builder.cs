@@ -29,6 +29,7 @@ namespace Adm.EditorTools
         const float NicheD = 0.049f, NicheZ0 = HeadFront + 0.25f, NicheZ1 = HeadFront + 0.47f; // паз ближе к заднему краю (фото v5_top_view, no_terminal_v5_1; пометка заказчика 20.12)
         const float DoorT = 0.046f; // наружный лист 14 мм + короб с ригелями 32 мм; поверх — кожух 34 мм, борта заподлицо с коробом
         const float UzoBoxX0 = 0.170f; // левая стенка короба УЗО в голове (фото сверху 22.12)
+        const float ValAxisU = 0.080f; // ось валидатора и канала кармана — от левой кромки панели валидатора (видео 22.12)
         const float SvcW = 0.232f, ValW = 0.249f; // ширины панелей по фронтальному чертежу v5 (PNR_mestov5 008-037), зазор 7 мм
 
         static Shader _shader;
@@ -1724,7 +1725,7 @@ namespace Adm.EditorTools
             // под ней по всей её ширине тёмная щель. Ось валидатора = ось канала.
             const float EW = 0.142f, RimL = 0.011f, ShInL = 0.043f, ShInR = 0.117f, HL0 = 0.032f, HL1 = 0.126f; // видео 22.12 (0 с, 7.5 с): крышка валидатора — по центру рукоятки, канал 41…117
             const float LipH = 0.05f, PB = 0.068f, ZB = 0.035f, ZH = 0.048f, YS = 0.088f, YB = 0.065f, HBot = 0.103f;
-            float L = -ValW / 2f, PW = ShInR - ShInL, pcx = L + (ShInL + ShInR) / 2f, hcx = L + (HL0 + HL1) / 2f; // pcx — ось канала (= ось валидатора)
+            float L = -ValW / 2f, PW = ShInR - ShInL, pcx = L + ValAxisU, hcx = L + (HL0 + HL1) / 2f; // pcx — ось канала (= ось валидатора)
             float RW = ValW - EW, xd = L + EW + RW / 2f;
             const float Cut = 0.012f; // срез внешнего переднего угла правой панели в плане (изометрия 004-014)
             float xk = -L - 0.0555f - Cut / 2f;                     // экран и кнопки — у правого края, как были
@@ -1909,11 +1910,24 @@ namespace Adm.EditorTools
             var g = Group(_root, "HeadFrame");
             // передняя поперечина: 15 мм вглубь, 7,5 мм высотой, под крышкой
             float bz = F + PanelD + 0.0005f + 0.0075f, byc = yTop - 0.008f - 0.00375f;
-            Box(g, "FrontBar", new Vector3(0, byc, bz), new Vector3(HeadW - 0.004f, 0.0075f, 0.015f), "SteelHammer", true, 0.001f);
+            // фото сверху 22.12 и видео (0 с): над крышкой валидатора задняя кромка поперечины вырезана двумя полукруглыми
+            // выемками (≈32 мм шириной, ≈11 мм вглубь, между ними зуб ≈8 мм) — под два передних выступа крышки валидатора
+            float vax = vd.localPosition.x - ValW / 2f + ValAxisU, nL = vax - 0.036f, nR = vax + 0.036f;
+            float bxl = -hw + 0.002f, bxr = hw - 0.002f;
+            Box(g, "FrontBar", new Vector3((bxl + nL) / 2f, byc, bz), new Vector3(nL - bxl, 0.0075f, 0.015f), "SteelHammer", true, 0.001f);
+            Box(g, "FrontBar", new Vector3((nR + bxr) / 2f, byc, bz), new Vector3(bxr - nR, 0.0075f, 0.015f), "SteelHammer", true, 0.001f);
+            Box(g, "FrontBarTooth", new Vector3(vax, byc, bz), new Vector3(0.008f, 0.0075f, 0.015f), "SteelHammer", false, 0.0008f);
+            foreach (float ac in new[] { vax - 0.020f, vax + 0.020f })
+                for (int k = 0; k < 16; k++)
+                {
+                    float x0 = ac - 0.016f + k * 0.002f, t = (x0 + 0.001f - ac) / 0.016f;
+                    float d = 0.011f * Mathf.Sqrt(Mathf.Max(0f, 1f - t * t)), keep = 0.015f - d;
+                    Box(g, "FrontBarNotch", new Vector3(x0 + 0.001f, byc, bz - 0.0075f + keep / 2f), new Vector3(0.0021f, 0.0075f, keep), "SteelHammer", false, 0f);
+                }
             for (int k = 0; k < 9; k++)
             {
                 float x = -0.2f + k * 0.05f;
-                if (k == 4) continue;
+                if (k == 4 || (x > nL - 0.004f && x < nR + 0.004f)) continue;
                 Cyl(g, "BarHole" + k, new Vector3(x, byc + 0.0039f, bz), new Vector3(0.0045f, 0.0004f, 0.0045f), "PcbBlack");
             }
             foreach (float x in new[] { -0.232f, 0f, 0.232f })
