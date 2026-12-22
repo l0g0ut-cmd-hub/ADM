@@ -818,8 +818,7 @@ namespace Adm.EditorTools
                 folded.transform.localRotation = Quaternion.Euler(4, 0, 2);
                 MeshObj(spare, "SealTie", AdmMeshKit.Tube("spare_seal", new[] { new Vector3(-0.07f, 0.058f, -0.03f), new Vector3(-0.09f, 0.07f, -0.06f), new Vector3(-0.11f, 0.06f, -0.09f), new Vector3(-0.12f, 0.04f, -0.105f) }, 0.0018f), Vector3.zero, Quaternion.identity, "Red", false);
             }
-            // гофра с кабелем двери
-            Cyl(body, "DoorConduit", new Vector3(-0.2f, 0.42f, SafeFront + 0.06f), new Vector3(0.015f, 0.06f, 0.015f), "Rubber");
+            // гофра с кабелем двери — строится после двери (BuildDoorConduit): дугой от левой стенки к двери у петель
             // УЗО — в голове справа у зоны валидатора; ввод питания — короб справа сзади
             // Фото заказчика 22.12: двухполюсный автомат стоит на неподвижной стенке головы за дисплейной частью панели
             // (справа от зоны валидатора), вверху у правого края, лицом вперёд; синие рычажки внизу; левее — два винта стенки.
@@ -900,6 +899,7 @@ namespace Adm.EditorTools
             }
 
             BuildDoor();
+            BuildDoorConduit();
         }
 
         /// <summary>Ноутбук инженера: корпус, клавиатура, тачпад; крышка открыта на 110°, на экране — окно MAI
@@ -1250,6 +1250,29 @@ namespace Adm.EditorTools
         }
 
         static GameObject _sensLock;
+
+        /// <summary>Гофра с кабелем двери (фото v5_safe_bag_box, safe_open_bag): чёрная гофрированная трубка ≈15 мм выходит из левой
+        /// стенки сейфа вверху ближе к фронту и дугой уходит в дверь у петель; при открывании двери изгибается (FlexConduit).</summary>
+        static void BuildDoorConduit()
+        {
+            var body = _root.Find("SafeBody");
+            var door = _root.Find(AdmMachine.SafeDoorId);
+            if (body == null || door == null) return;
+            float wallX = -SafeW / 2f + Wall;
+            var a = new GameObject("ConduitWallEnd").transform; a.SetParent(body, false);
+            a.localPosition = new Vector3(wallX + 0.001f, 0.44f, SafeFront + 0.10f);
+            a.localRotation = Quaternion.LookRotation(new Vector3(1f, -0.35f, -0.25f).normalized, Vector3.up);
+            Cyl(body, "ConduitGrommet", a.localPosition + new Vector3(0.001f, 0, 0), new Vector3(0.024f, 0.003f, 0.024f), "Rubber", Quaternion.Euler(0, 0, 90));
+            var bt = new GameObject("ConduitDoorEnd").transform; bt.SetParent(door, false);
+            bt.localPosition = new Vector3(0.036f, 0.44f - 0.08f - DoorCY, HingeZ + 0.048f);
+            bt.localRotation = Quaternion.LookRotation(new Vector3(-0.6f, 0.1f, 0.8f).normalized, Vector3.up);
+            var go = new GameObject("DoorConduit");
+            go.transform.SetParent(body, false);
+            go.AddComponent<MeshFilter>();
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat("Rubber");
+            var fc = go.AddComponent<FlexConduit>(); fc.a = a; fc.b = bt; fc.radius = 0.0075f; fc.slack = 0.045f;
+            fc.Rebuild();
+        }
 
         static void BuildDoor()
         {
