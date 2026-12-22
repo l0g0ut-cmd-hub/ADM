@@ -63,6 +63,25 @@ namespace Adm
         readonly Dictionary<string, int> _pick = new Dictionary<string, int>();
         int _kind = -1;
         Texture2D _page, _ul, _check;
+        Vector2 _scroll;
+        Rect _view; float _maxScroll, _guiScale = 1f;
+        // перетягивание пальцем (или мышью) по листу: сдвиг > 12 px — это прокрутка, а не нажатие
+        Vector2 _dragStart; float _dragScroll0; bool _dragging, _down;
+
+        void DragScroll()
+        {
+            if (!_open) { _down = _dragging = false; return; }
+            bool pressed; Vector2 pos;
+            if (Input.touchCount > 0) { var t = Input.GetTouch(0); pos = t.position; pressed = t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled; }
+            else { pos = Input.mousePosition; pressed = Input.GetMouseButton(0); }
+            var gui = new Vector2(pos.x, Screen.height - pos.y) / _guiScale;
+            if (pressed && !_down) { _down = true; _dragging = false; _dragStart = gui; _dragScroll0 = _scroll.y; if (!_view.Contains(gui)) _down = false; return; }
+            if (!pressed) { _down = _dragging = false; return; }
+            if (!_down) return;
+            float dy = gui.y - _dragStart.y;
+            if (!_dragging && Mathf.Abs(dy) * _guiScale > 12f) { _dragging = true; GUI.FocusControl(null); }
+            if (_dragging) _scroll.y = Mathf.Clamp(_dragScroll0 - dy, 0f, _maxScroll);
+        }
 
         public static void Open()
         {
@@ -110,6 +129,7 @@ namespace Adm
 
         void Update()
         {
+            DragScroll();
             if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + Time.unscaledDeltaTime / 0.3f); return; }
             var cam = Camera.main; if (cam == null) { _fly = 0; return; }
             _flyT += Time.unscaledDeltaTime / FlyTime;
@@ -153,8 +173,8 @@ namespace Adm
             GUI.depth = -12;
             GUI.color = new Color(1, 1, 1, _fadeIn);
             float W = Screen.width / s, H = Screen.height / s;
-            // лист целиком на экране, без прокрутки; кнопка — справа от листа (на телефоне в альбомной ориентации там свободно)
-            float k = Mathf.Min((H - 8f) / PH, (W - 200f) / PW), pw = PW * k, ph = PH * k;
+            // лист по ширине (крупный кегль), прокрутка ползунком или пальцем по листу; кнопка — справа от листа
+            float k = Mathf.Min(760f, W - 200f) / PW, pw = PW * k, ph = PH * k;
             int fs = Mathf.Max(5, Mathf.RoundToInt(9.5f * k));          // кегль заполнения = кеглю бланка (Tahoma 9,5 pt)
             var ink = new Color(0.07f, 0.17f, 0.55f);
             if (_in == null || _in.fontSize != fs)
@@ -173,8 +193,10 @@ namespace Adm
                 _bg = new GUIStyle(); _bg.normal.background = Px(new Color(0.12f, 0.12f, 0.13f, 0.92f));
             }
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _bg);
-            float px0 = Mathf.Max(4f, (W - pw - 180f) / 2f), py0 = (H - ph) / 2f;
-            GUI.BeginGroup(new Rect(px0, py0, pw, ph));
+            float px0 = Mathf.Max(4f, (W - pw - 196f) / 2f);
+            _view = new Rect(px0, 4f, pw + 16f, H - 8f); _maxScroll = Mathf.Max(0f, ph - (H - 8f)); _guiScale = s;
+            _scroll.y = Mathf.Clamp(_scroll.y, 0f, _maxScroll);
+            _scroll = GUI.BeginScrollView(_view, _scroll, new Rect(0, 0, pw, ph), false, true);
             if (_page != null) GUI.DrawTexture(new Rect(0, 0, pw, ph), _page, ScaleMode.StretchToFill);
             Rect R(Rect r) => new Rect(r.x * k, r.y * k, r.width * k, r.height * k);
 
@@ -210,8 +232,8 @@ namespace Adm
                 if (_kind == i)
                     foreach (var r in Kinds[i]) GUI.DrawTexture(new Rect(r.x * k, (r.yMax + 0.6f) * k, r.width * k, Mathf.Max(1.5f, 0.9f * k)), _ul);
             }
-            GUI.EndGroup();
-            float bx = px0 + pw + 14f, bw = Mathf.Min(170f, W - bx - 6f);
+            GUI.EndScrollView();
+            float bx = px0 + pw + 30f, bw = Mathf.Min(170f, W - bx - 6f);
             if (GUI.Button(new Rect(bx, H - 52f, bw, 44f), "Закончить\nзаполнение", _btn)) Finish();
         }
     }
