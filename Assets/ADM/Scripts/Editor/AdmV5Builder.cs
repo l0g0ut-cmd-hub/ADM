@@ -1041,13 +1041,7 @@ namespace Adm.EditorTools
                 Box(p, "TermSlot" + k, new Vector3(x, H / 2f + 0.0094f, tz), new Vector3(0.0042f, 0.0004f, 0.0007f), "PcbBlack", false);
                 if (k == 7) continue;
                 Box(p, "RingLug" + k, new Vector3(x, H / 2f + 0.0081f, tz - 0.006f), new Vector3(0.0045f, 0.003f, 0.012f), "Red", false, 0.001f);
-                if (k < 3) continue;
-                // провода жгутом уходят в ИБП (ввод в его заднюю стенку, ≈1 см перед торцом БП)
-                MeshObj(p, "Wire" + k, AdmMeshKit.Tube("psu_wire" + k, new[] {
-                    new Vector3(x, H / 2f + 0.0085f, tz - 0.012f), new Vector3(x, H / 2f + 0.013f, tz - 0.019f),
-                    new Vector3(x * 0.7f, H / 2f + 0.012f, tz - 0.026f), new Vector3(x * 0.35f, H / 2f + 0.008f, tz - 0.034f),
-                    new Vector3(x * 0.3f, H / 2f + 0.008f, tz - 0.045f) }, 0.0012f, 8, 4),
-                    Vector3.zero, Quaternion.identity, wire[k], false);
+                // провода от клеммника — гибкие (FlexConduit), строятся в сервисной зоне: при откидывании БП тянутся за ним
             }
             // зелёный светодиод — справа от клеммника, светит вверх (на фото сверху горит у правого конца клеммника)
             Cyl(p, "PowerLed", new Vector3(0.0465f, H / 2f + 0.001f, tz - 0.002f), new Vector3(0.003f, 0.0015f, 0.003f), "LedGreen");
@@ -1633,19 +1627,39 @@ namespace Adm.EditorTools
                 // ввода — жёлто-зелёный на корпус зоны (фото 22.12). Координаты — в системе БП (провода откидываются вместе с ним).
                 Vector3 pc0 = new Vector3(0f, TrayY + 0.001f + 0.019f, tcz);
                 float upsRear = F + PanelD + 0.004f + UpsL;
-                string[] acCol = { "WireBrown", "Blue", "WireYG" };
-                for (int k = 0; k < 4; k++)
+                // все провода от клеммника БП — гибкие: один конец на клеммнике (откидывается с БП), другой неподвижен — на вводе ИБП
+                // (L, N, ⏚) или во втулке на заднем торце ИБП (выходы); при подъёме площадки провода изгибаются, а не висят в воздухе
+                string[] wCol = { "WireBrown", "Blue", "WireYG", "White", "PlasticBlack", "PlasticBlack", "WireGrey", "PlasticBlack", "Red" };
+                for (int k = 0; k < 9; k++)
                 {
-                    var ut = new Vector3(-0.135f / 2f + 0.031f + k * 0.0085f, UpsY + UpsH / 2f + 0.0012f, upsRear + 0.006f) - pc0;
-                    Vector3[] pts;
+                    if (k == 7) continue;
+                    float x = -0.04f + k * 0.01f;
+                    var wa = new GameObject("PsuWireA" + k).transform; wa.SetParent(psuBody, false);
+                    wa.localPosition = new Vector3(x, 0.0273f, -0.0985f);
+                    wa.localRotation = Quaternion.LookRotation(new Vector3(0f, 0.35f, -1f).normalized, Vector3.up);
+                    var wb = new GameObject("PsuWireB" + k).transform; wb.SetParent(s, false);
                     if (k < 3)
                     {
-                        float x = -0.04f + k * 0.01f;
-                        pts = new[] { new Vector3(x, 0.0275f, -0.0995f), new Vector3(x, 0.023f, -0.104f), new Vector3((x + ut.x) / 2f, 0.038f, ut.z + 0.004f),
-                            new Vector3(ut.x, ut.y - 0.005f, ut.z + 0.001f), new Vector3(ut.x, ut.y, ut.z) };
+                        wb.localPosition = new Vector3(-0.135f / 2f + 0.031f + k * 0.0085f, UpsY + UpsH / 2f + 0.0012f, upsRear + 0.006f);
+                        wb.localRotation = Quaternion.LookRotation(new Vector3(0f, 0.8f, 0.6f).normalized, Vector3.back);
                     }
-                    else pts = new[] { ut, new Vector3(ut.x + 0.002f, ut.y - 0.01f, ut.z + 0.004f), new Vector3(ut.x + 0.006f, -0.03f, ut.z + 0.006f), new Vector3(ut.x + 0.008f, -0.049f, ut.z + 0.002f) };
-                    MeshObj(psuBody, "AcWire" + k, AdmMeshKit.Tube("ups_ac_wire" + k, pts, 0.0013f, 8, 6), Vector3.zero, Quaternion.identity, k < 3 ? acCol[k] : "WireYG", false);
+                    else
+                    {
+                        wb.localPosition = pc0 + new Vector3(x * 0.3f, 0.0268f, -0.0875f - 0.045f);
+                        wb.localRotation = Quaternion.LookRotation(new Vector3(0f, 0.2f, 1f).normalized, Vector3.up);
+                    }
+                    var wgo = new GameObject("PsuWire" + k); wgo.transform.SetParent(s, false);
+                    wgo.AddComponent<MeshFilter>();
+                    wgo.AddComponent<MeshRenderer>().sharedMaterial = Mat(wCol[k]);
+                    var wf = wgo.AddComponent<FlexConduit>(); wf.a = wa; wf.b = wb;
+                    wf.radius = k < 3 ? 0.0013f : 0.0012f; wf.ribDepth = 0f; wf.ribPitch = 0.02f; wf.slack = 0.006f; wf.sides = 6;
+                    wf.Rebuild();
+                }
+                {   // четвёртый зажим ввода — жёлто-зелёный на корпус зоны: оба конца неподвижны
+                    var ut = new Vector3(-0.135f / 2f + 0.031f + 3 * 0.0085f, UpsY + UpsH / 2f + 0.0012f, upsRear + 0.006f);
+                    MeshObj(s, "AcWire3", AdmMeshKit.Tube("ups_ac_wire3b", new[] { ut, new Vector3(ut.x + 0.002f, ut.y - 0.01f, ut.z + 0.004f),
+                        new Vector3(ut.x + 0.006f, pc0.y - 0.03f, ut.z + 0.006f), new Vector3(ut.x + 0.008f, pc0.y - 0.049f, ut.z + 0.002f) }, 0.0013f, 8, 6),
+                        Vector3.zero, Quaternion.identity, "WireYG", false);
                 }
             }
 
