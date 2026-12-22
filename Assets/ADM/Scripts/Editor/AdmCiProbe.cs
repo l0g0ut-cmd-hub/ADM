@@ -422,12 +422,13 @@ namespace Adm.EditorTools
                         log.Append($"PROBE|chain|{ch.name} {state}: звеньев {on}/{ch.transform.childCount}, шаг {ch.pitch * 1000f:F1} мм, петля до z={apex:F3}, передний край z={front:F3}\n");
                     }
                 }
-                // двойники фото 22.12 (ракурс снят по фото: калибровка по габаритам головы)
+                // двойники фото 22.12 (ракурс снят по фото: калибровка по габаритам головы; сборка 108 — голова выходила на 18–20 %
+                // крупнее фото, камера отодвинута назад по оси взгляда на 94 мм)
                 var down = new Vector3(-0.0468f, -0.9818f, 0.1821f); var upz = new Vector3(0.0102f, 0.1818f, 0.9829f);
-                ShotAt(cam, dir, "T1_closed_like_video", new Vector3(0.023f, 1.146f, -0.111f), down, upz, 88f, 720, 1280, log);
+                ShotAt(cam, dir, "T1_closed_like_video", new Vector3(0.0274f, 1.238f, -0.128f), down, upz, 88f, 720, 1280, log);
                 C("validator_drawer").ForceOpen(true); Pose();
                 C("service_drawer").transform.localPosition += Vector3.back * 0.234f; Adm.EnergyChain.RefreshAll();
-                ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.023f, 1.146f, -0.111f), down, upz, 88f, 720, 1280, log);
+                ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0274f, 1.238f, -0.128f), down, upz, 88f, 720, 1280, log);
                 ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.27f, 0.93f, -0.62f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
                 C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
                 ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
