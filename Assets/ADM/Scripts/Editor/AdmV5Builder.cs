@@ -1780,7 +1780,7 @@ namespace Adm.EditorTools
             float[] bx = { -0.0286f, -0.0093f, 0.0100f, 0.0293f };
             for (int i = 0; i < 4; i++)
             {
-                var cap = Box(disp.transform, "Btn_" + bk[i], new Vector3(bx[i], -0.0212f, -0.0027f), new Vector3(0.0158f, 0.0102f, 0.004f), "White", true, 0.0018f);
+                var cap = Box(disp.transform, "Btn_" + bk[i], new Vector3(bx[i], -0.0212f, -0.0027f), new Vector3(0.0158f, 0.0102f, 0.004f), "KeyLit", true, 0.0018f);   // клавиши с подсветкой (фото display_terminal_not_ready)
                 Decal(cap.transform, "Icon", new Vector3(0, 0, -0.00205f), new Vector2(0.0075f, 0.0075f), "T_Btn_" + bi[i], null, true);
                 var pb = cap.AddComponent<PanelButton>(); pb.machine = mach; pb.key = bk[i]; pb.cap = cap.transform;
             }
@@ -2788,6 +2788,7 @@ namespace Adm.EditorTools
                 case "Cyan": c = new Color(0.30f, 0.75f, 0.90f); break;
                 case "Blue": c = new Color(0.15f, 0.35f, 0.80f); break;
                 case "White": c = new Color(0.92f, 0.92f, 0.92f); smooth = 0.3f; break;
+                case "KeyLit": c = new Color(0.95f, 0.93f, 0.94f); smooth = 0.35f; emit = new Color(0.28f, 0.25f, 0.27f); break;
                 case "Brass": c = new Color(0.78f, 0.62f, 0.32f); metal = 0.9f; smooth = 0.55f; break;
                 case "WirePurple": c = new Color(0.42f, 0.25f, 0.55f); smooth = 0.4f; break;
                 case "WireGrey": c = new Color(0.55f, 0.56f, 0.58f); smooth = 0.4f; break;
