@@ -1600,11 +1600,11 @@ namespace Adm.EditorTools
             BuildUps(ups.transform, 0.135f, UpsH, UpsL);   // ширина 135 мм — по фото 22.12 (сравнение с шириной серой панели на том же уровне)
             {   // фото сверху 22.12 и видео (5.5–6 с): у левого борта ИБП, на его заднем торце — чёрный молотковый кронштейн
                 // ≈16×34 мм сверху, из него наружу (влево) торчит белый капроновый штырь
-                float bz = F + PanelD + 0.004f + UpsL - 0.006f, bx = -0.135f / 2f;
-                Box(s, "UpsBracketWall", new Vector3(bx - 0.001f, (0.015f + 0.112f) / 2f, bz), new Vector3(0.002f, 0.097f, 0.034f), "SteelHammer", false, 0.0006f);
-                Box(s, "UpsBracketTop", new Vector3(bx - 0.008f, 0.111f, bz), new Vector3(0.016f, 0.002f, 0.034f), "SteelHammer", false, 0.0006f);
-                Box(s, "UpsBracketOuter", new Vector3(bx - 0.015f, 0.1f, bz), new Vector3(0.002f, 0.024f, 0.034f), "SteelHammer", false, 0.0006f);
-                Cyl(s, "UpsBracketPin", new Vector3(bx - 0.0205f, 0.103f, bz - 0.003f), new Vector3(0.005f, 0.01f, 0.005f), "White", Quaternion.Euler(0, 0, 90));
+                float ubz = F + PanelD + 0.004f + UpsL - 0.006f, ubx = -0.135f / 2f;
+                Box(s, "UpsBracketWall", new Vector3(ubx - 0.001f, (0.015f + 0.112f) / 2f, ubz), new Vector3(0.002f, 0.097f, 0.034f), "SteelHammer", false, 0.0006f);
+                Box(s, "UpsBracketTop", new Vector3(ubx - 0.008f, 0.111f, ubz), new Vector3(0.016f, 0.002f, 0.034f), "SteelHammer", false, 0.0006f);
+                Box(s, "UpsBracketOuter", new Vector3(ubx - 0.015f, 0.1f, ubz), new Vector3(0.002f, 0.024f, 0.034f), "SteelHammer", false, 0.0006f);
+                Cyl(s, "UpsBracketPin", new Vector3(ubx - 0.0205f, 0.103f, ubz - 0.003f), new Vector3(0.005f, 0.01f, 0.005f), "White", Quaternion.Euler(0, 0, 90));
             }
             // По фото v5 (вид сверху, v5_drawers_open_ups_psu; mainboard_1_4_installed): за ИБП на дне сервисной зоны лежит
             // главная плата; над ней — чёрная стальная площадка с блоком питания T-120D (лежит плашмя, клеммы к ИБП).
@@ -1776,11 +1776,11 @@ namespace Adm.EditorTools
                 // чёрный молотковый короб во всю ширину короба УЗО, передняя грань скошена как панель, на верхней грани винт;
                 // при задвинутой зоне его закрывает дисплейная часть панели
                 {
-                    float bx0 = wx0 - 0.004f, bx1 = hw - 0.006f, top = y0 + 0.042f, zb0 = wzF - 0.0015f;   // верх ниже лицевого выступа УЗО и обоих винтов стенки
+                    float bx0 = wx0 - 0.004f, bx1 = hw - 0.006f, fbTop = y0 + 0.042f, zb0 = wzF - 0.0015f;   // верх ниже лицевого выступа УЗО и обоих винтов стенки
                     MeshObj(_root, "UzoFrontBox", AdmMeshKit.Prism("uzo_front_box", new[] {
-                        new Vector2(zb0, y0 + 0.008f), new Vector2(zb0, top), new Vector2(zb0 - 0.024f, top), new Vector2(zb0 - 0.04f, y0 + 0.008f) }, bx1 - bx0, 0.0015f),
+                        new Vector2(zb0, y0 + 0.008f), new Vector2(zb0, fbTop), new Vector2(zb0 - 0.024f, fbTop), new Vector2(zb0 - 0.04f, y0 + 0.008f) }, bx1 - bx0, 0.0015f),
                         new Vector3((bx0 + bx1) / 2f, 0, 0), Quaternion.identity, "SteelHammer", false);
-                    Cyl(_root, "UzoFrontBoxScrew", new Vector3(bx0 + 0.02f, top + 0.0006f, zb0 - 0.012f), new Vector3(0.0065f, 0.0014f, 0.0065f), "Zinc");
+                    Cyl(_root, "UzoFrontBoxScrew", new Vector3(bx0 + 0.02f, fbTop + 0.0006f, zb0 - 0.012f), new Vector3(0.0065f, 0.0014f, 0.0065f), "Zinc");
                 }
             }
             {
