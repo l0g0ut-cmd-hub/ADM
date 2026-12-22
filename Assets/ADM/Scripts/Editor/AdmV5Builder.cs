@@ -878,24 +878,25 @@ namespace Adm.EditorTools
                 // мешок: чёрная ткань, книзу шире, лежит на дне; по швам кант; прозрачный карман для сопроводительной описи
                 float top = -BagFrameH / 2f + 0.004f, bottom = 0.082f - BagFrameY;
                 float H = top - bottom;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth", 0.112f, 0.148f, H, 0.15f, 0.19f), new Vector3(0, top, 0.05f), Quaternion.identity, "Cloth", true);
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth2", 0.115f, 0.156f, H, 0.16f, 0.23f), new Vector3(0, top, 0.05f), Quaternion.identity, "Cloth", true);   // по фото v5_safe_bag_box: шире и пузатее, низ на дне
                 var edge = new System.Collections.Generic.List<Vector3>();
                 for (int k = 0; k <= 24; k++)
                 {
-                    float v = k / 24f; float hwv = BagHalfW(0.112f, 0.148f, v);
+                    float v = k / 24f; float hwv = BagHalfW(0.115f, 0.156f, v);
                     edge.Add(new Vector3(hwv, -v * H, 0));
                 }
                 var edgeL = edge.ConvertAll(p => new Vector3(-p.x, p.y, p.z));
-                MeshObj(bag.transform, "Piping_R", AdmMeshKit.Tube("bag_pipe_r", edge.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
-                MeshObj(bag.transform, "Piping_L", AdmMeshKit.Tube("bag_pipe_l", edgeL.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
+                MeshObj(bag.transform, "Piping_R", AdmMeshKit.Tube("bag_pipe_r2", edge.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
+                MeshObj(bag.transform, "Piping_L", AdmMeshKit.Tube("bag_pipe_l2", edgeL.ToArray(), 0.0022f, 8, 3), new Vector3(0, top, 0.05f), Quaternion.identity, "PlasticBlack", false);
                 // карман: по центру ниже середины, ≈ 70×110 мм, чёрная окантовка; внутри опись (белый лист)
-                float py = top - H * 0.58f, pz = 0.05f - BagFrontDepth(0.15f, 0.19f, 0.5f, 0.58f) - 0.002f;
+                float py = top - H * 0.58f, pz = 0.05f - BagFrontDepth(0.16f, 0.23f, 0.5f, 0.58f) - 0.002f;
                 var pocket = Group(bag.transform, "LabelPocket");
                 pocket.localPosition = new Vector3(0.004f, py, pz);
                 pocket.localRotation = Quaternion.Euler(-6, 0, 0);
                 Box(pocket, "Border", new Vector3(0, 0, 0.0012f), new Vector3(0.078f, 0.118f, 0.0016f), "PlasticBlack", false, 0.0008f);
-                Box(pocket, "Paper", new Vector3(0, 0, -0.0002f), new Vector3(0.064f, 0.1f, 0.0006f), "White", false, 0.0002f);
-                Box(pocket, "Window", new Vector3(0, 0, -0.0009f), new Vector3(0.068f, 0.106f, 0.0006f), "PlasticClear", false, 0.0002f);
+                // прозрачный карман: видна вложенная опись с рукописными строками (фото safe_open_bag); плёнку не рисуем непрозрачной
+                Box(pocket, "Paper", new Vector3(0, 0, -0.0002f), new Vector3(0.064f, 0.1f, 0.0006f), "Paper", false, 0.0002f);
+                Decal(pocket, "Note", new Vector3(0, 0, -0.0006f), new Vector2(0.06f, 0.095f), "T_BagNote");
             }
 
             BuildDoor();
@@ -1129,15 +1130,15 @@ namespace Adm.EditorTools
             {
                 float tz0 = 0.01f - (FD - 0.02f) / 2f, tz1 = 0.01f + (FD - 0.02f) / 2f;
                 foreach (float s in new[] { -1f, 1f })
-                    Box(t, "BracketTopSide", new Vector3(s * (HoleX / 2f + (W + 0.01f - HoleX) / 4f), by, 0.01f), new Vector3((W + 0.01f - HoleX) / 2f, 0.003f, FD - 0.02f), "Rail", s < 0, 0.0008f);
-                Box(t, "BracketTopFront", new Vector3(0, by, (tz0 + hz0) / 2f), new Vector3(HoleX, 0.003f, hz0 - tz0), "Rail", false, 0.0008f);
-                if (hz1 < tz1) Box(t, "BracketTopBack", new Vector3(0, by, (hz1 + tz1) / 2f), new Vector3(HoleX, 0.003f, tz1 - hz1), "Rail", false, 0.0008f);
+                    Box(t, "BracketTopSide", new Vector3(s * (HoleX / 2f + (W + 0.01f - HoleX) / 4f), by, 0.01f), new Vector3((W + 0.01f - HoleX) / 2f, 0.003f, FD - 0.02f), "PlasticDark", s < 0, 0.0008f);
+                Box(t, "BracketTopFront", new Vector3(0, by, (tz0 + hz0) / 2f), new Vector3(HoleX, 0.003f, hz0 - tz0), "PlasticDark", false, 0.0008f);
+                if (hz1 < tz1) Box(t, "BracketTopBack", new Vector3(0, by, (hz1 + tz1) / 2f), new Vector3(HoleX, 0.003f, tz1 - hz1), "PlasticDark", false, 0.0008f);
             }
-            Box(t, "BracketFront", new Vector3(0, by - 0.012f, zf + 0.006f), new Vector3(W + 0.01f, 0.024f, 0.003f), "Rail", false, 0.0008f);
+            Box(t, "BracketFront", new Vector3(0, by - 0.012f, zf + 0.006f), new Vector3(W + 0.01f, 0.024f, 0.003f), "PlasticDark", false, 0.0008f);
             Box(t, "HandleCut", new Vector3(0, by - 0.006f, zf + 0.0044f), new Vector3(0.09f, 0.008f, 0.0008f), "PlasticBlack", false, 0.003f);
             foreach (float s in new[] { -1f, 1f })
             {
-                Box(t, "BracketSide", new Vector3(s * (W / 2f + 0.006f), by - 0.009f, 0.01f), new Vector3(0.003f, 0.019f, FD - 0.02f), "Rail", false, 0.0008f);
+                Box(t, "BracketSide", new Vector3(s * (W / 2f + 0.006f), by - 0.009f, 0.01f), new Vector3(0.003f, 0.019f, FD - 0.02f), "PlasticDark", false, 0.0008f);
             }
         }
 
@@ -1182,7 +1183,8 @@ namespace Adm.EditorTools
                         float x = (u * 2f - 1f) * hw;
                         float z = sgn * BagFrontDepth(dTop, dBot, u, v) * (side == 1 ? 0.85f : 1f);
                         // складки ткани
-                        z += sgn * 0.003f * Mathf.Sin(u * 9f + v * 4f) * Mathf.Sin(v * Mathf.PI);
+                        z += sgn * (0.004f * Mathf.Sin(u * 9f + v * 4f) + 0.0025f * Mathf.Sin(u * 23f - v * 11f + 1.3f)) * Mathf.Sin(v * Mathf.PI);
+                        x += 0.003f * Mathf.Sin(v * 13f + u * 3f) * Mathf.Sin(v * Mathf.PI);
                         verts.Add(new Vector3(x, -v * H, z));
                         uvs.Add(new Vector2(x * 4f, v * H * 4f));
                     }

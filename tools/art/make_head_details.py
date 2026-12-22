@@ -87,3 +87,26 @@ def val_seal():
 
 
 val_seal()
+
+
+def bag_note():
+    """Опись в прозрачном кармане мешка (фото safe_open_bag): белый лист с рукописными строками синей ручкой —
+    текст на фото не читается, поэтому только «почерк» без слов."""
+    import math, random
+    W, H = 300, 475
+    im = Image.new("RGB", (W, H), (240, 240, 234)); d = ImageDraw.Draw(im)
+    rnd = random.Random(5)
+    y = 40
+    for line in range(9):
+        x = 24 + rnd.randint(0, 20); end = W - 30 - rnd.randint(0, 120)
+        pts = []
+        while x < end:
+            pts.append((x, y + 6 * math.sin(x * 0.35 + line) + rnd.uniform(-3, 3))); x += rnd.uniform(4, 8)
+            if rnd.random() < 0.08: x += 14
+        for i in range(len(pts) - 1):
+            if abs(pts[i + 1][0] - pts[i][0]) < 10: d.line((pts[i], pts[i + 1]), fill=(40, 50, 120), width=3)
+        y += 46
+    im.save(os.path.join(OUT, "T_BagNote.png"))
+
+
+bag_note()
