@@ -399,6 +399,10 @@ namespace Adm.EditorTools
                 Shot(cam, orbit, dir, "55_chains_side", 60, 30, 0.7f, log, new Vector3(0f, 0.62f, 0.0f));
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
                 Shot(cam, orbit, dir, "56_uzo_box", -20, 45, 0.45f, log, new Vector3(0.19f, 0.62f, -0.2f));
+                Shot(cam, orbit, dir, "57_head_rear", 0, 42, 0.42f, log, new Vector3(0.07f, 0.6f, 0.16f));
+                C("service_drawer").ForceOpen(true); Pose();
+                Shot(cam, orbit, dir, "58_service_rear", 0, 55, 0.42f, log, new Vector3(-0.12f, 0.6f, -0.24f));
+                C("service_drawer").ForceOpen(false); Pose();
                 foreach (var go in hide) go.SetActive(true);
             }
             C("safe_door").ForceOpen(true); C("safe_door").ForceLocked(false); Pose();
