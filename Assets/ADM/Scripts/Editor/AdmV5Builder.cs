@@ -1736,7 +1736,7 @@ namespace Adm.EditorTools
             // Ложемент зоны — только под валидатором, справа от него стальная стенка (с хомутом жгута); дальше, под дисплейной
             // частью панели, в реальности пусто (фото заказчика сверху 21.12) — раньше лист шёл на всю ширину зоны.
             {
-                float tx0 = -ValW / 2f + 0.01f, tx1 = ValX + 0.06f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
+                float tx0 = -ValW / 2f + 0.016f, tx1 = ValX + 0.06f + 0.012f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
                 Box(v, "Tray", new Vector3((tx0 + tx1) / 2f, 0.012f, tz), new Vector3(tx1 - tx0, 0.006f, td), "Steel");
                 Box(v, "TrayWallR", new Vector3(tx1 - 0.0015f, 0.05f, tz), new Vector3(0.003f, 0.07f, td), "Steel", true, 0.001f);
                 Box(v, "HarnessTie", new Vector3(tx1 + 0.002f, 0.07f, tz - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
@@ -1820,9 +1820,10 @@ namespace Adm.EditorTools
                     new Vector3(0, -o.y, -o.z), Quaternion.identity, "GreyLip", true);
             }
 
-            var ped = Node("pedestal", v, new Vector3(ValX, 0.025f, F + PanelD + 0.002f + 0.17f));
+            // пьедестал — между хромированными салазками зоны (фото v5_carriage_jam_banknote): 124 мм, чуть правее оси валидатора
+            var ped = Node("pedestal", v, new Vector3(ValX + 0.0085f, 0.025f, F + PanelD + 0.002f + 0.17f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.14f, 0.02f, 0.34f), "PlasticDark");
+            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.124f, 0.02f, 0.34f), "PlasticDark");
             // голографическая пломба MONIRON со штрихкодом и номером (номер скрыт) — фото v5_validator_sensor_latch_pedestal
             Decal(ped.transform, "Seal", new Vector3(0.0f, 0.0104f, 0.03f), new Vector2(0.065f, 0.023f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
             var car = Node("carriage", ped.transform, new Vector3(0, -0.035f, 0.19f));
@@ -1854,7 +1855,7 @@ namespace Adm.EditorTools
             BuildChain("CableChain_Service", sd.transform, -0.044f, -0.204f, -0.063f, 0.032f, 0.183f, cy, -0.016f, -0.078f, false);
             BuildChain("CableChain_Validator", vd.transform, -0.020f, 0.143f, -0.063f, 0.034f, 0.188f, cy, -0.016f, -0.092f, true);
             BuildHeadRearDetails(y0);
-            BuildHeadFrameAndRails(y0, sd.transform);
+            BuildHeadFrameAndRails(y0, sd.transform, vd.transform);
         }
 
         /// <summary>
@@ -1863,7 +1864,7 @@ namespace Adm.EditorTools
         /// у сервисной зоны — телескопические хромированные направляющие-трубки слева и справа (наружная — на голове, внутренняя —
         /// на зоне) и правая стенка зоны с двумя круглыми отверстиями. В коробе УЗО — провода к автомату с красными наконечниками.
         /// </summary>
-        static void BuildHeadFrameAndRails(float y0, Transform sd)
+        static void BuildHeadFrameAndRails(float y0, Transform sd, Transform vd)
         {
             float hw = HeadW / 2f, F = HeadFront, yTop = y0 + HeadH;
             var g = Group(_root, "HeadFrame");
@@ -1898,6 +1899,20 @@ namespace Adm.EditorTools
                     Box(g, "RailStandoff", new Vector3((x0 + x1) / 2f, ry, sz), new Vector3(x1 - x0, 0.01f, 0.012f), "SteelHammer", false, 0.001f);
                 }
                 Cyl(sd, "RailInner", new Vector3(rx - sd.localPosition.x, ry - y0, rzc), new Vector3(0.0085f, rl, 0.0085f), "Chrome", r90);
+            }
+            // салазки зоны валидатора (фото v5_carriage_jam_banknote, 22.12): хромированные телескопические, по бокам пьедестала;
+            // левая — низко, на распорках к перегородке; правая — выше, на стойках от дна (рядом проходит кабель-цепь)
+            foreach (var (vx, vy, vh, toDivider) in new[] { (0.0045f, y0 + 0.022f, 0.02f, true), (0.1505f, y0 + 0.0475f, 0.025f, false) })
+            {
+                float vz0 = F + PanelD + 0.01f, vz1 = 0.17f;
+                Box(g, "ValRailOuter", new Vector3(vx, vy, (vz0 + vz1) / 2f), new Vector3(0.007f, vh, vz1 - vz0), "Chrome", false, 0.0008f);
+                Box(g, "ValRailGroove", new Vector3(vx + (toDivider ? 0.0036f : -0.0036f), vy, (vz0 + vz1) / 2f), new Vector3(0.0006f, vh * 0.45f, vz1 - vz0 - 0.004f), "PcbBlack", false, 0.0002f);
+                foreach (float sz in new[] { vz0 + 0.015f, vz1 - 0.015f })
+                {
+                    if (toDivider) Box(g, "ValRailSpacer", new Vector3((-hw + SvcW + 0.006f + 0.002f + vx - 0.0035f) / 2f, vy, sz), new Vector3(vx - 0.0035f - (-hw + SvcW + 0.008f), vh * 0.8f, 0.012f), "SteelHammer", false, 0.0006f);
+                    else Box(g, "ValRailPost", new Vector3(vx, (y0 + 0.01f + vy - vh / 2f) / 2f, sz), new Vector3(0.008f, vy - vh / 2f - y0 - 0.01f, 0.012f), "SteelHammer", false, 0.0006f);
+                }
+                Box(vd, "ValRailInner", new Vector3(vx + (toDivider ? 0.0042f : -0.0042f) - vd.localPosition.x, vy - y0, (vz0 + vz1) / 2f), new Vector3(0.0014f, vh * 0.7f, vz1 - vz0), "Chrome", false, 0.0004f);
             }
             // правая стенка сервисной зоны с двумя круглыми отверстиями (у БП)
             float wx = -0.040f - sd.localPosition.x;
@@ -1951,8 +1966,8 @@ namespace Adm.EditorTools
             Cable("EthR", new[] { new Vector3(bx + 0.025f, y0 + 0.082f, bz), new Vector3(0.15f, y0 + 0.083f, zR - 0.007f), new Vector3(0.21f, y0 + 0.075f, zR - 0.01f),
                 new Vector3(0.224f, y0 + 0.06f, 0.16f), new Vector3(cx, y0 + 0.048f, cpz + 0.004f) }, 0.0028f, "White");
             // толстый белый — вниз вправо и вдоль правого края по дну к боковой стенке короба УЗО
-            Cable("PowerWhite", new[] { new Vector3(bx + 0.022f, y0 + 0.062f, bz), new Vector3(0.125f, y0 + 0.03f, 0.185f), new Vector3(0.158f, yF + 0.0035f, 0.15f),
-                new Vector3(0.163f, yF + 0.0035f, 0.05f), new Vector3(0.163f, yF + 0.0035f, -0.11f), new Vector3(0.165f, y0 + 0.03f, -0.145f), new Vector3(UzoBoxX0 - 0.001f, y0 + 0.035f, -0.155f) }, 0.0035f, "White");
+            Cable("PowerWhite", new[] { new Vector3(bx + 0.022f, y0 + 0.062f, bz), new Vector3(0.125f, y0 + 0.03f, 0.185f), new Vector3(0.164f, yF + 0.0035f, 0.15f),
+                new Vector3(0.1655f, yF + 0.0035f, 0.05f), new Vector3(0.1655f, yF + 0.0035f, -0.11f), new Vector3(0.1665f, y0 + 0.03f, -0.145f), new Vector3(UzoBoxX0 - 0.001f, y0 + 0.035f, -0.155f) }, 0.0035f, "White");
             // чёрный — вниз к клеммам концевика KDN (датчик положения валидатора)
             Cable("KdnWire", new[] { new Vector3(bx - 0.008f, by - 0.021f, bz), new Vector3(0.085f, y0 + 0.05f, 0.19f), new Vector3(0.095f, y0 + 0.058f, 0.181f), new Vector3(0.0935f, y0 + 0.06f, 0.1755f) }, 0.0022f, "PlasticBlack");
             // шпилька заземления и знак
@@ -2141,7 +2156,7 @@ namespace Adm.EditorTools
             }
             float ey = yl - Tc / 2f - 0.004f, ez = dz - Le + 0.004f, ho = moveOnWall ? 0.002f : -sx * 0.016f;
             var hm = new[] { new Vector3(dx, ey, ez), new Vector3(dx + ho * 0.6f, ey - 0.02f, ez - 0.01f),
-                new Vector3(dx + ho, moveOnWall ? 0.035f : 0.058f, ez - 0.035f), new Vector3(dx + ho, moveOnWall ? 0.028f : 0.052f, ez - 0.08f) };
+                new Vector3(dx + ho, moveOnWall ? 0.072f : 0.058f, ez - 0.035f), new Vector3(dx + ho, moveOnWall ? 0.068f : 0.052f, ez - 0.08f) };
             MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm", hm, 0.0055f), Vector3.zero, Quaternion.identity, "Cloth", false);
             // белые стяжки на оплётке (фото 22.12)
             CableTie(drawer, name + "_TieMove", Vector3.Lerp(hm[2], hm[3], 0.45f), hm[3] - hm[2], 0.0055f);
