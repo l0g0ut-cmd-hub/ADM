@@ -992,7 +992,7 @@ namespace Adm.EditorTools
             // клеммник ввода 220 В на торце к БП, слева вверху: 4 винта (29–57 мм от левого края)
             Box(u, "AcTerminal", new Vector3(-W / 2f + 0.0435f, H / 2f - 0.004f, L / 2f + 0.006f), new Vector3(0.034f, 0.01f, 0.012f), "PlasticBlack", false, 0.0008f);
             for (int k = 0; k < 4; k++)
-                Cyl(u, "AcScrew" + k, new Vector3(-W / 2f + 0.031f + k * 0.0085f, H / 2f + 0.0012f, L / 2f + 0.006f), new Vector3(0.006f, 0.0012f, 0.006f), "Zinc");
+                Cyl(u, "AcScrew" + k, new Vector3(-W / 2f + 0.031f + k * 0.0085f, H / 2f + 0.0012f, L / 2f + 0.006f), new Vector3(0.0048f, 0.0012f, 0.0048f), "RailChrome");
             // ввод жгута проводов от БП в задней стенке (резиновая втулка)
             Box(u, "CableEntry", new Vector3(0.0f, 0.03f - 0.044f + 0.04f, L / 2f + 0.0004f), new Vector3(0.05f, 0.016f, 0.0012f), "Rubber", false, 0.004f);
             // боковина (к ящику валидатора): малое поле перфорации у торца и наклейка с QR
@@ -2812,7 +2812,7 @@ namespace Adm.EditorTools
                 case "Steel": c = new Color(0.045f, 0.045f, 0.05f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
-                case "SteelHammer": c = new Color(0.022f, 0.022f, 0.025f); smooth = 0.7f; bump = "T_Hammer_N"; bumpScale = 0.2f; break;   // фото/видео 22.12: глянцевая чёрная, молоток едва заметен
+                case "SteelHammer": c = new Color(0.022f, 0.022f, 0.025f); smooth = 0.7f; bump = "T_Hammer_N"; bumpScale = 0.1f; break;   // фото/видео 22.12: глянцевая чёрная, молоток едва заметен
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.60f, 0.63f, 0.68f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
