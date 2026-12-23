@@ -4,6 +4,7 @@
 лицевая сторона чёрного блока на задней стенке (мелкая перфорация, круглая головка в центре).
 Запуск из корня репо: python3 tools/art/make_head_details.py"""
 import os
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = "Assets/ADM/Textures"
@@ -21,6 +22,43 @@ def text_decal(name, text, W, H, size, rgb):
     d.text((x + 2, y + 2), text, font=F(size), fill=(8, 8, 9, 200))
     d.text((x, y), text, font=F(size), fill=rgb + (255,))
     im.save(os.path.join(OUT, name))
+
+
+def chain_tops():
+    """Верх звена кабель-цепи и двух видов концевиков — по фото сверху 21.12 крупно. Вверх — к скруглённому концу (+z), 24 px/мм."""
+    k = 24; w = 23.0; BASE, DARK, EDGE, HI = (84, 86, 92), (30, 30, 33), (52, 53, 57), (104, 106, 112)
+    rng = np.random.default_rng(5)
+    def canvas(h): return Image.new("RGBA", (int(w * k), int(h * k)), (0, 0, 0, 0))
+    def grain(im):
+        a = np.array(im).astype(int); a[..., :3] += rng.integers(-3, 4, a.shape[:2] + (1,)); return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    def pivot(d, P):
+        for r, c in ((4.1, DARK), (3.5, HI), (3.1, BASE), (1.75, EDGE), (1.35, (16, 16, 18))): x, y = P(0, 0); d.ellipse((x - r * k, y - r * k, x + r * k, y + r * k), fill=c)
+    def vtext(im, s, P, x, z, size, rot):
+        f = F(size); b = f.getbbox(s); t = Image.new("RGBA", (b[2] - b[0] + 8, b[3] - b[1] + 8), (0, 0, 0, 0)); e = ImageDraw.Draw(t)
+        e.text((5 - b[0], 5 - b[1]), s, font=f, fill=HI + (255,)); e.text((3 - b[0], 3 - b[1]), s, font=f, fill=(38, 38, 42, 255)); t = t.rotate(rot, expand=True)
+        q = P(x, z); im.paste(t, (int(q[0] - t.width / 2), int(q[1] - t.height / 2)), t)
+    # звено: от −4,5 мм до скруглённого конца; ось на 28,45−11,5 мм
+    z0, h2 = -4.5, 18.45; H = h2 + 11.5 - z0; im = canvas(H); d = ImageDraw.Draw(im); P = lambda x, z: ((x + w / 2) * k, (h2 + 11.5 - (z + h2)) * k)
+    def body(R, c): x, y = P(0, 0); d.ellipse((x - R * k, y - R * k, x + R * k, y + R * k), fill=c); d.rectangle((x - R * k, y, x + R * k, im.height), fill=c)
+    body(11.5, DARK + (255,)); body(10.95, HI + (255,)); body(10.6, BASE + (255,))
+    zc = 0.4 - h2                                                    # середина ряда углублений
+    cs = [(-2.6, 3.9), (8.8, 3.9)]
+    tr = [P(-2.6 + 1.5 * (1 - (t / 3.9) ** 2), zc + t) for t in np.linspace(3.9, -3.9, 15)] + [P(8.8 - 1.5 * (1 - (t / 3.9) ** 2), zc + t) for t in np.linspace(-3.9, 3.9, 15)]
+    d.polygon(tr, fill=(44, 45, 49, 255)); d.line(tr + tr[:1], fill=DARK + (255,), width=int(.45 * k))
+    a, b = P(-11.2, zc + 3.9), P(-4.6, zc - 3.9); d.rectangle((*a, *b), fill=(62, 63, 68, 255), outline=DARK + (255,), width=int(.45 * k)); q = P(-7.7, zc); d.ellipse((q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9), fill=(18, 18, 20, 255))
+    a, b = P(-4.6, zc + 4.2), P(-3.5, zc - 4.2); d.rectangle((*a, *b), fill=(16, 16, 18, 255))
+    pivot(d, P); vtext(im, "YChcn", P, 7.6, -3.4, int(3.0 * k), 270); grain(im).resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(OUT, "T_ChainLink.png"))
+    # концевик со скруглённой головой: 11,5 мм над осью, 31 мм под ней
+    im = canvas(42.5); d = ImageDraw.Draw(im); P = lambda x, z: ((x + w / 2) * k, (11.5 - z) * k); x, y = P(0, 0)
+    for R, c in ((11.5, DARK), (10.95, HI), (10.6, BASE)): d.ellipse((x - R * k, y - R * k, x + R * k, y + R * k), fill=c + (255,))
+    tail = [P(*q) for q in [(11.3, 0), (11.3, -30.8), (2.6, -30.8), (1.1, -29), (-2.2, -10), (-3.4, 0)]]; d.polygon(tail, fill=BASE + (255,)); d.line(tail[:5], fill=DARK + (255,), width=int(.35 * k))
+    for a, b in (((-11, .6), (-7, -.6)), ((-1.9, 10.6), (-1.1, 6.8)), ((1.1, 10.6), (1.9, 6.8))): d.rectangle((*P(a[0], a[1]), *P(b[0], b[1])), fill=(24, 24, 27, 255))
+    pivot(d, P); vtext(im, "18.5.2PZ", P, 8.2, -17, int(2.5 * k), 270); grain(im).resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(OUT, "T_ChainEndR.png"))
+    # концевик-пластинка с рамкой: 12,2…33,5 мм от оси
+    im = canvas(21.3); d = ImageDraw.Draw(im); P = lambda x, z: ((x + w / 2) * k, (-12.2 - z) * k)
+    o = [(-11.4, -12.2), (6.4, -12.2), (1.9, -30), (-0.5, -33.4), (-11.4, -33.4)]; d.polygon([P(*q) for q in o], fill=BASE + (255,)); d.line([P(*q) for q in o + o[:1]], fill=EDGE + (255,), width=int(.4 * k))
+    n = [(-9.9, -14.0), (4.3, -14.0), (0.4, -29.4), (-1.4, -31.9), (-9.9, -31.9)]; d.polygon([P(*q) for q in n], fill=(74, 76, 81, 255)); d.line([P(*q) for q in n + n[:1]], fill=(20, 20, 22, 255), width=int(.75 * k), joint="curve")
+    vtext(im, "18.5.2PZ", P, -7.4, -22.5, int(2.2 * k), 90); grain(im).resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(OUT, "T_ChainEndF.png"))
 
 
 def ground_sign():
@@ -58,8 +96,7 @@ def net_box_face():
 
 
 if __name__ == "__main__":
-    text_decal("T_ChainText.png", "YChcn", 320, 96, 64, (88, 88, 94))
-    text_decal("T_ChainEnd.png", "18.5.2PZ", 420, 96, 56, (96, 96, 102))
+    chain_tops()
     ground_sign()
     net_box_face()
     print("ok")

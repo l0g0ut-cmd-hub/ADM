@@ -36,11 +36,11 @@ def perf(name, w_mm, h_mm, ppm, base, hole_d, pitch, field, stagger=False, cut=T
 UW, UL = 146.5, 158   # видео 22.12, 2 с
 # верх ИБП (фото 22.12, крупно): мелкие круглые отверстия Ø2,6 мм в шахматку с шагом ≈5,2 мм — от переднего края почти
 # до ряда кнопки и светодиодов (≈53 мм от торца к БП свободны), справа поле не доходит до края на ≈14 мм
-perf("T_UpsTop.png", UW, UL, 5, (24, 24, 26), 2.6, 5.2, (UW - 131, 3, UW - 14, UL - 61), stagger=True, cut=True, grain=5)  # x отсчитан справа: текстура на крышке развёрнута
+perf("T_UpsTop.png", UW, UL, 7, (56, 57, 61), 3.4, 5.3, (UW - 131, 3, UW - 14, UL - 61), stagger=True, cut=True, grain=5)  # x отсчитан справа: текстура на крышке развёрнута
 # вырез заднего левого угла корпуса 59×11 мм под клеммник 220 В (фото сверху 21.12)
 _im = Image.open(os.path.join(OUT, "T_UpsTop.png")); _w, _h = _im.size
 _im.paste((0, 0, 0, 0), (int(_w * (1 - 64.0 / UW)), int(_h * (1 - 10.5 / UL)), _w, _h)); _im.save(os.path.join(OUT, "T_UpsTop.png"))
-perf("T_UpsSide.png", UL, 62, 5, (24, 24, 26), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
+perf("T_UpsSide.png", UL, 62, 5, (52, 53, 57), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
 
 REGF = lambda s: ImageFont.truetype(REG, s)
 
@@ -151,3 +151,40 @@ def psu_input():
     im.save(os.path.join(OUT, "T_PsuInput.png"))
 psu_input()
 print("ok")
+
+
+def mainboard():
+    """Верх платы ADM MAIN 1.4, 200×100 мм (mainboard_1_4_installed, фото сверху 21.12): вправо — задний торец, вверх — левая кромка с разъёмами.
+    Дорожки и мелочь условные; разъёмы, кнопки, процессор, RJ45 и DB9 — отдельной геометрией. Номер на шильдике скрыт."""
+    k = 10; W, H = 200 * k, 100 * k; r = np.random.default_rng(14)
+    im = Image.new("RGB", (W, H), (84, 38, 132)); d = ImageDraw.Draw(im)
+    P = lambda u, v: ((200 - v) * k, u * k)                       # u от левой кромки, v от заднего торца, мм
+    def rect(u, v, du, dv, f, **kw): x, y = P(u, v); d.rectangle((x - dv * k / 2, y - du * k / 2, x + dv * k / 2, y + du * k / 2), fill=f, **kw)
+    for _ in range(170):                                             # дорожки
+        x, y = r.integers(0, W), r.integers(0, H); L = int(r.integers(40, 260)); s = r.choice([-1, 1]); c = (98, 50, 148) if r.random() < .6 else (70, 30, 116)
+        if r.random() < .5: d.line((x, y, x + L, y, x + L + 30, y + s * 30), fill=c, width=4)
+        else: d.line((x, y, x, y + L, x + s * 30, y + L + 30), fill=c, width=4)
+    silk = (226, 222, 236)
+    for u, v, du, dv in [(30, 28, 6, 9), (47, 28, 6, 9), (46, 84, 5, 9), (36, 88, 9, 5), (25, 85, 5, 7), (25, 112, 5, 7), (37, 152, 6, 10), (25, 60, 5, 7), (62, 118, 5, 6), (80, 40, 6, 9), (86, 68, 8, 6), (78, 150, 6, 10), (60, 28, 5, 6)]:
+        for s in np.arange(-dv / 2 + .8, dv / 2, 1.27): rect(u - du / 2 - .7, v + s, 1.4, .5, (196, 196, 200)); rect(u + du / 2 + .7, v + s, 1.4, .5, (196, 196, 200))
+        rect(u, v, du, dv, (24, 24, 27))
+    for _ in range(330):                                             # резисторы и конденсаторы
+        u, v = r.uniform(20, 97), r.uniform(5, 176); du, dv = (1.0, 2.0) if r.random() < .5 else (2.0, 1.0)
+        rect(u, v, du, dv, (206, 206, 210)); rect(u, v, du * .62, dv * .62, (32, 30, 32) if r.random() < .55 else (150, 118, 86))
+    rect(54, 102, 21, 21, (92, 44, 142))
+    for s in np.arange(-8, 8.1, 1.0):
+        for q in (-9.4, 9.4): rect(54 + q, 102 + s, 1.8, .45, (200, 200, 204)); rect(54 + s, 102 + q, .45, 1.8, (200, 200, 204))
+    x, y = P(37, 105); d.rounded_rectangle((x - 45, y - 18, x + 45, y + 18), 18, fill=(214, 214, 218), outline=(150, 150, 154), width=3)      # кварц
+    rect(61, 46, 11, 32, (240, 240, 238)); f = F(26)                                                    # шильдик со штрихкодом
+    x, y = P(61, 46)
+    for i in range(46):
+        if r.random() < .55: d.rectangle((x - 140 + i * 6, y - 34, x - 140 + i * 6 + 3, y + 10), fill=(22, 22, 24))
+    d.text((x - 118, y + 16), "S/N: ADM XXXXXXX", font=f, fill=(22, 22, 24))
+    x, y = P(21, 143); d.ellipse((x - 42, y - 42, x + 42, y + 42), fill=(222, 230, 240), outline=(120, 150, 190), width=6)
+    rect(11, 135, 9, 9, (52, 120, 206)); rect(30, 134, 5, 5, (206, 176, 96))
+    for t, u, v in [("XP21", 20, 30), ("XP20", 20, 53), ("XP4", 20, 74), ("XP5", 20, 92), ("XP1", 20, 107), ("SW2", 19, 127), ("SW3", 18, 150), ("XP12", 58, 140), ("XP6 ETHERNET", 26, 176), ("J2 RS232", 44, 172), ("J1 UPS", 76, 172), ("ADM MAIN 1.4", 72, 128)]:
+        x, y = P(u, v); d.text((x, y - 14), t, font=F(24, True), fill=silk)
+    for u, v in [(4, 4), (96, 4), (4, 196), (96, 196)]:
+        x, y = P(u, v); d.ellipse((x - 32, y - 32, x + 32, y + 32), fill=(204, 180, 110)); d.ellipse((x - 17, y - 17, x + 17, y + 17), fill=(12, 12, 13))
+    im.save(os.path.join(OUT, "T_Mainboard.png"))
+mainboard()

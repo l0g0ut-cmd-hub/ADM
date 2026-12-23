@@ -7,8 +7,8 @@ namespace Adm
     /// Кабель-цепь (energy chain) между корпусом головы и выдвижной зоной — по фото и видео головы без крышки (22.12):
     /// цепь лежит плашмя широкой буквой U, пластины звеньев горизонтальны. Неподвижная ветвь (x1) идёт от закреплённого
     /// конца назад до петли, подвижная (x2) — от петли вперёд к концу на зоне. Длина цепи постоянна, поэтому петля
-    /// проходит половину хода зоны. Когда петля упирается в неподвижный конец (зона выдвинута до упора), цепь не
-    /// растягивается: петля сплющивается (полуэллипс той же длины), как на видео. Звенья — дочерние объекты по порядку.
+    /// проходит половину хода зоны. Когда зона выдвинута до упора, цепь не
+    /// растягивается: петля сжимается, а подвижная ветвь идёт наклонно (фото сверху 21.12). Звенья — дочерние объекты по порядку.
     /// Все координаты — в системе корня АДМ (родитель этой цепи).
     /// </summary>
     [ExecuteAlways]
@@ -20,13 +20,14 @@ namespace Adm
         public float attachZ;         // шарнир подвижного конца относительно зоны (по Z)
         public float drawerScale = 1f; // ход зоны → единицы цепи (цепь лежит в группе с масштабом)
         public float y;               // высота оси цепи
-        public float straight;        // длина прямых участков в сумме при полукруглой петле (L − πR)
-        public float pitch = 0.0345f;
-        public float minLoopH = 0.04f; // наименьшая высота сплющенной петли
+        public float length;          // длина цепи между шарнирами концевиков — постоянна
+        public float pitch = 0.0369f;
+        public float loopR;           // радиус петли, 0 — половина расстояния между ветвями; меньше — подвижная ветвь идёт наклонно
+        public float minLoopR = 0.022f;
+        public bool flip;             // скруглённые концы звеньев смотрят к неподвижному концу (цепь валидатора)
 
         static readonly List<EnergyChain> All = new List<EnergyChain>();
         float _lastZB = float.NaN;
-        readonly float[] _arcS = new float[65];
 
         void OnEnable() { All.Add(this); _lastZB = float.NaN; Refresh(); }
         void OnDisable() => All.Remove(this);
@@ -36,71 +37,66 @@ namespace Adm
             float zB = drawer.localPosition.z * drawerScale + attachZ;
             if (zB != _lastZB) Refresh();   // цепь двигается только вместе с зоной
         }
-        public static void RefreshAll() { foreach (var c in All) { c._lastZB = float.NaN; c.Refresh(); } }
+        public static void RefreshAll() { foreach (var c in All) { c._lastZB = float.NaN; c.Refresh(); } WallPress.RefreshAll(); SlideMiddle.RefreshAll(); }
 
-        /// <summary>Длина полуэллипса с полуосями a (поперёк) и b (вдоль), по Рамануджану.</summary>
-        static float HalfEllipse(float a, float b)
+        /// <summary>Выход с дуги радиуса r (центр (r, zb), вход снизу) по касательной к точке (w, zB): угол дуги и длина прямой.</summary>
+        static bool Exit(float a, float b, float r, out float t, out float run)
         {
-            return Mathf.PI * 0.5f * (3f * (a + b) - Mathf.Sqrt((3f * a + b) * (a + 3f * b)));
+            t = Mathf.PI; run = 0f;
+            float rho = Mathf.Sqrt(a * a + b * b);
+            if (rho < r) return false;
+            float psi = Mathf.Atan2(b, -a), d = Mathf.Acos(Mathf.Clamp(r / rho, -1f, 1f)); bool ok = false;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float q = Mathf.Repeat(psi + s * d, 2f * Mathf.PI);
+                float l = (a + r * Mathf.Cos(q)) * Mathf.Sin(q) + (b - r * Mathf.Sin(q)) * Mathf.Cos(q);
+                if (l >= -1e-6f && q < 1.6f * Mathf.PI && (!ok || q < t)) { t = q; run = Mathf.Max(0f, l); ok = true; }
+            }
+            return ok;
         }
+
+        /// <summary>Длина пути: прямая от zA до zb, дуга r, прямая до (w, zB).</summary>
+        public static float PathLength(float zA, float zb, float r, float w, float zB)
+            => Exit(w - r, zB - zb, r, out var t, out var run) ? zb - zA + r * t + run : zb - zA + Mathf.PI * r;
 
         public void Refresh()
         {
             if (drawer == null) return;
             float zB = drawer.localPosition.z * drawerScale + attachZ;
             _lastZB = zB;
-            float R = Mathf.Abs(x2 - x1) / 2f, xc = (x1 + x2) / 2f, sgn = Mathf.Sign(x2 - x1);
-            float L = straight + Mathf.PI * R;
-            float zb = (straight + zA + zB) / 2f;   // положение петли при полукруглой петле
-            float b = R;                              // высота петли (вдоль Z)
-            if (zb < zA)
-            {
-                // петля упёрлась в неподвижный конец — сплющивается
-                zb = zA;
-                float E = L - (zA - zB);
-                float lo = minLoopH, hi = R;
-                if (HalfEllipse(R, lo) >= E) b = lo;
-                else
-                {
-                    for (int k = 0; k < 24; k++) { float m = (lo + hi) * 0.5f; if (HalfEllipse(R, m) < E) lo = m; else hi = m; }
-                    b = (lo + hi) * 0.5f;
-                }
+            float w = Mathf.Abs(x2 - x1), sgn = Mathf.Sign(x2 - x1), r = loopR > 0f ? Mathf.Min(loopR, w / 2f) : w / 2f, zb = zA;
+            if (PathLength(zA, zA, r, w, zB) > length)
+            {   // зона вытянута до упора: петля сжимается
+                float lo = minLoopR, hi = r;
+                for (int k = 0; k < 24; k++) { float m = (lo + hi) * 0.5f; if (PathLength(zA, zA, m, w, zB) > length) hi = m; else lo = m; }
+                r = lo;
             }
-            float run1 = Mathf.Max(0f, zb - zA), run2 = Mathf.Max(0f, zb - zB);
-            // таблица длины дуги по углу (полуэллипс: x = xc − sgn·R·cos t, z = zb + b·sin t)
-            int N = _arcS.Length - 1;
-            _arcS[0] = 0f;
-            Vector2 prev = new Vector2(-R, 0f);
-            for (int k = 1; k <= N; k++)
+            else
             {
-                float t = Mathf.PI * k / N;
-                var p = new Vector2(-R * Mathf.Cos(t), b * Mathf.Sin(t));
-                _arcS[k] = _arcS[k - 1] + Vector2.Distance(p, prev);
-                prev = p;
+                float lo = zA, hi = zA + 0.5f;
+                for (int k = 0; k < 24; k++) { float m = (lo + hi) * 0.5f; if (PathLength(zA, m, r, w, zB) > length) hi = m; else lo = m; }
+                zb = lo;
             }
-            float arc = _arcS[N];
+            Exit(w - r, zB - zb, r, out float te, out float run2);
+            float run1 = zb - zA, arc = r * te;
             int n = transform.childCount;
             for (int i = 0; i < n; i++)
             {
                 float s = (i + 0.5f) * pitch;
-                Vector3 p, tg;
-                if (s <= run1) { p = new Vector3(x1, y, zA + s); tg = Vector3.forward; }
-                else if (s <= run1 + arc)
+                float u, v, tu, tv;
+                if (s <= run1) { u = 0f; v = zA + s; tu = 0f; tv = 1f; }
+                else
                 {
-                    float u = s - run1;
-                    int k = 1;
-                    while (k < N && _arcS[k] < u) k++;
-                    float f = Mathf.InverseLerp(_arcS[k - 1], _arcS[k], u);
-                    float t = Mathf.PI * (k - 1 + f) / N;
-                    p = new Vector3(xc - sgn * R * Mathf.Cos(t), y, zb + b * Mathf.Sin(t));
-                    tg = new Vector3(sgn * R * Mathf.Sin(t), 0, b * Mathf.Cos(t)).normalized;
+                    float t = Mathf.Min((s - run1) / r, te), q = Mathf.Max(0f, s - run1 - arc);
+                    tu = Mathf.Sin(t); tv = Mathf.Cos(t);
+                    u = r - r * Mathf.Cos(t) + q * tu; v = zb + r * Mathf.Sin(t) + q * tv;
                 }
-                else { float u = s - run1 - arc; p = new Vector3(x2, y, zb - u); tg = Vector3.back; }
+                var p = new Vector3(x1 + sgn * u, y, v); var tg = new Vector3(sgn * tu, 0f, tv);
                 var c = transform.GetChild(i);
                 bool on = s <= run1 + arc + run2 + pitch * 0.5f;
                 if (c.gameObject.activeSelf != on) c.gameObject.SetActive(on);
                 c.localPosition = p;
-                c.localRotation = Quaternion.LookRotation(tg, Vector3.up);
+                c.localRotation = Quaternion.LookRotation(flip ? -tg : tg, Vector3.up);
             }
         }
     }
