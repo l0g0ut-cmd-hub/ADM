@@ -30,7 +30,13 @@ if (!formOnly) Object.assign(man, { files: {}, productName: pick("productName"),
 { const p = wc.getRandomValues(new Uint8Array(8)); man.check = { iv: b64(p), data: b64(new Uint8Array(await seal(p, "check", 0, 1, enc.encode("adm")))) }; }
 const stamp = Buffer.from(wc.getRandomValues(new Uint8Array(6))).toString("hex");   // метка в адресе: браузер не возьмёт старый файл из кеша, а на сервере файл просто заменится
 for (const [role, name] of Object.entries(files)) {
-  const buf = fs.readFileSync(path.join(src, "Build", name)), n = Math.max(1, Math.ceil(buf.length / CHUNK)), p = wc.getRandomValues(new Uint8Array(8)), out = [];
+  let buf = fs.readFileSync(path.join(src, "Build", name));
+  if (role === "loader") {   // сервер открывает страницу в закрытом режиме, кеш браузера в нём недоступен: пусть загрузчик Unity качает файлы без него
+    const js = buf.toString("utf8"), cut = js.replace(/(\w+)\.companyName&&\1\.productName\?\1\.cachedFetch:(\1\.fetchWithProgress)/, "$2");
+    if (cut === js) throw new Error("в загрузчике Unity не нашлось место с кешем: проверь protect.mjs");
+    buf = Buffer.from(cut, "utf8");
+  }
+  const n = Math.max(1, Math.ceil(buf.length / CHUNK)), p = wc.getRandomValues(new Uint8Array(8)), out = [];
   for (let i = 0; i < n; i++) out.push(Buffer.from(await seal(p, role, i, n, buf.subarray(i * CHUNK, (i + 1) * CHUNK))));
   const f = `Build/${role}.bin`; fs.writeFileSync(path.join(dst, f), Buffer.concat(out));
   man.files[role] = { url: `${f}?v=${stamp}`, iv: b64(p), n, size: buf.length };

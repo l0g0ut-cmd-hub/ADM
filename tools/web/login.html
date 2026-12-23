@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Тренажёр АДМ 6</title>
+<title>АДМ Симулятор</title>
 <link rel="icon" href="favicon.ico">
 <style>
   :root { color-scheme: dark; --bg: #14171c; --card: #1e2229; --line: #39404c; --text: #eef1f6; --dim: #aab3c1; --accent: #4d76b8; --accent-on: #5c86c9; --bad: #ff9c8a; }
@@ -35,7 +35,7 @@
 <body>
 <main class="center" id="gate">
   <section class="card" id="form">
-    <h1>Тренажёр АДМ 6</h1>
+    <h1>АДМ Симулятор</h1>
     <p>Для входа нужен пароль.</p>
     <label for="pass">Пароль</label>
     <div class="field">
@@ -46,7 +46,7 @@
     <button type="button" class="main" id="go">Войти</button>
   </section>
   <section class="card" id="load" aria-live="polite" hidden>
-    <h1 id="what">Загружаю тренажёр</h1>
+    <h1 id="what">Загружаю симулятор</h1>
     <p id="how">Первая загрузка может занять пару минут.</p>
     <div class="bar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
     <button type="button" class="main" id="again" hidden>Загрузить ещё раз</button>
@@ -90,15 +90,17 @@ function bar(p) { const v = Math.round(p * 100); $("fill").style.width = v + "%"
 async function start(key) {
   if (!M.files) { $("form").hidden = true; $("load").hidden = false; $("bar").hidden = true; $("what").textContent = "Пароль подошёл"; $("how").textContent = "Веб-версия ещё собирается. Обнови страницу чуть позже."; return; }
   $("form").hidden = true; $("load").hidden = false; $("again").hidden = true; $("bar").hidden = false;
-  $("what").textContent = "Загружаю тренажёр"; $("how").textContent = "Первая загрузка может занять пару минут."; bar(0);
+  $("what").textContent = "Загружаю симулятор"; $("how").textContent = "Первая загрузка может занять пару минут."; bar(0);
   try {
     const all = Object.values(M.files).reduce((s, f) => s + f.size + 16 * f.n, 0); let got = 0; const step = (n) => { got += n; bar(Math.min(.8, .8 * got / all)); };
     const u = {}; for (const role of ["loader", "framework", "code", "data"]) u[role] = await fetchFile(key, role, step);
+    // загрузчик Unity всегда ждёт файл потоков, хотя сборка однопоточная и такого файла в ней нет: без этой заглушки запуск молча замирает
+    u.worker = URL.createObjectURL(new Blob(["/* однопоточная сборка, файл потоков не нужен */"], { type: "text/javascript" }));
     await new Promise((ok, no) => { const s = document.createElement("script"); s.src = u.loader; s.onload = ok; s.onerror = () => no(new Error("загрузчик")); document.body.appendChild(s); });
     $("what").textContent = "Запускаю"; $("how").textContent = "Осталось несколько секунд.";
     $("stage").hidden = false; $("stage").style.visibility = "hidden";
-    const app = await createUnityInstance($("unity-canvas"), { arguments: [], dataUrl: u.data, frameworkUrl: u.framework, codeUrl: u.code, streamingAssetsUrl: "StreamingAssets", companyName: M.companyName, productName: M.productName, productVersion: M.productVersion,
-      cacheControl: () => "no-store", showBanner: (m, t) => { if (t === "error") console.error(m); else console.warn(m); } }, (p) => bar(.8 + .2 * p));
+    const app = await createUnityInstance($("unity-canvas"), { arguments: [], dataUrl: u.data, frameworkUrl: u.framework, codeUrl: u.code, workerUrl: u.worker, streamingAssetsUrl: "StreamingAssets", productName: M.productName, companyName: M.companyName, productVersion: M.productVersion,
+      showBanner: (m, t) => { if (t === "error") console.error(m); else console.warn(m); } }, (p) => bar(.8 + .2 * p));
     Object.values(u).forEach((x) => URL.revokeObjectURL(x));
     $("gate").hidden = true; $("stage").style.visibility = ""; $("unity-canvas").focus(); $("full").onclick = () => app.SetFullscreen(1);
   } catch (e) {
