@@ -543,12 +543,12 @@ namespace Adm.EditorTools
             foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
             var rt = new RenderTexture(w * 3 / 2, h * 3 / 2, 24);
             var prevTarget = cam.targetTexture; var prevActive = RenderTexture.active;
-            cam.targetTexture = rt; cam.Render(); var rd = Shrink(rt, w, h); RenderTexture.active = rd;
+            cam.targetTexture = rt; cam.Render(); var shr = Shrink(rt, w, h); RenderTexture.active = shr;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
             cam.targetTexture = prevTarget; RenderTexture.active = prevActive;
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex); RenderTexture.ReleaseTemporary(rd); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
+            UnityEngine.Object.DestroyImmediate(tex); RenderTexture.ReleaseTemporary(shr); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
             cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; cam.nearClipPlane = keepNear;
             log.Append("PROBE|shots|" + name + "\n");
             Progress("готов " + name);
@@ -579,7 +579,7 @@ namespace Adm.EditorTools
             var prevActive = RenderTexture.active;
             cam.targetTexture = rt;
             cam.Render();
-            var rd = Shrink(rt, w, h); RenderTexture.active = rd;
+            var shr = Shrink(rt, w, h); RenderTexture.active = shr;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             tex.Apply();
@@ -587,7 +587,7 @@ namespace Adm.EditorTools
             RenderTexture.active = prevActive;
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            RenderTexture.ReleaseTemporary(rd); rt.Release();
+            RenderTexture.ReleaseTemporary(shr); rt.Release();
             UnityEngine.Object.DestroyImmediate(rt);
             log.Append("PROBE|shots|" + name + "\n");
             Progress("готов " + name);
