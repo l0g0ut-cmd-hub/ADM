@@ -848,14 +848,14 @@ namespace Adm.EditorTools
             Box(body, "Back", new Vector3(0, SafeH / 2, SafeBack - Wall / 2), new Vector3(SafeW - 0.01f, SafeH - 0.01f, Wall), "Steel", true, R);
             Box(body, "Bottom", new Vector3(0, FloorY / 2f, 0), new Vector3(SafeW - 0.01f, FloorY, SafeD - 0.004f), "SteelHammer", true, 0.003f);   // дно — вровень с порогом (safe_open_bag, safe_open_no_bag)
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
-            Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
+            Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInSafe", false);
             // внутри сейфа — молотковая эмаль (фото v5_safe_bag_box, safe_open_bag): облицовка боковин и потолка, ряд винтов
             // на левой стенке у фронта
             {
                 float iz0 = SafeFront + 0.036f, iz1 = SafeBack - Wall - 0.002f, iy0 = FloorY + 0.001f, iy1 = SafeH - Wall - 0.001f;
                 foreach (float sx in new[] { -1f, 1f })
-                    Box(body, "InnerSide", new Vector3(sx * (hw - Wall - 0.0006f), (iy0 + iy1) / 2f, (iz0 + iz1) / 2f), new Vector3(0.001f, iy1 - iy0, iz1 - iz0), "SteelInner", false, 0.0002f);
-                Box(body, "InnerCeiling", new Vector3(0, iy1 - 0.0006f, (iz0 + iz1) / 2f), new Vector3(SafeW - 2 * Wall - 0.002f, 0.001f, iz1 - iz0), "SteelInner", false, 0.0002f);
+                    Box(body, "InnerSide", new Vector3(sx * (hw - Wall - 0.0006f), (iy0 + iy1) / 2f, (iz0 + iz1) / 2f), new Vector3(0.001f, iy1 - iy0, iz1 - iz0), "SteelInSafe", false, 0.0002f);
+                Box(body, "InnerCeiling", new Vector3(0, iy1 - 0.0006f, (iz0 + iz1) / 2f), new Vector3(SafeW - 2 * Wall - 0.002f, 0.001f, iz1 - iz0), "SteelInSafe", false, 0.0002f);
                 for (int k = 0; k < 4; k++)
                     Cyl(body, "InnerWallScrew", new Vector3(-hw + Wall + 0.0012f, 0.14f + k * 0.1f, SafeFront + 0.05f), new Vector3(0.0075f, 0.0016f, 0.0075f), "SteelSatin", Quaternion.Euler(0, 0, 90));
             }
@@ -3261,7 +3261,7 @@ namespace Adm.EditorTools
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
                 case "SteelHammer": c = new Color(0.020f, 0.020f, 0.022f); metal = 0.6f; smooth = 0.80f; bump = "T_Hammer_N"; bumpScale = 0.28f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
-                case "SteelInner": c = new Color(0.030f, 0.030f, 0.034f); smooth = 0.16f; bump = "T_Hammer_N"; bumpScale = 0.3f; break;   // внутри сейфа: комната там не отражается
+                case "SteelInSafe": c = new Color(0.030f, 0.030f, 0.034f); smooth = 0.16f; bump = "T_Hammer_N"; bumpScale = 0.3f; break;   // внутри сейфа: комната там не отражается
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.67f, 0.695f, 0.74f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
