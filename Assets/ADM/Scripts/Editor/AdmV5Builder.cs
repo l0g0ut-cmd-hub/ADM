@@ -3070,8 +3070,8 @@ namespace Adm.EditorTools
                 case "LockChrome": c = new Color(0.72f, 0.69f, 0.64f); metal = 1f; smooth = 0.72f; break;   // сатинированный никель, тёплый (фото v5)
                 case "Zinc": c = new Color(0.60f, 0.61f, 0.63f); metal = 0.9f; smooth = 0.6f; break;
                 case "PlasticGloss": c = new Color(0.018f, 0.018f, 0.022f); smooth = 0.82f; break;
-                case "LedOffG": c = new Color(0.02f, 0.17f, 0.08f); smooth = 0.6f; break;     // линзы индикаторов замка, не горят
-                case "LedOffR": c = new Color(0.26f, 0.03f, 0.05f); smooth = 0.6f; break;
+                case "LedOffG": c = new Color(0.10f, 0.46f, 0.25f); smooth = 0.6f; break;     // линзы индикаторов замка: цвет по фото из сервисной инструкции
+                case "LedOffR": c = new Color(0.68f, 0.17f, 0.23f); smooth = 0.6f; break;
                 case "TermGrey": c = new Color(0.42f, 0.44f, 0.46f); smooth = 0.35f; break;
                 case "Void": c = new Color(0.004f, 0.004f, 0.005f); smooth = 0.05f; break;   // тёмные проёмы (окно рамки, щели каретки)
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
