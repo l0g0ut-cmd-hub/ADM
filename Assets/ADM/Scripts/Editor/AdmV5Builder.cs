@@ -1523,6 +1523,12 @@ namespace Adm.EditorTools
             foreach (float sgn in new[] { -1f, 1f })
                 MeshObj(head, "HeadSideTab", AdmMeshKit.Prism("head_side_tab", new[] { new Vector2(F + 0.0735f, 0.0005f), new Vector2(F + 0.0735f, 0.0456f), new Vector2(F + 0.1075f, 0.0686f), new Vector2(F + 0.1075f, 0.0005f) }, 0.0098f, 0.0005f),
                     new Vector3(sgn * (hw - 0.005f), y0, 0), Quaternion.identity, "SteelHammer", false);
+            // щель борт — панель: внутри темно (полая панель), сквозь неё ничего не просвечивает
+            foreach (float sgn in new[] { -1f, 1f })
+            {
+                Box(head, "HeadGapDark", new Vector3(sgn * (hw - 0.0055f), y0 + 0.0895f, F + PanelD + 0.0018f), new Vector3(0.007f, 0.042f, 0.0026f), "Void", false, 0f);
+                Box(head, "HeadGapDark", new Vector3(sgn * (hw - 0.0055f), y0 + 0.0225f, F + 0.0715f), new Vector3(0.007f, 0.043f, 0.0040f), "Void", false, 0f);
+            }
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
             Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nzA) / 2f), new Vector3(0.01f, sh, nzA - hz0), "SteelHammer", true, 0.003f);
             Box(head, "SideR_Rear", new Vector3(hw - 0.005f, y0 + sh / 2, (nzB + SafeBack) / 2f), new Vector3(0.01f, sh, SafeBack - nzB), "SteelHammer", true, 0.003f);
