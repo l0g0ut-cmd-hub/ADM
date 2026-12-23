@@ -3004,7 +3004,7 @@ namespace Adm.EditorTools
                 case "WireYG": c = new Color(0.40f, 0.62f, 0.12f); smooth = 0.45f; break;
                 case "WireBrown": c = new Color(0.36f, 0.22f, 0.12f); smooth = 0.45f; break;
                 case "PlasticClear": c = new Color(0.75f, 0.78f, 0.8f); smooth = 0.85f; break;
-                case "ValidatorBlack": c = new Color(0.075f, 0.077f, 0.085f); smooth = 0.38f; break;
+                case "ValidatorBlack": c = new Color(0.11f, 0.112f, 0.12f); smooth = 0.3f; break;   // видео 22.12: корпус валидатора заметно светлее молотковой эмали рамы — матовый тёмно-серый пластик
                 case "GreenDark": c = new Color(0.05f, 0.42f, 0.22f); smooth = 0.3f; break;
                 case "BagFabric": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.1f; break;
                 case "GreyLip": c = new Color(0.56f, 0.57f, 0.6f); smooth = 0.3f; break;
