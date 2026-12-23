@@ -144,10 +144,10 @@ def lock_face():
     def cap(font, h):
         f = ImageFont.truetype(font, 200); b = f.getbbox("E"); return ImageFont.truetype(font, int(200 * h * q / (b[3] - b[1])))
     for n in K.KEYS:
-        g = Image.new("RGBA", (W, H), (22, 22, 26, 0)); e = ImageDraw.Draw(g); ink = (22, 22, 26, 255); f = cap(mono, 3.95)
-        b = f.getbbox(n); y = H / 2 - (1.3 if n in sub else 0) * q; w0 = b[2] - b[0]; tw = min(w0, int(14.7 * q))      # «Enter» — 14,7 мм
+        g = Image.new("RGBA", (W, H), (22, 22, 26, 0)); e = ImageDraw.Draw(g); ink = (22, 22, 26, 255); f = cap(mono, 3.95 if n in sub else 3.54)   # слова на чертеже ниже цифр: 3,7 против 4,3 мм
+        b = f.getbbox(n); y = H / 2 - (1.32 if n in sub else -.45 if n == "On" else -.19) * q; ox = {"On": .19, "Enter": .7}.get(n, 0) * q; w0 = b[2] - b[0]; tw = min(w0, int(14.75 * q))      # «Enter» — 14,7 мм
         lt = Image.new("L", (w0 + 8, b[3] - b[1] + 8), 0); ImageDraw.Draw(lt).text((4 - b[0], 4 - b[1]), n, font=f, fill=255); lt = lt.resize((tw + 8, lt.height), Image.LANCZOS)
-        g.paste(ink, (int(W / 2 - lt.width / 2), int(y - lt.height / 2)), lt); e = ImageDraw.Draw(g)
+        g.paste(ink, (int(W / 2 + ox - lt.width / 2), int(y - lt.height / 2)), lt); e = ImageDraw.Draw(g)
         if n in sub:
             f = cap(sans, 1.85); w = [f.getlength(ch) for ch in sub[n]]; sp = .62 * q; x = W / 2 - (sum(w) + sp * (len(w) - 1)) / 2; b = f.getbbox("E")
             for ch, cw in zip(sub[n], w): e.text((x, H / 2 + 2.85 * q - (b[1] + b[3]) / 2), ch, font=f, fill=ink); x += cw + sp
