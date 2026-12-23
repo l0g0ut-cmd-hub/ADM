@@ -143,7 +143,7 @@ jobs:
           if ls "$GITHUB_WORKSPACE"/build/Android/*.apk >/dev/null 2>&1; then
             sudo cp "$GITHUB_WORKSPACE"/build/Android/*.apk "$RUNNER_TEMP/ADMTrainer.apk"; sudo chown "$(id -u)" "$RUNNER_TEMP/ADMTrainer.apk"
             gh release delete android-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-            gh release create android-latest "$RUNNER_TEMP/ADMTrainer.apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            gh release create android-latest "$RUNNER_TEMP/ADMTrainer.apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_REF_NAME" --prerelease \
               --title "ADM Trainer — Android (сборка ${GITHUB_RUN_NUMBER})" --notes "APK для Android. Коммит ${GITHUB_SHA}."
             echo "APK: https://github.com/${GITHUB_REPOSITORY}/releases/tag/android-latest" > APK_LINK.txt
           fi

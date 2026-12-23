@@ -79,7 +79,17 @@ jobs:
             --versioning-strategy None \
             --build-method "Adm.EditorTools.AdmCiBuild.BuildWebGL" 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
 
-      - name: Zip and publish (release webgl-latest + branch webgl-site)
+      - name: Keep the build (artifact)
+        # запасная копия на день: если публикация сорвётся, пересобирать не придётся
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: webgl-site
+          path: build/WebGL
+          retention-days: 1
+          compression-level: 0
+
+      - name: Publish branch webgl-site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -87,17 +97,25 @@ jobs:
           test -f build/WebGL/index.html || { echo "::error::нет build/WebGL/index.html"; ls -R build | head -50; exit 1; }
           sudo chown -R "$(id -u)" build
           ls -la build/WebGL build/WebGL/Build | tee -a "$RUNNER_TEMP/ci.log"
-          ( cd build/WebGL && zip -qr "$RUNNER_TEMP/ADMTrainer-WebGL.zip" . )
-          gh release delete webgl-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create webgl-latest "$RUNNER_TEMP/ADMTrainer-WebGL.zip" -R "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "ADM Trainer — браузер (сборка ${GITHUB_RUN_NUMBER})" \
-            --notes "Браузерная версия (WebGL). Открывать через веб-сервер (не двойным щелчком). Коммит ${GITHUB_SHA}."
-          # ветка с сайтом (для GitHub Pages / любого хостинга)
+          # ветка с сайтом: из неё Deploy web to Prof3D берёт файлы для сервера
           W="$RUNNER_TEMP/site"; rm -rf "$W"; mkdir -p "$W"; cp -r build/WebGL/. "$W/"; touch "$W/.nojekyll"
           cd "$W"; git init -q; git checkout -q -b webgl-site
           git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
           git add -A; git commit -qm "WebGL run ${GITHUB_RUN_NUMBER} (${GITHUB_SHA})"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" webgl-site
+
+      - name: Zip and release webgl-latest
+        # метка ставится на ветку, а не на коммит: на коммит со старыми файлами .github/workflows GitHub её ставить запрещает (403)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          ( cd build/WebGL && zip -qr "$RUNNER_TEMP/ADMTrainer-WebGL.zip" . )
+          gh release delete webgl-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create webgl-latest "$RUNNER_TEMP/ADMTrainer-WebGL.zip" -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_REF_NAME" --prerelease --title "ADM Trainer — браузер (сборка ${GITHUB_RUN_NUMBER})" \
+            --notes "Браузерная версия (WebGL). Открывать через веб-сервер (не двойным щелчком). Коммит ${GITHUB_SHA}."
 
       - name: Publish scrubbed log to ci-logs
         if: always()

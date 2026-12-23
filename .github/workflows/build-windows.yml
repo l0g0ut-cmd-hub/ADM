@@ -90,7 +90,7 @@ jobs:
           ls -la "$RUNNER_TEMP/ADMTrainer-Windows.zip"
           gh release delete windows-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
           gh release create windows-latest "$RUNNER_TEMP/ADMTrainer-Windows.zip" -R "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "ADM Trainer — Windows (сборка ${GITHUB_RUN_NUMBER})" \
+            --target "$GITHUB_REF_NAME" --prerelease --title "ADM Trainer — Windows (сборка ${GITHUB_RUN_NUMBER})" \
             --notes "Распакуйте архив и запустите ADMTrainer.exe. Мышь: ЛКМ — выбор и нажатие кнопок, ПКМ — вращение, СКМ — сдвиг, колесо — приближение. Коммит ${GITHUB_SHA}."
 
       - name: Publish scrubbed log to ci-logs
