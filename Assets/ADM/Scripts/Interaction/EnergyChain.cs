@@ -25,6 +25,8 @@ namespace Adm
         public float loopR;           // радиус петли, 0 — половина расстояния между ветвями; меньше — подвижная ветвь идёт наклонно
         public float minLoopR = 0.022f;
         public float tightR, tightFrom, tightTo;   // к концу хода петля стягивается до tightR (положения подвижного конца по Z); 0 — не стягивается
+        // формы цепи в конце хода, снятые с видео и фото: для каждого положения подвижного конца keyZ — 15 шарниров (x, z) подряд. С tightFrom форма плавно переходит в них
+        public float[] keyZ; public Vector2[] keyP;
         public bool flip;             // скруглённые концы звеньев смотрят к неподвижному концу (цепь валидатора)
 
         static readonly List<EnergyChain> All = new List<EnergyChain>();
@@ -38,7 +40,7 @@ namespace Adm
             float zB = drawer.localPosition.z * drawerScale + attachZ;
             if (zB != _lastZB) Refresh();   // цепь двигается только вместе с зоной
         }
-        public static void RefreshAll() { foreach (var c in All) { c._lastZB = float.NaN; c.Refresh(); } WallPress.RefreshAll(); SlideMiddle.RefreshAll(); }
+        public static void RefreshAll() { foreach (var c in All) { c._lastZB = float.NaN; c.Refresh(); } WallPress.RefreshAll(); SlideMiddle.RefreshAll(); GapCover.RefreshAll(); }
 
         /// <summary>Выход с дуги радиуса r (центр (r, zb), вход снизу) по касательной к точке (w, zB): угол дуги и длина прямой.</summary>
         static bool Exit(float a, float b, float r, out float t, out float run)
@@ -59,6 +61,14 @@ namespace Adm
         /// <summary>Длина пути: прямая от zA до zb, дуга r, прямая до (w, zB).</summary>
         public static float PathLength(float zA, float zb, float r, float w, float zB)
             => Exit(w - r, zB - zb, r, out var t, out var run) ? zb - zA + r * t + run : zb - zA + Mathf.PI * r;
+
+        /// <summary>Середина и направление звена i в снятой форме k; хвост цепи сдвинут вслед за подвижным концом.</summary>
+        Vector3 KeyLink(int k, int i, int n, float zB, out Vector3 dir)
+        {
+            float dz = zB - keyZ[k]; Vector2 P(int j) { float w = j / (float)n; var q = keyP[k * (n + 1) + j]; q.y += dz * w * w; return q; }
+            var a = P(i); var b = P(i + 1); dir = new Vector3(b.x - a.x, 0f, b.y - a.y).normalized;
+            return new Vector3((a.x + b.x) * 0.5f, y, (a.y + b.y) * 0.5f);
+        }
 
         public void Refresh()
         {
@@ -94,8 +104,22 @@ namespace Adm
                     u = r - r * Mathf.Cos(t) + q * tu; v = zb + r * Mathf.Sin(t) + q * tv;
                 }
                 var p = new Vector3(x1 + sgn * u, y, v); var tg = new Vector3(sgn * tu, 0f, tv);
+                if (keyZ != null && keyZ.Length > 0 && zB < tightFrom)
+                {
+                    var q0 = KeyLink(0, i, n, zB, out var d0);
+                    if (zB > keyZ[0] || keyZ.Length < 2)
+                    {
+                        float k01 = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(tightFrom, keyZ[0], zB));
+                        p = Vector3.Lerp(p, q0, k01); tg = Vector3.Slerp(tg.normalized, d0, k01);
+                    }
+                    else
+                    {
+                        var q1 = KeyLink(1, i, n, zB, out var d1); float k01 = Mathf.InverseLerp(keyZ[0], keyZ[1], zB);
+                        p = Vector3.Lerp(q0, q1, k01); tg = Vector3.Slerp(d0, d1, k01);
+                    }
+                }
                 var c = transform.GetChild(i);
-                bool on = s <= run1 + arc + run2 + pitch * 0.5f;
+                bool on = s <= run1 + arc + run2 + pitch * 0.5f || (keyZ != null && keyZ.Length > 0 && zB < tightFrom);
                 if (c.gameObject.activeSelf != on) c.gameObject.SetActive(on);
                 c.localPosition = p;
                 c.localRotation = Quaternion.LookRotation(flip ? -tg : tg, Vector3.up);

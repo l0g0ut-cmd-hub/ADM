@@ -519,6 +519,7 @@ namespace Adm.EditorTools
                 if (go != null && go.activeSelf) { go.SetActive(false); hide.Add(go); }
             }
             // камеры всех двойников решены вместе по семи снимкам (≈40 общих точек, средняя ошибка 0,8 пикселя, 23.12)
+            C("validator_drawer").transform.localPosition += Vector3.back * 0.0030f;   // на видео зона валидатора не дожата: её панель на 3 мм впереди сервисной
             ShotAt(cam, dir, "T1_closed_like_video", new Vector3(-0.0140f, 1.3472f, -0.2329f), new Vector3(0.0128f, -0.9657f, 0.2592f), new Vector3(-0.0542f, 0.2581f, 0.9646f), 62.74f, 720, 1280, log);
             C("validator_drawer").ForceOpen(false); Pose();   // камера кадра видео 2 с
             // крупно сверху: задний блок валидатора с рамкой, язык крышки с ячейками, позади — шпилька заземления и знак (видео 2 с)
@@ -533,15 +534,15 @@ namespace Adm.EditorTools
                     C("validator_drawer").transform.localPosition += Vector3.back * (InKz * vv);   // ходы — по самим кадрам
                     Adm.EnergyChain.RefreshAll();
                 }
-                VidState(0.186f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", new Vector3(0.0051f, 1.3584f, -0.3156f), new Vector3(-0.0737f, -0.9692f, 0.2348f), new Vector3(-0.0783f, 0.2403f, 0.9675f), 62.74f, 720, 1280, log);
+                VidState(0.186f, 0.0032f); ShotAt(cam, dir, "V045_like_video_4_5s", new Vector3(0.0051f, 1.3584f, -0.3156f), new Vector3(-0.0737f, -0.9692f, 0.2348f), new Vector3(-0.0783f, 0.2403f, 0.9675f), 62.74f, 720, 1280, log);
                 // 6,5 с и 11 с — своя поза камеры (оператор подносит телефон ближе): решена по ободу головы, левому краю поперечины,
                 // верху закрытой панели валидатора (6,5 с) и по правым углам обода с линиями заднего края и поперечины (11 с)
-                VidState(0.446f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(0.0336f, 1.3229f, -0.3819f), new Vector3(-0.1172f, -0.9732f, 0.1980f), new Vector3(-0.0428f, 0.2042f, 0.9780f), 62.74f, 720, 1280, log);
-                VidState(0.446f, 0.205f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.0926f, 1.2534f, -0.3177f), new Vector3(-0.0142f, -0.9533f, 0.3017f), new Vector3(-0.1130f, 0.3013f, 0.9468f), 62.74f, 720, 1280, log);
-                VidState(0.4455f, 0.344f); ShotAt(cam, dir, "V145_like_video_14_5s", new Vector3(0.1473f, 1.3946f, -0.4935f), new Vector3(-0.1121f, -0.9388f, 0.3256f), new Vector3(-0.0832f, 0.3354f, 0.9384f), 62.74f, 720, 1280, log);
+                VidState(0.446f, 0.0032f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(0.0336f, 1.3229f, -0.3819f), new Vector3(-0.1172f, -0.9732f, 0.1980f), new Vector3(-0.0428f, 0.2042f, 0.9780f), 62.74f, 720, 1280, log);
+                VidState(0.446f, 0.2082f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.0926f, 1.2534f, -0.3177f), new Vector3(-0.0142f, -0.9533f, 0.3017f), new Vector3(-0.1130f, 0.3013f, 0.9468f), 62.74f, 720, 1280, log);
+                VidState(0.4455f, 0.3470f); ShotAt(cam, dir, "V145_like_video_14_5s", new Vector3(0.1473f, 1.3946f, -0.4935f), new Vector3(-0.1121f, -0.9388f, 0.3256f), new Vector3(-0.0832f, 0.3354f, 0.9384f), 62.74f, 720, 1280, log);
             {   // двойник фото замятия (v5_carriage_jam_banknote): камера решена в осях пьедестала
                 var pt = C("pedestal").transform; var mr2 = M.transform; Vector3 JP(Vector3 q) => mr2.InverseTransformPoint(pt.TransformPoint(q)); Vector3 JD(Vector3 q) => mr2.InverseTransformDirection(pt.TransformDirection(q));
-                VidState(0f, 0.3207f);
+                VidState(0f, 0.3239f);
                 ShotAt(cam, dir, "J1_like_jam", JP(new Vector3(0.0035f, 0.1986f, -0.0190f)), JD(new Vector3(-0.0203f, -0.8789f, 0.4766f)), JD(new Vector3(-0.0276f, 0.4770f, 0.8784f)), 44.85f, 1400, 1400, log);
             }
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
@@ -560,7 +561,7 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
             // фото 21.12 (12:22): зона валидатора выдвинута на 326 мм, сервисная — на 418; камера решена по голове, панелям и крышке ИБП
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
-            C("service_drawer").transform.localPosition += Vector3.back * (0.4450f * InKz); C("validator_drawer").transform.localPosition += Vector3.back * (0.3435f * InKz); Adm.EnergyChain.RefreshAll();
+            C("service_drawer").transform.localPosition += Vector3.back * (0.4450f * InKz); C("validator_drawer").transform.localPosition += Vector3.back * (0.3470f * InKz); Adm.EnergyChain.RefreshAll();
             ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.1068f, 1.1284f, -0.5705f), new Vector3(0.0298f, -0.9986f, 0.0435f), new Vector3(-0.0009f, 0.0435f, 0.9991f), 70.94f, 787, 1400, log);
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
             // фото 2: обе зоны выдвинуты до конца — лапку поднимали, потом она легла обратно
