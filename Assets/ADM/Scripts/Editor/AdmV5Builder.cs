@@ -973,9 +973,9 @@ namespace Adm.EditorTools
 
             // ---- датчики сейфа
             // KDN-1 двери: стоит за чёрной пластиной слева вверху проёма, наружу выходят только белый воротник Ø13 и толкатель (фото v5_safe_bag_box
-            // и safe_open_bag; место — по лучам второго фото)
-            var sDoor = Node("sens_safe_door", _root, new Vector3(-0.1970f, 0.4654f, SafeFront + 0.0370f));
-            Box(sDoor.transform, "SwitchPlate", new Vector3(-0.0043f, 0.0186f, 0.0010f), new Vector3(0.0345f, 0.0940f, 0.0020f), "SteelHammer", true, 0.0005f);
+            // и safe_open_bag; место — пересечение лучей двух фото с невязкой 0,4 px)
+            var sDoor = Node("sens_safe_door", _root, new Vector3(-0.1799f, 0.4644f, SafeFront + 0.0715f));
+            Box(sDoor.transform, "SwitchPlate", new Vector3(-0.0095f, 0.0201f, 0.0010f), new Vector3(0.0449f, 0.0932f, 0.0020f), "SteelHammer", true, 0.0005f);
             Box(sDoor.transform, "Body", new Vector3(0, 0, 0.0120f), new Vector3(0.0200f, 0.0280f, 0.0190f), "White", true, 0.0010f);
             Cyl(sDoor.transform, "Collar", new Vector3(0, 0, -0.0012f), new Vector3(0.0132f, 0.0026f, 0.0132f), "White", Quaternion.Euler(90, 0, 0));
             Cyl(sDoor.transform, "Plunger", new Vector3(0, 0, -0.0075f), new Vector3(0.0074f, 0.0115f, 0.0074f), "White", Quaternion.Euler(90, 0, 0));
