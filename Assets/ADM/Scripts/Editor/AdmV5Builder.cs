@@ -1881,7 +1881,7 @@ namespace Adm.EditorTools
                 var uc = Node("ups_cable", s, j1).transform;
                 Box(uc, "DB9Flange", new Vector3(0, 0, -0.0012f), new Vector3(0.0310f, 0.0125f, 0.0009f), "Zinc", true, 0.0002f);
                 Box(uc, "DB9Shell", new Vector3(0, 0, -0.0042f), new Vector3(0.0185f, 0.0095f, 0.0055f), "Zinc", false, 0.0010f);
-                foreach (float bx in new[] { -0.0125f, 0.0125f }) Cyl(uc, "DB9Nut", new Vector3(bx, 0, -0.0026f), new Vector3(0.0045f, 0.0022f, 0.0045f), "Zinc", Quaternion.Euler(90, 0, 0));
+                foreach (float nutX in new[] { -0.0125f, 0.0125f }) Cyl(uc, "DB9Nut", new Vector3(nutX, 0, -0.0026f), new Vector3(0.0045f, 0.0022f, 0.0045f), "Zinc", Quaternion.Euler(90, 0, 0));
                 Box(uc, "AdapterPcb", new Vector3(0, 0.0045f, -0.0078f), new Vector3(0.0285f, 0.0245f, 0.0016f), "PcbBlack", true, 0.0002f);
                 Box(uc, "AdapterJst", new Vector3(0.0015f, 0.0105f, -0.0120f), new Vector3(0.0125f, 0.0068f, 0.0070f), "White", false, 0.0004f);
                 float upsBack = F + PanelD + 0.004f + UpsL;
