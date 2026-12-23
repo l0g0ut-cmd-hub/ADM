@@ -166,6 +166,22 @@ namespace Adm.EditorTools
         }
 
 
+        /// <summary>Полоса боковой поверхности цилиндра вокруг оси Z: радиус r, от z0 до z1, углы a0…a1 в градусах (0 — вправо, 90 — вверх).</summary>
+        public static Mesh ArcBand(string key, float r, float z0, float z1, float a0, float a1, int seg)
+        {
+            key = "ab_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B(); int p0 = 0, p1 = 0;
+            for (int i = 0; i <= seg; i++)
+            {
+                float a = Mathf.Lerp(a0, a1, i / (float)seg) * Mathf.Deg2Rad; var n = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                int c0 = b.Add(n * r + Vector3.forward * z0, n, new Vector2(i / (float)seg, 0f)), c1 = b.Add(n * r + Vector3.forward * z1, n, new Vector2(i / (float)seg, 1f));
+                if (i > 0) b.Quad(p0, c0, c1, p1, n);
+                p0 = c0; p1 = c1;
+            }
+            return Save(key, b.Build());
+        }
+
         // ------------------------------------------------------------------ листовая деталь по контуру (контур может быть вогнутым)
         /// <summary>Лист по замкнутому контуру без самопересечений. axis: 'x' — контур (Z,Y), 'y' — (X,Z), 'z' — (X,Y); толщина t — вдоль axis,
         /// середина листа в нуле. Боковая грань сглаживается там, где излом контура меньше 35° (дуги), углы остаются острыми.</summary>

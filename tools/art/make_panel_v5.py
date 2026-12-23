@@ -77,21 +77,23 @@ def printer_face():
     d = ImageDraw.Draw(im)
     hi, lo = (112, 114, 118), (6, 6, 7)
     d.line([(X(29.4), Y(71.8)), (X(29.4), Y(2.9))], fill=lo, width=6); d.line([(X(103.3), Y(71.8)), (X(103.3), Y(2.9))], fill=lo, width=6)
-    d.line([(X(29.2), Y(2.9)), (X(103.5), Y(2.9))], fill=hi, width=6)
+    d.line([(X(29.2), Y(3.5)), (X(103.5), Y(3.5))], fill=lo, width=7); d.line([(X(29.2), Y(2.9)), (X(103.5), Y(2.9))], fill=(150, 152, 156), width=4)
     d.line([(X(29), Y(71.8)), (X(37), Y(71.8))], fill=hi, width=6); d.line([(X(96), Y(71.8)), (X(103.5), Y(71.8))], fill=hi, width=6)
-    d.rectangle((X(36.3), Y(72.2), X(95.8), Y(67)), fill=(9, 9, 10))
-    v = 37.6
-    while v < 94.7:
-        d.polygon([(X(v), Y(72.6)), (X(v + 1.1), Y(72.6)), (X(v + 0.55), Y(71.5))], fill=(200, 202, 206)); v += 1.1
-    pts = [(45.9, 58.7), (86.5, 58.7), (86.5, 43)]
-    pts += [(80.5 + 6 * np.cos(a), 42 + 4.6 * np.sin(a)) for a in np.linspace(0, -np.pi / 2, 8)]
-    pts += [(66.2 + 14.5 * np.cos(a), 36.8 + 5.6 * np.sin(a)) for a in np.linspace(0, -np.pi, 20)]
-    pts += [(51.9 - 6 * np.sin(a), 42 - 4.6 * np.cos(a)) for a in np.linspace(0, np.pi / 2, 8)]
-    d.polygon([(X(a), Y(b)) for a, b in pts], fill=(16, 16, 18))
-    d.line([(X(a), Y(b)) for a, b in pts[1:]] + [(X(45.9), Y(58.7))], fill=(52, 53, 56), width=5)
-    d.line([(X(45.9), Y(58.7)), (X(86.5), Y(58.7))], fill=hi, width=6)
-    m = [(66.2 + 14.5 * np.cos(a), 36.8 + 5.6 * np.sin(a)) for a in np.linspace(0, -np.pi, 20)]
-    d.polygon([(X(a), Y(b)) for a, b in m], fill=(44, 45, 48))
+    # щель: сверху тёмная ниша, под гребёнкой — глянцевый скос, к низу темнеет (v5_printer_key крупно)
+    for k in range(int(3.4 * mm)): t = k / (3.4 * mm); d.line([(X(36.3), Y(76.0) + k), (X(95.8), Y(76.0) + k)], fill=tuple(int(22 - 14 * t) for _ in range(3)))
+    for k in range(int(5.2 * mm)):
+        t = k / (5.2 * mm); g = int(66 - 34 * t); d.line([(X(36.3), Y(72.4) + k), (X(95.8), Y(72.4) + k)], fill=(g, g, g + 2))
+    d.line([(X(36.3), Y(76)), (X(36.3), Y(67.2))], fill=(8, 8, 9), width=5); d.line([(X(95.8), Y(76)), (X(95.8), Y(67.2))], fill=(74, 75, 78), width=4)
+    z = [(X(37.4 + .28 * k), Y(72.5 + (.28 if k % 2 else -.28))) for k in range(206)]; d.line([(x, y + 5) for x, y in z], fill=(8, 8, 9), width=7); d.line(z, fill=(186, 188, 192), width=4)
+    # ручка-защёлка: клапан со скруглённым низом, под ним серповидная выемка, светлее к нижней кромке
+    body = [(45.9, 58.7), (86.5, 58.7), (86.5, 44)] + [(79.0 + 7.5 * np.cos(a), 44 + 6.6 * np.sin(a)) for a in np.linspace(0, -np.pi / 2, 14)] + [(53.4 - 7.5 * np.sin(a), 44 - 6.6 * np.cos(a)) for a in np.linspace(0, np.pi / 2, 14)]
+    cres = Image.new("L", im.size, 0); e = ImageDraw.Draw(cres); e.polygon([(X(a), Y(b)) for a, b in [(66.2 + 13.6 * np.cos(a), 37.4 + 5.4 * np.sin(a)) for a in np.linspace(0, -np.pi, 40)]], fill=255)
+    gr = Image.new("RGB", im.size); ge = ImageDraw.Draw(gr); y0, y1 = int(Y(37.4)), int(Y(32.0))
+    for y in range(y0, y1 + 1): t = (y - y0) / (y1 - y0); v = int(12 + 74 * t ** 1.5); ge.line([(0, y), (W, y)], fill=(v, v, v + 3))
+    im.paste(gr, (0, 0), cres)
+    d.polygon([(X(a), Y(b)) for a, b in body], fill=(20, 20, 22))
+    out = [(X(a), Y(b)) for a, b in body]; d.line(out[1:] + out[:1], fill=(5, 5, 6), width=6); d.line([(x - 3, y - 3) for x, y in out[2:]] + [(X(45.9) + 5, Y(58.0))], fill=(46, 47, 50), width=3)
+    d.line([(X(45.9), Y(58.5)), (X(86.5), Y(58.5))], fill=(96, 98, 102), width=6)
     im.save(os.path.join(OUT, "T_PrinterFace.png"))
     return W, H
 
@@ -181,12 +183,23 @@ def side_orange():
     im.save(os.path.join(OUT, "T_SideOrange.png"))
 
 
+def pocket_shade():
+    # верх картинки — задний край (щель): темно; к переднему краю тень сходит на нет
+    y = np.linspace(1, 0, 256)[:, None]; x = np.linspace(-1, 1, 256)[None]; a = np.clip(y * 1.12 - .08, 0, 1) ** 1.25 * .90 + .10 * np.abs(x) ** 6 * y
+    im = np.zeros((256, 256, 4), np.uint8); im[..., 3] = (np.clip(a, 0, 1) * 255).astype(np.uint8); Image.fromarray(im).save(os.path.join(OUT, "T_PocketShade.png"))
+
+
 def key30():
-    im = Image.new("RGBA", (256, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rectangle((104, 62, 140, 200), fill=(4, 4, 5, 255), outline=(120, 122, 126, 255), width=5)
-    t = Image.new("RGBA", (90, 60), (0, 0, 0, 0)); ImageDraw.Draw(t).text((8, 4), "30", font=F(44, False), fill=(205, 207, 210, 255))
-    t = t.rotate(90, expand=True); im.paste(t, (166, 84), t)
-    im.save(os.path.join(OUT, "T_Key30.png"))
+    # лицо замка сервисной зоны Ø21,2 мм (v5_front_printer_receipt крупно): тонкая чёрная кромка, стальное кольцо, чёрное поле, прорезь 2,3×7,5 мм
+    # в светлой рамке со шторкой внизу, справа номер «30», повёрнутый снизу вверх
+    q = 28; S = int(21.2 * q); c = S / 2; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    disc = lambda r, f: d.ellipse((c - r * q, c - r * q, c + r * q, c + r * q), fill=f)
+    disc(10.45, (10, 10, 11, 255)); disc(10.0, (150, 152, 156, 255)); disc(9.55, (222, 224, 228, 255)); disc(9.25, (26, 27, 28, 255))
+    R = lambda x0, y0, x1, y1: (c + x0 * q, c + y0 * q, c + x1 * q, c + y1 * q)
+    d.rounded_rectangle(R(-1.75, -4.3, 1.75, 4.6), int(.7 * q), fill=(112, 116, 118, 255)); d.rounded_rectangle(R(-1.15, -3.75, 1.15, 3.2), int(.4 * q), fill=(4, 4, 5, 255)); d.rectangle(R(-1.2, 3.35, 1.2, 4.2), fill=(196, 198, 196, 255))
+    f = F(int(4.5 * q), False); b = f.getbbox("30"); t = Image.new("L", (b[2] - b[0] + 4, b[3] - b[1] + 4), 0); ImageDraw.Draw(t).text((2 - b[0], 2 - b[1]), "30", font=f, fill=255); t = t.rotate(90, expand=True)
+    im.paste((206, 210, 208, 255), (int(c + 3.0 * q), int(c - t.height / 2)), t)
+    im = im.resize((512, 512), Image.LANCZOS); im.save(os.path.join(OUT, "T_Key30.png"))
     return im.size
 
 
@@ -311,9 +324,11 @@ def sticker_printer():
     bg, ink, gr = (238, 229, 227), (74, 66, 66), (120, 110, 110)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = int(3 * mm)
     d.rounded_rectangle((0, 0, W - 1, Y(37.5)), r, fill=bg); d.rounded_rectangle((X(112.5), 0, W - 1, H - 1), r, fill=bg)
-    it = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", int(2.55 * mm)) if os.path.exists("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf") else F(int(2.55 * mm), False)
-    bo = "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf"
-    tt = ImageFont.truetype(bo if os.path.exists(bo) else BOLD, int(2.7 * mm))
+    # шрифт прямой, рубленый гуманистический (v5_printer_key крупно); кегль — по ширине строк: 46,4 мм у «1. Выдвиньте купюроприемник», 31,5 мм у заголовка
+    def osans(text, w_mm, wt):
+        f = ImageFont.truetype("/usr/share/fonts/truetype/google-fonts/ofl/opensans/OpenSans[wdth,wght].ttf", 200); f.set_variation_by_axes([wt, 100] if f.get_variation_axes()[0]["maximum"] > 400 else [100, wt])
+        s = 200 * w_mm * mm / f.getlength(text); g = ImageFont.truetype(f.path, int(round(s))); g.set_variation_by_axes([wt, 100] if f.get_variation_axes()[0]["maximum"] > 400 else [100, wt]); return g
+    it = osans("1. Выдвиньте купюроприемник", 46.4, 430); tt = osans("Устранение замятия", 31.5, 700)
     ctext(d, X(68.5), Y(85.2), "Инструкция кассира", tt, ink); ctext(d, X(143), Y(85.6), "Замена чековой ленты", tt, ink); ctext(d, X(207), Y(86.0), "Устранение замятия", tt, ink)
     d.rectangle((X(46.8), Y(81.6), X(90), Y(40.4)), fill=(250, 250, 250))
     n = 33; q = 33.2 * mm; qx, qy = X(51.6), Y(77.6); c = q / n
@@ -335,11 +350,28 @@ def sticker_printer():
     P([(156, 66), (166.5, 72), (166.5, 54)], dk); P([(146, 62), (152, 67), (158, 63), (152.5, 57.5)], wh); L([(153, 78.5), (166, 73)])                 # рулон, ниша, крышка
     P([(148.5, 73), (151, 76.5), (161.5, 72.5), (164.5, 68.5), (162.5, 64.5), (150, 69)], wh); d.ellipse((X(159.6), Y(72.6), X(164.6), Y(64.6)), fill=wh, outline=ink, width=4); d.ellipse((X(161.3), Y(70), X(163), Y(67.3)), outline=ink, width=4)
     L([(155, 78), (155, 73.5)], 8); P([(153.8, 74), (156.2, 74), (155, 71.5)], ink)
-    P([(196, 60), (203, 67), (224, 60), (217, 52.2), (204, 52.2)], wh); P([(203, 57), (209, 61), (215, 58.5), (209.5, 54)], (210, 204, 202)); P([(198, 70), (203, 79), (215, 76), (211, 67)], wh); L([(211, 67), (226, 72)]); L([(203, 67), (199, 70)])   # приёмник выдвинут, крышка поднята
-    P([(185, 53), (190, 53.5), (197, 56), (198, 58.5), (194, 58.5), (185, 59)], wh); L([(203, 69), (203, 74)], 9); P([(201.7, 73.5), (204.3, 73.5), (203, 76)], ink); L([(198, 55), (194.5, 52.6)], 8)
-    for x, y, t in ((123.2, 79.6, "1"), (147, 79.8, "2"), (190, 64, "1"), (195.5, 71, "2")): d.text((X(x), Y(y)), t, font=tt, fill=ink)
+    # «Устранение замятия»: аппарат в изометрии, зона валидатора выдвинута, крышка поднята, рука слева, стрелки 1 и 2 (перерисовано по фото)
+    def M(x, y):
+        t = (y - 660) / 715; xl, xr = 140 - 50 * t, 1420 - 30 * t; u = min(max((x - xl) / (xr - xl), .006), .994); yt, yb = 660 - 15 * u, 1385 - 20 * u; return (184.2 + 43.2 * u, 81 - 29.8 * (y - yt) / (yb - yt))
+    G = lambda pts, w=4, col=gr: L([M(*q) for q in pts], w, col)
+    def S(pts, f=wh, w=4, col=gr): d.polygon([(X(a), Y(b)) for a, b in (M(*q) for q in pts)], fill=f); G(pts + pts[:1], w, col)
+    paper = (243, 236, 234)
+    S([(600, 682), (850, 800), (760, 900), (700, 985), (560, 935), (480, 860), (470, 800), (560, 700)], paper); G([(590, 745), (715, 800), (700, 870), (640, 850)]); G([(590, 745), (530, 870), (500, 830), (562, 758), (590, 745)]); G([(560, 935), (690, 1000), (760, 1010)])
+    G([(850, 800), (1265, 985)], 9, dk); G([(1265, 985), (1400, 905)]); G([(1265, 985), (1250, 1035), (1175, 1112), (1140, 1172), (1075, 1362)]); G([(1175, 1112), (1396, 998)]); G([(1190, 1362), (1392, 1185)])
+    G([(1130, 955), (1112, 1010), (1022, 1082), (1142, 1172)]); G([(1062, 1058), (1180, 1112)]); G([(965, 1112), (1090, 1190), (1030, 1362)]); G([(870, 850), (1035, 932), (1015, 962), (855, 880)])
+    S([(720, 905), (870, 882), (1010, 950), (770, 1052), (735, 1030)], wh); G([(765, 940), (780, 955), (770, 985), (830, 965)]); G([(1010, 950), (960, 1010), (800, 1075)]); G([(1130, 955), (1080, 940), (850, 1080)])
+    S([(540, 980), (625, 1022), (965, 1215), (960, 1255), (800, 1352), (750, 1364), (620, 1290), (550, 1292), (430, 1170), (400, 1165), (395, 1110), (480, 1000)], paper)
+    G([(500, 1090), (640, 1200), (620, 1240), (550, 1292)]); G([(540, 980), (500, 1090), (430, 1170)]); G([(480, 1010), (440, 1085), (420, 1150)]); G([(540, 1110), (600, 1065), (690, 1110), (640, 1200)]); G([(960, 1250), (900, 1240), (800, 1352)])
+    S([(715, 1180), (850, 1250), (782, 1332), (650, 1242)], wh, 8, dk); G([(620, 1290), (735, 1362)], 16, dk); G([(560, 1300), (640, 1364)])
+    S([(97, 1172), (290, 1160), (400, 1188), (505, 1190), (478, 1228), (505, 1262), (440, 1312), (310, 1352), (190, 1300), (92, 1296)], (252, 251, 249)); G([(370, 1222), (478, 1228)]); G([(385, 1262), (490, 1262)])
+    def arrow(p0, p1, w, hw, hl):
+        a, b = np.array(p0, float), np.array(p1, float); u = (b - a) / np.linalg.norm(b - a); n = np.array([-u[1], u[0]]); m = b - u * hl
+        q = [a + n * w, m + n * w, m + n * hw, b, m - n * hw, m - n * w, a - n * w]; d.polygon([(X(i), Y(k)) for i, k in (M(*z) for z in q)], fill=ink)
+    arrow((640, 985), (636, 862), 11, 44, 56); arrow((548, 1308), (425, 1368), 13, 42, 62)
+    d.text((X(M(268, 0)[0]), Y(M(0, 1082)[1])), "1", font=tt, fill=ink); d.text((X(M(428, 0)[0]), Y(M(0, 918)[1])), "2", font=tt, fill=ink)
+    for x, y, t in ((123.2, 79.6, "1"), (147, 79.8, "2")): d.text((X(x), Y(y)), t, font=tt, fill=ink)
     y = 48.8
-    for t, dy in (("1. Потяните защёлку вверх", 4.0), ("и откройте крышку принтера", 5.0), ("2. Поместите рулон в нишу", 4.0), ("концом рулона вверх", 5.0), ("3. Закройте крышку, прижав", 4.0), ("конец рулона чековой ленты", 0)):
+    for t, dy in (("1. Потяните защелку вверх", 4.0), ("и откройте крышку принтера", 5.0), ("2. Поместите рулон в нишу", 4.0), ("концом рулона вверх", 5.0), ("3. Закройте крышку, прижав", 4.0), ("конец рулона чековой ленты", 0)):
         d.text((X(121.5), Y(y)), t, font=it, fill=ink); y -= dy
     y = 49.0
     for t, dy in (("1. Выдвиньте купюроприемник", 3.8), ("    полностью на себя", 5.2), ("2. Поднимите крышку", 5.2), ("3. Извлеките банкноту", 5.4), ("4. Задвиньте купюроприемник", 3.8), ("    обратно до упора", 0)):
@@ -352,4 +384,4 @@ if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
-    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode(), side_orange(), qr_ver5(), lock_face())
+    print("sticker_printer", sticker_printer(), printer_face(), key30(), pocket_shade(), side_barcode(), side_orange(), qr_ver5(), lock_face())
