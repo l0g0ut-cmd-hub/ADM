@@ -181,7 +181,74 @@ def sticker():
     return W, H
 
 
+def sticker_printer():
+    """Наклейка «Инструкция кассира» аппарата v5 со встроенным принтером (фронтальное фото v5 с принтером), 192×60 мм:
+    слева QR «Инструкция кассира», в середине «Замена чековой ленты» (2 пиктограммы + 3 пункта), справа «Устранение замятия»
+    (пиктограмма + 4 пункта). Нарисована заново векторно, пиктограммы схематичные, QR — условный узор."""
+    W = 2048
+    mm = W / 192.0
+    H = int(round(60 * mm))
+    ink, grey, txt = (28, 28, 32), (110, 110, 118), (52, 52, 58)
+    im = Image.new("RGB", (W, H), (226, 226, 230))
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, W - 1, H - 1), int(2.5 * mm), fill=255)
+    im = Image.composite(im, Image.new("RGB", (W, H), (152, 157, 166)), mask)
+    d = ImageDraw.Draw(im)
+    X = lambda v: v * mm
+    # раздел 1 — QR
+    d.rounded_rectangle((X(1.5), X(1.5), X(69), H - X(1.5)), int(2 * mm), fill=(240, 240, 242))
+    d.text((X(4), X(2.5)), "Инструкция кассира", font=F(int(3.0 * mm), False), fill=txt)
+    q, n = 36.0, 29
+    qx, qy, cell = X(6), X(9), X(q) / n
+    d.rectangle((qx - X(1.2), qy - X(1.2), qx + X(q) + X(1.2), qy + X(q) + X(1.2)), fill=(255, 255, 255))
+    rng = np.random.default_rng(7)
+    grid = rng.random((n, n)) < 0.48
+    for fx, fy in ((0, 0), (n - 7, 0), (0, n - 7)):
+        grid[fy:fy + 7, fx:fx + 7] = False
+        for k in range(7):
+            for m in range(7):
+                if k in (0, 6) or m in (0, 6) or (2 <= k <= 4 and 2 <= m <= 4):
+                    grid[fy + k, fx + m] = True
+    for k in range(n):
+        for m in range(n):
+            if grid[k, m]:
+                d.rectangle((qx + m * cell, qy + k * cell, qx + (m + 1) * cell, qy + (k + 1) * cell), fill=(18, 18, 20))
+
+    def frame(x0, y0, x1, y1, label):
+        d.rectangle((X(x0), X(y0), X(x1), X(y1)), fill=(246, 246, 248), outline=grey, width=3)
+        d.text((X(x0) + X(1.2), X(y0) + X(0.6)), label, font=F(int(2.8 * mm)), fill=ink)
+
+    def lines(x, y0, items, dy=3.4):
+        for k, t in enumerate(items):
+            d.text((X(x), X(y0 + k * dy)), t, font=F(int(2.35 * mm), False), fill=txt)
+
+    # раздел 2 — Замена чековой ленты
+    ctext(d, X(101), X(2.4), "Замена чековой ленты", F(int(3.0 * mm)), ink)
+    frame(75, 8, 96, 30, "1"); frame(100, 8, 121, 30, "2")
+    d.rectangle((X(80), X(16), X(92), X(27)), outline=ink, width=4)                    # принтер, крышка откинута
+    d.line([(X(80), X(16)), (X(84), X(11))], fill=ink, width=4); d.line([(X(84), X(11)), (X(92), X(11))], fill=ink, width=4)
+    d.line([(X(86), X(21)), (X(86), X(14))], fill=ink, width=5)
+    d.polygon([(X(84.6), X(15)), (X(87.4), X(15)), (X(86), X(12.6))], fill=ink)
+    d.rectangle((X(104), X(16), X(117), X(27)), outline=ink, width=4)                  # рулон в нише
+    d.ellipse((X(106.5), X(16.5), X(114.5), X(24.5)), outline=ink, width=4); d.ellipse((X(109.3), X(19.3), X(111.7), X(21.7)), fill=ink)
+    d.line([(X(114.5), X(20.5)), (X(116), X(13))], fill=ink, width=3)
+    lines(74, 33, ["1. Потяните защёлку вверх", "   и откройте крышку принтера", "2. Поместите рулон в нишу",
+                   "   концом рулона вверх", "3. Закройте крышку, прижав", "   конец рулона чековой ленты"])
+    # раздел 3 — Устранение замятия
+    ctext(d, X(161), X(2.4), "Устранение замятия", F(int(3.0 * mm)), ink)
+    frame(135, 8, 168, 31, "1  2")
+    d.line([(X(138), X(27)), (X(165), X(22))], fill=ink, width=4)                       # панель с выдвинутым блоком и крышкой
+    d.rectangle((X(144), X(19), X(158), X(25)), outline=ink, width=4)
+    d.line([(X(146), X(19)), (X(150), X(12))], fill=ink, width=4); d.line([(X(150), X(12)), (X(160), X(13))], fill=ink, width=4)
+    d.line([(X(140), X(29)), (X(140), X(24))], fill=ink, width=4)
+    lines(134, 33, ["1. Выдвиньте купюроприёмник", "   полностью на себя", "2. Поднимите крышку", "3. Извлеките банкноту",
+                    "4. Задвиньте купюроприёмник", "   обратно до упора"], dy=3.3)
+    im.save(os.path.join(OUT, "T_CashierStickerPrn.png"))
+    return W, H
+
+
 if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
+    print("sticker_printer", sticker_printer())
