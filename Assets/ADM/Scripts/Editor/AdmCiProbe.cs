@@ -554,6 +554,12 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0607f, 1.4533f, -0.2933f), new Vector3(-0.0718f, -0.9511f, 0.3003f), new Vector3(0.0155f, 0.3f, 0.9538f), 64.47f, 787, 1400, log);   // камера фото 21.12
             // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
             Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
+            // вырез у каретки и зелёная шестерня: вид слева-сверху; затем пьедестал снят, валидатор на месте
+            Shot(cam, orbit, dir, "P4_gears_left", 62, 48, 0.24f, log, new Vector3(0.03f, 0.58f, -0.06f));
+            Shot(cam, orbit, dir, "P6_magicbox_right", -55, 38, 0.30f, log, new Vector3(0.085f, 0.61f, 0.14f));
+            C("pedestal").ForceInstalled(false); Pose();
+            Shot(cam, orbit, dir, "P5_pedestal_removed", 50, 30, 0.75f, log, new Vector3(0.06f, 0.70f, -0.12f));
+            C("pedestal").ForceInstalled(true); Pose();
             ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
             // фото 21.12 (12:22): зона валидатора выдвинута на 326 мм, сервисная — на 418; камера решена по голове, панелям и крышке ИБП
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
