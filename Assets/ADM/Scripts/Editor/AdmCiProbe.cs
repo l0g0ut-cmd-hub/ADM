@@ -430,6 +430,26 @@ namespace Adm.EditorTools
                 ShotAt(cam, dir, "T1_closed_like_video", new Vector3(0.0274f, 1.238f, -0.128f), down, upz, 88f, 720, 1280, log);
                 // крупно сверху: задний блок валидатора с рамкой, язык крышки с ячейками, позади — шпилька заземления и знак (видео 2 с)
                 Shot(cam, orbit, dir, "P2_val_rear_closed", 0, 78, 0.30f, log, new Vector3(0.075f, 0.6f, 0.0f));
+                // ракурсы видео 22.12 — поза камеры решена по 4 углам обода головы на кадрах 2 с и 14,5 с (f≈1000 px, 720×1280,
+                // поворот кадра — перед внизу); положение ящиков — как на соответствующем кадре видео
+                {
+                    var vp2 = new Vector3(0.1463f, 1.3708f, -0.0232f); var vd2 = new Vector3(-0.1906f, -0.9816f, 0.0076f); var vu2 = new Vector3(-0.017f, 0.0111f, 0.9998f);
+                    var vp14 = new Vector3(0.0915f, 1.4018f, -0.467f); var vd14 = new Vector3(-0.072f, -0.9468f, 0.3135f); var vu14 = new Vector3(-0.0781f, 0.3187f, 0.9446f);
+                    const float vidFov = 65.2f;
+                    void VidState(float sv, float vv)
+                    {
+                        C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                        C("service_drawer").transform.localPosition += Vector3.back * (0.375f * sv);
+                        C("validator_drawer").transform.localPosition += Vector3.back * (0.29f * vv);
+                        Adm.EnergyChain.RefreshAll();
+                    }
+                    VidState(0f, 0f); ShotAt(cam, dir, "V02_like_video_2s", vp2, vd2, vu2, vidFov, 720, 1280, log);
+                    VidState(0.5f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", vp2, vd2, vu2, vidFov, 720, 1280, log);
+                    VidState(1f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", vp2, vd2, vu2, vidFov, 720, 1280, log);
+                    VidState(1f, 0.46f); ShotAt(cam, dir, "V11_like_video_11s", vp14, vd14, vu14, vidFov, 720, 1280, log);
+                    VidState(1f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
+                    C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                }
                 C("validator_drawer").ForceOpen(true); Pose();
                 C("service_drawer").transform.localPosition += Vector3.back * 0.234f; Adm.EnergyChain.RefreshAll();
                 ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0274f, 1.238f, -0.128f), down, upz, 88f, 720, 1280, log);
