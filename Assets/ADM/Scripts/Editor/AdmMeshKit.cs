@@ -79,7 +79,7 @@ namespace Adm.EditorTools
         {
             var h = size * 0.5f;
             r = Mathf.Min(Mathf.Max(r, 0.0001f), Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.98f);
-            string key = string.Format(System.Globalization.CultureInfo.InvariantCulture, "rb_{0:0.#}x{1:0.#}x{2:0.#}_r{3:0.##}", size.x * 1000, size.y * 1000, size.z * 1000, r * 1000);
+            string key = string.Format(System.Globalization.CultureInfo.InvariantCulture, "rb_{0:0.#}x{1:0.#}x{2:0.#}_r{3:0.##}_{4}", size.x * 1000, size.y * 1000, size.z * 1000, r * 1000, seg);
             if (Cache.TryGetValue(key, out var cached)) return cached;
             var b = new B();
             var inner = h - Vector3.one * r;
@@ -165,6 +165,59 @@ namespace Adm.EditorTools
             return Save(key, b.Build());
         }
 
+
+        // ------------------------------------------------------------------ листовая деталь по контуру (контур может быть вогнутым)
+        /// <summary>Лист по замкнутому контуру без самопересечений. axis: 'x' — контур (Z,Y), 'y' — (X,Z), 'z' — (X,Y); толщина t — вдоль axis,
+        /// середина листа в нуле. Боковая грань сглаживается там, где излом контура меньше 35° (дуги), углы остаются острыми.</summary>
+        public static Mesh Plate(string key, Vector2[] poly, float t, char axis)
+        {
+            key = "pl_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B(); int n = poly.Length; float h = t / 2f;
+            Vector3 At(Vector2 p, float w) => axis == 'x' ? new Vector3(w, p.y, p.x) : axis == 'y' ? new Vector3(p.x, w, p.y) : new Vector3(p.x, p.y, w);
+            float area = 0f; for (int i = 0; i < n; i++) { var p = poly[i]; var q = poly[(i + 1) % n]; area += p.x * q.y - q.x * p.y; }
+            float sg = area >= 0f ? 1f : -1f;
+            // разбиение контура «ушами»
+            var ids = new List<int>(); for (int i = 0; i < n; i++) ids.Add(i);
+            var tri = new List<int>(); int guard = 0;
+            float Cr(Vector2 a, Vector2 c, Vector2 d) => ((c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x)) * sg;
+            while (ids.Count > 3 && guard++ < 4000)
+            {
+                bool cut = false;
+                for (int i = 0; i < ids.Count && !cut; i++)
+                {
+                    int i0 = ids[(i + ids.Count - 1) % ids.Count], i1 = ids[i], i2 = ids[(i + 1) % ids.Count];
+                    float c = Cr(poly[i0], poly[i1], poly[i2]);
+                    if (c < 0f) continue;
+                    bool inside = false;
+                    foreach (int j in ids)
+                        if (j != i0 && j != i1 && j != i2 && Cr(poly[i0], poly[i1], poly[j]) >= 0f && Cr(poly[i1], poly[i2], poly[j]) >= 0f && Cr(poly[i2], poly[i0], poly[j]) >= 0f) { inside = true; break; }
+                    if (inside && c > 1e-12f) continue;
+                    if (c > 1e-12f) { tri.Add(i0); tri.Add(i1); tri.Add(i2); }
+                    ids.RemoveAt(i); cut = true;
+                }
+                if (!cut) { Debug.LogWarning("Plate: контур не разбит — " + key); break; }
+            }
+            if (ids.Count == 3) tri.AddRange(ids);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var nn = At(Vector2.zero, s); var f = new int[n];
+                for (int i = 0; i < n; i++) f[i] = b.Add(At(poly[i], s * h), nn, poly[i] * UvPerMeter);
+                for (int i = 0; i < tri.Count; i += 3) b.Tri(f[tri[i]], f[tri[i + 1]], f[tri[i + 2]], nn);
+            }
+            Vector2 En(int i) { var e = poly[(i + 1) % n] - poly[i]; return (new Vector2(e.y, -e.x) * sg).normalized; }
+            float run = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                var p0 = poly[i]; var p1 = poly[(i + 1) % n]; var e0 = En(i); float len = (p1 - p0).magnitude; if (len < 1e-7f) continue;
+                var prev = En((i + n - 1) % n); var next = En((i + 1) % n);
+                var n0 = Vector2.Dot(prev, e0) > 0.82f ? (prev + e0).normalized : e0; var n1 = Vector2.Dot(next, e0) > 0.82f ? (next + e0).normalized : e0;
+                int a = b.Add(At(p0, -h), At(n0, 0f), new Vector2(run, -h) * UvPerMeter), c = b.Add(At(p1, -h), At(n1, 0f), new Vector2(run + len, -h) * UvPerMeter);
+                int d = b.Add(At(p1, h), At(n1, 0f), new Vector2(run + len, h) * UvPerMeter), g = b.Add(At(p0, h), At(n0, 0f), new Vector2(run, h) * UvPerMeter);
+                b.Quad(a, c, d, g, At(e0, 0f)); run += len;
+            }
+            return Save(key, b.Build());
+        }
 
         // ------------------------------------------------------------------ переход между двумя профилями (Z,Y) вдоль X
         /// <summary>Лофт: профиль a в плоскости x=xa, профиль b в x=xb (одинаковое число вершин, выпуклые). Жёсткие грани.</summary>

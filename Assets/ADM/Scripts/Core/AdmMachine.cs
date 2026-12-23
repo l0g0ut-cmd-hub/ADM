@@ -455,6 +455,8 @@ namespace Adm
                 if (c.Id == "door_cover" && a == ActionType.Install) return "Установить кожух и закрутить винты";
                 if (c.Id == "safe_handle" && a == ActionType.Open) return "Откинуть скобу на себя";
                 if (c.Id == "safe_handle" && a == ActionType.Close) return "Сложить скобу";
+                if (c.Id == "zone_pawl" && a == ActionType.Open) return "Поднять лапку (зона выйдет до конца)";
+                if (c.Id == "zone_pawl" && a == ActionType.Close) return "Опустить лапку";
                 if (c.Id == SafeDoorId && a == ActionType.Lock) return "Повернуть рукоятку замка против часовой (ригели выдвинуть)";
                 if (c.Id == SafeDoorId && a == ActionType.Unlock) return "Код замка [ON]-код-[Enter], рукоятку по часовой";
                 if (c.motion == MotionKind.Slide && a == ActionType.Open) return "Выдвинуть";

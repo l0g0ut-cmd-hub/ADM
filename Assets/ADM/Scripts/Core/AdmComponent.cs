@@ -21,6 +21,21 @@ namespace Adm
         [Tooltip("Смещение (локальное) при снятии узла")]
         public Vector3 removedOffset = new Vector3(0f, 0.25f, 0f);
         public float animSpeed = 6f;
+        [Header("Промежуточный упор")]
+        [Tooltip("Slide: узел-лапка, который держит выдвижную зону на первом упоре. Лапку подняли — зона выходит на полный ход")]
+        public AdmComponent stopRelease;
+        public float stopAmount;
+        bool _pastStop;
+        /// <summary>Ход выдвижения сейчас: до первого упора или полный (лапку поднимали, пока зона открыта).</summary>
+        float Travel
+        {
+            get
+            {
+                if (stopRelease == null) return amount;
+                if (!IsOpen) _pastStop = false; else if (stopRelease.IsOpen) _pastStop = true;
+                return _pastStop ? amount : stopAmount;
+            }
+        }
 
         public bool Installed { get; private set; } = true;
         public bool IsOpen { get; private set; }
@@ -135,7 +150,8 @@ namespace Adm
                     if (!IsOpen) return ActionResult.Fail("Уже закрыто");
                     if (IsLocked && Id == AdmMachine.SafeDoorId)
                         return ActionResult.Fail("Дверь не закрывается: ригели выдвинуты и упираются в раму. Нужен код замка (инкассатор)");
-                    IsOpen = false; return ActionResult.Ok(motion == MotionKind.Slide ? "Задвинуто" : "Закрыто");
+                    IsOpen = false; if (stopRelease != null) stopRelease.ForceOpen(false);   // зона вошла — лапка легла на место
+                    return ActionResult.Ok(motion == MotionKind.Slide ? "Задвинуто" : "Закрыто");
 
                 case ActionType.Remove:
                     if (!d.removable) return ActionResult.Fail("Не снимается");
@@ -240,7 +256,7 @@ namespace Adm
             var rot = _homeRot;
             var pos = _homePos;
             if (IsOpen && motion == MotionKind.Hinge) rot = _homeRot * Quaternion.AngleAxis(amount, axis);
-            if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * amount;
+            if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * Travel;
             if (!Installed) pos += removedOffset;
             float t = 1f - Mathf.Exp(-animSpeed * Time.deltaTime);
             transform.localRotation = Quaternion.Slerp(transform.localRotation, rot, t);
@@ -252,7 +268,7 @@ namespace Adm
         {
             var rot = _homeRot; var pos = _homePos;
             if (IsOpen && motion == MotionKind.Hinge) rot = _homeRot * Quaternion.AngleAxis(amount, axis);
-            if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * amount;
+            if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * Travel;
             if (!Installed) pos += removedOffset;
             transform.localRotation = rot; transform.localPosition = pos;
         }

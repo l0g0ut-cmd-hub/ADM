@@ -17,6 +17,8 @@ namespace Adm
         public float ribDepth = 0.12f;
         public float slack = 0.05f;
         public int sides = 10;
+        [Tooltip("Длина рычагов кривой у концов и провис у конца b; 0 — по расстоянию и slack")]
+        public float pullA, pullB, sagB;
         [Tooltip("Участок кривой: маркировочная трубка, надетая на провод с теми же концами")]
         public float from = 0f, to = 1f;
 
@@ -38,12 +40,12 @@ namespace Adm
             Vector3 p0 = transform.InverseTransformPoint(a.position), p3 = transform.InverseTransformPoint(b.position);
             float dist = Vector3.Distance(p0, p3);
             float k = dist * 0.45f + slack;
-            Vector3 p1 = p0 + transform.InverseTransformDirection(a.forward) * k + Vector3.down * slack * 0.6f;
-            Vector3 p2 = p3 + transform.InverseTransformDirection(b.forward) * k + Vector3.down * slack * 0.6f;
+            Vector3 p1 = p0 + transform.InverseTransformDirection(a.forward) * (pullA > 0f ? pullA : k) + Vector3.down * (pullA > 0f ? 0f : slack * 0.6f);
+            Vector3 p2 = p3 + transform.InverseTransformDirection(b.forward) * (pullB > 0f ? pullB : k) + Vector3.down * (pullB > 0f ? sagB : slack * 0.6f);
             // длина кривой — для числа колец (рёбра гофры)
             float len = 0f; Vector3 prev = p0;
             for (int i = 1; i <= 32; i++) { var q = Bez(p0, p1, p2, p3, i / 32f); len += Vector3.Distance(prev, q); prev = q; }
-            int rings = Mathf.Clamp(Mathf.CeilToInt(len / ribPitch) * 4, 16, 2000);
+            int rings = Mathf.Clamp(Mathf.CeilToInt(len / ribPitch) * (ribDepth > 0f ? 6 : 4), 16, 2000);
             bool part = from > 0f || to < 1f;
             var verts = new Vector3[(rings + 1) * (sides + 1)];
             var norms = new Vector3[verts.Length];
@@ -60,12 +62,13 @@ namespace Adm
                 float s = t * len;
                 float r = radius * (1f + ribDepth * Mathf.Cos(2f * Mathf.PI * s / ribPitch));
                 if (part && (i == 0 || i == rings)) r *= 0.5f;   // торец трубки
+                float slope = radius * ribDepth * 2f * Mathf.PI / ribPitch * Mathf.Sin(2f * Mathf.PI * s / ribPitch);   // наклон рёбер гофры: без него блик их не показывает
                 for (int j = 0; j <= sides; j++)
                 {
                     float ang = j * 2f * Mathf.PI / sides;
                     var dir = Mathf.Cos(ang) * nrm + Mathf.Sin(ang) * bin;
                     verts[i * (sides + 1) + j] = c + dir * r;
-                    norms[i * (sides + 1) + j] = dir;
+                    norms[i * (sides + 1) + j] = (dir + tan * slope).normalized;
                 }
             }
             int ti = 0;

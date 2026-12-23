@@ -53,6 +53,7 @@ namespace Adm.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.renderOutsideSafeArea = false;
+            PlayerSettings.Android.optimizedFramePacing = true;   // кадры выходят ровно, без рывков
             PlayerSettings.Android.useCustomKeystore = false; // debug-ключ: APK ставится на телефон как есть
             EditorUserBuildSettings.androidBuildType = AndroidBuildType.Release;
             EditorUserBuildSettings.buildAppBundle = false;
