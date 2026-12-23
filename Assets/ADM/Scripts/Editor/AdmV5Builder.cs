@@ -3314,10 +3314,22 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f) };
                 MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm157", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Cloth", false);
                 // белая стяжка притягивает гофру к высокому листу: лента 4,5 мм и замок 8×8 мм сверху
-                Box(drawer, name + "_TieStrap", H(-214.6f, 89.3f, -0.5f), new Vector3(0.0150f, 0.0012f, 0.0046f), "White", false, 0.0004f);
-                Box(drawer, name + "_TieHead", H(-205.6f, 88.6f, -0.3f), new Vector3(0.0080f, 0.0046f, 0.0082f), "White", false, 0.0010f);
-                Box(drawer, name + "_TieEnd", H(-200.7f, 87.4f, -0.3f), new Vector3(0.0030f, 0.0012f, 0.0030f), "White", false, 0.0004f);
-                Box(drawer, name + "_TieLow", H(-111.4f, 22.6f, -88.0f), new Vector3(0.0046f, 0.0012f, 0.0140f), "White", false, 0.0004f);
+                {   // лента обхватывает гофру целиком: от листа поверх неё, вниз по другому боку и под ней обратно к листу; замок сидит на ленте сверху справа (фото 1 и 2)
+                    const float hr = 0.0078f, bt = 0.0011f;
+                    Vector2[] Band(float a0, float a1, float lead)
+                    {   // разомкнутое кольцо вокруг нуля от угла a0 до a1 (по часовой), lead — прямые концы влево
+                        var oa = new List<Vector2>(); var ia = new List<Vector2>();
+                        for (int k = 0; k <= 20; k++) { float a = Mathf.Lerp(a0, a1, k / 20f) * Mathf.Deg2Rad; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); oa.Add(d * (hr + bt)); ia.Add(d * (hr - 0.0003f)); }
+                        if (lead > 0f) { oa.Insert(0, new Vector2(-lead, oa[0].y - 0.0010f)); ia.Insert(0, new Vector2(-lead, oa[0].y - bt)); oa.Add(new Vector2(-lead, oa[oa.Count - 1].y + 0.0010f)); ia.Add(new Vector2(-lead, oa[oa.Count - 1].y + bt)); }
+                        ia.Reverse(); oa.AddRange(ia); return oa.ToArray();
+                    }
+                    var tc = H(-208.1f, 80.0f, -0.4f);
+                    MeshObj(drawer, name + "_TieBand", AdmMeshKit.Plate("tie_band171", Band(118f, -118f, 0.0140f), 0.0046f, 'z'), tc, Quaternion.identity, "Capron", false);
+                    var tilt = Quaternion.Euler(0, 0, -20f);   // замок лежит по касательной к гофре
+                    Box(drawer, name + "_TieHead", tc + tilt * new Vector3(0, hr + 0.0021f, 0), new Vector3(0.0072f, 0.0042f, 0.0076f), "Capron", false, 0.0009f).transform.localRotation = tilt;
+                    Box(drawer, name + "_TieEnd", tc + tilt * new Vector3(0.0046f, hr + 0.0026f, 0), new Vector3(0.0026f, 0.0011f, 0.0044f), "Capron", false, 0.0003f).transform.localRotation = tilt;
+                    MeshObj(drawer, name + "_TieLow", AdmMeshKit.Plate("tie_low171", Band(268f, -88f, 0f), 0.0046f, 'x'), H(-111.4f, 14.7f, -87.5f), Quaternion.identity, "Capron", false);
+                }
                 ec.Refresh();
                 return;
             }
