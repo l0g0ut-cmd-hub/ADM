@@ -1623,7 +1623,7 @@ namespace Adm.EditorTools
                 Box(top.transform, "PlateRearR", new Vector3(hx - NicheD / 2f, 0, (zb2 + zt1) / 2f), new Vector3(NicheD, 0.008f, zt1 - zb2), "LidCoat", true, 0f);
             }
             // шильдик АДМ (фото v5_top_view): белая наклейка ≈60×90 мм справа у переднего края крышки, текст вдоль глубины
-            Decal(top.transform, "ServiceSticker", new Vector3(0.15f, 0.0042f, -tdep / 2 + 0.07f), new Vector2(0.06f, 0.09f), "T_Nameplate", Quaternion.Euler(90, 0, 0), true);
+            Decal(top.transform, "ServiceSticker", new Vector3(0.180f, 0.0042f, -tdep / 2 + 0.0367f), new Vector2(0.101f, 0.052f), "T_Nameplate", Quaternion.Euler(90, 0, 0), true);
 
             // ---- сервисная зона (левый ящик): выдвигается вперёд на 375 мм
             var sd = Node("service_drawer", _root, new Vector3(-hw + SvcW / 2f, y0, 0));
@@ -1870,7 +1870,7 @@ namespace Adm.EditorTools
             var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
             screen.name = "Screen";
             screen.transform.SetParent(disp.transform, false);
-            screen.transform.localPosition = new Vector3(0, 0, 0.0022f);
+            screen.transform.localPosition = new Vector3(0, 0, 0.0009f);
             screen.transform.localScale = new Vector3(0.072f, 0.0374f, 1f);
             UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());
             screen.GetComponent<Renderer>().sharedMaterial = Mat("Screen");
@@ -1883,7 +1883,7 @@ namespace Adm.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 var cap = Box(disp.transform, "Btn_" + bk[i], new Vector3(bx[i], -0.040f, -0.0008f), new Vector3(0.0154f, 0.011f, 0.004f), "KeyLit", true, 0.0015f);   // клавиши с подсветкой (фото display_terminal_not_ready)
-                Decal(cap.transform, "Icon", new Vector3(0, 0, -0.00205f), new Vector2(0.0075f, 0.0075f), "T_Btn_" + bi[i], null, true);
+                Decal(cap.transform, "Icon", new Vector3(0, 0, -0.00205f), new Vector2(0.0105f, 0.0105f), "T_Btn_" + bi[i], null, true);
                 var pb = cap.AddComponent<PanelButton>(); pb.machine = mach; pb.key = bk[i]; pb.cap = cap.transform;
             }
             string[,] keys = { { "1", "2", "3", "up" }, { "4", "5", "6", "down" }, { "7", "8", "9", "0" } };
@@ -2980,7 +2980,7 @@ namespace Adm.EditorTools
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
                 case "SteelHammer": c = new Color(0.014f, 0.014f, 0.016f); smooth = 0.84f; bump = "T_Hammer_N"; bumpScale = 0.5f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
-                case "Panel": c = new Color(0.60f, 0.63f, 0.68f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
+                case "Panel": c = new Color(0.67f, 0.695f, 0.74f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
                 case "PanelLight": c = new Color(0.78f, 0.80f, 0.83f); smooth = 0.3f; break;
                 case "PanelDark": c = new Color(0.42f, 0.45f, 0.50f); break;

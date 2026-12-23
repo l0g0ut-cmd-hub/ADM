@@ -120,27 +120,38 @@ bag_note()
 
 
 def nameplate_top():
-    """Шильдик на верхней крышке (фото v5_top_view): белая наклейка со скруглёнными углами, логотип MONIRON, модель
-    «MONIRON ADM 6 Ver.5», серийный номер (замаскирован), зелёный кружок с галочкой, штрихкод, строки характеристик
-    (на фото не читаются — штрихами). Наклеена поперёк: текст идёт вдоль глубины."""
-    W, H = 900, 600
+    """Шильдик на крышке головы, 101×52 мм, горизонтальный (v5_drawers_open_ups_psu, v5_left_panel_sticker_front).
+    Серийный номер скрыт; строки, которые на фото не читаются, даны условными штрихами."""
+    k = 14
+    W, H = 101 * k, 52 * k
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=36, fill=(246, 246, 244, 255))
-    k = (40, 40, 44, 255); g = (120, 120, 124, 255)
-    d.polygon([(40, 52), (70, 52), (86, 90), (70, 106)], fill=k); d.polygon([(118, 52), (88, 52), (72, 90), (88, 106)], fill=k)
-    d.text((128, 44), "MONIRON", font=F(64), fill=k)
-    d.text((40, 150), "MONIRON ADM 6 Ver.5", font=F(40), fill=k)
-    reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
-    d.text((40, 210), "Серийный номер:", font=reg, fill=k)
-    d.text((40, 250), "2600000XXXXXX", font=F(34), fill=k)
-    d.ellipse((40, 330, 150, 440), fill=(120, 205, 70, 255))
-    d.line((70, 385, 92, 410, 126, 356), fill=(255, 255, 255, 255), width=12)
-    for i in range(0, 300, 7):
-        d.rectangle((180 + i, 330, 180 + i + (3 if (i // 7) % 3 else 5), 440), fill=k)
-    d.text((180, 450), "2600000XXXXXX", font=reg, fill=k)
-    for i, w in enumerate((250, 220, 270, 200, 250, 190)):
-        d.rectangle((610, 230 + i * 40, 610 + w, 244 + i * 40), fill=g)
-    im.rotate(90, expand=True).save(os.path.join(OUT, "T_Nameplate.png"))
+    fb = lambda z: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(z * k))
+    fr = lambda z: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(z * k))
+    d.rounded_rectangle((0, 0, W - 1, H - 1), int(2.5 * k), fill=(240, 241, 237, 255))
+    ink, gr = (38, 40, 46, 255), (120, 122, 126, 255)
+    T = lambda x, y, t, f, c=ink: d.text((x * k, y * k), t, font=f, fill=c)
+    T(4, 3.6, "MONIRON ADM 6  Ver.5", fb(2.9))
+    d.rectangle((4 * k, 8.6 * k, 41 * k, 9.1 * k), fill=gr)
+    T(4, 12.2, "СЕРИЙНЫЙ НОМЕР", fr(2.3), gr)
+    x = 6.5 * k; r = np.random.default_rng(11) if "np" in globals() else None
+    import random
+    rnd = random.Random(11)
+    while x < 34 * k:
+        w = rnd.choice((3, 3, 5, 8)); d.rectangle((x, 18 * k, x + w - 1, 30.5 * k), fill=(52, 54, 58, 255)); x += w + rnd.choice((3, 5, 5, 8))
+    T(6.5, 31.2, "2 600000 XXXXXX", fr(2.6), gr)
+    d.ellipse((40.5 * k, 9.5 * k, 51 * k, 20 * k), fill=(140, 208, 78, 255))
+    d.line([(43.3 * k, 14.6 * k), (45.3 * k, 17 * k), (48.6 * k, 12.4 * k)], fill=(40, 60, 30, 255), width=int(.8 * k))
+    d.polygon([(54 * k, 3.4 * k), (57.2 * k, 6.4 * k), (57.2 * k, 9.6 * k), (54 * k, 6.6 * k)], fill=ink); d.polygon([(61.4 * k, 3.4 * k), (58.2 * k, 6.4 * k), (58.2 * k, 9.6 * k), (61.4 * k, 6.6 * k)], fill=ink)
+    T(63, 3.0, "MONIRON", fb(6.0))
+    y = 14.5
+    for t in (None, "Питание: ~220-240В / 50-60Гц", "Потребляемая мощность: 80Вт", None, "Сейф: I класс устойчивости к взлому"):
+        if t:
+            f = fr(1.95); w = d.textbbox((0, 0), t, font=f)[2]; d.text((97 * k - w, y * k), t, font=f, fill=gr)
+        else: d.rectangle((62 * k, (y + .7) * k, 97 * k, (y + 1.5) * k), fill=(168, 170, 172, 255))
+        y += 4.2
+    d.rectangle((4 * k, 37.6 * k, 97 * k, 37.9 * k), fill=(170, 172, 174, 255))
+    d.rectangle((4 * k, 43 * k, 86 * k, 43.9 * k), fill=(168, 170, 172, 255))
+    im.save(os.path.join(OUT, "T_Nameplate.png"))
 
 
 nameplate_top()

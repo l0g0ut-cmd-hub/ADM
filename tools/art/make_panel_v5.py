@@ -26,7 +26,7 @@ def keypad():
     # вставка 87×64 мм; клавиши 15,1×12,9 мм, шаг 20,8 мм, ряды 56 / 37,6 / 19,4 мм от низа панели (вставка — с 2,7 мм)
     mm = 12.0
     W, H = int(87 * mm), int(64 * mm)
-    im = Image.new("RGB", (W, H), (112, 117, 127))
+    im = Image.new("RGB", (W, H), (126, 131, 141))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, W - 1, H - 1), int(1.5 * mm), outline=(150, 155, 164), width=4)
     keys = [("1", "QZ."), ("2", "ABC"), ("3", "DEF"), ("^", "F1"), ("4", "GHI"), ("5", "JKL"), ("6", "MNO"), ("v", "F2"),
@@ -39,7 +39,7 @@ def keypad():
         r, c = divmod(i, 4)
         x0, y0 = xs[c] - kw / 2, ys[r] - kh / 2
         d.rounded_rectangle((x0 + 3, y0 + 6, x0 + kw + 3, y0 + kh + 6), 14, fill=(78, 82, 90))
-        d.rounded_rectangle((x0, y0, x0 + kw, y0 + kh), 14, fill=(208, 206, 200), outline=(184, 183, 178), width=2)
+        d.rounded_rectangle((x0, y0, x0 + kw, y0 + kh), 14, fill=(228, 227, 222), outline=(200, 199, 194), width=2)
         if k in "^v":
             cx, cy = x0 + kw * 0.36, y0 + kh * 0.66
             q = 1 if k == "^" else -1
@@ -231,7 +231,7 @@ def sticker_printer():
     W, H = 2048, int(round(69 * mm))
     X = lambda v: (v - 44.0) * mm                       # мм от левой кромки панели
     Y = lambda v: (86.8 - v) * mm                       # мм по склону от верха пояса
-    bg, ink, gr = (222, 210, 204), (74, 66, 66), (120, 110, 110)
+    bg, ink, gr = (238, 229, 227), (74, 66, 66), (120, 110, 110)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = int(3 * mm)
     d.rounded_rectangle((0, 0, W - 1, Y(37.5)), r, fill=bg); d.rounded_rectangle((X(112.5), 0, W - 1, H - 1), r, fill=bg)
     it = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", int(2.55 * mm)) if os.path.exists("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf") else F(int(2.55 * mm), False)
