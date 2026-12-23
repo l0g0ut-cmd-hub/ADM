@@ -18,6 +18,7 @@ namespace Adm
         public float x1, x2;          // неподвижная и подвижная ветви
         public float zA;              // шарнир неподвижного конца
         public float attachZ;         // шарнир подвижного конца относительно зоны (по Z)
+        public float drawerScale = 1f; // ход зоны → единицы цепи (цепь лежит в группе с масштабом)
         public float y;               // высота оси цепи
         public float straight;        // длина прямых участков в сумме при полукруглой петле (L − πR)
         public float pitch = 0.0345f;
@@ -32,7 +33,7 @@ namespace Adm
         void LateUpdate()
         {
             if (drawer == null) return;
-            float zB = drawer.localPosition.z + attachZ;
+            float zB = drawer.localPosition.z * drawerScale + attachZ;
             if (zB != _lastZB) Refresh();   // цепь двигается только вместе с зоной
         }
         public static void RefreshAll() { foreach (var c in All) { c._lastZB = float.NaN; c.Refresh(); } }
@@ -46,7 +47,7 @@ namespace Adm
         public void Refresh()
         {
             if (drawer == null) return;
-            float zB = drawer.localPosition.z + attachZ;
+            float zB = drawer.localPosition.z * drawerScale + attachZ;
             _lastZB = zB;
             float R = Mathf.Abs(x2 - x1) / 2f, xc = (x1 + x2) / 2f, sgn = Mathf.Sign(x2 - x1);
             float L = straight + Mathf.PI * R;

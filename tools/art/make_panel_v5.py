@@ -125,6 +125,26 @@ def qr_ver5():
     im.save(os.path.join(OUT, "T_QrVer5.png"))
 
 
+def lock_face():
+    """Лицо замка сейфа Ø83,6 мм (v5_front_printer_receipt, кольцо Ø99 решено по двум фото): чёрное поле под клавиши, сверху и снизу
+    тёмные вырезы в борту с тонкой светлой кромкой; между вырезами по бокам прозрачно — там металлический борт."""
+    import math
+    k = 14 * 2; S = int(83.6 * k); im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = S / 2
+    P = lambda x, y: (c + x * k, c - y * k)
+    d.ellipse((c - 37.8 * k, c - 37.8 * k, c + 37.8 * k, c + 37.8 * k), fill=(15, 15, 16, 255))
+    def seg(sg, mid, end, xe, col):
+        ln = [(x, mid + (end - mid) * (x / xe) ** 2) for x in np.linspace(-xe, xe, 41)]
+        arc = [(x, sg * math.sqrt(41.6 ** 2 - x * x)) for x in np.linspace(xe + .6, -xe - .6, 41)]
+        d.polygon([P(*q) for q in ln + arc], fill=col)
+        d.line([P(*q) for q in ln], fill=(196, 190, 178, 255), width=int(1.1 * k), joint="curve")
+        for s in (-1, 1): d.line((P(s * xe, end), P(s * (xe + .6), sg * math.sqrt(41.6 ** 2 - xe ** 2))), fill=(150, 145, 136, 255), width=int(.5 * k))
+    seg(1, 24.6, 27.2, 20.0, (34, 34, 36, 255)); seg(-1, -29.4, -35.6, 20.4, (20, 19, 17, 255))
+    d.line([P(-2, 34.6), P(6, 34.0), P(13, 33.4)], fill=(70, 72, 76, 255), width=int(.35 * k))
+    d.polygon([P(-7.5, -33.6), P(4.5, -33.6), P(3, -39.4), P(-6, -39.4)], fill=(74, 68, 52, 255))
+    d.line([P(-5, -40.4), P(3, -40.4)], fill=(170, 160, 130, 255), width=int(.5 * k))
+    im.resize((S // 2, S // 2), Image.LANCZOS).save(os.path.join(OUT, "T_LockFace.png"))
+
+
 def side_barcode():
     im = Image.new("RGB", (840, 200), (238, 238, 236)); d = ImageDraw.Draw(im); r = np.random.default_rng(5); x = 150
     while x < 690:
@@ -304,4 +324,4 @@ if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
-    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode(), qr_ver5())
+    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode(), qr_ver5(), lock_face())

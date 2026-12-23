@@ -322,13 +322,14 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.32f, log, new Vector3(0.19f, 0.61f, -0.35f));
             // ракурс фото панели зоны валидатора (спереди сверху ≈40°) — сверка кармана, ручки, скосов и углов 1:1
             {   // камеры самих фото v5 (решены вместе с размерами панелей по 4 снимкам): рендер накладывается на фото один в один
-                ShotAt(cam, dir, "F1_photo_pax", new Vector3(0.1759f, 1.2142f, -0.933f), new Vector3(-0.1282f, -0.6558f, 0.744f), new Vector3(-0.0285f, 0.7523f, 0.6582f), 73.32f, 1050, 1400, log);
-                ShotAt(cam, dir, "F2_photo_receipt", new Vector3(0.0324f, 0.8484f, -0.8819f), new Vector3(-0.0748f, -0.546f, 0.8344f), new Vector3(0.0046f, 0.8366f, 0.5478f), 59.77f, 1050, 1400, log);
+                ShotAt(cam, dir, "F1_photo_pax", new Vector3(0.1637f, 1.3004f, -0.9867f), new Vector3(-0.1012f, -0.6817f, 0.7246f), new Vector3(-0.0320f, 0.7302f, 0.6825f), 66.79f, 1050, 1400, log);
+                ShotAt(cam, dir, "F2_photo_receipt", new Vector3(0.0220f, 0.8191f, -0.8092f), new Vector3(-0.0660f, -0.5725f, 0.8172f), new Vector3(0.0062f, 0.8187f, 0.5741f), 67.78f, 1050, 1400, log);
+                ShotAt(cam, dir, "F6_photo_above", new Vector3(-0.3903f, 1.1441f, -0.1693f), new Vector3(0.4613f, -0.8815f, 0.1011f), new Vector3(0.8854f, 0.4646f, 0.0108f), 73.48f, 1050, 1400, log);   // v5_top_view
                 ShotAt(cam, dir, "F3_photo_door", new Vector3(0.5088f, 1.002f, -0.7536f), new Vector3(-0.2689f, -0.8718f, 0.4094f), new Vector3(-0.2878f, 0.4784f, 0.8297f), 67.64f, 1050, 1400, log);
             }
+            PhotoTwins(cam, orbit, dir, log);   // раньше остальных: кадр 14 вешал съёмку, и начинку было не проверить
             Shot(cam, orbit, dir, "11_head_close", 18, 18, 0.85f, log, new Vector3(0.0f, 0.60f, -0.36f));
             Shot(cam, orbit, dir, "13_head_front", 0, 0, 0.75f, log, new Vector3(0.0f, 0.61f, -0.36f));
-            Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
             Shot(cam, orbit, dir, "15_room", 150, 14, 3.5f, log);
             Shot(cam, orbit, dir, "33_picture", 0, 12, 1.9f, log, new Vector3(0f, 1.2f, 0.5f));
             var xt = GameObject.Find("XmasTree");
@@ -428,46 +429,6 @@ namespace Adm.EditorTools
                         log.Append($"PROBE|chain|{ch.name} {state}: звеньев {on}/{ch.transform.childCount}, шаг {ch.pitch * 1000f:F1} мм, петля до z={apex:F3}, передний край z={front:F3}\n");
                     }
                 }
-                // двойники фото 22.12 (ракурс снят по фото: калибровка по габаритам головы; сборка 108 — голова выходила на 18–20 %
-                // крупнее фото, камера отодвинута назад по оси взгляда на 94 мм)
-                var down = new Vector3(-0.0468f, -0.9818f, 0.1821f); var upz = new Vector3(0.0102f, 0.1818f, 0.9829f);
-                ShotAt(cam, dir, "T1_closed_like_video", new Vector3(-0.0243f, 1.446f, -0.3139f), new Vector3(0.0233f, -0.9429f, 0.3323f), new Vector3(-0.0526f, 0.3308f, 0.9422f), 56.26f, 720, 1280, log);   // камера кадра видео 2 с
-                // крупно сверху: задний блок валидатора с рамкой, язык крышки с ячейками, позади — шпилька заземления и знак (видео 2 с)
-                Shot(cam, orbit, dir, "P2_val_rear_closed", 0, 78, 0.30f, log, new Vector3(0.075f, 0.6f, 0.0f));
-                // ракурсы видео 22.12 — поза камеры решена по углам обода головы на кадрах 2 с и 14,5 с (4,5 с — поза кадра 2 с) (f≈1000 px, 720×1280,
-                // поворот кадра — перед внизу); положение ящиков — как на соответствующем кадре видео
-                {
-                    var vp2 = new Vector3(0.1463f, 1.3708f, -0.0232f); var vd2 = new Vector3(-0.1906f, -0.9816f, 0.0076f); var vu2 = new Vector3(-0.017f, 0.0111f, 0.9998f);
-                    var vp14 = new Vector3(0.0915f, 1.4018f, -0.467f); var vd14 = new Vector3(-0.072f, -0.9468f, 0.3135f); var vu14 = new Vector3(-0.0781f, 0.3187f, 0.9446f);
-                    const float vidFov = 65.2f;
-                    void VidState(float sv, float vv)
-                    {
-                        C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
-                        C("service_drawer").transform.localPosition += Vector3.back * (0.375f * sv);
-                        C("validator_drawer").transform.localPosition += Vector3.back * (0.29f * vv);
-                        Adm.EnergyChain.RefreshAll();
-                    }
-                    VidState(0.5f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", vp2, vd2, vu2, vidFov, 720, 1280, log);
-                    // 6,5 с и 11 с — своя поза камеры (оператор подносит телефон ближе): решена по ободу головы, левому краю поперечины,
-                    // верху закрытой панели валидатора (6,5 с) и по правым углам обода с линиями заднего края и поперечины (11 с)
-                    VidState(1f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(-0.268f, 1.3306f, -0.3851f), new Vector3(0.3309f, -0.9142f, 0.2341f), new Vector3(-0.1097f, 0.2091f, 0.9717f), vidFov, 720, 1280, log);
-                    VidState(1f, 0.46f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.1637f, 1.0596f, -0.3787f), new Vector3(-0.0929f, -0.8416f, 0.5321f), new Vector3(-0.1399f, 0.5401f, 0.8299f), vidFov, 720, 1280, log);
-                    VidState(1f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
-                    C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
-                }
-                C("validator_drawer").ForceOpen(true); Pose();
-                C("service_drawer").transform.localPosition += Vector3.back * 0.2835f; Adm.EnergyChain.RefreshAll();
-                ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0626f, 1.4884f, -0.2937f), new Vector3(-0.0718f, -0.9511f, 0.3003f), new Vector3(0.0155f, 0.3f, 0.9538f), 64.47f, 787, 1400, log);   // камера фото 21.12
-                // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
-                Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
-                ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.27f, 0.93f, -0.62f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
-                C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
-                ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
-                C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
-                // камера фото сверху 21.12 (обе зоны выдвинуты до упора)
-                ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1076f, 1.1796f, -0.5487f), new Vector3(0.0202f, -0.9952f, 0.0953f), new Vector3(-0.0039f, 0.0952f, 0.9954f), 65.48f, 787, 1400, log);
-                Shot(cam, orbit, dir, "F5_ups_terminals", 180, 55, 0.24f, log, new Vector3(-0.17f, 0.62f, -0.47f));
-                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
                 ChainLog("задвинуты");
                 Shot(cam, orbit, dir, "51_chains_closed", 0, 72, 0.9f, log, new Vector3(0f, 0.68f, -0.03f));
                 C("service_drawer").ForceOpen(true); Pose(); ChainLog("сервисная выдвинута");
@@ -509,7 +470,64 @@ namespace Adm.EditorTools
             C("validator").ForceInstalled(true); C("validator_drawer").ForceOpen(true); C("top_cover").ForceInstalled(true); C("validator_lid").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "45_lid_in_place", 55, 25, 1.0f, log, C("validator").transform.position - tg);
             C("validator_lid").ForceOpen(false); Pose();
+            C("validator_drawer").ForceOpen(false); Pose();
+            Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
             // кадр 55_chains_side убран: рендер этого ракурса стабильно виснет (сборки 106 и 108), цепи видны на 51–54 и T1–T4
+        }
+
+        const float InKz = 0.9452f;   // масштаб глубины начинки (AdmV5Builder.InKz): ходы зон на видео сняты в прежнем масштабе
+
+        /// <summary>Двойники кадров видео 22.12 и фото сверху 21.12: крышка снята, камеры решены по самим снимкам.</summary>
+        static void PhotoTwins(Camera cam, OrbitCamera orbit, string dir, StringBuilder log)
+        {
+            C("top_cover").ForceInstalled(false); Pose();
+            var hide = new List<GameObject>();
+            foreach (var nm in new[] { "top_cover", "terminal", "EngineerCard" })
+            {
+                var go = GameObject.Find(nm);
+                if (go != null && go.activeSelf) { go.SetActive(false); hide.Add(go); }
+            }
+            C("validator_drawer").transform.localPosition += Vector3.back * 0.0044f;   // на видео зона валидатора не дожата на 4 мм
+            ShotAt(cam, dir, "T1_closed_like_video", new Vector3(-0.0156f, 1.4243f, -0.2741f), new Vector3(0.0127f, -0.9581f, 0.2860f), new Vector3(-0.0514f, 0.2850f, 0.9571f), 56.59f, 720, 1280, log);
+            C("validator_drawer").ForceOpen(false); Pose();   // камера кадра видео 2 с
+            // крупно сверху: задний блок валидатора с рамкой, язык крышки с ячейками, позади — шпилька заземления и знак (видео 2 с)
+            Shot(cam, orbit, dir, "P2_val_rear_closed", 0, 78, 0.30f, log, new Vector3(0.075f, 0.6f, 0.0f));
+            // ракурсы видео 22.12 — поза камеры решена по углам обода головы на кадрах 2 с и 14,5 с (4,5 с — поза кадра 2 с) (f≈1000 px, 720×1280,
+            // поворот кадра — перед внизу); положение ящиков — как на соответствующем кадре видео
+            {
+                var vp2 = new Vector3(0.1419f, 1.3408f, -0.0376f); var vd2 = new Vector3(-0.1906f, -0.9816f, 0.0076f); var vu2 = new Vector3(-0.017f, 0.0111f, 0.9998f);
+                var vp14 = new Vector3(0.0888f, 1.3704f, -0.4571f); var vd14 = new Vector3(-0.072f, -0.9468f, 0.3135f); var vu14 = new Vector3(-0.0781f, 0.3187f, 0.9446f);
+                const float vidFov = 65.2f;
+                void VidState(float sv, float vv)
+                {
+                    C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                    C("service_drawer").transform.localPosition += Vector3.back * (0.375f * InKz * sv);
+                    C("validator_drawer").transform.localPosition += Vector3.back * (0.29f * InKz * vv);
+                    Adm.EnergyChain.RefreshAll();
+                }
+                VidState(0.5f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", vp2, vd2, vu2, vidFov, 720, 1280, log);
+                // 6,5 с и 11 с — своя поза камеры (оператор подносит телефон ближе): решена по ободу головы, левому краю поперечины,
+                // верху закрытой панели валидатора (6,5 с) и по правым углам обода с линиями заднего края и поперечины (11 с)
+                VidState(1f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(-0.2600f, 1.3023f, -0.3797f), new Vector3(0.3309f, -0.9142f, 0.2341f), new Vector3(-0.1097f, 0.2091f, 0.9717f), vidFov, 720, 1280, log);
+                VidState(1f, 0.46f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.1588f, 1.0429f, -0.3736f), new Vector3(-0.0929f, -0.8416f, 0.5321f), new Vector3(-0.1399f, 0.5401f, 0.8299f), vidFov, 720, 1280, log);
+                VidState(1f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+            }
+            C("validator_drawer").ForceOpen(true); Pose();
+            C("service_drawer").transform.localPosition += Vector3.back * (0.2835f * InKz); Adm.EnergyChain.RefreshAll();
+            ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0607f, 1.4533f, -0.2933f), new Vector3(-0.0718f, -0.9511f, 0.3003f), new Vector3(0.0155f, 0.3f, 0.9538f), 64.47f, 787, 1400, log);   // камера фото 21.12
+            // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
+            Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
+            ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
+            C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
+            ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
+            C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
+            // камера фото сверху 21.12 (обе зоны выдвинуты до упора)
+            ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1044f, 1.1578f, -0.5343f), new Vector3(0.0202f, -0.9952f, 0.0953f), new Vector3(-0.0039f, 0.0952f, 0.9954f), 65.48f, 787, 1400, log);
+            Shot(cam, orbit, dir, "F5_ups_terminals", 180, 55, 0.24f, log, new Vector3(-0.17f, 0.62f, -0.47f));
+            C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+            foreach (var go in hide) go.SetActive(true);
+            C("top_cover").ForceInstalled(true); Pose();
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }
@@ -523,17 +541,26 @@ namespace Adm.EditorTools
             cam.fieldOfView = vfov; cam.nearClipPlane = 0.02f;
             Progress("кадр " + name);
             foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
-            var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 };
+            var rt = new RenderTexture(w * 3 / 2, h * 3 / 2, 24);
             var prevTarget = cam.targetTexture; var prevActive = RenderTexture.active;
-            cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            cam.targetTexture = rt; cam.Render(); var rd = Shrink(rt, w, h); RenderTexture.active = rd;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
             cam.targetTexture = prevTarget; RenderTexture.active = prevActive;
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
+            UnityEngine.Object.DestroyImmediate(tex); RenderTexture.ReleaseTemporary(rd); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
             cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; cam.nearClipPlane = keepNear;
             log.Append("PROBE|shots|" + name + "\n");
             Progress("готов " + name);
+        }
+
+        /// <summary>Сглаживание уменьшением: MSAA на программном рендере раннера подвешивал отдельные ракурсы (14, 55).</summary>
+        static RenderTexture Shrink(RenderTexture rt, int w, int h)
+        {
+            var d = RenderTexture.GetTemporary(w, h, 0);
+            rt.filterMode = FilterMode.Bilinear;
+            Graphics.Blit(rt, d);
+            return d;
         }
 
         static void Shot(Camera cam, OrbitCamera o, string dir, string name, float yaw, float pitch, float dist, StringBuilder log, Vector3? offset = null)
@@ -547,12 +574,12 @@ namespace Adm.EditorTools
             foreach (var ds in UnityEngine.Object.FindObjectsByType<DisplayScreen>(FindObjectsSortMode.None)) ds.Refresh();
             foreach (var rd in UnityEngine.Object.FindObjectsByType<RigelDriver>(FindObjectsSortMode.None)) rd.Snap();
             const int w = 1280, h = 720;
-            var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 };   // рендер на CPU раннера: 4× MSAA удваивал время кадров
+            var rt = new RenderTexture(w * 3 / 2, h * 3 / 2, 24);
             var prevTarget = cam.targetTexture;
             var prevActive = RenderTexture.active;
             cam.targetTexture = rt;
             cam.Render();
-            RenderTexture.active = rt;
+            var rd = Shrink(rt, w, h); RenderTexture.active = rd;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             tex.Apply();
@@ -560,7 +587,7 @@ namespace Adm.EditorTools
             RenderTexture.active = prevActive;
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            rt.Release();
+            RenderTexture.ReleaseTemporary(rd); rt.Release();
             UnityEngine.Object.DestroyImmediate(rt);
             log.Append("PROBE|shots|" + name + "\n");
             Progress("готов " + name);

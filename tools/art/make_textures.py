@@ -137,43 +137,17 @@ lock_keypad()
 # --- клавиатура замка сейфа как на фото (docs/kb/reference/safe_keypad_closeup.jpg) и рис. руководства инкассатора:
 #     чёрное лицо, вверху — овальная крышка разъёма резервного питания между индикаторами G и R, внизу — арка под пальцы;
 #     клавиши — отдельные объёмные колпачки, на каждом своя надпись (T_LockKey_*)
-def lock_face():
-    # по рис. 1.1 руководства PROMET PS 310/E31: вверху — дуговая крышка разъёма резервного питания (5),
-    # внизу — шильдик в арке; индикаторы G/R — объёмные, по бокам второго ряда клавиш
-    S = 512; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, S-1, S-1), fill=(16, 16, 18, 255))
-    d.ellipse((6, 6, S-7, S-7), outline=(46, 46, 50, 255), width=3)
-    cx = S / 2
-    def arc_seg(y_top, y_bot, half_w, top_is_arc, fill, outline):
-        # сегмент: одна сторона — дуга окружности лица, другая — пологая дуга
-        pts = []
-        import math
-        R = S / 2 - 8
-        for i in range(41):
-            x = cx - half_w + 2 * half_w * i / 40
-            yc = math.sqrt(max(R * R - (x - cx) ** 2, 0))
-            pts.append((x, cx - yc + 10 if top_is_arc else cx + yc - 10))
-        for i in range(41):
-            x = cx + half_w - 2 * half_w * i / 40
-            t = (x - cx) / half_w
-            pts.append((x, (y_bot if top_is_arc else y_top) - (14 * (1 - t * t) if top_is_arc else -14 * (1 - t * t))))
-        d.polygon(pts, fill=fill, outline=outline)
-    arc_seg(0, 66, 128, True, (8, 8, 9, 255), (70, 70, 76, 255))          # крышка резервного питания
-    arc_seg(454, 0, 128, False, (10, 10, 11, 255), (150, 150, 156, 255))   # шильдик внизу
-    d.rounded_rectangle((cx - 34, 470, cx + 34, 492), 10, outline=(95, 95, 100, 255), width=3)
-    im.save(os.path.join(OUT, "T_LockFace.png"))
-lock_face()
-
+# T_LockFace рисуется в make_panel_v5.py (по v5_front_printer_receipt)
 def lock_keys():
     keys = [("1", "ABC"), ("2", "DEF"), ("3", "GHI"), ("4", "JK"), ("5", "LM"), ("6", "NO"),
             ("7", "PQ"), ("8", "RST"), ("9", "UVW"), ("On", ""), ("0", "XYZ"), ("Enter", "")]
     for k, sub in keys:
         W, H = 192, 128; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         if sub:
-            ctext(d, (W/2, 50), k, F(64, True), (22, 22, 26, 255))
+            ctext(d, (W/2, 50), k, F(70, False), (22, 22, 26, 255))
             ctext(d, (W/2, 102), sub, F(24, False), (40, 40, 46, 255))
         else:
-            ctext(d, (W/2, H/2), k, F(56 if k == "On" else 44, True), (22, 22, 26, 255))
+            ctext(d, (W/2, H/2), k, F(60 if k == "On" else 52, False), (22, 22, 26, 255))
         im.save(os.path.join(OUT, f"T_LockKey_{k}.png"))
 lock_keys()
 

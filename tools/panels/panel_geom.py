@@ -89,9 +89,10 @@ def service():
     return [[(t,0,0),(0,0,0),(0,B,0),(W,B,0),(W,0,0)], [(0,B,0),(0,H,SZ),(W,H,SZ),(W,B,0)],
         [(0,H,SZ),(0,H,D),(W-NX,H,D),(W-NX,H,D-NZ),(W,H,D-NZ),(W,H,SZ)]] + shell(W, 0, [])
 
-PX0, PX1, PY0, PY1, PZ = 22.2, 109.0, -2.0, 89.4, -10.6   # корпус принтера
+PX0, PX1, PY0, PY1, PZ, PZT = 23.7, 109.8, 2.9, 87.1, -18.2, -4.6   # корпус принтера: лицо наклонено (низ впереди на 18 мм, верх на 4,6);
+# углы лица сходятся на обоих фото v5 (receipt и pax) с ошибкой не больше 1,1 px
 def printer():
     zt = (PY1 - B) * SZ / (H - B) + 3
     c = lambda x,y,z: (x,y,z); a,b,p,q = PX0,PX1,PY0,PY1
-    return [[c(a,p,PZ),c(a,q,PZ),c(b,q,PZ),c(b,p,PZ)],[c(a,q,PZ),c(a,q,zt),c(b,q,zt),c(b,q,PZ)],[c(a,p,PZ),c(b,p,PZ),c(b,p,zt),c(a,p,zt)],
-        [c(a,p,PZ),c(a,p,zt),c(a,q,zt),c(a,q,PZ)],[c(b,p,PZ),c(b,q,PZ),c(b,q,zt),c(b,p,zt)],[c(a,p,zt),c(b,p,zt),c(b,q,zt),c(a,q,zt)]]
+    return [[c(a,p,PZ),c(a,q,PZT),c(b,q,PZT),c(b,p,PZ)],[c(a,q,PZT),c(a,q,zt),c(b,q,zt),c(b,q,PZT)],[c(a,p,PZ),c(b,p,PZ),c(b,p,zt),c(a,p,zt)],
+        [c(a,p,PZ),c(a,p,zt),c(a,q,zt),c(a,q,PZT)],[c(b,p,PZ),c(b,q,PZT),c(b,q,zt),c(b,p,zt)],[c(a,p,zt),c(b,p,zt),c(b,q,zt),c(a,q,zt)]]
