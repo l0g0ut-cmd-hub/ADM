@@ -1519,6 +1519,10 @@ namespace Adm.EditorTools
             // кромки. В заднем торце паза — привинченная пластина (смотрит вперёд): круглое отверстие — провод к терминалу,
             // прямоугольное — провод Ethernet с розеткой RJ45 («мама») на конце. Разъём 220 В (IEC C14) —
             // вверху передней стенки паза, вертикально. За пластиной — сплошная часть борта с двумя отверстиями сверху.
+            // борт головы заходит вперёд в вырез боковин панелей (уступ 44→68 мм, фото v5_top_view и v5_door_bolts_display)
+            foreach (float sgn in new[] { -1f, 1f })
+                MeshObj(head, "HeadSideTab", AdmMeshKit.Prism("head_side_tab", new[] { new Vector2(F + 0.0705f, 0.0005f), new Vector2(F + 0.0705f, 0.0432f), new Vector2(F + 0.1058f, 0.0672f), new Vector2(F + 0.1058f, 0.0005f) }, 0.0022f, 0.0002f),
+                    new Vector3(sgn * (hw - 0.0013f), y0, 0), Quaternion.identity, "SteelHammer", false);
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
             Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nzA) / 2f), new Vector3(0.01f, sh, nzA - hz0), "SteelHammer", true, 0.003f);
             Box(head, "SideR_Rear", new Vector3(hw - 0.005f, y0 + sh / 2, (nzB + SafeBack) / 2f), new Vector3(0.01f, sh, SafeBack - nzB), "SteelHammer", true, 0.003f);
@@ -1846,6 +1850,9 @@ namespace Adm.EditorTools
                 float fa = Mathf.Atan2(0.0726f - 0.0437f, 0.0426f), ft = 0.0308f;
                 Decal(v, "InsertArrow", new Vector3(L + 0.080f, 0.0437f + ft * Mathf.Sin(fa) + 0.0003f * Mathf.Cos(fa), F + ft * Mathf.Cos(fa) - 0.0003f * Mathf.Sin(fa)), new Vector2(0.0265f, 0.0186f), "T_Arrow", Quaternion.Euler(90f - fa * Mathf.Rad2Deg, 0, 0), true);
             }
+            // шильдики со штрихкодом внизу наружных боков обеих панелей: 42×10 мм, 11…53 мм от лица, 10…20 мм от низа (номера условные)
+            Decal(v, "SideBarcode", new Vector3(ValW / 2f + 0.0003f, 0.015f, F + 0.032f), new Vector2(0.042f, 0.010f), "T_SideBarcode", Quaternion.Euler(0, -90, 0));
+            Decal(s, "SideBarcode", new Vector3(-SvcW / 2f - 0.0003f, 0.015f, F + 0.032f), new Vector2(0.042f, 0.010f), "T_SideBarcode", Quaternion.Euler(0, 90, 0));
             // надпись MONIRON на корпусе убрана по просьбе заказчика
             // клавиатура — тёмная вставка 87×64 мм на поясе; клавиши 15×13 мм, шаг 20,8 мм, ряды 56 / 37,6 / 19,4 мм от низа
             Decal(v, "Keypad", new Vector3(xk, 0.0347f, F - 0.0004f), new Vector2(0.087f, 0.064f), "T_KeypadV5");

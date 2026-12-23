@@ -96,6 +96,14 @@ def printer_face():
     return W, H
 
 
+def side_barcode():
+    im = Image.new("RGB", (840, 200), (238, 238, 236)); d = ImageDraw.Draw(im); r = np.random.default_rng(5); x = 150
+    while x < 690:
+        w = int(r.choice([3, 3, 6, 9])); d.rectangle((x, 34, x + w - 1, 140), fill=(30, 30, 32)); x += w + int(r.choice([3, 6, 6, 9]))
+    ctext(d, 420, 150, "XXXXXXXXXXXX", F(24, False), (50, 50, 54))
+    im.save(os.path.join(OUT, "T_SideBarcode.png"))
+
+
 def key30():
     im = Image.new("RGBA", (256, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rectangle((104, 62, 140, 200), fill=(4, 4, 5, 255), outline=(120, 122, 126, 255), width=5)
@@ -267,4 +275,4 @@ if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
-    print("sticker_printer", sticker_printer(), printer_face(), key30())
+    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode())

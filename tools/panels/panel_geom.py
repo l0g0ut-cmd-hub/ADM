@@ -18,12 +18,28 @@ def cw(y): return HH - (KY - y) * (HH - CB) / (KY - FY) if y < KY else HH
 LCD = (166.3, 238.3, 32.3, 69.7)                  # окно экрана x0,x1,v0,v1
 NX, NZ = 3.4, 11.0                                # вырез заднего угла у зазора между панелями
 
+# наружная боковина (правая у валидатора, левая у сервисной): сзади уступ (низ короче верха), низ опущен ниже лица на 18 мм —
+# v5_door_bolts_display (правый бок) и v5_top_view (левый бок), расхождение между фото 3–5 мм. Толщина стенки 3 мм.
+T3 = 3.0
+SKIRT = [(-18, 38), (-18, 56), (-12, 66), (-4, 69)]        # (y, z) низ боковины от лица назад
+N1, N2 = (44, 69), (68, D)                                  # уступ
+def side(xo, d):
+    """Грани боковины: xo — наружная плоскость, d — направление внутрь (+1/−1)."""
+    xi = xo + d * T3; o = lambda p: (xo, p[0], p[1]); i = lambda p: (xi, p[0], p[1]); a0 = (0, 0); q = (0, 69)
+    f = [[o(a0)] + [o(p) for p in SKIRT] + [o(N1), o(N2), (xo, H, D), (xo, H, SZ), (xo, B, 0)]]   # наружная грань
+    f.append([i(a0)] + [i(p) for p in SKIRT] + [i(q)])                                          # внутренняя грань опущенного низа
+    ch = [a0] + SKIRT
+    for u, v in zip(ch, ch[1:]): f.append([o(u), o(v), i(v), i(u)])
+    f.append([o(SKIRT[-1]), o(N1), i(N1), i(q), i(SKIRT[-1])]); f.append([o(N1), o(N2), i(N2), i(N1)])
+    f.append([i(q), i(N1), i(N2), i((0, D))])                                                   # дно уступа
+    return f
+
 def validator():
     f = []
     a = f.append
     P = lambda s, h, y, z: (CU + s * h, y, z)
     # пояс с вырезом кармана
-    a([(0,0,0),(0,B,0),P(-1,OP,B,0),P(-1,FL,LIP,0),P(1,FL,LIP,0),P(1,OP,B,0),(WV,B,0),(WV,0,0)])
+    a([(0,0,0),(0,B,0),P(-1,OP,B,0),P(-1,FL,LIP,0),P(1,FL,LIP,0),P(1,OP,B,0),(WV,B,0),(WV,0,0),(WV-T3,0,0)])
     # скос слева от кармана и справа (с окном экрана)
     a([(0,B,0),(0,H,SZ),P(-1,HH,H,SZ),P(-1,HH,KY,KZ),P(-1,cw(SY),SY,FZ),P(-1,OP,SY,FZ),P(-1,OP,B,0)])
     x0,x1,v0,v1 = LCD; h = [S(x0,v0),S(x1,v0),S(x1,v1),S(x0,v1)]
@@ -47,9 +63,9 @@ def validator():
     a([P(1,HH,H,SZ),P(1,HH,H,D),(WV,H,D),(WV,H,SZ)])
     a([(0,0,0),(0,0,D-NZ),(0,H,D-NZ),(0,H,SZ),(0,B,0)])
     a([(0,0,D-NZ),(NX,0,D-NZ),(NX,H,D-NZ),(0,H,D-NZ)]); a([(NX,0,D-NZ),(NX,0,D),(NX,H,D),(NX,H,D-NZ)])
-    a([(WV,0,0),(WV,B,0),(WV,H,SZ),(WV,H,D),(WV,0,D)])
-    a([(0,0,0),(WV,0,0),(WV,0,D),(NX,0,D),(NX,0,D-NZ),(0,0,D-NZ)])
-    a([(NX,0,D),(WV,0,D),(WV,H,D),P(1,HH,H,D),P(1,HH,KY,D),P(1,CB,FY,D),P(-1,CB,FY,D),P(-1,HH,KY,D),P(-1,HH,H,D),(NX,H,D)])
+    f.extend(side(WV, -1))
+    a([(0,0,0),(WV-T3,0,0),(WV-T3,0,69),(WV-T3,0,D),(NX,0,D),(NX,0,D-NZ),(0,0,D-NZ)])
+    a([(NX,0,D),(WV-T3,0,D),(WV-T3,N2[0],D),(WV,N2[0],D),(WV,H,D),P(1,HH,H,D),P(1,HH,KY,D),P(1,CB,FY,D),P(-1,CB,FY,D),P(-1,HH,KY,D),P(-1,HH,H,D),(NX,H,D)])
     return f
 
 def handle():
@@ -64,12 +80,13 @@ def handle():
     return f
 
 def service():
-    W = WS
-    return [[(0,0,0),(0,B,0),(W,B,0),(W,0,0)], [(0,B,0),(0,H,SZ),(W,H,SZ),(W,B,0)],
+    W = WS; t = T3
+    return [[(t,0,0),(0,0,0),(0,B,0),(W,B,0),(W,0,0)], [(0,B,0),(0,H,SZ),(W,H,SZ),(W,B,0)],
         [(0,H,SZ),(0,H,D),(W-NX,H,D),(W-NX,H,D-NZ),(W,H,D-NZ),(W,H,SZ)],
-        [(0,0,0),(0,0,D),(0,H,D),(0,H,SZ),(0,B,0)], [(W,0,0),(W,B,0),(W,H,SZ),(W,H,D-NZ),(W,0,D-NZ)],
+        [(W,0,0),(W,B,0),(W,H,SZ),(W,H,D-NZ),(W,0,D-NZ)],
         [(W,0,D-NZ),(W,H,D-NZ),(W-NX,H,D-NZ),(W-NX,0,D-NZ)], [(W-NX,0,D-NZ),(W-NX,H,D-NZ),(W-NX,H,D),(W-NX,0,D)],
-        [(0,0,0),(W,0,0),(W,0,D-NZ),(W-NX,0,D-NZ),(W-NX,0,D),(0,0,D)], [(0,0,D),(W-NX,0,D),(W-NX,H,D),(0,H,D)]]
+        [(t,0,0),(W,0,0),(W,0,D-NZ),(W-NX,0,D-NZ),(W-NX,0,D),(t,0,D),(t,0,69)],
+        [(t,0,D),(W-NX,0,D),(W-NX,H,D),(0,H,D),(0,N2[0],D),(t,N2[0],D)]] + side(0, 1)
 
 PX0, PX1, PY0, PY1, PZ = 22.2, 109.0, -2.0, 89.4, -10.6   # корпус принтера
 def printer():
