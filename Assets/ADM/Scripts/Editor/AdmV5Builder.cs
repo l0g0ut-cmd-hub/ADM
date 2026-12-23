@@ -1521,8 +1521,8 @@ namespace Adm.EditorTools
             // вверху передней стенки паза, вертикально. За пластиной — сплошная часть борта с двумя отверстиями сверху.
             // борт головы заходит вперёд в вырез боковин панелей (уступ 44→68 мм, фото v5_top_view и v5_door_bolts_display)
             foreach (float sgn in new[] { -1f, 1f })
-                MeshObj(head, "HeadSideTab", AdmMeshKit.Prism("head_side_tab", new[] { new Vector2(F + 0.0705f, 0.0005f), new Vector2(F + 0.0705f, 0.0432f), new Vector2(F + 0.1058f, 0.0672f), new Vector2(F + 0.1058f, 0.0005f) }, 0.0022f, 0.0002f),
-                    new Vector3(sgn * (hw - 0.0013f), y0, 0), Quaternion.identity, "SteelHammer", false);
+                MeshObj(head, "HeadSideTab", AdmMeshKit.Prism("head_side_tab", new[] { new Vector2(F + 0.0705f, 0.0005f), new Vector2(F + 0.0705f, 0.0432f), new Vector2(F + 0.1058f, 0.0672f), new Vector2(F + 0.1058f, 0.0005f) }, 0.0098f, 0.0005f),
+                    new Vector3(sgn * (hw - 0.005f), y0, 0), Quaternion.identity, "SteelHammer", false);
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
             Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nzA) / 2f), new Vector3(0.01f, sh, nzA - hz0), "SteelHammer", true, 0.003f);
             Box(head, "SideR_Rear", new Vector3(hw - 0.005f, y0 + sh / 2, (nzB + SafeBack) / 2f), new Vector3(0.01f, sh, SafeBack - nzB), "SteelHammer", true, 0.003f);

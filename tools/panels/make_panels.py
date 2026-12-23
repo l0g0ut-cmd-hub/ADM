@@ -95,10 +95,8 @@ def build(F, r, rmap=None):
 def parts():
     inlcd = lambda p: G.LCD[0]-3 < p[0] < G.LCD[1]+3 and p[1] > G.B+10
     rv = lambda a, b, r: .4 if inlcd(a) and inlcd(b) else r
-    def thin(xo):                                           # узкие рёбра боковины толщиной 3 мм — малый радиус
-        near = lambda q: abs(q[0]-xo) <= G.T3+.01
-        front = lambda q: (abs(q[1]-G.H) < .01) or (abs(q[2]) < .01 and abs(q[0]-xo) < .01) or (abs(q[1]-G.N2[0]) < .01 and abs(q[0]-xo) < .01)
-        return lambda a, b: near(a) and near(b) and not (front(a) and front(b))
+    def thin(xo):                                           # опущенный низ боковины толщиной 3 мм — малый радиус
+        return lambda a, b: all(abs(q[0]-xo) <= G.T3+.01 and q[1] < .01 for q in (a, b))
     tv, ts = thin(G.WV), thin(0)
     rv0 = rv; rv = lambda a, b, r: .5 if tv(a, b) else rv0(a, b, r)
     rs = lambda a, b, r: .5 if ts(a, b) else r
