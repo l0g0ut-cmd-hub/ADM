@@ -1553,8 +1553,8 @@ namespace Adm.EditorTools
                 float dxp = -hw + SvcW + 0.006f - 0.0105f, dz0 = F + PanelD + 0.015f, dz1 = dz0 + 0.15f;
                 Box(head, "DividerShelf", new Vector3(dxp, y0 + 0.0915f, (dz0 + dz1) / 2f), new Vector3(0.025f, 0.003f, dz1 - dz0), "SteelHammer", false, 0.0006f);
                 Box(head, "DividerShelfTab", new Vector3(dxp, y0 + 0.0915f, dz1 + 0.018f), new Vector3(0.02f, 0.003f, 0.03f), "SteelHammer", false, 0.0006f);
-                foreach (float sz in new[] { dz0 + 0.012f, dz1 - 0.012f, dz1 + 0.01f, dz1 + 0.026f })
-                    Cyl(head, "DividerShelfScrew", new Vector3(dxp, y0 + 0.0935f, sz), new Vector3(0.006f, 0.0012f, 0.006f), "Zinc");
+                foreach (float shz in new[] { dz0 + 0.012f, dz1 - 0.012f, dz1 + 0.01f, dz1 + 0.026f })
+                    Cyl(head, "DividerShelfScrew", new Vector3(dxp, y0 + 0.0935f, shz), new Vector3(0.006f, 0.0012f, 0.006f), "Zinc");
             }
 
             float tz0 = F + PanelD + 0.0005f, tdep = SafeBack + 0.003f - tz0;
@@ -1727,8 +1727,13 @@ namespace Adm.EditorTools
             }
 
             // датчик сервисной зоны и защёлка PS-901 — в корпусе головы у фронта
-            var sz = Node("sens_service_zone", _root, new Vector3(-hw + 0.03f, y0 + 0.07f, F + PanelD + 0.03f));
-            Box(sz.transform, "Latch", Vector3.zero, new Vector3(0.03f, 0.05f, 0.04f), "Zinc");
+            var sz = Node("sens_service_zone", _root, new Vector3(-hw + 0.03f, y0 + 0.07f, F + PanelD + 0.05f));
+            // PS-901 (каталог ЗИП T-06572): серая литая плита ≈95×70×12 мм с квадратным язычком сверху, 4 отверстиями, разъёмом
+            Box(sz.transform, "Latch", Vector3.zero, new Vector3(0.012f, 0.07f, 0.095f), "PanelDark", true, 0.003f);
+            Box(sz.transform, "LatchBolt", new Vector3(0.002f, 0.028f, 0.058f), new Vector3(0.006f, 0.006f, 0.022f), "PlasticDark", false, 0.0008f);
+            Box(sz.transform, "LatchConn", new Vector3(0.0065f, 0.012f, -0.005f), new Vector3(0.002f, 0.005f, 0.01f), "White", false, 0.0004f);
+            foreach (var hp in new[] { new Vector2(0.025f, -0.035f), new Vector2(-0.025f, -0.035f), new Vector2(0.024f, 0.035f), new Vector2(-0.026f, 0.03f) })
+                Cyl(sz.transform, "LatchHole", new Vector3(0.0062f, hp.x, hp.y), new Vector3(0.006f, 0.0006f, 0.006f), "PcbBlack", Quaternion.Euler(0, 0, 90));
             Sensor(sz, 6, "service_drawer", SensorWatch.Closed, "XP19");
 
             // ---- зона валидатора (правый ящик): купюроприёмник с ручкой-козырьком слева, дисплей с клавиатурой справа
@@ -1781,13 +1786,17 @@ namespace Adm.EditorTools
                 At(ShInL, ShInR), Quaternion.identity, "PanelTray", true);
             const float HW = HL1 - HL0;                             // ширина рукоятки 94 мм
             float ValX = pcx;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
-            // Видео 22.12 (2 с — зона задвинута, 14,5 с — выдвинута): чёрная молотковая стенка с белой стяжкой справа вдоль зоны
-            // остаётся в голове — она неподвижна, на её внутренней стороне правая салазка, над ней проходит подвижная ветвь цепи.
-            // Выдвижного «ложемента» с дном под валидатором нет: под ним неподвижный пьедестал, валидатор висит на салазках.
+            // Салазки правые (валидатор), каталог ЗИП T-07028 + видео 22.12 (14,5 с): выдвижная часть — две молотковые боковины
+            // ≈50 мм высотой и ≈350 мм длиной (под рельсы 2×350, T-06949) с загибом внутрь снизу, сзади — короб-рамка над
+            // задним концом валидатора; дна нет (под валидатором неподвижный пьедестал). На правой боковине — белая стяжка.
             {
-                float wx = v.localPosition.x + 0.0375f, wz0 = F + PanelD + 0.01f, wz1 = 0.17f;
-                Box(_root, "ValZoneWallR", new Vector3(wx, y0 + 0.035f, (wz0 + wz1) / 2f), new Vector3(0.003f, 0.05f, wz1 - wz0), "SteelHammer", true, 0.0008f);
-                Box(_root, "ValZoneWallTie", new Vector3(wx + 0.0025f, y0 + 0.055f, (wz0 + wz1) / 2f - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
+                float sz0 = F + PanelD + 0.003f, sz1 = sz0 + 0.348f, szc = (sz0 + sz1) / 2f;
+                foreach (var (sxp, inw) in new[] { (ValX - 0.065f, 1f), (ValX + 0.068f, -1f) })
+                {
+                    Box(v, "ValSide", new Vector3(sxp, 0.037f, szc), new Vector3(0.0025f, 0.05f, sz1 - sz0), "SteelHammer", true, 0.0006f);
+                    Box(v, "ValSideFlange", new Vector3(sxp + inw * 0.005f, 0.0125f, szc), new Vector3(0.01f, 0.0025f, sz1 - sz0), "SteelHammer", false, 0.0006f);
+                }
+                Box(v, "ValSideTie", new Vector3(ValX + 0.068f + 0.002f, 0.06f, szc - 0.03f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
                 // неподвижная стенка головы за дисплейной частью панели — утоплена на 2,5 см (разметка заказчика 22.12); УЗО на ней
                 // лицом вровень с проёмом: справа от зоны валидатора, от стенки зоны до правого
                 // борта, на всю высоту головы. При выдвинутой зоне внутрь головы не видно (замечание заказчика 22.12).
@@ -1877,23 +1886,26 @@ namespace Adm.EditorTools
             // пьедестал — НЕПОДВИЖЕН в голове (видео 22.12, 13,5–14,5 с; фото v5_validator_sensor_latch_pedestal): чёрный пластиковый
             // лоток с гребёнками по бокам и винтами, на нём жёлто-зелёная голографическая пломба MONIRON (на видео — «зелёное
             // окошко»); сзади — рамка каретки с шестернёй слева. Валидатор с рамкой при выдвижении уезжает над ним.
-            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0005f, y0 + 0.0235f, -0.14f));
+            // длина по каталогу ЗИП T-07018 (пьедестал ≈26 см + каретка ≈4 см): передний конец уходит под панель зоны
+            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0005f, y0 + 0.0235f, -0.168f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.126f, 0.015f, 0.19f), "ValidatorBlack");
-            foreach (float cx in new[] { -0.057f, 0.057f })
+            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.126f, 0.015f, 0.244f), "ValidatorBlack");
+            foreach (float cbx in new[] { -0.057f, 0.057f })
             {
-                Box(ped.transform, "Comb", new Vector3(cx, 0.0085f, 0f), new Vector3(0.008f, 0.004f, 0.18f), "PlasticBlack", false, 0.0006f);
-                for (int t = 0; t < 8; t++)
-                    Box(ped.transform, "CombSlot", new Vector3(cx, 0.0106f, -0.08f + t * 0.023f), new Vector3(0.0085f, 0.0004f, 0.003f), "PcbBlack", false, 0.0001f);
+                Box(ped.transform, "Comb", new Vector3(cbx, 0.0085f, 0f), new Vector3(0.008f, 0.004f, 0.236f), "PlasticBlack", false, 0.0006f);
+                for (int t = 0; t < 10; t++)
+                    Box(ped.transform, "CombSlot", new Vector3(cbx, 0.0106f, -0.105f + t * 0.023f), new Vector3(0.0085f, 0.0004f, 0.003f), "PcbBlack", false, 0.0001f);
             }
-            Decal(ped.transform, "Seal", new Vector3(-0.026f, 0.0079f, -0.01f), new Vector2(0.065f, 0.023f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
-            foreach (var sp in new[] { new Vector2(-0.022f, 0.08f), new Vector2(0.022f, 0.08f), new Vector2(0.03f, 0.0f) })
+            Decal(ped.transform, "Seal", new Vector3(-0.026f, 0.0079f, 0.018f), new Vector2(0.065f, 0.023f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
+            foreach (var sp in new[] { new Vector2(-0.022f, 0.108f), new Vector2(0.022f, 0.108f), new Vector2(0.03f, 0.028f) })
                 Cyl(ped.transform, "PedScrew", new Vector3(sp.x, 0.0079f, sp.y), new Vector3(0.006f, 0.0008f, 0.006f), "Zinc");
             // рамка каретки у заднего края пьедестала (открытая чёрная рамка, шестерня слева)
-            Box(ped.transform, "RackFrame", new Vector3(0, 0.006f, 0.104f), new Vector3(0.11f, 0.022f, 0.02f), "PlasticBlack", false, 0.001f);
-            Box(ped.transform, "RackOpening", new Vector3(0, 0.0172f, 0.104f), new Vector3(0.094f, 0.0006f, 0.012f), "PcbBlack", false, 0.0002f);
-            Cyl(ped.transform, "RackGear", new Vector3(-0.059f, 0.01f, 0.104f), new Vector3(0.024f, 0.004f, 0.024f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
-            var car = Node("carriage", ped.transform, new Vector3(0, -0.0335f, 0.241f));
+            Box(ped.transform, "RackFrame", new Vector3(0, 0.006f, 0.132f), new Vector3(0.11f, 0.022f, 0.02f), "PlasticBlack", false, 0.001f);
+            Box(ped.transform, "RackOpening", new Vector3(0, 0.0172f, 0.132f), new Vector3(0.094f, 0.0006f, 0.012f), "PcbBlack", false, 0.0002f);
+            // шестерни сбоку у каретки (каталог T-07018): зелёная и две чёрные
+            foreach (var (gz, gy, gd, gm) in new[] { (0.13f, 0.012f, 0.026f, "Green"), (0.146f, 0.0f, 0.026f, "PlasticBlack"), (0.138f, -0.016f, 0.026f, "PlasticBlack") })
+                Cyl(ped.transform, "RackGear", new Vector3(-0.065f, gy, gz), new Vector3(gd, 0.005f, gd), gm, Quaternion.Euler(0, 0, 90));
+            var car = Node("carriage", ped.transform, new Vector3(0, -0.0335f, 0.269f));
             Box(car.transform, "Body", Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), "PlasticDark");
             Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
             var ep = Node("end_plate", car.transform, new Vector3(-0.05f, -0.02f, -0.028f));
@@ -1914,8 +1926,8 @@ namespace Adm.EditorTools
             // роликовой защёлки рядом нет; на площадке — два белых капроновых штыря под стяжки
             Box(vp.transform, "TermA", new Vector3(0.024f, 0.004f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
             Box(vp.transform, "TermB", new Vector3(0.024f, -0.003f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
-            foreach (float px in new[] { -0.02f, 0.02f })
-                Cyl(vp.transform, "TiePin", new Vector3(px, -0.008f, 0.03f), new Vector3(0.005f, 0.01f, 0.005f), "White");
+            foreach (float tpx in new[] { -0.02f, 0.02f })
+                Cyl(vp.transform, "TiePin", new Vector3(tpx, -0.008f, 0.03f), new Vector3(0.005f, 0.01f, 0.005f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
 
             // кабель-цепи от выдвижных зон к корпусу — по фото и видео головы без крышки (22.12), размеры сняты по кадрам
@@ -2002,6 +2014,9 @@ namespace Adm.EditorTools
             foreach (float hz in new[] { -0.03f, 0.075f })
                 Cyl(sd, "SideWallHole", new Vector3(wx - 0.0012f, 0.045f, hz), new Vector3(0.016f, 0.0006f, 0.016f), "PcbBlack", Quaternion.Euler(0, 0, 90));
             Box(sd, "SideWallTab", new Vector3(wx + 0.0035f, 0.05f, -0.03f), new Vector3(0.006f, 0.004f, 0.42f), "Steel", false, 0.0005f);
+            // салазки левые (каталог ЗИП T-06952) — лоток-«корыто»: боковины с обеих сторон; левая — у левого борта, к ней рельс
+            float wxl = -hw + 0.01f + 0.0085f - sd.localPosition.x;
+            Box(sd, "SideWallL", new Vector3(wxl, 0.015f + 0.03f, -0.03f), new Vector3(0.002f, 0.06f, 0.42f), "Steel", true, 0.0005f);
             // провода в коробе УЗО: от автомата через стенку назад к вводу, жёлтый петлёй и синий, два красных наконечника у задней стенки
             float uzF = F + PanelD + 0.025f, uzB = uzF + 0.106f;
             void W(string n, Vector3[] pts, string mat) => MeshObj(g, n, AdmMeshKit.Tube("uzo_" + n, pts, 0.0016f, 8, 6), Vector3.zero, Quaternion.identity, mat, false);
