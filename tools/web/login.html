@@ -30,6 +30,9 @@
   .bar i { display: block; height: 100%; width: 0; background: var(--accent-on); }
   #stage { position: fixed; inset: 0; }
   #stage canvas { display: block; width: 100%; height: 100%; background: #231f20; outline: none; touch-action: none; }
+  #turn { position: fixed; inset: 0; z-index: 2; background: var(--bg); }
+  #turn .card { text-align: center; }
+  #turn svg { display: block; margin: 0 auto 16px; color: #9dbdf0; }
   #full { position: fixed; right: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0; background: #14171ccc; line-height: 0; }
 </style>
 </head>
@@ -38,6 +41,7 @@
   <section class="card" id="form">
     <h1>АДМ Симулятор</h1>
     <p>Для входа нужен пароль.</p>
+    <p id="side" class="note" hidden>Симулятор работает только в горизонтальном положении экрана. После входа поверни телефон и проверь, что автоповорот включён.</p>
     <label for="pass">Пароль</label>
     <div class="field">
       <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="msg" autofocus>
@@ -57,6 +61,13 @@
 <div id="stage" hidden>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <button id="full" type="button" aria-label="На весь экран" title="На весь экран"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
+</div>
+<div class="center" id="turn" role="alert" hidden>
+  <div class="card">
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="6" width="22" height="38" rx="4"/><rect x="20" y="36" width="38" height="22" rx="4" fill="#1e2229"/><path d="M40 10c7 1 12 6 13 13M48 19l5 5 5-5"/></svg>
+    <h1>Поверни телефон горизонтально</h1>
+    <p>В вертикальном положении симулятор не работает. Если экран не поворачивается, включи автоповорот в настройках телефона.</p>
+  </div>
 </div>
 <script>
 "use strict";
@@ -88,6 +99,13 @@ async function fetchFile(key, role, step) {
   await w.close();
   return URL.createObjectURL(new Blob([await out], { type: role === "loader" ? "text/javascript" : "application/octet-stream" }));
 }
+/** Только горизонтально: на телефоне и планшете в вертикальном положении симулятор не стартует, а запущенный закрыт заставкой. */
+const TOUCH = matchMedia("(any-pointer: coarse)").matches && Math.min(screen.width, screen.height) < 1100, TALL = matchMedia("(orientation: portrait)");
+const upright = () => TOUCH && (screen.orientation && screen.orientation.type ? screen.orientation.type.startsWith("portrait") : TALL.matches);
+let guard = false, onSide = () => {};
+function turn() { const up = upright(); $("turn").hidden = !(guard && up); if (!up) onSide(); }
+TALL.addEventListener("change", turn); addEventListener("resize", turn); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turn);
+$("side").hidden = !TOUCH;
 function bar(p) { const v = Math.round(p * 100); $("fill").style.width = v + "%"; $("bar").setAttribute("aria-valuenow", v); }
 
 async function start(key) {
@@ -107,15 +125,16 @@ async function start(key) {
     // загрузчик Unity всегда ждёт файл потоков, хотя сборка однопоточная и такого файла в ней нет: без этой заглушки запуск молча замирает
     u.worker = URL.createObjectURL(new Blob(["/* однопоточная сборка, файл потоков не нужен */"], { type: "text/javascript" }));
     await new Promise((ok, no) => { const s = document.createElement("script"); s.src = u.loader; s.onload = ok; s.onerror = () => no(new Error("загрузчик")); document.body.appendChild(s); });
+    guard = true; if (upright()) await new Promise((ok) => { onSide = ok; turn(); });   // движок стартует только на горизонтальном экране
     stage = "запуск"; $("what").textContent = "Запускаю"; $("how").textContent = "На компьютере это несколько секунд, на телефоне может быть около минуты.";
     $("stage").hidden = false; $("stage").style.visibility = "hidden";
     const app = await Promise.race([broken, createUnityInstance($("unity-canvas"), { arguments: [], dataUrl: u.data, frameworkUrl: u.framework, codeUrl: u.code, workerUrl: u.worker, streamingAssetsUrl: "StreamingAssets", productName: M.productName, companyName: M.companyName, productVersion: M.productVersion,
       showBanner: (m, t) => { if (t === "error") { console.error(m); stop({ message: m }); } else console.warn(m); },
       printErr: (m) => { last = String(m); console.error(m); } }, (p) => bar(.8 + .2 * p))]);
     Object.values(u).forEach((x) => URL.revokeObjectURL(x));
-    $("gate").hidden = true; $("stage").style.visibility = ""; $("unity-canvas").focus(); $("full").onclick = () => app.SetFullscreen(1);
+    $("gate").hidden = true; $("stage").style.visibility = ""; $("unity-canvas").focus(); $("full").onclick = () => app.SetFullscreen(1); turn();
   } catch (e) {
-    console.error(e); $("stage").hidden = true; clearInterval(tick); $("note").textContent = "Для разработчика: " + stage + ", " + secs() + " с, " + String((e && e.message) || e).slice(0, 220) + (last ? " | " + last.slice(0, 160) : ""); $("bar").hidden = true; $("what").textContent = "Загрузка прервалась";
+    console.error(e); guard = false; turn(); $("stage").hidden = true; clearInterval(tick); $("note").textContent = "Для разработчика: " + stage + ", " + secs() + " с, " + String((e && e.message) || e).slice(0, 220) + (last ? " | " + last.slice(0, 160) : ""); $("bar").hidden = true; $("what").textContent = "Загрузка прервалась";
     $("how").textContent = "Проверь интернет и загрузи ещё раз. Если не помогает, открой страницу в Chrome или Edge на компьютере."; $("again").hidden = false; $("again").onclick = () => start(key); $("again").focus();
   } finally {
     clearInterval(tick); removeEventListener("error", stop); removeEventListener("unhandledrejection", stop); $("unity-canvas").removeEventListener("webglcontextlost", lost);

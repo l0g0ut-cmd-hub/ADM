@@ -31,6 +31,8 @@ namespace Adm
         float _prevPinch = -1f;
         Vector2 _prevMid;
         Vector3 _prevMouse;
+        Vector2 _prevTouch;
+        int _touchId = -1;
 
         void Awake()
         {
@@ -41,7 +43,7 @@ namespace Adm
         {
             if (MaiApp.IsOpen || ActForm.IsOpen) { _prevPinch = -1f; Apply(); return; }
             if (CameraFocus.Active) { _prevPinch = -1f; return; } // наезд на дисплей — камера стоит // открыт MAI — камера стоит
-            if (Input.touchCount > 0) HandleTouch(); else { _prevPinch = -1f; HandleMouse(); }
+            if (Input.touchCount > 0) HandleTouch(); else { _prevPinch = -1f; _touchId = -1; HandleMouse(); }
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             if (distance < minDistance) DollyForward((minDistance - distance) * 4f);
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
@@ -82,13 +84,13 @@ namespace Adm
             {
                 _prevPinch = -1f;
                 var t = Input.GetTouch(0);
-                if (t.phase == TouchPhase.Moved)
-                {
-                    yaw += t.deltaPosition.x * rotateSpeed;
-                    pitch -= t.deltaPosition.y * rotateSpeed;
-                }
+                // сдвиг считаем сами по положению пальца: в браузере Touch.deltaPosition по вертикали приходит с обратным знаком
+                Vector2 d = t.position - _prevTouch; bool same = t.fingerId == _touchId && t.phase != TouchPhase.Began;
+                _prevTouch = t.position; _touchId = t.fingerId;
+                if (same) { yaw += d.x * rotateSpeed; pitch -= d.y * rotateSpeed; }
                 return;
             }
+            _touchId = -1;
             var p0 = Input.GetTouch(0).position;
             var p1 = Input.GetTouch(1).position;
             float pinch = Vector2.Distance(p0, p1);
