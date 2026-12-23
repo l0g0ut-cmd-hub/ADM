@@ -96,6 +96,35 @@ def printer_face():
     return W, H
 
 
+def qr_ver5():
+    """Наклейка на дверце v5, 58,6×96 мм (v5_front_printer_receipt, v5_front_printer_pax). QR — условный узор, номер скрыт."""
+    k = 14; W, H = int(58.6 * k), 96 * k
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), int(2 * k), fill=(240, 238, 232, 255))
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), int(2 * k), fill=255)
+    lo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(lo).rectangle((0, 68.5 * k, W, H), fill=(206, 188, 190, 255))
+    im.paste(lo.crop((0, int(68.5 * k), W, H)), (0, int(68.5 * k))); im.putalpha(m); d = ImageDraw.Draw(im)
+    n = 33; q = 40.0 * k; qx, qy = 9.3 * k, 6.5 * k; c = q / n; ink = (22, 22, 24, 255)
+    g = np.random.default_rng(55).random((n, n)) < 0.48
+    for fx, fy in ((0, 0), (n - 7, 0), (0, n - 7)):
+        g[max(0, fy - 1):fy + 8, max(0, fx - 1):fx + 8] = False
+        for a in range(7):
+            for b in range(7): g[fy + a, fx + b] = a in (0, 6) or b in (0, 6) or (2 <= a <= 4 and 2 <= b <= 4)
+    for a in range(n):
+        for b in range(n):
+            if g[a, b]: d.rectangle((qx + b * c, qy + a * c, qx + (b + 1) * c, qy + (a + 1) * c), fill=ink)
+    ctext(d, W / 2, 47.6 * k, "2600000XXXXXX", F(int(2.7 * k), False), ink)
+    ctext(d, W / 2, 55.6 * k, "серийный номер", F(int(2.3 * k), False), (130, 128, 124, 255))
+    d.text((6.4 * k, 61.5 * k), "Ver. 5", font=F(int(3.2 * k)), fill=ink)
+    for i, t in enumerate(("Для создания", "заявки в сервис", "отсканируйте", "QR-код")): d.text((6.4 * k, (72.0 + i * 4.7) * k), t, font=F(int(3.05 * k)), fill=(48, 40, 44, 255))
+    e = (58, 48, 54, 255); x0, y0, x1, y1 = 38.6 * k, 64.5 * k, 51.4 * k, 90 * k
+    d.rounded_rectangle((x0, y0, x1, y1), int(1.6 * k), fill=(206, 188, 190, 255), outline=e, width=int(.55 * k)); d.line((x0 + 4.4 * k, y0 + 1.5 * k, x1 - 4.4 * k, y0 + 1.5 * k), fill=e, width=int(.5 * k))
+    d.rectangle((x0 + 2.6 * k, y0 + 6 * k, x1 - 2.6 * k, y0 + 12 * k), outline=e, width=int(.35 * k)); d.line((x0 + 1.6 * k, y0 + 9.4 * k, x1 - 1.6 * k, y0 + 9.4 * k), fill=e, width=int(.4 * k))
+    d.ellipse((x0 + 4.7 * k, y1 - 6 * k, x1 - 4.7 * k, y1 - 2.6 * k), outline=e, width=int(.35 * k))
+    d.polygon([(49.0 * k, 79.5 * k), (51.2 * k, 79.6 * k), (53.6 * k, 83 * k), (56.6 * k, 87.5 * k), (56.8 * k, 95.4 * k), (50.4 * k, 95.4 * k), (49.6 * k, 89 * k)], fill=(240, 238, 232, 255), outline=e)
+    im.save(os.path.join(OUT, "T_QrVer5.png"))
+
+
 def side_barcode():
     im = Image.new("RGB", (840, 200), (238, 238, 236)); d = ImageDraw.Draw(im); r = np.random.default_rng(5); x = 150
     while x < 690:
@@ -275,4 +304,4 @@ if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
-    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode())
+    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode(), qr_ver5())

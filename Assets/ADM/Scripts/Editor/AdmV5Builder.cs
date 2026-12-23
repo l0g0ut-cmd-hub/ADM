@@ -1251,7 +1251,10 @@ namespace Adm.EditorTools
         static float DoorW => SafeW - 2 * FrameSide - 2 * DoorGap;
         static float DoorH => SafeH - FrameTop - FrameBottom - 2 * DoorGap;
         static float DoorCY => FrameBottom + DoorGap + DoorH / 2f;
-        const float HingeX = 0.015f, HingeZ = 0.012f; // ось петель: от левого края корпуса и перед лицевой плоскостью
+        // петли v5 (v5_front_printer_receipt, v5_front_printer_pax): ось — по левой кромке сейфа, нос Ø26 мм касается рамки
+        const float HingeX = 0.0015f, HingeZ = 0.0135f, HingeR = 0.013f;
+        static readonly float[] HingeTops = { 0.468f, 0.134f };   // верх клина верхней и нижней петли, высота клина 37 мм, цилиндра под ним 34 мм
+        const float HingeWedgeH = 0.037f, HingeBarrelH = 0.034f;
 
         static void BuildFrame(Transform body)
         {
@@ -1269,23 +1272,16 @@ namespace Adm.EditorTools
                 Box(body, "DoorRecess_L", new Vector3(-rw / 2f + sw / 2f, DoorCY, rz), new Vector3(sw, rh, 0.002f), "Rubber", false, 0.0005f);
                 Box(body, "DoorRecess_R", new Vector3(rw / 2f - sw / 2f, DoorCY, rz), new Vector3(sw, rh, 0.002f), "Rubber", false, 0.0005f);
             }
-            // заклёпки на боковых стойках рамки (по 7 с каждой стороны, как на чертеже)
-            for (int i = 0; i < 7; i++)
-            {
-                float y = 0.055f + i * (SafeH - 0.11f) / 6f;
-                foreach (int s in new[] { -1, 1 })
-                    Cyl(body, "Rivet", new Vector3(s * (hw - FrameSide / 2f), y, SafeFront - 0.0008f), new Vector3(0.008f, 0.002f, 0.008f), "SteelSatin", Quaternion.Euler(90, 0, 0));
-            }
+            // заклёпок на рамке v5 нет (все фото v5; на условном чертеже они нарисованы)
             // ответные гнёзда ригелей в правой стойке и в верхней перекладине
             for (int i = 0; i < 4; i++)
                 Box(body, "RigelSocket", new Vector3(hw - FrameSide + 0.004f, DoorCY + DoorH / 2 - 0.09f - i * (DoorH - 0.18f) / 3f, SafeFront + 0.045f), new Vector3(0.008f, 0.03f, 0.03f), "Rubber", false, 0.001f);
             // неподвижные половины петель на корпусе
-            foreach (int s in new[] { 1, -1 })
+            foreach (float ht in HingeTops)
             {
-                // цилиндр корпуса — вплотную под цилиндром двери (низ дверного = y_петли − 16 мм), шов 0,5 мм, без пустот
-                float y = DoorCY + s * (DoorH / 2f - 0.075f) - 0.016f - 0.0005f - 0.017f;
-                Cyl(body, "HingeBarrelBody", new Vector3(-hw + HingeX, y, SafeFront - HingeZ), new Vector3(0.022f, 0.034f, 0.022f), "SteelSatin");
-                Box(body, "HingeLeafBody", new Vector3(-hw + 0.009f, y, SafeFront - 0.006f), new Vector3(0.018f, 0.032f, 0.012f), "SteelSatin", false, 0.003f);
+                float y = ht - HingeWedgeH - 0.0005f - HingeBarrelH / 2f;
+                Cyl(body, "HingeBarrelBody", new Vector3(-hw + HingeX, y, SafeFront - HingeZ), new Vector3(2f * HingeR, HingeBarrelH, 2f * HingeR), "Steel");
+                Box(body, "HingeWebBody", new Vector3(-hw + 0.0075f, y, SafeFront - 0.005f), new Vector3(0.013f, HingeBarrelH, 0.012f), "Steel", false, 0.0008f);
             }
         }
 
@@ -1304,7 +1300,7 @@ namespace Adm.EditorTools
             a.localRotation = Quaternion.LookRotation(new Vector3(1f, -0.35f, -0.25f).normalized, Vector3.up);
             Cyl(body, "ConduitGrommet", a.localPosition + new Vector3(0.001f, 0, 0), new Vector3(0.024f, 0.003f, 0.024f), "Rubber", Quaternion.Euler(0, 0, 90));
             var bt = new GameObject("ConduitDoorEnd").transform; bt.SetParent(door, false);
-            bt.localPosition = new Vector3(0.036f, 0.44f - 0.08f - DoorCY, HingeZ + 0.048f);
+            bt.localPosition = new Vector3(0.051f - HingeX, 0.44f - 0.08f - DoorCY, HingeZ + 0.048f);
             bt.localRotation = Quaternion.LookRotation(new Vector3(-0.6f, 0.1f, 0.8f).normalized, Vector3.up);
             var go = new GameObject("DoorConduit");
             go.transform.SetParent(body, false);
@@ -1335,11 +1331,20 @@ namespace Adm.EditorTools
             foreach (float sx in new[] { x0 + 0.06f, x0 + 0.11f })
                 Cyl(t, "LedgeScrew", new Vector3(sx, h / 2f - InT / 2f, zf + 0.0148f), new Vector3(0.006f, 0.0016f, 0.006f), "Zinc", Quaternion.Euler(90, 0, 0));
             // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
-            foreach (int s in new[] { 1, -1 })
+            // клин: круглый нос на оси, сужается к двери (65 мм), у двери приварен к накладке
+            var hz7 = new Vector2[15];
+            for (int k = 0; k <= 12; k++)
             {
-                float y = s * (h / 2f - 0.075f);
-                Cyl(t, s > 0 ? "HingeBarrel_Top" : "HingeBarrel_Bottom", new Vector3(0, y + 0.012f, 0), new Vector3(0.022f, 0.056f, 0.022f), "SteelSatin");
-                Box(t, "HingeLeaf", new Vector3(0.024f, y + 0.012f, 0.006f), new Vector3(0.046f, 0.052f, 0.012f), "SteelSatin", true, 0.004f);
+                float ha = Mathf.PI / 2f + Mathf.PI * k / 12f;                 // от тыльной касательной через нос к передней
+                hz7[k] = new Vector2(Mathf.Sin(ha) * HingeR, -Mathf.Cos(ha) * HingeR);   // (z, −x)
+            }
+            hz7[13] = new Vector2(0.0050f, -0.052f); hz7[14] = new Vector2(0.0130f, -0.052f);
+            foreach (float ht in HingeTops)
+            {
+                float y = ht - DoorCY - HingeWedgeH / 2f;
+                MeshObj(t, "HingeWedge", AdmMeshKit.Prism("hinge_wedge7", hz7, HingeWedgeH, 0.0012f), new Vector3(0, y, 0), Quaternion.Euler(0, 0, 90), "Steel", true);
+                Cyl(t, "HingeNose", new Vector3(0, y, 0), new Vector3(2f * HingeR + 0.0002f, HingeWedgeH - 0.0026f, 2f * HingeR + 0.0002f), "Steel");
+                Box(t, "HingePad", new Vector3(0.0440f, y, 0.0118f), new Vector3(0.034f, 0.043f, 0.0034f), "Steel", false, 0.0008f);
             }
             // ригели: 4 на кромке замка, 2 сверху. Положение задаёт RigelDriver: заперто — выдвинуты, отперто — внутри двери
             var drv = door.AddComponent<RigelDriver>();
@@ -1377,7 +1382,7 @@ namespace Adm.EditorTools
             for (int i = 0; i < 2; i++)
                 Decal(t, "EdgeWarning" + i, new Vector3(x0 + w - InR + 0.0006f, h / 2f - 0.14f - i * 0.2f, zf + 0.03f), new Vector2(0.06f, 0.026f), "T_Warning", Quaternion.Euler(0, -90, 90));
             // наклейки
-            Decal(t, "QrSticker", new Vector3(x0 + 0.075f, h / 2f - 0.07f, zf - 0.0005f), new Vector2(0.056f, 0.068f), "T_QrVer5");
+            Decal(t, "QrSticker", new Vector3(0.1003f - HingeX, 0.4165f - DoorCY, zf - 0.0005f), new Vector2(0.0586f, 0.096f), "T_QrVer5", null, true);
 
             // Клавиатура электронного замка PROMET PS 310/E31 — по рис. 1.1 «Краткого руководства» на замок и фото заказчика:
             // 1 — клавиатура 4×3 (1–9, On, 0, Enter: серебристые колпачки с буквами), 2 — складная поворотная рукоятка
@@ -1385,6 +1390,7 @@ namespace Adm.EditorTools
             // 4 — красный [R] справа от 2-го ряда, 5 — дуговая крышка разъёма резервного питания вверху; внизу шильдик.
             // Центр ≈299 мм от левого края корпуса, высота ≈271 мм; Ø рукоятки ≈88 мм, Ø лица ≈70 мм.
             var kp = Node("safe_keypad", t, new Vector3(-hw + 0.299f - (-hw + HingeX), 0.271f - DoorCY, zf));
+            kp.transform.localScale = Vector3.one * 1.10f;   // по фото v5 замок на 10 % крупнее прежнего
             var kt = kp.transform;
             // чёрная подложка (снаружи видна тёмным кольцом вокруг рукоятки)
             Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.002f), new Vector3(0.095f, 0.004f, 0.095f), "Rubber", Quaternion.Euler(90, 0, 0));

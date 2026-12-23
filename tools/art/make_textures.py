@@ -39,7 +39,7 @@ def warp(name, quad, out, size):
     src = np.float32([[x*W, y*H] for x, y in quad]); w, h = size
     M = cv2.getPerspectiveTransform(src, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
     cv2.imwrite(os.path.join(OUT, out), cv2.warpPerspective(im, M, (w, h), flags=cv2.INTER_CUBIC))
-warp("v5_front_printer_receipt.jpg", [(357/1440, 983/1920), (503/1440, 983/1920), (520/1440, 1160/1920), (394/1440, 1160/1920)], "T_QrVer5.png", (360, 440))
+# T_QrVer5 рисуется в make_panel_v5.py (из фото не вырезаем: там настоящий номер и QR)
 
 # --- логотип MONIRON (тиснение на сером пластике): прозрачный фон
 def logo():
