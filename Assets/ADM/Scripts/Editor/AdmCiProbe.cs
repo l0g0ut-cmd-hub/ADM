@@ -470,14 +470,15 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "S3_like_safe_open_bag", new Vector3(-0.0194f, 0.5704f, -0.7499f), new Vector3(0.0274f, -0.4116f, 0.9109f), new Vector3(0.0270f, 0.9113f, 0.4109f), 70.70f, 788, 1400, log);
             ShotAt(cam, dir, "S4_like_bag_front", new Vector3(0.0987f, 0.4357f, -0.6039f), new Vector3(-0.0364f, -0.3034f, 0.9522f), new Vector3(0.0550f, 0.9508f, 0.3050f), 67.66f, 1050, 1400, log);
             ShotAt(cam, dir, "S7_like_bag_box", new Vector3(0.0909f, 0.4798f, -0.6797f), new Vector3(-0.2665f, -0.3989f, 0.8774f), new Vector3(-0.0538f, 0.9151f, 0.3996f), 73.36f, 1050, 1400, log);
-            Shot(cam, orbit, dir, "S6_spare_bag", 25, 30, 0.45f, log, new Vector3(-0.15f, 0.16f, -0.12f));
+            Shot(cam, orbit, dir, "S6_spare_bag", -12, 38, 0.62f, log, new Vector3(-0.13f, 0.20f, -0.16f));
             Shot(cam, orbit, dir, "29_bag_rails", 20, 8, 0.75f, log, new Vector3(0.03f, 0.3f, -0.05f));
             C("bag").ForceInstalled(false); Pose();
             {   // двойник фото safe_open_no_bag: ни мешков, ни заглушек
                 var off = new List<GameObject>(); foreach (var tr in M.GetComponentsInChildren<Transform>()) if (tr.name == "SpareBag" || tr.name.StartsWith("anchor_plug_")) off.Add(tr.gameObject);
-                foreach (var go in off) go.SetActive(false);
+                C("bag").gameObject.SetActive(false); foreach (var go in off) go.SetActive(false);
                 ShotAt(cam, dir, "S5_like_safe_no_bag", new Vector3(0.1211f, 0.6544f, -0.8943f), new Vector3(-0.2931f, -0.7006f, 0.6506f), new Vector3(-0.0822f, 0.6964f, 0.7129f), 70.01f, 1050, 1400, log);
                 foreach (var go in off) go.SetActive(true);
+                C("bag").gameObject.SetActive(true);
             }
             Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
             C("bag").ForceInstalled(true); Pose();

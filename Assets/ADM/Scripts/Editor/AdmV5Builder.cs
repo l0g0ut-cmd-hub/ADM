@@ -796,6 +796,7 @@ namespace Adm.EditorTools
                 QualitySettings.shadowResolution = ShadowResolution.High;
                 QualitySettings.shadowDistance = 8f;
                 QualitySettings.shadowCascades = 2;
+                QualitySettings.shadowCascade2Split = 0.18f;   // ближний каскад ≈1,4 м: у аппарата тени чёткие, видно зазоры в 5–7 мм
                 QualitySettings.shadowProjection = ShadowProjection.StableFit;
                 QualitySettings.antiAliasing = 4;
                 QualitySettings.pixelLightCount = 3;
@@ -908,8 +909,6 @@ namespace Adm.EditorTools
                 foreach (float sx in new[] { -1f, 1f })
                     Box(body, "InnerSide", new Vector3(sx * (hw - Wall - 0.0006f), (iy0 + iy1) / 2f, (iz0 + iz1) / 2f), new Vector3(0.001f, iy1 - iy0, iz1 - iz0), "SteelInSafe", false, 0.0002f);
                 Box(body, "InnerCeiling", new Vector3(0, iy1 - 0.0006f, (iz0 + iz1) / 2f), new Vector3(SafeW - 2 * Wall - 0.002f, 0.001f, iz1 - iz0), "SteelInSafe", false, 0.0002f);
-                for (int k = 0; k < 4; k++)
-                    Cyl(body, "InnerWallScrew", new Vector3(-hw + Wall + 0.0012f, 0.14f + k * 0.1f, SafeFront + 0.05f), new Vector3(0.0075f, 0.0016f, 0.0075f), "SteelSatin", Quaternion.Euler(0, 0, 90));
             }
             BuildFrame(body);
             // ножки-опоры
@@ -940,8 +939,8 @@ namespace Adm.EditorTools
                 spare.localRotation = Quaternion.Euler(1.2f, 0, 0) * Quaternion.Euler(0, 0, -90);
                 BuildBagFrame(spare, null, false);
                 // сложенная ткань: мятый ком с заломами сверху вниз и перекинутой лямкой 27 мм
-                MeshObj(spare, "SpareCloth", SpareClothMesh("spare_cloth129", false), Vector3.zero, Quaternion.identity, "BagCloth", true);
-                MeshObj(spare, "SpareStrap", SpareClothMesh("spare_strap129", true), Vector3.zero, Quaternion.identity, "BagWeb", false);
+                MeshObj(spare, "SpareCloth", SpareClothMesh("spare_cloth132", false), Vector3.zero, Quaternion.identity, "BagCloth", true);
+                MeshObj(spare, "SpareStrap", SpareClothMesh("spare_strap132", true), Vector3.zero, Quaternion.identity, "BagWeb", false);
             }
             // гофра с кабелем двери — строится после двери (BuildDoorConduit): дугой от левой стенки к двери у петель
             // УЗО — в голове справа у зоны валидатора; ввод питания — короб справа сзади
@@ -976,6 +975,7 @@ namespace Adm.EditorTools
             // и safe_open_bag; место — пересечение лучей двух фото с невязкой 0,4 px)
             var sDoor = Node("sens_safe_door", _root, new Vector3(-0.1799f, 0.4644f, SafeFront + 0.0715f));
             Box(sDoor.transform, "SwitchPlate", new Vector3(-0.0095f, 0.0201f, 0.0010f), new Vector3(0.0449f, 0.0932f, 0.0020f), "SteelHammer", true, 0.0005f);
+            Box(sDoor.transform, "SwitchPlateSide", new Vector3(0.0119f, 0.0201f, 0.0345f), new Vector3(0.0020f, 0.0932f, 0.0690f), "SteelHammer", true, 0.0005f);   // боковина скобы уходит вглубь ≈70 мм, гофра выходит из-под неё (v5_safe_bag_box)
             Box(sDoor.transform, "Body", new Vector3(0, 0, 0.0120f), new Vector3(0.0200f, 0.0280f, 0.0190f), "White", true, 0.0010f);
             Cyl(sDoor.transform, "Collar", new Vector3(0, 0, -0.0012f), new Vector3(0.0132f, 0.0026f, 0.0132f), "White", Quaternion.Euler(90, 0, 0));
             Cyl(sDoor.transform, "Plunger", new Vector3(0, 0, -0.0075f), new Vector3(0.0074f, 0.0115f, 0.0074f), "White", Quaternion.Euler(90, 0, 0));
@@ -1017,19 +1017,19 @@ namespace Adm.EditorTools
             BuildBagFrame(bag.transform, "bag_shutter", true);
             {
                 // мешок: гладкая чёрная ткань, от рамы до дна; полуширины по высоте — с двух фото. Кант — от середины боков вокруг низа; прозрачный карман
-                float top = -BagFrameH / 2f + 0.003f, H = (BagFrameBottom + 0.003f * BagK - FloorY - 0.0040f) / BagK;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth129", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
+                float top = -BagFrameH / 2f + 0.003f, H = (BagFrameBottom + 0.003f * BagK - 0.0525f) / BagK;
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth132", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
                 var edge = new System.Collections.Generic.List<Vector3>();
                 for (int k = 0; k <= 40; k++) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(0.985f, v, H, -1f)); }
                 for (int k = 1; k < 30; k++) edge.Add(BagPoint(0.985f * (1f - k / 15f), 0.985f, H, -1f));
                 for (int k = 40; k >= 0; k--) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(-0.985f, v, H, -1f)); }
-                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe129", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f - 0.0022f), Quaternion.identity, "PlasticSlate", false);
+                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe132", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f - 0.0022f), Quaternion.identity, "PlasticSlate", false);
                 // карман 112×172 мм: окантовка лентой, внутри мятая прозрачная плёнка (v5_safe_bag_box — без описи)
-                var pu = BagPoint(0f, 0.44f, H, -1f); var pd = BagPoint(0f, 0.73f, H, -1f);
+                var pu = BagPoint(0f, 0.405f, H, -1f); var pd = BagPoint(0f, 0.695f, H, -1f);
                 var pUp = (pu - pd).normalized; var pF = Vector3.Cross(Vector3.right, pUp).normalized; float lift = 0f; var pc0 = (pu + pd) / 2f;
-                for (int k = 0; k <= 10; k++) for (int q = 0; q <= 10; q++) lift = Mathf.Max(lift, -Vector3.Dot(BagPoint(Mathf.Lerp(-0.45f, 0.38f, q / 10f), Mathf.Lerp(0.33f, 0.84f, k / 10f), H, -1f) - pc0, pF));
+                for (int k = 0; k <= 10; k++) for (int q = 0; q <= 10; q++) lift = Mathf.Max(lift, -Vector3.Dot(BagPoint(Mathf.Lerp(-0.30f, 0.42f, q / 10f), Mathf.Lerp(0.32f, 0.79f, k / 10f), H, -1f) - pc0, pF));
                 var pocket = Group(bag.transform, "LabelPocket");
-                pocket.localPosition = new Vector3(pc0.x - 0.004f, top + pc0.y, -BagFrameD / 2f + pc0.z) - pF * (lift + 0.0008f);
+                pocket.localPosition = new Vector3(-0.0163f, top + pc0.y, -BagFrameD / 2f + pc0.z) - pF * (lift + 0.0008f);
                 pocket.localRotation = Quaternion.LookRotation(pF, pUp);
                 Decal(pocket, "Film", Vector3.zero, new Vector2(0.0980f, 0.1580f), "T_BagFilm");   // мятая прозрачная плёнка с отражениями
                 foreach (float sg in new[] { -1f, 1f })
@@ -1231,8 +1231,8 @@ namespace Adm.EditorTools
                 float o = s * 120f, i = s * 80.5f; float xa = Mathf.Min(o, i), xb = Mathf.Max(o, i);
                 // нижняя часть стойки сбоку открыта: между лицом и задней стенкой четыре ячейки (safe_open_bag, запасная рама)
                 float xi = s * 100f, xl0 = Mathf.Min(i, xi), xl1 = Mathf.Max(i, xi), xc0 = Mathf.Min(o, xi), xc1 = Mathf.Max(o, xi);
-                Bx(t, "PostLower", xl0, xl1, 20f, 78.1f, 0f, 45f, "BagPlastic", 0.0010f);
-                Bx(t, "PostLowerFace", xc0, xc1, 20f, 78.1f, 0f, 3f, "BagPlastic", 0f);
+                Bx(t, "PostLower", xl0, xl1, 20f, 78.1f, 1.5f, 45f, "BagPlastic", 0f);
+                Bx(t, "PostLowerFace", xa, xb, 20f, 78.1f, 0f, 3f, "BagPlastic", 0.0010f);
                 Bx(t, "PostLowerBack", xc0, xc1, 0f, 78.1f, 37f, 45f, "BagPlastic", 0f);
                 foreach (var (ra, rb) in new[] { (31f, 34f), (50f, 53f), (62f, 65f), (76f, 78.1f) }) Bx(t, "PostRib", xc0, xc1, ra, rb, 2f, 38f, "BagPlastic", 0f);
                 Bx(t, "PostUpper", xa, xb, 78.9f, 118f, -0.6f, 45f, "BagPlastic", 0.0016f);
@@ -1331,7 +1331,7 @@ namespace Adm.EditorTools
             }
             foreach (float s in new[] { -1f, 1f })
             {
-                Bx(gb, "BracketTop", Mathf.Min(s * 5f, s * 116f), Mathf.Max(s * 5f, s * 116f), 137.4f, 139f, 8.8f, 26f, "BracketBeige", 0f);   // полка планки к потолку
+                Bx(gb, "BracketTop", Mathf.Min(s * 47f, s * 116f), Mathf.Max(s * 47f, s * 116f), 137.4f, 139f, 8.8f, 26f, "BracketBeige", 0f);   // полка планки к потолку
             }
         }
 
@@ -1343,8 +1343,8 @@ namespace Adm.EditorTools
         }
 
         // Мешок: полуширина (мм) по доле высоты от рамы вниз — с двух фото; передняя поверхность — от лица рамы (мм)
-        static readonly Vector2[] BagHW = { new Vector2(0f, 95f), new Vector2(0.16f, 99f), new Vector2(0.22f, 102f), new Vector2(0.38f, 115f), new Vector2(0.53f, 137f), new Vector2(0.67f, 150f), new Vector2(0.81f, 161f), new Vector2(0.90f, 168f), new Vector2(0.955f, 167f), new Vector2(0.985f, 156f), new Vector2(1f, 143f) };   // обмер по фото bag_installed_spare_left: у низа 332 мм
-        static readonly Vector2[] BagZF = { new Vector2(0f, 48f), new Vector2(0.10f, 30f), new Vector2(0.30f, 8f), new Vector2(0.60f, -24f), new Vector2(0.85f, -44f), new Vector2(0.95f, -48f), new Vector2(1f, -40f) };   // низ выступает вперёд рамы: 65 мм на одном фото, 5 на другом
+        static readonly Vector2[] BagHW = { new Vector2(0f, 102f), new Vector2(0.16f, 106f), new Vector2(0.22f, 110f), new Vector2(0.38f, 128f), new Vector2(0.53f, 149f), new Vector2(0.67f, 166f), new Vector2(0.81f, 178f), new Vector2(0.90f, 183f), new Vector2(0.955f, 182f), new Vector2(0.985f, 171f), new Vector2(1f, 157f) };   // safe_open_bag, bag_installed_spare_left и v5_safe_bag_box вместе
+        static readonly Vector2[] BagZF = { new Vector2(0f, 50f), new Vector2(0.10f, 48f), new Vector2(0.33f, 36f), new Vector2(0.60f, 14f), new Vector2(0.77f, 3f), new Vector2(0.95f, 1f), new Vector2(1f, 9f) };   // низ мешка вровень с лицом рамы
         // складки лица мешка: u0, v0, u1, v1, полуширина, высота в мм (bag_installed_spare_left и safe_open_bag)
         static readonly float[][] BagFolds = {
             new[] { 0.56f, 0.02f, -0.49f, 0.32f, 0.055f, 6.5f }, new[] { 0.28f, 0.02f, -0.66f, 0.22f, 0.050f, 5f }, new[] { 0.92f, 0.04f, 0.16f, 0.31f, 0.055f, 6f }, new[] { 0.86f, 0.26f, 0.93f, 0.50f, 0.060f, 5f },
@@ -1362,7 +1362,7 @@ namespace Adm.EditorTools
             float sq = Mathf.SmoothStep(0f, 1f, (v - 0.25f) / 0.40f);
             float edge = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), Mathf.Lerp(7f, 16f, sq))), Mathf.Lerp(0.36f, 0.30f, sq));
             float bot = v > 0.93f ? Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((v - 0.93f) / 0.07f, 2f) * 0.75f)) : 1f;
-            float x = u * hw - 0.014f * Mathf.SmoothStep(0f, 1f, v * 1.2f), y = -v * H;   // на фото мешок висит чуть влево
+            float x = u * hw - Mathf.Lerp(0.010f, 0.031f, Mathf.SmoothStep(0f, 1f, v * 1.15f)), y = -v * H;   // мешок висит со сдвигом влево: у рамы 9 мм, внизу 27 (три фото)
             // мягкие складки: наискосок от рамы к карману и у боков, на уровне рамы и дна их нет
             float env = Mathf.Sin(Mathf.Clamp01(v * 1.05f) * Mathf.PI) * (1f - u * u);
             float fold = env * (0.0030f * Mathf.Sin(9f * (v + 0.55f * u) + 0.6f) + 0.0018f * Mathf.Sin(17f * (v * 0.6f - u) + 2.1f) + 0.0010f * Mathf.Sin(41f * u + 13f * v));
@@ -1385,12 +1385,14 @@ namespace Adm.EditorTools
                 float Pw(float q, float e) => Mathf.Sign(q) * Mathf.Pow(Mathf.Abs(q), e);
                 float hy = Pw(cv, 0.42f);
                 var n = new Vector3(Pw(ca, 0.75f) * hy, Pw(sv, 0.80f), Pw(sa, 0.62f) * hy);       // мир: x — вправо, y — вверх, z — вглубь
-                float Rg(float q) { float t = q - Mathf.Floor(q); return 1f - 2f * Mathf.Abs(t - 0.5f); }   // острый залом
+                float Rg(float q) { float t = q - Mathf.Floor(q); return 1f - 2f * Mathf.Abs(t - 0.5f); }   // залом
+                float Sm(float q) { float t = Rg(q); return t * t * (3f - 2f * t); }
                 float up = n.y * 0.5f + 0.5f;
-                float f = 0.0070f * (Rg(a * 0.95f + 0.35f * n.y + 0.10f) - 0.5f) + 0.0050f * (Rg(a * 1.75f - 0.65f * n.y + 0.40f) - 0.5f) + 0.0030f * (Rg(2.3f * n.y + 0.55f * a) - 0.5f) * (0.4f + up);
-                f += 0.0012f * Mathf.Sin(7f * a + 5f * n.y);
-                float dip = -0.020f * Mathf.Exp(-Mathf.Pow((n.x - 0.35f) / 0.22f, 2f)) * Mathf.SmoothStep(0.55f, 1f, up);    // провал между двумя складками сверху
-                float slope = 0.030f * Mathf.Min(0f, n.z + 0.25f) * up;                                                          // к двери верх ниже
+                // заломы идут сверху вниз и переваливают через верх: зависят от глубины и поперечной координаты, к низу расходятся
+                float f = 0.0085f * (Sm(n.z * 0.95f + 0.30f * n.x + 0.10f * n.y + 0.15f) - 0.5f) + 0.0055f * (Sm(n.z * 2.1f - 0.55f * n.x - 0.35f * n.y + 0.40f) - 0.5f)
+                        + 0.0045f * (Sm(n.y * 1.3f + 0.60f * n.z + 0.35f * n.x) - 0.5f) + 0.0020f * (Sm(n.y * 3.1f - 1.4f * n.z + 0.7f * n.x) - 0.5f);
+                float dip = -0.024f * Mathf.Exp(-Mathf.Pow((n.x - 0.30f) / 0.24f, 2f)) * Mathf.SmoothStep(0.45f, 1f, up);    // провал между двумя складками сверху
+                float slope = 0.034f * Mathf.Min(0f, n.z + 0.15f) * up;                                                          // к двери верх ниже
                 float belly = -0.007f * Mathf.Exp(-Mathf.Pow((n.y + 0.35f) / 0.35f, 2f)) * Mathf.Max(0f, -n.x);
                 var w = new Vector3(-0.1785f + n.x * 0.0300f + belly, 0.1690f + n.y * 0.0900f + dip + slope, 0.0150f + n.z * 0.0980f);
                 var nr = new Vector3(n.x / 0.030f, n.y / 0.090f, n.z / 0.098f).normalized;
@@ -1516,17 +1518,16 @@ namespace Adm.EditorTools
             if (body == null || door == null) return;
             float wallX = -SafeW / 2f + Wall;
             var a = new GameObject("ConduitWallEnd").transform; a.SetParent(body, false);
-            a.localPosition = new Vector3(wallX + 0.0085f, 0.4245f, SafeFront + 0.1500f);   // гофра идёт вниз вплотную к стенке
-            a.localRotation = Quaternion.LookRotation(new Vector3(0.06f, -1f, 0.03f).normalized, Vector3.forward);
-            Box(body, "ConduitEntry", a.localPosition + new Vector3(-0.0030f, 0.0030f, 0), new Vector3(0.0130f, 0.0120f, 0.0130f), "PlasticBlack", false, 0.0020f);   // верхний конец гофры уходит в стенку
+            a.localPosition = new Vector3(-0.1795f, 0.4420f, SafeFront + 0.1340f);   // верх гофры — внутри скобы датчика (пересечение лучей трёх фото)
+            a.localRotation = Quaternion.LookRotation(new Vector3(0f, -1f, 0f), Vector3.forward);
             var bt = new GameObject("ConduitDoorEnd").transform; bt.SetParent(door, false);
-            bt.localPosition = new Vector3(FrameSide + DoorGap - HingeX + 0.0260f, 0.3895f - DoorH / 2f, HingeZ + 0.0622f);   // из втулки скобы на кромке кожуха
-            bt.localRotation = Quaternion.LookRotation(new Vector3(-0.94f, 0.05f, 0.34f).normalized, Vector3.up);
+            bt.localPosition = new Vector3(FrameSide + DoorGap - HingeX + 0.0410f, 0.3863f - DoorH / 2f, HingeZ + 0.0622f);   // внутри втулки: между скобой и гофрой просвета нет   // из втулки скобы на кромке кожуха
+            bt.localRotation = Quaternion.LookRotation(new Vector3(-0.94f, -0.10f, 0.20f).normalized, Vector3.up);
             var go = new GameObject("DoorConduit");
             go.transform.SetParent(body, false);
             go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat("PlasticGloss");
-            var fc = go.AddComponent<FlexConduit>(); fc.a = a; fc.b = bt; fc.radius = 0.0075f; fc.slack = 0.045f; fc.pullA = 0.185f; fc.pullB = 0.105f; fc.sagB = 0.145f; fc.ribPitch = 0.0045f;
+            var fc = go.AddComponent<FlexConduit>(); fc.a = a; fc.b = bt; fc.radius = 0.0075f; fc.slack = 0.045f; fc.pullA = 0.230f; fc.pullB = 0.060f; fc.sagB = 0.020f; fc.ribPitch = 0.0045f;
             fc.Rebuild();
         }
 
@@ -2483,16 +2484,23 @@ namespace Adm.EditorTools
             // выемками (≈32 мм шириной, ≈11 мм вглубь, между ними зуб ≈8 мм) — под два передних выступа крышки валидатора
             const float nL = 0.0328f, nR = 0.1240f, tL = 0.0706f, tR = 0.0845f;   // выемки 33…70,5 и 84,5…124 мм, глубина ≈12 мм (видео 2 с)
             float bxl = -hw + 0.002f, bxr = hw - 0.002f;
-            {   // выемки — плавные волны: ровный край, скругление, дно, круглый зуб (фото 1 и 2 крупно)
+            {   // кромка обведена по фото 1 крупно: ровный край, две волны глубиной 14 мм, масштаб — по заклёпке и винту на самой поперечине, между ними плоский зубец. Поперечина — лист 2 мм, спереди отогнут
+                // вниз на 7,5 мм: рамка валидатора с винтами проходит под ней с зазором, поэтому в волнах виден её язычок и лежит тень
+                Vector2[] wave = { new Vector2(26.2f, 0.0f), new Vector2(29.7f, 0.7f), new Vector2(32.5f, 3.8f), new Vector2(35.4f, 8.0f), new Vector2(39.6f, 12.2f), new Vector2(45.3f, 13.5f), new Vector2(52.3f, 13.6f), new Vector2(58.7f, 11.9f), new Vector2(62.9f, 9.0f), new Vector2(66.5f, 5.4f), new Vector2(69.3f, 1.5f), new Vector2(72.1f, 0.0f), new Vector2(77.4f, 0.0f), new Vector2(82.7f, 0.3f), new Vector2(86.2f, 3.0f), new Vector2(89.8f, 7.2f), new Vector2(94.0f, 11.3f), new Vector2(99.7f, 13.4f), new Vector2(106.0f, 13.6f), new Vector2(111.7f, 12.5f), new Vector2(116.6f, 9.6f), new Vector2(120.2f, 5.3f), new Vector2(123.0f, 1.4f), new Vector2(125.5f, 0.0f) };   // x от оси головы и глубина, мм
                 var bar = new List<Vector2> { new Vector2(bxl, bzF), new Vector2(bxr, bzF), new Vector2(bxr, bzR) };
-                foreach (var (na, nb) in new[] { (tR - 0.002f, nR + 0.002f), (nL - 0.002f, tL + 0.002f) })
-                    for (int k = 28; k >= 0; k--)
+                for (int k = wave.Length - 2; k >= 0; k--)
+                {   // сглаживание Катмулла — Рома, 5 шагов на участок
+                    Vector2 q0 = wave[Mathf.Min(k + 2, wave.Length - 1)], q1 = wave[k + 1], q2 = wave[k], q3 = wave[Mathf.Max(k - 1, 0)];
+                    for (int u5 = 0; u5 < 5; u5++)
                     {
-                        float u = k / 28f, d = 0.0125f * Mathf.SmoothStep(0f, 1f, u / 0.40f) * Mathf.SmoothStep(0f, 1f, (1f - u) / 0.40f);
-                        bar.Add(new Vector2(Mathf.Lerp(na, nb, u), bzR - d));
+                        float u = u5 / 5f, u2 = u * u, u3 = u2 * u;
+                        var q = 0.5f * (2f * q1 + (q2 - q0) * u + (2f * q0 - 5f * q1 + 4f * q2 - q3) * u2 + (3f * q1 - q0 - 3f * q2 + q3) * u3);
+                        bar.Add(new Vector2(q.x * 0.001f, bzR - Mathf.Max(0f, q.y) * 0.001f));
                     }
-                bar.Add(new Vector2(bxl, bzR));
-                MeshObj(g, "FrontBar", AdmMeshKit.Plate("front_bar12", bar.ToArray(), 0.0075f, 'y'), new Vector3(0, byc, 0), Quaternion.identity, "SteelHammer", true);
+                }
+                bar.Add(new Vector2(wave[0].x * 0.001f, bzR)); bar.Add(new Vector2(bxl, bzR));
+                MeshObj(g, "FrontBar", AdmMeshKit.Plate("front_bar132", bar.ToArray(), 0.0020f, 'y'), new Vector3(0, byc + 0.00275f, 0), Quaternion.identity, "SteelHammer", true);
+                Box(g, "FrontBarFlange", new Vector3((bxl + bxr) / 2f, byc, bzF + 0.0010f), new Vector3(bxr - bxl, 0.0075f, 0.0020f), "SteelHammer", false, 0.0003f);
             }
             // на поперечине (фото 1 сверху и видео 22.12, 2 с) — только одна группа левее середины: заклёпочное кольцо Ø≈7 мм,
             // шестигранная гайка ближе к переднему краю и винт с крестом; остальная поперечина гладкая (ряда отверстий нет)
