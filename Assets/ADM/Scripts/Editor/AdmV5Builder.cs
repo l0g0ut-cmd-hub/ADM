@@ -160,6 +160,8 @@ namespace Adm.EditorTools
                 new D { id = DOOR, name = "Дверь сейфа", zone = AdmZone.Safe, open = true, lck = true, clean = true, coll = true,
                         desc = "Сейф Valberg, класс 1 по ГОСТ Р 50862. Ригели: 4 на кромке замка, 2 сверху" },
                 N("safe_keypad", "Клавиатура замка PS 300 (E31)", "T-06573", AdmZone.Safe),
+                new D { id = "safe_handle", name = "Складная рукоятка замка", pn = "T-06737", zone = AdmZone.Safe, open = true,
+                        desc = "Нижняя половина кольца — скоба, откидывается на себя. За неё кольцо поворачивают на 90°: после кода по часовой — открыть, против часовой до упора — закрыть" },
                 new D { id = "anchor_plug_1", name = "Заглушка анкера (передняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
                 new D { id = "anchor_plug_2", name = "Заглушка анкера (передняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
                 new D { id = "anchor_plug_3", name = "Заглушка анкера (задняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
@@ -1402,37 +1404,34 @@ namespace Adm.EditorTools
             var kp = Node("safe_keypad", t, new Vector3(0.0583f + hw - HingeX, 0.2718f - DoorCY, zf));
             var kt = kp.transform;
             Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.00125f), new Vector3(0.0970f, 0.0025f, 0.0970f), "Rubber", Quaternion.Euler(90, 0, 0));
-            MeshObj(kt, "Handle", AdmMeshKit.Lathe("lock_handle9", new[] {
-                new Vector2(0.0484f, -0.0020f), new Vector2(0.0498f, -0.0024f), new Vector2(0.0500f, -0.0030f), new Vector2(0.0500f, -0.0112f), new Vector2(0.0498f, -0.0118f), new Vector2(0.0494f, -0.0122f),
-                new Vector2(0.0427f, -0.0161f), new Vector2(0.0422f, -0.0161f), new Vector2(0.0419f, -0.0157f), new Vector2(0.0419f, -0.0060f) }), Vector3.zero, Quaternion.identity, "LockChrome", true);
+            // поворотное кольцо: верхняя половина — на корпусе, нижняя — скоба на шарнире (ось по горизонтали через центр, 7,5 мм от дверцы)
+            var lring = Group(kt, "LockRing");
+            MeshObj(lring, "RingUpper", AdmMeshKit.Data("lock_ring9", AdmPanelData.LockRingV, AdmPanelData.LockRingN, AdmPanelData.LockRingT), Vector3.zero, Quaternion.identity, "LockChrome", true);
+            var bailGo = Node("safe_handle", lring, new Vector3(0, 0, -0.0075f));
+            MeshObj(bailGo.transform, "Bail", AdmMeshKit.Data("lock_bail9", AdmPanelData.LockBailV, AdmPanelData.LockBailN, AdmPanelData.LockBailT), Vector3.zero, Quaternion.identity, "LockChrome", true);
+            var bc = bailGo.GetComponent<AdmComponent>();
+            bc.motion = MotionKind.Hinge; bc.axis = Vector3.right; bc.amount = 80f;
+            foreach (float sx in new[] { -1f, 1f })     // ось шарнира в разрезе кольца
+                Cyl(lring, "RingPin", new Vector3(sx * 0.0457f, 0, -0.0075f), new Vector3(0.0022f, 0.0030f, 0.0022f), "LockChrome", Quaternion.Euler(0, 0, 90));
+            var rdv = t.GetComponent<RigelDriver>(); rdv.ring = lring; rdv.bail = bc;
             Cyl(kt, "Face", new Vector3(0, 0, -0.0080f), new Vector3(0.0838f, 0.0080f, 0.0838f), "Void", Quaternion.Euler(90, 0, 0));
             Decal(kt, "FacePrint", new Vector3(0, 0, -0.0122f), new Vector2(0.0836f, 0.0836f), "T_LockFace", null, true);
             MeshObj(kt, "Frame", AdmMeshKit.Data("lock_frame9", AdmPanelData.LockFrameV, AdmPanelData.LockFrameN, AdmPanelData.LockFrameT), Vector3.zero, Quaternion.identity, "LockChrome", false);
             {
-                const float cone = 0.0045f / 0.0078f;                      // подъём лица кольца внутрь
-                float ConeZ(float r) => -0.0119f - (0.0500f - r) * cone;
+                const float cone = 0.0039f / 0.0067f;                      // подъём лица кольца внутрь (lock_geom.dc)
+                float ConeZ(float r) => -0.0122f - (0.0494f - r) * cone;
                 Quaternion ConeRot(float x, float y)                       // лицом по нормали конуса, верх — наружу
                 {
                     var rad = new Vector3(x, y, 0).normalized; float a = Mathf.Atan(cone);
                     var nrm = rad * Mathf.Sin(a) + Vector3.back * Mathf.Cos(a);
                     return Quaternion.LookRotation(-nrm, Vector3.ProjectOnPlane(rad, nrm));
                 }
-                // разрез кольца ступенькой: снаружи на +6,2 мм, внутри на −6 мм
-                foreach (float sx in new[] { -1f, 1f })
-                {
-                    void Split(float x, float y, float lr, float lt)
-                    {
-                        var b = Box(kt, "RingSplit", new Vector3(sx * x, y, ConeZ(x)), new Vector3(lt, lr, 0.0008f), "Void", false, 0f);
-                        b.transform.localRotation = ConeRot(sx, 0);
-                    }
-                    Split(0.0478f, 0.0062f, 0.0050f, 0.0009f); Split(0.0457f, 0.0001f, 0.0008f, 0.0130f); Split(0.0438f, -0.0060f, 0.0046f, 0.0009f);
-                    Box(kt, "RingSplit", new Vector3(sx * 0.0496f, 0.0062f, -0.0074f), new Vector3(0.0008f, 0.0009f, 0.0090f), "Void", false, 0f);
-                }
                 // рельеф «OPEN ▶» слева вверху (фото в сервисной инструкции на замок)
                 for (int i = 0; i < 5; i++)
                 {
-                    float a = (124f - i * 6.6f) * Mathf.Deg2Rad, r = 0.0458f; var q = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0);
-                    Decal(kt, "RingOpen", new Vector3(q.x, q.y, ConeZ(r)) + ConeRot(q.x, q.y) * Vector3.back * 0.0003f, new Vector2(0.0050f, 0.0050f), "T_LockOpen" + i, ConeRot(q.x, q.y), true);
+                    float a = (147.5f - i * 6.4f) * Mathf.Deg2Rad, r = 0.0458f;   // место — по v5_front_printer_receipt; в сервисной инструкции кольцо снято повёрнутым на ≈20°
+                    var q = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0);
+                    Decal(lring, "RingOpen", new Vector3(q.x, q.y, ConeZ(r)) + ConeRot(q.x, q.y) * Vector3.back * 0.0003f, new Vector2(0.0050f, 0.0050f), "T_LockOpen" + i, ConeRot(q.x, q.y), true);
                 }
             }
             Cyl(kt, "Led_G", new Vector3(-0.0322f, 0.0086f, -0.0124f), new Vector3(0.0032f, 0.0006f, 0.0032f), "LedOffG", Quaternion.Euler(90, 0, 0));

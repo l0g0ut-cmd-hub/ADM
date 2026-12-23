@@ -453,6 +453,8 @@ namespace Adm
                 if (c.Id == "bag_shutter" && a == ActionType.ClearJam) return "Расправить мешок, открыть шторку";
                 if (c.Id == "door_cover" && a == ActionType.Remove) return "Открутить винты и снять кожух";
                 if (c.Id == "door_cover" && a == ActionType.Install) return "Установить кожух и закрутить винты";
+                if (c.Id == "safe_handle" && a == ActionType.Open) return "Откинуть скобу на себя";
+                if (c.Id == "safe_handle" && a == ActionType.Close) return "Сложить скобу";
                 if (c.Id == SafeDoorId && a == ActionType.Lock) return "Повернуть рукоятку замка против часовой (ригели выдвинуть)";
                 if (c.Id == SafeDoorId && a == ActionType.Unlock) return "Код замка [ON]-код-[Enter], рукоятку по часовой";
                 if (c.motion == MotionKind.Slide && a == ActionType.Open) return "Выдвинуть";

@@ -350,6 +350,14 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "20_menu_collection", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
             M.Menu.HardReset();
             Shot(cam, orbit, dir, "12_lock_close", 12, 6, 0.42f, log, new Vector3(0.05f, 0.30f, -0.26f));
+            ShotAt(cam, dir, "K1_lock_front", new Vector3(0.0583f, 0.2718f, -0.62f), Vector3.forward, Vector3.up, 26f, 900, 900, log);
+            C("safe_handle").ForceOpen(true); Pose();
+            ShotAt(cam, dir, "K2_lock_bail_up", new Vector3(0.0583f, 0.52f, -0.60f), new Vector3(0f, -0.70f, 0.71f), new Vector3(0f, 0.71f, 0.70f), 26f, 900, 720, log);   // как safe_keypad_closeup
+            C("safe_door").ForceLocked(false); Pose();
+            foreach (var rdr in UnityEngine.Object.FindObjectsByType<RigelDriver>(FindObjectsSortMode.None)) rdr.Snap();
+            ShotAt(cam, dir, "K3_lock_turned", new Vector3(0.0583f, 0.52f, -0.60f), new Vector3(0f, -0.70f, 0.71f), new Vector3(0f, 0.71f, 0.70f), 26f, 900, 720, log);
+            C("safe_door").ForceLocked(true); C("safe_handle").ForceOpen(false); Pose();
+            foreach (var rdr in UnityEngine.Object.FindObjectsByType<RigelDriver>(FindObjectsSortMode.None)) rdr.Snap();
             Shot(cam, orbit, dir, "21_hinge_top", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.43f, -0.237f));
             Shot(cam, orbit, dir, "22_hinge_bottom", -35, 4, 0.3f, log, new Vector3(-0.2275f, 0.10f, -0.237f));
             Shot(cam, orbit, dir, "23_niche", -62, 28, 0.36f, log, new Vector3(0.2215f, 0.615f, -0.07f));

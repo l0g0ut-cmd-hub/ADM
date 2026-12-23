@@ -74,7 +74,38 @@ def frame():
     th = sorted(set(np.round(np.linspace(-math.pi, math.pi, 360, endpoint=False), 6)) | {round(math.atan2(y, x), 6) for x, y in O if abs(math.hypot(x, y) - RI) > .05 or abs(abs(x) - COVER_X) < .05 or abs(abs(x) - PLQ) < .05})
     o, i = [ray(O, t) for t in th], [ray(I, t) for t in th]; no, ni = normals(o), normals(i)
     a = wall(m, o, no, 1, -9.0, -14.7, .7); b = wall(m, i, ni, -1, -11.5, -14.7, .7); m.strip(a, b); return m.out()
+# --- кольцо из двух половин: верхняя сидит на поворотном корпусе, нижняя — откидная скоба (safe_keypad_closeup). Разрез ступенькой:
+# снаружи (r > 45,7) на высоте +6,2 мм, внутри на −6 мм; шарнир скобы — на оси y = 0, глубина HZ
+HZ = 7.5
+dc = lambda r: 12.2 + (49.4 - r) * (16.1 - 12.2) / (49.4 - 42.7)      # глубина лица-конуса
+FULL = [(48.4, 2), (49.8, 2.4), (50, 3), (50, 11.2), (49.8, 11.8), (49.4, 12.2), (42.7, 16.1), (42.2, 16.1), (41.9, 15.7), (41.9, 2)]
+TABI = [(45.3, 2), (45.3, dc(45.3) - .3), (45.0, dc(45.0)), (42.7, 16.1), (42.2, 16.1), (41.9, 15.7), (41.9, 2)]
+TABO = [(48.4, 2), (49.8, 2.4), (50, 3), (50, 11.2), (49.8, 11.8), (49.4, 12.2), (46.4, dc(46.4)), (46.1, dc(46.1) - .3), (46.1, 2)]
+def arcbar(m, prof, th0, th1, n, dz):
+    """Брусок по дуге: профиль (r, глубина), торцы на горизонталях — углы th0(r), th1(r)."""
+    pos = lambda r, d, k: (lambda a: (r * math.cos(a), r * math.sin(a), dz - d, a))(th0(r) + (th1(r) - th0(r)) * k / n)
+    P = len(prof)
+    for i in range(P):
+        (r0, d0), (r1, d1) = prof[i], prof[(i + 1) % P]; nr, nd = d1 - d0, -(r1 - r0); L = math.hypot(nr, nd); nr, nd = nr / L, nd / L   # наружу при обходе снаружи внутрь
+        row = []
+        for k in range(n + 1):
+            for r, d in ((r0, d0), (r1, d1)):
+                x, y, z, a = pos(r, d, k); m.v.append((x, y, z)); m.n.append((nr * math.cos(a), nr * math.sin(a), -nd)); row.append(len(m.v) - 1)
+        for k in range(n): a, b, c, e = row[2 * k:2 * k + 4]; m.tri(a, b, c); m.tri(b, e, c)
+    for k, sg in ((0, -1), (n, 1)):
+        q = [pos(r, d, k) for r, d in prof]; a = sum(v[3] for v in q) / P; nn = (-sg * math.sin(a), sg * math.cos(a), 0)
+        ids = []
+        for x, y, z, _ in q: m.v.append((x, y, z)); m.n.append(nn); ids.append(len(m.v) - 1)
+        c = len(m.v); m.v.append(tuple(np.mean([m.v[i] for i in ids], 0))); m.n.append(nn)
+        for i in range(P): m.tri(c, ids[i], ids[(i + 1) % P])
+def ring_half(up):
+    m = Mesh(); S = lambda y: (lambda r: math.asin(y / r)); R_ = lambda y: (lambda r: math.pi - math.asin(y / r)); dz = 0.0 if up else HZ
+    if up:
+        arcbar(m, FULL, S(6.65), R_(6.65), 90, dz); arcbar(m, TABI, S(-5.55), S(6.65), 8, dz); arcbar(m, TABI, R_(6.65), R_(-5.55), 8, dz)
+    else:
+        L_ = lambda y: (lambda r: -math.pi - math.asin(y / r)); arcbar(m, FULL, L_(-6.45), S(-6.45), 90, dz); arcbar(m, TABO, S(-6.45), S(5.75), 8, dz); arcbar(m, TABO, L_(5.75), L_(-6.45), 8, dz)
+    return m.out()
 def meshes():
-    P = {"LockFrame": frame()}
+    P = {"LockFrame": frame(), "LockRing": ring_half(True), "LockBail": ring_half(False)}
     for k in KEYS: P["LockKey" + k] = key(k)
     return P
