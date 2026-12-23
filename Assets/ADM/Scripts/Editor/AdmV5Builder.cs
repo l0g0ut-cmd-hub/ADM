@@ -1797,16 +1797,6 @@ namespace Adm.EditorTools
                 Box(_root, "HeadInnerWallR", new Vector3((wx0 + wx1) / 2f, y0 + HeadH / 2f, wzF), new Vector3(wx1 - wx0, HeadH - 0.02f, 0.003f), "SteelHammer", true, 0.001f);
                 Box(_root, "UzoBoxSide", new Vector3(wx0 + 0.0015f, y0 + HeadH / 2f, (wzF + wzB) / 2f), new Vector3(0.003f, HeadH - 0.02f, wzB - wzF), "SteelHammer", true, 0.001f);
                 Box(_root, "UzoBoxBack", new Vector3((wx0 + hw - 0.01f) / 2f, y0 + HeadH / 2f, wzB), new Vector3(hw - 0.01f - wx0, HeadH - 0.02f, 0.003f), "SteelHammer", true, 0.001f);
-                // видео 22.12 (9–14 с, зона валидатора выдвинута): перед стенкой короба УЗО, под лицевой частью УЗО с синими рычажками —
-                // чёрный молотковый короб во всю ширину короба УЗО, передняя грань скошена как панель, на верхней грани винт;
-                // при задвинутой зоне его закрывает дисплейная часть панели
-                {
-                    float bx0 = wx0 - 0.004f, bx1 = hw - 0.006f, fbTop = y0 + 0.042f, zb0 = wzF - 0.0015f;   // верх ниже лицевого выступа УЗО и обоих винтов стенки
-                    MeshObj(_root, "UzoFrontBox", AdmMeshKit.Prism("uzo_front_box", new[] {
-                        new Vector2(zb0, y0 + 0.008f), new Vector2(zb0, fbTop), new Vector2(zb0 - 0.024f, fbTop), new Vector2(zb0 - 0.04f, y0 + 0.008f) }, bx1 - bx0, 0.0015f),
-                        new Vector3((bx0 + bx1) / 2f, 0, 0), Quaternion.identity, "SteelHammer", false);
-                    Cyl(_root, "UzoFrontBoxScrew", new Vector3(bx0 + 0.02f, fbTop + 0.0006f, zb0 - 0.012f), new Vector3(0.0065f, 0.0014f, 0.0065f), "Zinc");
-                }
             }
             {
                 float l0 = L, l1 = ValX - HW / 2f, r0 = ValX + HW / 2f, r1 = L + EW;
