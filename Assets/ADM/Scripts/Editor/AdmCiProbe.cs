@@ -519,7 +519,7 @@ namespace Adm.EditorTools
                 {
                     C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
                     C("service_drawer").transform.localPosition += Vector3.back * (0.375f * InKz * sv);
-                    C("validator_drawer").transform.localPosition += Vector3.back * (0.29f * InKz * vv);
+                    C("validator_drawer").transform.localPosition += Vector3.back * (0.295f * vv);   // до первого упора
                     Adm.EnergyChain.RefreshAll();
                 }
                 VidState(0.5f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", vp2, vd2, vu2, vidFov, 720, 1280, log);
@@ -527,7 +527,7 @@ namespace Adm.EditorTools
                 // верху закрытой панели валидатора (6,5 с) и по правым углам обода с линиями заднего края и поперечины (11 с)
                 VidState(1f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(-0.2600f, 1.3023f, -0.3797f), new Vector3(0.3309f, -0.9142f, 0.2341f), new Vector3(-0.1097f, 0.2091f, 0.9717f), vidFov, 720, 1280, log);
                 VidState(1f, 0.46f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.1588f, 1.0429f, -0.3736f), new Vector3(-0.0929f, -0.8416f, 0.5321f), new Vector3(-0.1399f, 0.5401f, 0.8299f), vidFov, 720, 1280, log);
-                VidState(1f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
+                VidState(1.09f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
             }
             C("validator_drawer").ForceOpen(true); Pose();
