@@ -182,18 +182,10 @@ namespace Adm.EditorTools
             return Save(key, b.Build());
         }
 
-        // ------------------------------------------------------------------ листовая деталь по контуру (контур может быть вогнутым)
-        /// <summary>Лист по замкнутому контуру без самопересечений. axis: 'x' — контур (Z,Y), 'y' — (X,Z), 'z' — (X,Y); толщина t — вдоль axis,
-        /// середина листа в нуле. Боковая грань сглаживается там, где излом контура меньше 35° (дуги), углы остаются острыми.</summary>
-        public static Mesh Plate(string key, Vector2[] poly, float t, char axis)
+        /// <summary>Разбиение контура без самопересечений на треугольники («ушами»); sg — знак обхода.</summary>
+        static List<int> Ears(Vector2[] poly, float sg, string key)
         {
-            key = "pl_" + key;
-            if (Cache.TryGetValue(key, out var cached)) return cached;
-            var b = new B(); int n = poly.Length; float h = t / 2f;
-            Vector3 At(Vector2 p, float w) => axis == 'x' ? new Vector3(w, p.y, p.x) : axis == 'y' ? new Vector3(p.x, w, p.y) : new Vector3(p.x, p.y, w);
-            float area = 0f; for (int i = 0; i < n; i++) { var p = poly[i]; var q = poly[(i + 1) % n]; area += p.x * q.y - q.x * p.y; }
-            float sg = area >= 0f ? 1f : -1f;
-            // разбиение контура «ушами»
+            int n = poly.Length;
             var ids = new List<int>(); for (int i = 0; i < n; i++) ids.Add(i);
             var tri = new List<int>(); int guard = 0;
             float Cr(Vector2 a, Vector2 c, Vector2 d) => ((c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x)) * sg;
@@ -215,6 +207,57 @@ namespace Adm.EditorTools
                 if (!cut) { Debug.LogWarning("Plate: контур не разбит — " + key); break; }
             }
             if (ids.Count == 3) tri.AddRange(ids);
+            return tri;
+        }
+
+        /// <summary>Кожух из гнутого листа: лицо по контуру (X, Y) при z = 0, наружу +Z, борта вглубь на depth. round[i] — гнуть ли кромку между точками i и i+1
+        /// по радиусу R, иначе она острая.</summary>
+        public static Mesh Shell(string key, Vector2[] poly, bool[] round, float R, float depth, int seg = 5)
+        {
+            key = "sh_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B(); int n = poly.Length;
+            float area = 0f; for (int i = 0; i < n; i++) { var p = poly[i]; var q = poly[(i + 1) % n]; area += p.x * q.y - q.x * p.y; }
+            float sg = area >= 0f ? 1f : -1f;
+            Vector2 En(int i) { var e = poly[(i + 1) % n] - poly[i]; return (new Vector2(e.y, -e.x) * sg).normalized; }
+            Vector2 Off(int i, float d)   // точка i, когда каждая гнутая кромка сдвинута внутрь на d
+            {
+                var a = En((i + n - 1) % n); var c = En(i); float da = round[(i + n - 1) % n] ? d : 0f, dc = round[i] ? d : 0f, det = a.x * c.y - a.y * c.x;
+                if (Mathf.Abs(det) < 1e-4f) return poly[i] - c * dc;
+                return poly[i] - new Vector2((da * c.y - dc * a.y) / det, (dc * a.x - da * c.x) / det);
+            }
+            var front = new Vector2[n]; for (int i = 0; i < n; i++) front[i] = Off(i, R);
+            var fi = new int[n]; for (int i = 0; i < n; i++) fi[i] = b.Add(new Vector3(front[i].x, front[i].y, 0), Vector3.forward, front[i] * UvPerMeter);
+            var tri = Ears(front, sg, key); for (int i = 0; i < tri.Count; i += 3) b.Tri(fi[tri[i]], fi[tri[i + 1]], fi[tri[i + 2]], Vector3.forward);
+            float run = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                int k = (i + 1) % n; var e = En(i); var e3 = new Vector3(e.x, e.y, 0); float len = (poly[k] - poly[i]).magnitude; int p0 = -1, p1 = -1;
+                for (int r = 0; r <= seg + 1; r++)
+                {
+                    float f = r == 0 ? 0f : (r - 1) / (float)seg * Mathf.PI / 2f, z = r == 0 ? -depth : -R * (1f - Mathf.Sin(f)), d = r == 0 ? 0f : R * (1f - Mathf.Cos(f));
+                    var u0 = Off(i, d); var u1 = Off(k, d); var nn = round[i] ? e3 * Mathf.Cos(f) + Vector3.forward * Mathf.Sin(f) : e3;
+                    int c0 = b.Add(new Vector3(u0.x, u0.y, z), nn, new Vector2(run, z) * UvPerMeter), c1 = b.Add(new Vector3(u1.x, u1.y, z), nn, new Vector2(run + len, z) * UvPerMeter);
+                    if (r > 0) b.Quad(p0, p1, c1, c0, nn);
+                    p0 = c0; p1 = c1;
+                }
+                run += len;
+            }
+            return Save(key, b.Build());
+        }
+
+        // ------------------------------------------------------------------ листовая деталь по контуру (контур может быть вогнутым)
+        /// <summary>Лист по замкнутому контуру без самопересечений. axis: 'x' — контур (Z,Y), 'y' — (X,Z), 'z' — (X,Y); толщина t — вдоль axis,
+        /// середина листа в нуле. Боковая грань сглаживается там, где излом контура меньше 35° (дуги), углы остаются острыми.</summary>
+        public static Mesh Plate(string key, Vector2[] poly, float t, char axis)
+        {
+            key = "pl_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B(); int n = poly.Length; float h = t / 2f;
+            Vector3 At(Vector2 p, float w) => axis == 'x' ? new Vector3(w, p.y, p.x) : axis == 'y' ? new Vector3(p.x, w, p.y) : new Vector3(p.x, p.y, w);
+            float area = 0f; for (int i = 0; i < n; i++) { var p = poly[i]; var q = poly[(i + 1) % n]; area += p.x * q.y - q.x * p.y; }
+            float sg = area >= 0f ? 1f : -1f;
+            var tri = Ears(poly, sg, key);
             foreach (float s in new[] { -1f, 1f })
             {
                 var nn = At(Vector2.zero, s); var f = new int[n];

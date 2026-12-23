@@ -457,6 +457,7 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
             Shot(cam, orbit, dir, "28_door_inside", -90, 12, 0.75f, log, new Vector3(-0.26f, 0.27f, -0.44f));
+            C("top_cover").ForceInstalled(true); Pose();
             {   // ракурсы фото v5_safe_open_door_bolts и safe_door_bolts: камеры решены относительно двери
                 var dt = C("safe_door").transform; var mr = M.transform;
                 Vector3 LP(Vector3 v) => mr.InverseTransformPoint(dt.TransformPoint(v)); Vector3 LD(Vector3 v) => mr.InverseTransformDirection(dt.TransformDirection(v));
@@ -464,6 +465,7 @@ namespace Adm.EditorTools
                 ShotAt(cam, dir, "S2_like_door_bolts", LP(new Vector3(0.6105f, 0.3695f, 0.2364f)), LD(new Vector3(-0.5931f, -0.7149f, -0.3703f)), LD(new Vector3(-0.6270f, 0.6986f, -0.3446f)), 66.42f, 1050, 1400, log);
             }
             // двойники фото safe_open_bag и bag_installed_spare_left
+            C("top_cover").ForceInstalled(false); Pose();
             // камеры S3–S5 и S7 решены вместе по четырём фото сейфа (рамка, притвор, дно, рельсы, рама мешка)
             ShotAt(cam, dir, "S3_like_safe_open_bag", new Vector3(-0.0194f, 0.5704f, -0.7499f), new Vector3(0.0274f, -0.4116f, 0.9109f), new Vector3(0.0270f, 0.9113f, 0.4109f), 70.70f, 788, 1400, log);
             ShotAt(cam, dir, "S4_like_bag_front", new Vector3(0.0987f, 0.4357f, -0.6039f), new Vector3(-0.0364f, -0.3034f, 0.9522f), new Vector3(0.0550f, 0.9508f, 0.3050f), 67.66f, 1050, 1400, log);
