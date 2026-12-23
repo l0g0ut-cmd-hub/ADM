@@ -1911,12 +1911,12 @@ namespace Adm.EditorTools
             Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.034f, 0.022f, 0.02f), "White", true, 0.002f);
             Box(vp.transform, "KDNFlange", new Vector3(0, -0.009f, 0.002f), new Vector3(0.05f, 0.004f, 0.026f), "PlasticBlack", false, 0.0006f);
             Cyl(vp.transform, "Plunger", new Vector3(0, -0.001f, -0.016f), new Vector3(0.007f, 0.014f, 0.007f), "White", Quaternion.Euler(90, 0, 0));
-            Box(vp.transform, "TermA", new Vector3(-0.024f, 0.004f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
-            Box(vp.transform, "TermB", new Vector3(-0.024f, -0.003f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
-            var latch = Group(vp.transform, "RollerLatch");
-            Box(latch, "Bracket", new Vector3(0.04f, -0.004f, 0.002f), new Vector3(0.024f, 0.016f, 0.02f), "Zinc");
-            Cyl(latch, "Roller1", new Vector3(0.035f, -0.004f, -0.01f), new Vector3(0.008f, 0.014f, 0.008f), "White");
-            Cyl(latch, "Roller2", new Vector3(0.045f, -0.004f, -0.01f), new Vector3(0.008f, 0.014f, 0.008f), "White");
+            // на этом аппарате (видео 22.12, 10 с и 14,5 с; фото v5_validator_pos_sensor_chains) красные наконечники — справа,
+            // роликовой защёлки рядом нет; на площадке — два белых капроновых штыря под стяжки
+            Box(vp.transform, "TermA", new Vector3(0.024f, 0.004f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
+            Box(vp.transform, "TermB", new Vector3(0.024f, -0.003f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
+            foreach (float px in new[] { -0.02f, 0.02f })
+                Cyl(vp.transform, "TiePin", new Vector3(px, -0.008f, 0.03f), new Vector3(0.005f, 0.01f, 0.005f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
 
             // кабель-цепи от выдвижных зон к корпусу — по фото и видео головы без крышки (22.12), размеры сняты по кадрам
