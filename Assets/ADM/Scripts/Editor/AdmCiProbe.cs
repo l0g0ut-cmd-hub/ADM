@@ -464,10 +464,18 @@ namespace Adm.EditorTools
                 ShotAt(cam, dir, "S2_like_door_bolts", LP(new Vector3(0.6105f, 0.3695f, 0.2364f)), LD(new Vector3(-0.5931f, -0.7149f, -0.3703f)), LD(new Vector3(-0.6270f, 0.6986f, -0.3446f)), 66.42f, 1050, 1400, log);
             }
             // двойники фото safe_open_bag и bag_installed_spare_left
-            ShotAt(cam, dir, "S3_like_safe_open_bag", new Vector3(-0.0418f, 0.5442f, -0.8354f), new Vector3(0.0472f, -0.3279f, 0.9435f), new Vector3(0.0059f, 0.9447f, 0.3280f), 67.44f, 788, 1400, log);
-            ShotAt(cam, dir, "S4_like_bag_front", new Vector3(0.1073f, 0.4421f, -0.6218f), new Vector3(-0.0309f, -0.3298f, 0.9435f), new Vector3(0.0499f, 0.9423f, 0.3310f), 67.44f, 1050, 1400, log);
+            // камеры S3–S5 решены вместе по трём фото сейфа (рамка, притвор, дно, рельсы, рама мешка)
+            ShotAt(cam, dir, "S3_like_safe_open_bag", new Vector3(-0.0194f, 0.5649f, -0.7435f), new Vector3(0.0277f, -0.4061f, 0.9134f), new Vector3(0.0266f, 0.9137f, 0.4054f), 71.82f, 788, 1400, log);
+            ShotAt(cam, dir, "S4_like_bag_front", new Vector3(0.0994f, 0.4323f, -0.5978f), new Vector3(-0.0379f, -0.2957f, 0.9545f), new Vector3(0.0541f, 0.9532f, 0.2974f), 68.93f, 1050, 1400, log);
+            Shot(cam, orbit, dir, "S6_spare_bag", 25, 30, 0.45f, log, new Vector3(-0.15f, 0.16f, -0.12f));
             Shot(cam, orbit, dir, "29_bag_rails", 20, 8, 0.75f, log, new Vector3(0.03f, 0.3f, -0.05f));
             C("bag").ForceInstalled(false); Pose();
+            {   // двойник фото safe_open_no_bag: ни мешков, ни заглушек
+                var off = new List<GameObject>(); foreach (var tr in M.GetComponentsInChildren<Transform>()) if (tr.name == "SpareBag" || tr.name.StartsWith("anchor_plug_")) off.Add(tr.gameObject);
+                foreach (var go in off) go.SetActive(false);
+                ShotAt(cam, dir, "S5_like_safe_no_bag", new Vector3(0.1210f, 0.6547f, -0.8976f), new Vector3(-0.2924f, -0.6991f, 0.6525f), new Vector3(-0.0821f, 0.6981f, 0.7112f), 69.89f, 1050, 1400, log);
+                foreach (var go in off) go.SetActive(true);
+            }
             Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
             C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();

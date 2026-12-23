@@ -380,6 +380,49 @@ namespace Adm.EditorTools
             return Save(key, b.Build());
         }
 
+        /// <summary>Клетка листа (полуразмер h) с круглым отверстием r: верх на y = 0 и стенка отверстия вниз на depth.</summary>
+        public static Mesh HolePlate(string key, float h, float r, float depth, int seg = 48)
+        {
+            key = "hp_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B(); var inn = new int[seg + 1]; var ou = new int[seg + 1]; var w0 = new int[seg + 1]; var w1 = new int[seg + 1];
+            for (int k = 0; k <= seg; k++)
+            {
+                float a = k * Mathf.PI * 2f / seg, ca = Mathf.Cos(a), sa = Mathf.Sin(a), m = h / Mathf.Max(Mathf.Abs(ca), Mathf.Abs(sa)); var d = new Vector3(ca, 0, sa);
+                inn[k] = b.Add(d * r, Vector3.up, new Vector2(ca, sa) * r * UvPerMeter); ou[k] = b.Add(d * m, Vector3.up, new Vector2(ca, sa) * m * UvPerMeter);
+                w0[k] = b.Add(d * r, -d, new Vector2(a * r, 0) * UvPerMeter); w1[k] = b.Add(d * r + Vector3.down * depth, -d, new Vector2(a * r, depth) * UvPerMeter);
+            }
+            for (int k = 0; k < seg; k++) { b.Quad(inn[k], inn[k + 1], ou[k + 1], ou[k], Vector3.up); b.Quad(w0[k], w0[k + 1], w1[k + 1], w1[k], b.n[w0[k]] + b.n[w0[k + 1]]); }
+            return Save(key, b.Build());
+        }
+
+        /// <summary>Цилиндр размеров стандартного (Ø1, высота 2, ось Y), но с нужным числом граней.</summary>
+        public static Mesh UnitCyl(int seg)
+        {
+            string key = "unitcyl_" + seg;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B();
+            var lo = new int[seg + 1]; var hi = new int[seg + 1];
+            for (int k = 0; k <= seg; k++)
+            {
+                float a = k * Mathf.PI * 2 / seg; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                lo[k] = b.Add(d * 0.5f + Vector3.down, d, new Vector2(k / (float)seg, 0));
+                hi[k] = b.Add(d * 0.5f + Vector3.up, d, new Vector2(k / (float)seg, 1));
+            }
+            for (int k = 0; k < seg; k++) b.Quad(lo[k], lo[k + 1], hi[k + 1], hi[k], b.n[lo[k]] + b.n[lo[k + 1]]);
+            foreach (var y in new[] { -1f, 1f })
+            {
+                var up = new Vector3(0, y, 0); int c = b.Add(up, up, new Vector2(0.5f, 0.5f)); int first = 0;
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = k * Mathf.PI * 2 / seg; float ca = Mathf.Cos(a) * 0.5f, sa = Mathf.Sin(a) * 0.5f;
+                    int i = b.Add(new Vector3(ca, y, sa), up, new Vector2(0.5f + ca, 0.5f + sa)); if (k == 0) first = i;
+                }
+                for (int k = 0; k < seg; k++) b.Tri(c, first + k, first + (k + 1) % seg, up);
+            }
+            return Save(key, b.Build());
+        }
+
         // ------------------------------------------------------------------ ёлка: ярусы веток-«лап» с боковыми веточками
         /// <summary>Ветви ели: каждая лапа — сплющенный конус от ствола, с провисанием, и парами боковых веточек.
         /// Возвращает меш и точки концов лап (для игрушек).</summary>

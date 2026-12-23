@@ -24,4 +24,12 @@ def logo():      # знак и слово чёрным глянцем по пр�
     im = Image.new("RGBA", al.size, (9, 9, 10, 0)); im.putalpha(al); im.save(os.path.join(OUT, "T_BagLogo.png")); print(im.size)
 
 
-install(); logo()
+
+def label():     # табличка 52×15 мм в углублении боковины: выпуклые буквы того же чёрного пластика (safe_open_bag, bag_installed_spare_left)
+    q = 12; W, H = 52 * q, 15 * q; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), 2.2 * q, fill=(12, 12, 15, 255))
+    f = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf", 10 * q); w = d.textlength("CashBag", font=f)
+    d.text(((W - w) / 2, 1.4 * q), "CashBag", font=f, fill=(58, 58, 64, 255)); im.save(os.path.join(OUT, "T_BagLabel.png")); print(im.size)
+
+
+install(); logo(); label()

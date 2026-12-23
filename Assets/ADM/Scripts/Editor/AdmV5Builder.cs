@@ -166,10 +166,10 @@ namespace Adm.EditorTools
                 N("safe_keypad", "Клавиатура замка PS 300 (E31)", "T-06573", AdmZone.Safe),
                 new D { id = "safe_handle", name = "Складная рукоятка замка", pn = "T-06737", zone = AdmZone.Safe, open = true,
                         desc = "Нижняя половина кольца — скоба, откидывается на себя. За неё кольцо поворачивают на 90°: после кода по часовой — открыть, против часовой до упора — закрыть" },
-                new D { id = "anchor_plug_1", name = "Заглушка анкера (передняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
-                new D { id = "anchor_plug_2", name = "Заглушка анкера (передняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
-                new D { id = "anchor_plug_3", name = "Заглушка анкера (задняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
-                new D { id = "anchor_plug_4", name = "Заглушка анкера (задняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней анкерный болт крепления сейфа к полу" },
+                new D { id = "anchor_plug_1", name = "Заглушка анкера (передняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней сквозное отверстие для анкера, которым сейф крепят к полу" },
+                new D { id = "anchor_plug_2", name = "Заглушка анкера (передняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней сквозное отверстие для анкера, которым сейф крепят к полу" },
+                new D { id = "anchor_plug_3", name = "Заглушка анкера (задняя левая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней сквозное отверстие для анкера, которым сейф крепят к полу" },
+                new D { id = "anchor_plug_4", name = "Заглушка анкера (задняя правая)", zone = AdmZone.Safe, rem = true, reqOpen = new[] { DOOR }, desc = "Чёрная резиновая заглушка в полу сейфа; под ней сквозное отверстие для анкера, которым сейф крепят к полу" },
                 new D { id = "door_cover", name = "Кожух двери сейфа (на винтах)", zone = AdmZone.Safe, rem = true, coll = true, reqOpen = new[] { DOOR },
                         desc = "Закрывает междверное пространство: замок PS310, тяги ригелей, плата шифрования. На АДМ v5 кожух на винтах (заказчик, 15.12.2026): снять — открутить винты, установить — закрутить" },
                 new D { id = "krona", name = "Батарея «Крона» 9 В в замке", pn = "T-06280", zone = AdmZone.Safe, repl = true, meas = true, coll = true, reqOpen = new[] { DOOR } },
@@ -871,16 +871,40 @@ namespace Adm.EditorTools
             var body = Group(_root, "SafeBody");
             float hw = SafeW / 2f;
             const float R = 0.005f;
-            Box(body, "Left", new Vector3(-hw + Wall / 2, SafeH / 2, 0), new Vector3(Wall, SafeH, SafeD), "Steel", true, R);
-            Box(body, "Right", new Vector3(hw - Wall / 2, SafeH / 2, 0), new Vector3(Wall, SafeH, SafeD), "Steel", true, R);
-            Box(body, "Back", new Vector3(0, SafeH / 2, SafeBack - Wall / 2), new Vector3(SafeW - 0.01f, SafeH - 0.01f, Wall), "Steel", true, R);
-            Box(body, "Bottom", new Vector3(0, FloorY / 2f, 0), new Vector3(SafeW - 0.01f, FloorY, SafeD - 0.004f), "SteelHammer", true, 0.003f);   // дно — вровень с порогом (safe_open_bag, safe_open_no_bag)
+            // боковины и дно начинаются за притвором двери: притвор утоплен на 12,5 мм от лица рамки (safe_open_bag, safe_open_no_bag, bag_installed_spare_left вместе)
+            const float LipZ = SafeFront + 0.0125f, BackIn = SafeBack - 0.0035f;
+            Box(body, "Left", new Vector3(-hw + Wall / 2, SafeH / 2, (LipZ + SafeBack) / 2f), new Vector3(Wall, SafeH, SafeBack - LipZ), "Steel", true, 0.0010f);
+            Box(body, "Right", new Vector3(hw - Wall / 2, SafeH / 2, (LipZ + SafeBack) / 2f), new Vector3(Wall, SafeH, SafeBack - LipZ), "Steel", true, 0.0010f);
+            Box(body, "Back", new Vector3(0, SafeH / 2, (BackIn + SafeBack) / 2f), new Vector3(SafeW - 0.002f, SafeH - 0.002f, SafeBack - BackIn), "Steel", true, 0.0010f);   // задняя стенка — лист: глубина внутри по safe_open_no_bag
+            // дно — лист вровень с кромкой притвора, в нём 4 сквозных отверстия Ø35 под анкеры, на дне отверстия виден пол (safe_open_no_bag)
+            {
+                const float ft = 0.0100f, hc = 0.0215f, fx = 0.2120f; float[] hx = { -0.1520f, 0.1520f }, hz = { -0.1210f, 0.1340f };
+                void Fl(string n, float xa, float xb, float za, float zb2) =>
+                    MeshObj(body, "Bottom" + n, AdmMeshKit.Plate("safe_floor129_" + n, new[] { new Vector2(xa, za), new Vector2(xb, za), new Vector2(xb, zb2), new Vector2(xa, zb2) }, ft, 'y'), new Vector3(0, FloorY - ft / 2f, 0), Quaternion.identity, "SteelInSafe", true);
+                Fl("A", -fx, fx, LipZ, hz[0] - hc); Fl("B", -fx, fx, hz[0] + hc, hz[1] - hc); Fl("C", -fx, fx, hz[1] + hc, BackIn);
+                for (int r = 0; r < 2; r++)
+                {
+                    float za = hz[r] - hc, zb2 = hz[r] + hc;
+                    Fl("L" + r, -fx, hx[0] - hc, za, zb2); Fl("M" + r, hx[0] + hc, hx[1] - hc, za, zb2); Fl("R" + r, hx[1] + hc, fx, za, zb2);
+                    for (int c = 0; c < 2; c++)
+                    {
+                        MeshObj(body, "FloorHole", AdmMeshKit.HolePlate("safe_hole129", hc, 0.0175f, FloorY - 0.0020f), new Vector3(hx[c], FloorY, hz[r]), Quaternion.identity, "SteelInSafe", false);
+                        Cyl(body, "FloorHoleBottom", new Vector3(hx[c], 0.0012f, hz[r]), new Vector3(0.0352f, 0.0012f, 0.0352f), "Concrete");
+                        var plug = Node("anchor_plug_" + (r * 2 + c + 1), body, new Vector3(hx[c], FloorY, hz[r]));
+                        plug.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.06f, -0.12f);
+                        MeshObj(plug.transform, "Cap", AdmMeshKit.Lathe("anchor_cap129", new[] {   // плоский «грибок» Ø40 с пологой фаской, снизу — юбка в отверстие
+                            new Vector2(0.0140f, 0.0085f), new Vector2(0.0166f, 0.0080f), new Vector2(0.0168f, 0f), new Vector2(0.0203f, 0f), new Vector2(0.0203f, -0.0012f), new Vector2(0.0192f, -0.0030f), new Vector2(0.0165f, -0.0044f),
+                            new Vector2(0.0110f, -0.0052f), new Vector2(0.0001f, -0.0054f) }, 48),
+                            Vector3.zero, Quaternion.Euler(90, 0, 0), "Rubber", true);
+                    }
+                }
+            }
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
-            Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInSafe", false);
+            Box(body, "InnerLiner", new Vector3(0, (FloorY + SafeH - Wall) / 2f, BackIn - 0.0008f), new Vector3(SafeW - 2 * Wall, SafeH - Wall - FloorY, 0.0016f), "SteelInSafe", false, 0f);
             // внутри сейфа — молотковая эмаль (фото v5_safe_bag_box, safe_open_bag): облицовка боковин и потолка, ряд винтов
             // на левой стенке у фронта
             {
-                float iz0 = SafeFront + 0.036f, iz1 = SafeBack - Wall - 0.002f, iy0 = FloorY + 0.001f, iy1 = SafeH - Wall - 0.001f;
+                float iz0 = LipZ + 0.001f, iz1 = BackIn - 0.0016f, iy0 = FloorY + 0.001f, iy1 = SafeH - Wall - 0.001f;
                 foreach (float sx in new[] { -1f, 1f })
                     Box(body, "InnerSide", new Vector3(sx * (hw - Wall - 0.0006f), (iy0 + iy1) / 2f, (iz0 + iz1) / 2f), new Vector3(0.001f, iy1 - iy0, iz1 - iz0), "SteelInSafe", false, 0.0002f);
                 Box(body, "InnerCeiling", new Vector3(0, iy1 - 0.0006f, (iz0 + iz1) / 2f), new Vector3(SafeW - 2 * Wall - 0.002f, 0.001f, iz1 - iz0), "SteelInSafe", false, 0.0002f);
@@ -888,26 +912,6 @@ namespace Adm.EditorTools
                     Cyl(body, "InnerWallScrew", new Vector3(-hw + Wall + 0.0012f, 0.14f + k * 0.1f, SafeFront + 0.05f), new Vector3(0.0075f, 0.0016f, 0.0075f), "SteelSatin", Quaternion.Euler(0, 0, 90));
             }
             BuildFrame(body);
-            // 4 анкерных отверстия в полу (фото safe_open_no_bag, v5_safe_bag_box): в отверстии анкерный болт с шайбой,
-            // сверху — чёрная резиновая заглушка-«грибок» Ø40 мм; заглушка снимается, под ней виден анкер
-            {
-                var aps = new[] { new Vector2(-0.13f, -0.1f), new Vector2(0.13f, -0.1f), new Vector2(-0.13f, 0.12f), new Vector2(0.13f, 0.12f) };
-                for (int k = 0; k < aps.Length; k++)
-                {
-                    var p = aps[k];
-                    float fy = FloorY; // верх дна сейфа
-                    Cyl(body, "AnchorHole", new Vector3(p.x, fy - 0.0005f, p.y), new Vector3(0.032f, 0.001f, 0.032f), "Rubber");
-                    Cyl(body, "AnchorWasher", new Vector3(p.x, fy + 0.0012f, p.y), new Vector3(0.03f, 0.0024f, 0.03f), "Zinc");
-                    MeshObj(body, "AnchorBoltHead", AdmMeshKit.Lathe("anchor_hex", new[] { new Vector2(0.0001f, 0.007f), new Vector2(0.0098f, 0.007f), new Vector2(0.0098f, 0.0f), new Vector2(0.0001f, 0.0f) }, 6),
-                        new Vector3(p.x, fy + 0.0024f, p.y), Quaternion.Euler(-90, 0, 0), "Zinc", false);
-                    var plug = Node("anchor_plug_" + (k + 1), body, new Vector3(p.x, fy, p.y));
-                    plug.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.06f, -0.12f);
-                    MeshObj(plug.transform, "Cap", AdmMeshKit.Lathe("anchor_cap", new[] {
-                        new Vector2(0.0001f, 0.012f), new Vector2(0.008f, 0.0115f), new Vector2(0.014f, 0.0095f), new Vector2(0.0185f, 0.006f),
-                        new Vector2(0.0205f, 0.0025f), new Vector2(0.0205f, 0.0f), new Vector2(0.0001f, 0.0f) }, 32),
-                        Vector3.zero, Quaternion.Euler(-90, 0, 0), "Rubber", true);
-                }
-            }
             // ножки-опоры
             foreach (var p in new[] { new Vector2(-0.2f, -0.18f), new Vector2(0.2f, -0.18f), new Vector2(-0.2f, 0.18f), new Vector2(0.2f, 0.18f) })
                 Box(body, "Foot", new Vector3(p.x, 0.002f, p.y), new Vector3(0.04f, 0.006f, 0.04f), "Rubber", false);
@@ -916,12 +920,12 @@ namespace Adm.EditorTools
             foreach (var (gx, side) in new[] { (BagX - BagRailHalf, -1f), (BagX + BagRailHalf, 1f) })
             {
                 var g = Group(body, side < 0 ? "BagRail_L" : "BagRail_R");
-                g.localPosition = new Vector3(gx, SafeH - Wall, 0.0245f);
+                g.localPosition = new Vector3(gx, SafeH - Wall, -0.0180f);
                 // safe_open_no_bag: наружная щека ≈60 мм высотой, внутренняя короче на 6 мм, у переднего конца в ней два зуба с пазом 8×17 мм; передний
                 // торец щеки — вровень с лицом рамы (bag_installed_spare_left: светлые пластины по бокам рамы)
                 Box(g, "Flange", new Vector3(side * 0.004f, -0.0015f, 0), new Vector3(0.026f, 0.003f, 0.291f), "Rail", false, 0.0005f);
                 MeshObj(g, "Web", AdmMeshKit.Plate("bag_rail_web127", new[] { new Vector2(-0.1455f, 0f), new Vector2(0.1455f, 0f), new Vector2(0.1455f, -0.0600f), new Vector2(-0.1425f, -0.0600f), new Vector2(-0.1445f, -0.0592f), new Vector2(-0.1455f, -0.0570f) }, 0.0025f, 'x'), Vector3.zero, Quaternion.identity, "Rail", true);
-                MeshObj(g, "Guide", AdmMeshKit.Plate("bag_rail_guide127", new[] { new Vector2(-0.1415f, 0f), new Vector2(0.1455f, 0f), new Vector2(0.1455f, -0.0375f), new Vector2(-0.1155f, -0.0375f), new Vector2(-0.1155f, -0.0545f), new Vector2(-0.1245f, -0.0545f), new Vector2(-0.1245f, -0.0375f), new Vector2(-0.1325f, -0.0375f), new Vector2(-0.1325f, -0.0545f), new Vector2(-0.1415f, -0.0545f) }, 0.0025f, 'x'), new Vector3(-side * 0.0115f, 0, 0), Quaternion.identity, "Rail", false);
+                MeshObj(g, "Guide", AdmMeshKit.Plate("bag_rail_guide129", new[] { new Vector2(-0.1415f, 0f), new Vector2(0.1455f, 0f), new Vector2(0.1455f, -0.0338f), new Vector2(-0.1155f, -0.0338f), new Vector2(-0.1155f, -0.0545f), new Vector2(-0.1245f, -0.0545f), new Vector2(-0.1245f, -0.0338f), new Vector2(-0.1325f, -0.0338f), new Vector2(-0.1325f, -0.0545f), new Vector2(-0.1415f, -0.0545f) }, 0.0025f, 'x'), new Vector3(-side * 0.0092f, 0, 0), Quaternion.identity, "Rail", false);
                 // упор в конце направляющей (есть на реальной машине — подтвердил заказчик)
                 Box(g, "Stop", new Vector3(-side * 0.006f, -0.046f, 0.1410f), new Vector3(0.012f, 0.012f, 0.006f), "Rail", false, 0.0005f);
                 foreach (float sz in new[] { -0.11f, 0f, 0.11f })
@@ -930,11 +934,14 @@ namespace Adm.EditorTools
             // запасной мешок у левой стенки: рама стоит на ребре окном к двери, сложенный мешок за ней
             {
                 var spare = Group(body, "SpareBag");
-                spare.localPosition = new Vector3(-hw + Wall + BagFrameH / 2f + 0.006f, FloorY + BagFrameW / 2f + 0.002f, -0.035f); // рама 300 мм: от двери до задней стенки
-                spare.localRotation = Quaternion.Euler(0, 0, -90);
+                // рама стоит на ребре: передним краем на заглушке анкера, задним на полу (safe_open_bag); снизу рамы — ткань, она лежит между рамой и левой стенкой
+                spare.localScale = Vector3.one * BagK;
+                spare.localPosition = new Vector3(-0.1900f + BagFrameH * BagK / 2f, FloorY + BagFrameW * BagK / 2f + 0.0032f, -0.1260f + BagFrameD * BagK / 2f);
+                spare.localRotation = Quaternion.Euler(1.2f, 0, 0) * Quaternion.Euler(0, 0, -90);
                 BuildBagFrame(spare, null, false);
-                var folded = Box(spare, "FoldedBag", new Vector3(-0.0400f, -0.006f, -BagFrameD / 2f + 0.262f), new Vector3(0.21f, 0.085f, 0.060f), "BagCloth", true, 0.022f);
-                folded.transform.localRotation = Quaternion.Euler(4, 0, 2);
+                // сложенная ткань: мятый ком с заломами сверху вниз и перекинутой лямкой 27 мм
+                MeshObj(spare, "SpareCloth", SpareClothMesh("spare_cloth129", false), Vector3.zero, Quaternion.identity, "BagCloth", true);
+                MeshObj(spare, "SpareStrap", SpareClothMesh("spare_strap129", true), Vector3.zero, Quaternion.identity, "BagWeb", false);
             }
             // гофра с кабелем двери — строится после двери (BuildDoorConduit): дугой от левой стенки к двери у петель
             // УЗО — в голове справа у зоны валидатора; ввод питания — короб справа сзади
@@ -1004,18 +1011,19 @@ namespace Adm.EditorTools
             Sensor(sShutter, 11, "bag_shutter", SensorWatch.Faulty, "XP5.1-2");
 
             // ---- мешок с рамой (под зоной валидатора, правее центра), висит на направляющих
-            var bag = Node("bag", _root, new Vector3(BagX, BagFrameY, -0.02f));
+            var bag = Node("bag", _root, new Vector3(BagX, BagFrameY, BagFrontZ + BagFrameD * BagK / 2f));
+            bag.transform.localScale = Vector3.one * BagK;
             bag.GetComponent<AdmComponent>().removedOffset = new Vector3(0, -0.02f, -0.55f); // выдвигается по направляющим к себе
             BuildBagFrame(bag.transform, "bag_shutter", true);
             {
                 // мешок: гладкая чёрная ткань, от рамы до дна; полуширины по высоте — с двух фото. Кант — от середины боков вокруг низа; прозрачный карман
-                float top = -BagFrameH / 2f + 0.003f, H = 0.3916f - FloorY - 0.0030f;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth127", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
+                float top = -BagFrameH / 2f + 0.003f, H = (BagFrameBottom + 0.003f * BagK - FloorY - 0.0040f) / BagK;
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth129", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
                 var edge = new System.Collections.Generic.List<Vector3>();
                 for (int k = 0; k <= 40; k++) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(0.985f, v, H, -1f)); }
                 for (int k = 1; k < 30; k++) edge.Add(BagPoint(0.985f * (1f - k / 15f), 0.985f, H, -1f));
                 for (int k = 40; k >= 0; k--) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(-0.985f, v, H, -1f)); }
-                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe127", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f - 0.0022f), Quaternion.identity, "PlasticSlate", false);
+                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe129", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f - 0.0022f), Quaternion.identity, "PlasticSlate", false);
                 // карман 112×172 мм: окантовка лентой, внутри мятая прозрачная плёнка (v5_safe_bag_box — без описи)
                 var pu = BagPoint(0f, 0.44f, H, -1f); var pd = BagPoint(0f, 0.73f, H, -1f);
                 var pUp = (pu - pd).normalized; var pF = Vector3.Cross(Vector3.right, pUp).normalized; float lift = 0f; var pc0 = (pu + pd) / 2f;
@@ -1200,34 +1208,49 @@ namespace Adm.EditorTools
         // под ней чёрный пластиковый короб с окном; в окне — зелёный затвор с зубцами, красная планка с тремя винтами,
         // красный фиксатор справа с кольцом, пломба-стяжка; внизу окна — гребёнка
         // размеры — по safe_open_bag и bag_installed_spare_left вместе: рама 240×118 мм, низ на 391 мм от пола, лицо в 104 мм за плоскостью рамки сейфа
-        const float FloorY = 0.028f, BagX = 0.074f, BagFrameW = 0.240f, BagFrameH = 0.118f, BagFrameD = 0.2f, BagRailHalf = 0.138f;
-        static float BagFrameY => 0.3916f + BagFrameH / 2f;
+        // рама мешка: внутренние размеры узла — в масштабе снятия (240 мм), настоящая ширина 210 мм → BagK. Масштаб и глубина решены по трём фото
+        // сейфа вместе (safe_open_bag, bag_installed_spare_left, safe_open_no_bag) и проверены запасной рамой, стоящей на полу
+        const float FloorY = 0.0390f, BagX = 0.0783f, BagFrameW = 0.240f, BagFrameH = 0.118f, BagFrameD = 0.2f, BagRailHalf = 0.1164f, BagK = 0.875f, BagFrontZ = -0.1600f, BagFrameBottom = 0.4035f;
+        static float BagFrameY => BagFrameBottom + BagFrameH * BagK / 2f;
 
         static void BuildBagFrame(Transform t, string shutterId, bool bracket)
         {
             // Лицо — по safe_open_bag и bag_installed_spare_left (все детали симметричны и сошлись до 1 мм), верх — по bag_top_open.
             // P(x, y, z) в мм: x — от середины, y — от низа рамы, z — от лица вглубь.
             float W = BagFrameW, H = BagFrameH, zf = -BagFrameD / 2f;
-            const float TopL = 300f, HoleX = 70f, GreenEnd = 150f, HoleEnd = 243f;
+            const float TopL = 350f, HoleX = 70f, GreenEnd = 164f, HoleEnd = 258f + 15f;   // длина и штырьки — по safe_open_bag (штырёк на 308 мм) и bag_top_open
             Vector3 P(float px, float py, float pz) => new Vector3(px * 0.001f, py * 0.001f - H / 2f, zf + pz * 0.001f);
             GameObject Bx(Transform pr, string n, float xa, float xb, float ya, float yb, float za, float zb, string m, float r = 0.0008f, bool col = false) =>
                 Box(pr, n, P((xa + xb) / 2f, (ya + yb) / 2f, (za + zb) / 2f), new Vector3(xb - xa, yb - ya, zb - za) * 0.001f, m, col, r);
             var bodyCol = new GameObject("FrameBodyCollider"); bodyCol.transform.SetParent(t, false);
-            var bc = bodyCol.AddComponent<BoxCollider>(); bc.center = P(0, 59, 172); bc.size = new Vector3(W, H, 0.255f);
+            var bc = bodyCol.AddComponent<BoxCollider>(); bc.center = P(0, 59, 197); bc.size = new Vector3(W, H, 0.305f);
             var bar = AdmMeshKit.Prism("bag_front_bar120", new[] { new Vector2(0.0070f, 0f), new Vector2(0.0450f, 0f), new Vector2(0.0450f, 0.0190f), new Vector2(0.0030f, 0.0220f), new Vector2(0f, 0.0212f), new Vector2(0f, 0.0080f) }, W, 0.0008f);
             MeshObj(t, "FrontBar", bar, P(0, 0, 0), Quaternion.identity, "BagPlastic", false);
             foreach (float s in new[] { -1f, 1f })
             {
                 float o = s * 120f, i = s * 80.5f; float xa = Mathf.Min(o, i), xb = Mathf.Max(o, i);
-                Bx(t, "PostLower", xa, xb, 20f, 78.1f, 0f, 45f, "BagPlastic", 0.0010f);
+                // нижняя часть стойки сбоку открыта: между лицом и задней стенкой четыре ячейки (safe_open_bag, запасная рама)
+                float xi = s * 100f, xl0 = Mathf.Min(i, xi), xl1 = Mathf.Max(i, xi), xc0 = Mathf.Min(o, xi), xc1 = Mathf.Max(o, xi);
+                Bx(t, "PostLower", xl0, xl1, 20f, 78.1f, 0f, 45f, "BagPlastic", 0.0010f);
+                Bx(t, "PostLowerFace", xc0, xc1, 20f, 78.1f, 0f, 3f, "BagPlastic", 0f);
+                Bx(t, "PostLowerBack", xc0, xc1, 0f, 78.1f, 37f, 45f, "BagPlastic", 0f);
+                foreach (var (ra, rb) in new[] { (31f, 34f), (50f, 53f), (62f, 65f), (76f, 78.1f) }) Bx(t, "PostRib", xc0, xc1, ra, rb, 2f, 38f, "BagPlastic", 0f);
                 Bx(t, "PostUpper", xa, xb, 78.9f, 118f, -0.6f, 45f, "BagPlastic", 0.0016f);
                 Bx(t, "PostSeam", xa + 0.4f, xb - 0.4f, 77.5f, 79.5f, 0.8f, 44f, "Void", 0f);
                 float so = s * 120f, si = s * 107f;
-                Bx(t, "FrameSide", Mathf.Min(so, si), Mathf.Max(so, si), 0f, 118f, 44f, TopL, "BagPlastic", 0.0012f);
+                // боковина: сверху чёрная планка 39 мм, под ней красная рейка на пяти заклёпках (ступенька у заднего конца), ниже — ткань мешка
+                Bx(t, "FrameSide", Mathf.Min(so, si), Mathf.Max(so, si), 78.9f, 118f, 44f, TopL, "BagPlastic", 0.0012f);
+                Bx(t, "SideRed", Mathf.Min(s * 117.5f, si), Mathf.Max(s * 117.5f, si), 62.5f, 74.5f, 45f, 300f, "BagRed", 0.0004f);
+                Bx(t, "SideRedEdge", Mathf.Min(s * 118.6f, si), Mathf.Max(s * 118.6f, si), 74f, 79.2f, 45f, 313f, "BagRed", 0.0004f);
+                foreach (float rz in new[] { 53f, 108f, 166f, 225f, 285f })
+                {
+                    Cyl(t, "SideRivet", P(s * 118.4f, 68f, rz), new Vector3(0.0085f, 0.0022f, 0.0085f), "Zinc", Quaternion.Euler(0, 0, 90));
+                    Cyl(t, "SideRivetHex", P(s * 119.6f, 68f, rz), new Vector3(0.0034f, 0.0004f, 0.0034f), "Void", Quaternion.Euler(0, 0, 90));
+                }
                 float ti = s * HoleX, to = s * 108f;
                 Bx(t, "FrameTopSide", Mathf.Min(s * 80.5f, to), Mathf.Max(s * 80.5f, to), 110f, 118f, 44f, GreenEnd - 18f, "BagPlastic", 0f);
                 Bx(t, "FrameTopSide", Mathf.Min(ti, to), Mathf.Max(ti, to), 110f, 118f, GreenEnd - 18f, TopL - 6f, "BagPlastic", 0f);
-                Bx(t, "HoleRimSide", Mathf.Min(s * (HoleX - 6f), ti), Mathf.Max(s * (HoleX - 6f), ti), 111f, 116f, GreenEnd - 6f, HoleEnd - 10f, "BagRed", 0.0004f);
+                Bx(t, "HoleRimSide", Mathf.Min(s * (HoleX - 6f), ti), Mathf.Max(s * (HoleX - 6f), ti), 111f, 116f, GreenEnd - 6f, HoleEnd - 15f, "BagRed", 0.0004f);
                 foreach (float sz in new[] { 9f, 52f })
                 {
                     Cyl(t, "TopScrewHole", P(s * 109f, 118.1f, sz), new Vector3(0.0130f, 0.0004f, 0.0130f), "Void");
@@ -1235,27 +1258,26 @@ namespace Adm.EditorTools
                     Cyl(t, "TopScrewHex", P(s * 109f, 118.5f, sz), new Vector3(0.0040f, 0.0004f, 0.0040f), "Void");
                 }
                 // штырёк с головкой у заднего края боковины — на нём мешок висит на направляющей
-                Cyl(t, "RailPin", P(s * 125.5f, 104f, 267f), new Vector3(0.0065f, 0.0110f, 0.0065f), "Zinc", Quaternion.Euler(0, 0, 90));
-                Cyl(t, "RailPinHead", P(s * 131.2f, 104f, 267f), new Vector3(0.0095f, 0.0022f, 0.0095f), "Zinc", Quaternion.Euler(0, 0, 90));
-                Decal(t, "SideLogo", P(s * 120.4f, 59f, 172f), new Vector2(0.2100f, 0.0300f), "T_BagLogo", Quaternion.Euler(0, s > 0 ? -90f : 90f, 0), true);
+                Cyl(t, "RailPin", P(s * 125.5f, 104f, 308f), new Vector3(0.0065f, 0.0110f, 0.0065f), "Zinc", Quaternion.Euler(0, 0, 90));
+                Cyl(t, "RailPinHead", P(s * 131.2f, 104f, 308f), new Vector3(0.0095f, 0.0022f, 0.0095f), "Zinc", Quaternion.Euler(0, 0, 90));
+                Decal(t, "SideLogo", P(s * 120.3f, 101f, s > 0 ? 162f : 221f), new Vector2(0.2250f, 0.0209f), "T_BagLogo", Quaternion.Euler(0, s > 0 ? -90f : 90f, 0), true);
+                Decal(t, "SideLabel", P(s * 120.3f, 101f, s > 0 ? 307f : 76f), new Vector2(0.0520f, 0.0150f), "T_BagLabel", Quaternion.Euler(0, s > 0 ? -90f : 90f, 0), true);
             }
-            Bx(t, "FrameBack", -108f, 108f, 0f, 118f, TopL - 12f, TopL, "BagPlastic", 0.0012f);
+            Bx(t, "FrameBack", -108f, 108f, 78.9f, 118f, TopL - 12f, TopL, "BagPlastic", 0.0012f);
             Bx(t, "FrameTopBack", -HoleX, HoleX, 110f, 118f, HoleEnd, TopL - 6f, "BagPlastic", 0f);
-            Bx(t, "HoleRimBack", -HoleX, HoleX, 111f, 116f, HoleEnd - 20f, HoleEnd - 10f, "BagRed", 0.0004f);
-            Bx(t, "HoleLedge", -HoleX, HoleX, 108f, 112f, HoleEnd - 10f, HoleEnd, "PlasticBlack", 0f);
-            Decal(t, "InstallSticker", P(0f, 118.4f, 268.5f), new Vector2(0.1240f, 0.0330f), "T_BagInstall", Quaternion.Euler(90, 0, 0));
+            Bx(t, "HoleRimBack", -HoleX, HoleX, 111f, 116f, HoleEnd - 25f, HoleEnd - 15f, "BagRed", 0.0004f);
+            Bx(t, "HoleLedge", -HoleX, HoleX, 108f, 112f, HoleEnd - 15f, HoleEnd, "PlasticBlack", 0f);
+            Decal(t, "InstallSticker", P(0f, 118.4f, 306.5f), new Vector2(0.1240f, 0.0430f), "T_BagInstall", Quaternion.Euler(90, 0, 0));
             Decal(t, "ArrowSilver", P(97f, 118.4f, 84f), new Vector2(0.0170f, 0.0016f), "T_BagInstall", Quaternion.Euler(90, 0, 0)).GetComponent<Renderer>().sharedMaterial = Mat("Zinc");
             Bx(t, "BagInside", -HoleX, HoleX, 88f, 90f, 46f, HoleEnd, "BagCloth", 0f);      // ткань мешка в проёме
-            Bx(t, "FrameFloorFront", -108f, 108f, 1f, 5f, 44f, 70f, "BagPlastic", 0f);
-            Bx(t, "FrameFloorBack", -108f, 108f, 1f, 5f, 225f, TopL - 10f, "BagPlastic", 0f);
             // окно: ткань в глубине и чёрная гребёнка по низу
-            Bx(t, "WindowBack", -80.5f, 80.5f, 20f, 112f, 44f, 46f, "BagCloth", 0f);
+            if (bracket) Bx(t, "WindowBack", -80.5f, 80.5f, 20f, 112f, 44f, 46f, "BagCloth", 0f);   // у запасного мешка ткань лежит глубже
             Bx(t, "CombBase", -80f, 80f, 19f, 23.5f, 24f, 44f, "PlasticBlack", 0f);
             for (int k = 0; k < 7; k++) Bx(t, "Comb" + k, -67.5f + k * 22f, -64.5f + k * 22f, 22f, 27.5f, 20f, 44f, "PlasticBlack", 0.0003f);
             // затвор: зелёная шторка с зубцами, за ней красная планка на четырёх винтах; справа красный фиксатор с кольцом
             Transform sh = shutterId != null ? Node(shutterId, t, Vector3.zero).transform : Group(t, "Shutter");
             Bx(sh, "GreenFront", -80f, 80f, 89.5f, 117.2f, 5f, 12f, "BagGreen", 0.0010f, shutterId != null);
-            var plate = AdmMeshKit.Prism("bag_green_plate120", new[] { new Vector2(0.0050f, -0.0800f), new Vector2(0.1300f, -0.0800f), new Vector2(0.1500f, -0.0690f), new Vector2(0.1500f, 0.0690f), new Vector2(0.1300f, 0.0800f), new Vector2(0.0050f, 0.0800f) }, 0.0040f, 0.0004f);
+            var plate = AdmMeshKit.Prism("bag_green_plate129", new[] { new Vector2(0.0050f, -0.0800f), new Vector2(0.1430f, -0.0800f), new Vector2(0.1640f, -0.0690f), new Vector2(0.1640f, 0.0690f), new Vector2(0.1430f, 0.0800f), new Vector2(0.0050f, 0.0800f) }, 0.0040f, 0.0004f);
             MeshObj(sh, "GreenPlate", plate, P(0, 116.4f, 0), Quaternion.Euler(0, 0, 90), "BagGreen", shutterId != null);
             foreach (var (a, b, y) in new[] { (-27.2f, -17.6f, 70.5f), (-3.4f, 7.2f, 70f), (18.2f, 27.8f, 69.5f), (-75f, -51f, 80.5f), (-49.3f, -33f, 80.6f), (40.5f, 53.7f, 79.5f) })
                 Bx(sh, "Tooth", a, b, y, 91f, 7f, 19f, "BagGreen", 0.0006f);
@@ -1299,7 +1321,7 @@ namespace Adm.EditorTools
             if (!bracket) return;
             // светлая скоба над рамой — часть сейфа (на снятом мешке её нет): остаётся на месте, когда мешок вынимают. Спереди планка с вырезом-ручкой,
             // по бокам отгибы вниз на 60 мм
-            var gb = Group(t.parent, "BagGuideBracket"); gb.localPosition = t.localPosition; gb.localRotation = t.localRotation;
+            var gb = Group(t.parent, "BagGuideBracket"); gb.localPosition = t.localPosition; gb.localRotation = t.localRotation; gb.localScale = t.localScale;
             {
                 var bp = new List<Vector2> { new Vector2(-0.1165f, 0.1195f), new Vector2(0.1165f, 0.1195f), new Vector2(0.1295f, 0.139f), new Vector2(0.047f, 0.139f) };
                 for (int k = 0; k <= 8; k++) { float a = k / 8f * Mathf.PI / 2f; bp.Add(new Vector2(0.0360f + 0.011f * Mathf.Cos(a), 0.1382f - 0.011f * Mathf.Sin(a))); }
@@ -1335,7 +1357,7 @@ namespace Adm.EditorTools
         /// <summary>Точка ткани: u −1…1 поперёк, v 0…1 сверху вниз, side −1 — лицо, +1 — тыл. z — от лица рамы вглубь.</summary>
         static Vector3 BagPoint(float u, float v, float H, float side)
         {
-            float hw = BagLerp(BagHW, v) * 0.001f, front = BagLerp(BagZF, v) * 0.001f, back = Mathf.Lerp(0.222f, 0.245f, v), mid = (front + back) / 2f, half = (back - front) / 2f;
+            float hw = BagLerp(BagHW, v) * 0.001f, front = BagLerp(BagZF, v) * 0.001f, back = Mathf.Lerp(0.285f, 0.300f, v), mid = (front + back) / 2f, half = (back - front) / 2f;
             // лицо — плоское полотнище до канта, у горловины мягкое скругление (на фото внизу полотно ровное от канта до канта)
             float sq = Mathf.SmoothStep(0f, 1f, (v - 0.25f) / 0.40f);
             float edge = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), Mathf.Lerp(7f, 16f, sq))), Mathf.Lerp(0.36f, 0.30f, sq));
@@ -1352,6 +1374,61 @@ namespace Adm.EditorTools
             }
             return new Vector3(x, y, mid + side * (half * edge * bot + fold));
         }
+        /// <summary>Сложенная ткань запасного мешка в осях рамы (y — от середины рамы, −y — к левой стенке сейфа, −x — вверх): ком 62×187×200 мм,
+        /// верх чуть выше рамы, заломы идут сверху вниз. strap — перекинутая лямка поверх кома.</summary>
+        static Mesh SpareClothMesh(string key, bool strap)
+        {
+            const int NU = 96, NV = 60;
+            Vector3 Pt(float a, float v, float lift)
+            {
+                float cv = Mathf.Cos(v), sv = Mathf.Sin(v), ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                float Pw(float q, float e) => Mathf.Sign(q) * Mathf.Pow(Mathf.Abs(q), e);
+                float hy = Pw(cv, 0.42f);
+                var n = new Vector3(Pw(ca, 0.75f) * hy, Pw(sv, 0.80f), Pw(sa, 0.62f) * hy);       // мир: x — вправо, y — вверх, z — вглубь
+                float Rg(float q) { float t = q - Mathf.Floor(q); return 1f - 2f * Mathf.Abs(t - 0.5f); }   // острый залом
+                float up = n.y * 0.5f + 0.5f;
+                float f = 0.0070f * (Rg(a * 0.95f + 0.35f * n.y + 0.10f) - 0.5f) + 0.0050f * (Rg(a * 1.75f - 0.65f * n.y + 0.40f) - 0.5f) + 0.0030f * (Rg(2.3f * n.y + 0.55f * a) - 0.5f) * (0.4f + up);
+                f += 0.0012f * Mathf.Sin(7f * a + 5f * n.y);
+                float dip = -0.020f * Mathf.Exp(-Mathf.Pow((n.x - 0.35f) / 0.22f, 2f)) * Mathf.SmoothStep(0.55f, 1f, up);    // провал между двумя складками сверху
+                float slope = 0.030f * Mathf.Min(0f, n.z + 0.25f) * up;                                                          // к двери верх ниже
+                float belly = -0.007f * Mathf.Exp(-Mathf.Pow((n.y + 0.35f) / 0.35f, 2f)) * Mathf.Max(0f, -n.x);
+                var w = new Vector3(-0.1785f + n.x * 0.0300f + belly, 0.1690f + n.y * 0.0900f + dip + slope, 0.0150f + n.z * 0.0980f);
+                var nr = new Vector3(n.x / 0.030f, n.y / 0.090f, n.z / 0.098f).normalized;
+                w += nr * (f + lift);
+                w.x = Mathf.Max(w.x, -0.2112f); w.y = Mathf.Max(w.y, FloorY + 0.0010f);
+                // мир → узел рамы (рама стоит: +y рамы — вправо, −x рамы — вверх)
+                float cx = -0.1900f + BagFrameH * BagK / 2f, cy = FloorY + BagFrameW * BagK / 2f, cz = -0.1260f + BagFrameD * BagK / 2f;
+                return new Vector3(-(w.y - cy) / BagK, (w.x - cx) / BagK, (w.z - cz) / BagK);
+            }
+            var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
+            if (strap)
+            {
+                const int M = 48, K = 4;   // лямка: по левой передней стороне снизу, через верх
+                for (int i = 0; i <= M; i++)
+                    for (int k = 0; k <= K; k++)
+                    {
+                        float v = Mathf.Lerp(-0.95f, 1.32f, i / (float)M), a = Mathf.PI * 1.5f - 0.10f + (k / (float)K - 0.5f) * 0.62f;
+                        verts.Add(Pt(a, v, 0.0022f)); uvs.Add(new Vector2(k / (float)K * 0.11f, i / (float)M * 0.75f));
+                    }
+                for (int i = 0; i < M; i++) for (int k = 0; k < K; k++) { int q = i * (K + 1) + k, r = q + K + 1; tris.AddRange(new[] { q, r, q + 1, q + 1, r, r + 1 }); }
+            }
+            else
+            {
+                for (int j = 0; j <= NV; j++)
+                    for (int i = 0; i <= NU; i++)
+                    { var p = Pt(i * Mathf.PI * 2f / NU, Mathf.Lerp(-1.565f, 1.565f, j / (float)NV), 0f); verts.Add(p); uvs.Add(new Vector2((p.y + p.z) * 4f, p.x * 4f)); }
+                for (int j = 0; j < NV; j++) for (int i = 0; i < NU; i++) { int q = j * (NU + 1) + i, r = q + NU + 1; tris.AddRange(new[] { q, r, q + 1, q + 1, r, r + 1 }); }
+            }
+            var m = new Mesh { name = key };
+            m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0); m.RecalculateNormals();
+            // наружу ли грани: сверка нормали с направлением от середины кома
+            var mid = Vector3.zero; foreach (var p in verts) mid += p; mid /= verts.Count; if (strap) mid += new Vector3(0.04f, 0f, 0.05f);
+            float dot = 0f; var ns = m.normals; for (int i = 0; i < verts.Count; i++) dot += Vector3.Dot(ns[i], (verts[i] - mid).normalized);
+            if (dot < 0f) { tris.Reverse(); m.SetTriangles(tris, 0); m.RecalculateNormals(); }
+            m.RecalculateTangents();
+            return AdmMeshKit.Save(key, m);
+        }
+
         /// <summary>Мешок: передняя и задняя поверхности, сшитые по бокам, с закрытым дном.</summary>
         static Mesh BagMesh(string key, float H)
         {
@@ -1409,11 +1486,11 @@ namespace Adm.EditorTools
             // тёмный зазор вокруг двери (дно щели)
             // только узкая полоса по контуру проёма: сплошная пластина закрывала проём и при открытой двери не было видно сейфа
             {
-                float rx = SafeW / 2f - FrameSide, ry0 = FrameBottom, ry1 = SafeH - FrameTop, rz = SafeFront + 0.0165f, sw = 0.011f;
-                Box(body, "DoorRecess_T", new Vector3(0, ry1 - sw / 2f, rz), new Vector3(2f * rx, sw, 0.002f), "SteelInSafe", false, 0f);
-                Box(body, "DoorRecess_B", new Vector3(0, ry0 + sw / 2f, rz), new Vector3(2f * rx, sw, 0.002f), "SteelInSafe", false, 0f);
-                Box(body, "DoorRecess_L", new Vector3(-rx + sw / 2f, (ry0 + ry1) / 2f, rz), new Vector3(sw, ry1 - ry0, 0.002f), "SteelInSafe", false, 0f);
-                Box(body, "DoorRecess_R", new Vector3(rx - sw / 2f, (ry0 + ry1) / 2f, rz), new Vector3(sw, ry1 - ry0, 0.002f), "SteelInSafe", false, 0f);
+                // боковой притвор 10,8 мм, верхний 10,4; нижний — кромка дна (стоит на 7,5 мм выше порога рамки)
+                float rx = SafeW / 2f - FrameSide, ry0 = FrameBottom, ry1 = SafeH - FrameTop, rz = SafeFront + 0.0185f;
+                Box(body, "DoorRecess_T", new Vector3(0, ry1 - 0.0052f, rz), new Vector3(2f * rx, 0.0104f, 0.012f), "SteelInSafe", false, 0.0012f);
+                Box(body, "DoorRecess_L", new Vector3(-rx + 0.0054f, (ry0 + ry1) / 2f, rz), new Vector3(0.0108f, ry1 - ry0, 0.012f), "SteelInSafe", false, 0.0012f);
+                Box(body, "DoorRecess_R", new Vector3(rx - 0.0054f, (ry0 + ry1) / 2f, rz), new Vector3(0.0108f, ry1 - ry0, 0.012f), "SteelInSafe", false, 0.0012f);
             }
             // заклёпок на рамке v5 нет (все фото v5; на условном чертеже они нарисованы)
             // ответные гнёзда ригелей в правой стойке и в верхней перекладине
@@ -3207,6 +3284,9 @@ namespace Adm.EditorTools
             go.transform.localPosition = pos;
             go.transform.localRotation = rot ?? Quaternion.identity;
             go.transform.localScale = new Vector3(size.x, size.y / 2f, size.z);
+            // стандартный цилиндр — 20-гранник: на крупных кругах (замок сейфа, ригели, ввод, провод БП) грани видны вплотную
+            float dMax = Mathf.Max(size.x, size.z);
+            if (dMax >= 0.0095f) go.GetComponent<MeshFilter>().sharedMesh = AdmMeshKit.UnitCyl(dMax >= 0.05f ? 72 : dMax >= 0.02f ? 44 : 30);
             go.GetComponent<Renderer>().sharedMaterial = Mat(mat);
             UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
             go.AddComponent<BoxCollider>();
@@ -3497,6 +3577,7 @@ namespace Adm.EditorTools
                 case "Capron": c = new Color(0.80f, 0.81f, 0.80f); smooth = 0.45f; break;
                 case "WirePink": c = new Color(0.72f, 0.42f, 0.52f); smooth = 0.4f; break;
                 case "TermGrey": c = new Color(0.42f, 0.44f, 0.46f); smooth = 0.35f; break;
+                case "Concrete": c = new Color(0.60f, 0.57f, 0.52f); smooth = 0.05f; break;   // пол под сейфом в отверстиях анкеров
                 case "Void": c = new Color(0.004f, 0.004f, 0.005f); smooth = 0.05f; break;   // тёмные проёмы (окно рамки, щели каретки)
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
                 case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;
