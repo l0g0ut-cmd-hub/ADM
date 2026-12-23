@@ -839,13 +839,26 @@ namespace Adm.EditorTools
                 float ux = HeadW / 2f - 0.012f - 0.018f, uy = SafeH + HeadH - 0.062f;
                 // видео 22.12 (вид сверху): корпус УЗО — внутри короба (сверху в проёме видны его клеммы с проводами), через окно
                 // в стенке наружу выходит только лицевой выступ с синими рычажками (≈1 см перед стенкой)
-                var uzo = Node("uzo", _root, new Vector3(ux, uy, wz + 0.003f + 0.0275f));
+                // видео 22.12 (10–14,5 с, зона валидатора выдвинута) и фото 1: лицевой выступ УЗО с синими рычажками виден сверху
+                // СРАЗУ ПЕРЕД поперечиной головы (не под ней) — корпус УЗО выдвинут вперёд; перед ним — неподвижный чёрный кожух
+                var uzo = Node("uzo", _root, new Vector3(ux, uy, wz + 0.003f));
                 Box(uzo.transform, "UZO", Vector3.zero, new Vector3(0.036f, 0.085f, 0.055f), "White", true, 0.002f);
                 Box(uzo.transform, "UZO_Front", new Vector3(0, 0, -0.0275f - 0.006f), new Vector3(0.036f, 0.045f, 0.012f), "White", true, 0.0015f);
                 foreach (float lx in new[] { -0.009f, 0.009f })
                     Box(uzo.transform, "UZO_Lever", new Vector3(lx, -0.008f, -0.0275f - 0.012f - 0.003f), new Vector3(0.012f, 0.016f, 0.008f), "Blue", false, 0.001f);
                 foreach (float sy in new[] { 0.01f, -0.025f })
                     Cyl(_root, "WallScrew", new Vector3(ux - 0.034f, uy + sy, wz - 0.001f), new Vector3(0.007f, 0.002f, 0.007f), "Zinc", Quaternion.Euler(90, 0, 0));
+                // кожух перед головой справа (фото 1 сверху: x ≈156…234 мм, перед поперечиной; видео 10–14 с — не двигается с
+                // зоной, закрытый стоит внутри дисплейной части панели): Г-образный в плане — впереди на всю ширину, сзади слева
+                // часть с двумя винтами, справа сзади — вырез, в котором лицевой выступ УЗО с рычажками; верх вровень с выступом
+                {
+                    float cx0 = 0.156f, cx1 = 0.234f, cxm = ux - 0.019f, cy0 = SafeH + 0.028f, cy1 = uy + 0.0225f + 0.0005f;
+                    float cz1 = HeadFront + PanelD - 0.0005f, czm = wz + 0.003f - 0.0275f - 0.012f - 0.008f - 0.001f, cz0 = czm - 0.030f;
+                    Box(_root, "UzoCover", new Vector3((cx0 + cx1) / 2f, (cy0 + cy1) / 2f, (cz0 + czm) / 2f), new Vector3(cx1 - cx0, cy1 - cy0, czm - cz0), "SteelHammer", true, 0.0015f);
+                    Box(_root, "UzoCover", new Vector3((cx0 + cxm) / 2f, (cy0 + cy1) / 2f, (czm + cz1) / 2f), new Vector3(cxm - cx0, cy1 - cy0, cz1 - czm + 0.001f), "SteelHammer", true, 0.0015f);
+                    foreach (float sx in new[] { cx0 + 0.013f, cx0 + 0.025f })
+                        Cyl(_root, "UzoCoverScrew", new Vector3(sx, cy1 + 0.0006f, (czm + cz1) / 2f), new Vector3(0.0065f, 0.0012f, 0.0065f), "Zinc");
+                }
             }
 
             // ---- датчики сейфа
@@ -1822,7 +1835,14 @@ namespace Adm.EditorTools
                 // По фото сверху 22.12 это передняя стенка короба с УЗО: короб от +170 мм до правого борта, задняя стенка
                 // короба — на 106 мм дальше; левее короба проходит подвижная ветвь кабель-цепи валидатора.
                 float wx0 = UzoBoxX0, wx1 = hw - 0.012f, wzF = F + PanelD + 0.025f, wzB = wzF + 0.106f;
-                Box(_root, "HeadInnerWallR", new Vector3((wx0 + wx1) / 2f, y0 + HeadH / 2f, wzF), new Vector3(wx1 - wx0, HeadH - 0.02f, 0.003f), "SteelHammer", true, 0.001f);
+                // в стенке — окно под корпус УЗО (36×85 мм): корпус проходит насквозь вперёд к кожуху перед головой
+                {
+                    float wxa = hw - 0.012f - 0.018f - 0.0185f, wxb = wxa + 0.037f, wy0 = y0 + 0.0075f, wy1 = y0 + HeadH - 0.0125f, wya = y0 + HeadH - 0.062f - 0.0435f, wyb = wya + 0.087f;
+                    Box(_root, "HeadInnerWallR", new Vector3((wx0 + wxa) / 2f, (wy0 + wy1) / 2f, wzF), new Vector3(wxa - wx0, wy1 - wy0, 0.003f), "SteelHammer", true, 0.001f);
+                    Box(_root, "HeadInnerWallR", new Vector3((wxb + wx1) / 2f, (wy0 + wy1) / 2f, wzF), new Vector3(wx1 - wxb, wy1 - wy0, 0.003f), "SteelHammer", true, 0.001f);
+                    Box(_root, "HeadInnerWallR", new Vector3((wxa + wxb) / 2f, (wyb + wy1) / 2f, wzF), new Vector3(wxb - wxa, wy1 - wyb, 0.003f), "SteelHammer", true, 0.001f);
+                    Box(_root, "HeadInnerWallR", new Vector3((wxa + wxb) / 2f, (wy0 + wya) / 2f, wzF), new Vector3(wxb - wxa, wya - wy0, 0.003f), "SteelHammer", true, 0.001f);
+                }
                 Box(_root, "UzoBoxSide", new Vector3(wx0 + 0.0015f, y0 + HeadH / 2f, (wzF + wzB) / 2f), new Vector3(0.003f, HeadH - 0.02f, wzB - wzF), "SteelHammer", true, 0.001f);
                 Box(_root, "UzoBoxBack", new Vector3((wx0 + hw - 0.01f) / 2f, y0 + HeadH / 2f, wzB), new Vector3(hw - 0.01f - wx0, HeadH - 0.02f, 0.003f), "SteelHammer", true, 0.001f);
                 // сверху короб обрамлён отбортовкой (видео 22.12, фото 1): сзади ≈20 мм, слева ≈10 мм; справа — отбортовка борта, спереди — поперечина
@@ -2061,7 +2081,7 @@ namespace Adm.EditorTools
             // фото 1 сверху (крупно): два красных наконечника — у задней стенки слева (на выводах разъёма 220 В за стенкой),
             // смотрят вперёд; от левого жёлтый — петлёй вдоль левой стенки и обратно назад вправо; от правого синий — вниз и
             // в левую верхнюю клемму УЗО; к правой верхней клемме — тёмный провод с жёлтой меткой, уходит к правой стенке и вниз
-            float ly = y0 + 0.097f, lz = uzB - 0.016f, ut = y0 + HeadH - 0.062f + 0.0425f, uzc = F + PanelD + 0.025f + 0.0015f + 0.0275f;
+            float ly = y0 + 0.097f, lz = uzB - 0.016f, ut = y0 + HeadH - 0.062f + 0.0425f, uzc = F + PanelD + 0.025f + 0.0015f;   // центр корпуса УЗО (сдвинут вперёд — см. кожух перед головой)
             W("UzoWireYellow", new[] { new Vector3(0.189f, ly, lz - 0.007f), new Vector3(0.186f, ly - 0.006f, lz - 0.022f), new Vector3(0.184f, ly - 0.012f, lz - 0.045f),
                 new Vector3(0.192f, ly - 0.016f, lz - 0.058f), new Vector3(0.208f, ly - 0.013f, lz - 0.052f), new Vector3(0.214f, ly - 0.006f, lz - 0.03f),
                 new Vector3(0.211f, ly + 0.002f, lz - 0.006f), new Vector3(0.208f, ly + 0.004f, uzB - 0.004f) }, "WireYellow");
