@@ -1,0 +1,57 @@
+name: Deploy web to Prof3D
+run-name: Заливка веб-версии на сервер
+
+# Берёт готовый сайт из ветки webgl-site и кладёт его по SFTP в папку /public сервера.
+# Запускается сам после успешной сборки WebGL или вручную. Unity здесь не нужна.
+# Секреты: PROF3D_SSH_KEY — закрытый ключ, PROF3D_TARGET — пользователь@адрес:порт. На сервере файлы только добавляются и заменяются, лишнее не удаляется.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build WebGL"]
+    types: [completed]
+
+concurrency:
+  group: deploy-prof3d
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: webgl-site
+          path: site
+      - name: Upload over SFTP
+        env:
+          PROF3D_SSH_KEY: ${{ secrets.PROF3D_SSH_KEY }}
+          PROF3D_TARGET: ${{ secrets.PROF3D_TARGET }}
+          HOST_FP: SHA256:Jgc03UqYmJ2MGAShErnL2CNC+sHFOTKUNOQYfwzLkUw
+        run: |
+          set -euo pipefail
+          if [ -z "$PROF3D_SSH_KEY" ] || [ -z "$PROF3D_TARGET" ]; then echo "::error::Нет секретов PROF3D_SSH_KEY / PROF3D_TARGET"; exit 1; fi
+          T=$(printf '%s' "$PROF3D_TARGET" | tr -d '[:space:]'); UH="${T%:*}"; PORT="${T##*:}"; HOST="${UH#*@}"
+          echo "::add-mask::$HOST"; echo "::add-mask::$PORT"
+          D="$RUNNER_TEMP/ssh"; mkdir -m 700 -p "$D"; trap 'rm -rf "$D"' EXIT
+          ( umask 077; printf '%s\n' "$PROF3D_SSH_KEY" | tr -d '\r' > "$D/key" )
+          ssh-keygen -y -P "" -f "$D/key" > /dev/null || { echo "::error::Ключ в секрете повреждён: скопирован не целиком"; exit 1; }
+          ssh-keyscan -T 20 -p "$PORT" -t ed25519 "$HOST" > "$D/known" 2>/dev/null || true
+          [ -s "$D/known" ] || { echo "::error::Порт сервера с GitHub недоступен"; exit 1; }
+          FP=$(ssh-keygen -lf "$D/known" | awk '{print $2}' | head -1)
+          [ "$FP" = "$HOST_FP" ] || { echo "::error::Отпечаток сервера не совпал, заливка остановлена"; exit 1; }
+          cd site; B="$D/batch"
+          { echo 'cd /public'
+            find . -mindepth 1 -type d -not -path './.git*' -printf '%P\n' | sort | while read -r d; do printf -- '-mkdir "%s"\n' "$d"; done
+            find . -type f -not -path './.git/*' -not -name '.nojekyll' -not -path './index.html' -printf '%P\n' | sort | while read -r f; do printf 'put "%s" "%s"\n' "$f" "$f"; done
+            echo 'put index.html index.html'; echo 'ls -l'; } > "$B"
+          sftp -b "$B" -i "$D/key" -P "$PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$D/known" -o ConnectTimeout=30 "$UH"
+      - name: Check the site
+        run: |
+          curl -fsS -m 60 -o page.html -w "страница %{http_code} %{size_download} байт\n" https://projects.hendz.ru/prof3d/
+          cmp page.html site/index.html && echo "Стартовая страница на сервере совпадает со сборкой"
+          for f in $(cd site && find Build -type f); do curl -fsSI -m 60 -o /dev/null -w "$f %{http_code}\n" "https://projects.hendz.ru/prof3d/$f"; done
