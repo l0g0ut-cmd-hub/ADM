@@ -1535,7 +1535,7 @@ namespace Adm.EditorTools
             MeshObj(conn, "EthCable", AdmMeshKit.Tube("eth_pigtail", new[] {
                 new Vector3(cx, rjY, cpz - 0.002f), new Vector3(cx + 0.004f, rjY - 0.006f, cpz - 0.025f),
                 new Vector3(hw + 0.01f, y0 + 0.012f, cpz - 0.045f), new Vector3(hw + 0.028f, y0 - 0.04f, cpz - 0.05f), new Vector3(hw + 0.034f, y0 - 0.1f, cpz - 0.052f) }, 0.0028f),
-                Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+                Vector3.zero, Quaternion.identity, "White", false);   // фото 1 и видео 22.12: из паза наружу выходят белые кабели (чёрный — только витой шнур терминала и сетевой)
             float rjZ = cpz - 0.052f;
             Box(conn, "EthCoupler", new Vector3(hw + 0.034f, y0 - 0.115f, rjZ), new Vector3(0.018f, 0.032f, 0.02f), "PlasticBlack", false, 0.003f);
             Box(conn, "EthPlug", new Vector3(hw + 0.034f, y0 - 0.14f, rjZ), new Vector3(0.014f, 0.022f, 0.016f), "PlasticClear", false, 0.002f);
@@ -1991,14 +1991,23 @@ namespace Adm.EditorTools
                     float d = 0.011f * Mathf.Sqrt(Mathf.Max(0f, 1f - t * t)), keep = 0.015f - d;
                     Box(g, "FrontBarNotch", new Vector3(x0 + 0.001f, byc, bz - 0.0075f + keep / 2f), new Vector3(0.0021f, 0.0075f, keep), "SteelHammer", false, 0f);
                 }
-            for (int k = 0; k < 9; k++)
+            // на поперечине (фото 1 сверху и видео 22.12, 2 с) — только одна группа левее середины: заклёпочное кольцо Ø≈7 мм,
+            // шестигранная гайка ближе к переднему краю и винт с крестом; остальная поперечина гладкая (ряда отверстий нет)
+            Cyl(g, "BarRivet", new Vector3(-0.042f, byc + 0.0041f, bz), new Vector3(0.0075f, 0.0008f, 0.0075f), "Zinc");
+            Cyl(g, "BarRivetHole", new Vector3(-0.042f, byc + 0.0046f, bz), new Vector3(0.0038f, 0.0004f, 0.0038f), "PcbBlack");
+            Cyl(g, "BarNut", new Vector3(-0.027f, byc + 0.0048f, bz - 0.003f), new Vector3(0.0058f, 0.0022f, 0.0058f), "Zinc");
+            Cyl(g, "BarScrew", new Vector3(-0.0133f, byc + 0.0042f, bz), new Vector3(0.0072f, 0.001f, 0.0072f), "Zinc");
+            Box(g, "BarScrewSlotA", new Vector3(-0.0133f, byc + 0.0048f, bz), new Vector3(0.0045f, 0.0004f, 0.0008f), "PcbBlack", false, 0f);
+            Box(g, "BarScrewSlotB", new Vector3(-0.0133f, byc + 0.0048f, bz), new Vector3(0.0008f, 0.0004f, 0.0045f), "PcbBlack", false, 0f);
+            // ограничитель выдвижения зоны валидатора (каталог ЗИП T-07369: молотковая пластина ≈35×18 мм с загибом и ушком
+            // под винт) — за задней кромкой поперечины левее выемок (фото 1 сверху): сверху видна только плоская пластина
+            // с ушком и винтом; загиб на фото не виден — не строим
             {
-                float x = -0.2f + k * 0.05f;
-                if (k == 4 || (x > nL - 0.004f && x < nR + 0.004f)) continue;
-                Cyl(g, "BarHole" + k, new Vector3(x, byc + 0.0039f, bz), new Vector3(0.0045f, 0.0004f, 0.0045f), "PcbBlack");
+                float sx0 = 0.007f, sx1 = 0.042f, sz0 = bz + 0.0075f, sz1 = sz0 + 0.018f, sy = yTop - 0.0088f;
+                Box(g, "ValStop", new Vector3((sx0 + sx1) / 2f, sy, (sz0 + sz1) / 2f), new Vector3(sx1 - sx0, 0.0016f, sz1 - sz0), "SteelHammer", false, 0.0004f);
+                Box(g, "ValStopEar", new Vector3(sx1 + 0.004f, sy, sz0 + 0.006f), new Vector3(0.008f, 0.0016f, 0.009f), "SteelHammer", false, 0.0004f);
+                Cyl(g, "ValStopScrew", new Vector3(sx1 + 0.0045f, sy + 0.0012f, sz0 + 0.006f), new Vector3(0.0062f, 0.001f, 0.0062f), "Zinc");
             }
-            foreach (float x in new[] { -0.232f, 0f, 0.232f })
-                Cyl(g, "BarScrew", new Vector3(x, byc + 0.0042f, bz), new Vector3(0.0065f, 0.001f, 0.0065f), "Zinc");
             // отбортовка по верху бортов (внутрь 12 мм)
             float zf0 = F + PanelD + 0.015f, zb1 = SafeBack - 0.01f;
             // левая отбортовка не сплошная (фото 1 сверху, видео 22.12 6–6,5 с): вырезана на двух участках — у фронта ≈27 мм
@@ -2046,12 +2055,20 @@ namespace Adm.EditorTools
             // провода в коробе УЗО: от автомата через стенку назад к вводу, жёлтый петлёй и синий, два красных наконечника у задней стенки
             float uzF = F + PanelD + 0.025f, uzB = uzF + 0.106f;
             void W(string n, Vector3[] pts, string mat) => MeshObj(g, n, AdmMeshKit.Tube("uzo_" + n, pts, 0.0016f, 8, 6), Vector3.zero, Quaternion.identity, mat, false);
-            W("UzoWireYellow", new[] { new Vector3(0.208f, y0 + 0.1165f, uzF + 0.02f), new Vector3(0.204f, y0 + 0.122f, uzF + 0.036f), new Vector3(0.183f, y0 + 0.1f, uzF + 0.065f),
-                new Vector3(0.19f, y0 + 0.07f, uzF + 0.085f), new Vector3(0.205f, y0 + 0.09f, uzB - 0.012f) }, "WireYellow");
-            W("UzoWireBlue", new[] { new Vector3(0.224f, y0 + 0.0295f, uzF + 0.02f), new Vector3(0.223f, y0 + 0.022f, uzF + 0.045f), new Vector3(0.212f, y0 + 0.04f, uzF + 0.075f),
-                new Vector3(0.21f, y0 + 0.08f, uzB - 0.012f) }, "Blue");
-            foreach (float lx in new[] { 0.196f, 0.214f })
-                Cyl(g, "UzoLug", new Vector3(lx, y0 + 0.095f, uzB - 0.008f), new Vector3(0.0055f, 0.014f, 0.0055f), "Red", Quaternion.Euler(90, 0, 0));
+            // фото 1 сверху (крупно): два красных наконечника — у задней стенки слева (на выводах разъёма 220 В за стенкой),
+            // смотрят вперёд; от левого жёлтый — петлёй вдоль левой стенки и обратно назад вправо; от правого синий — вниз и
+            // в левую верхнюю клемму УЗО; к правой верхней клемме — тёмный провод с жёлтой меткой, уходит к правой стенке и вниз
+            float ly = y0 + 0.097f, lz = uzB - 0.016f, ut = y0 + HeadH - 0.062f + 0.0425f, uzc = F + PanelD + 0.025f + 0.0015f + 0.0275f;
+            W("UzoWireYellow", new[] { new Vector3(0.189f, ly, lz - 0.007f), new Vector3(0.186f, ly - 0.006f, lz - 0.022f), new Vector3(0.184f, ly - 0.012f, lz - 0.045f),
+                new Vector3(0.192f, ly - 0.016f, lz - 0.058f), new Vector3(0.208f, ly - 0.013f, lz - 0.052f), new Vector3(0.214f, ly - 0.006f, lz - 0.03f),
+                new Vector3(0.211f, ly + 0.002f, lz - 0.006f), new Vector3(0.208f, ly + 0.004f, uzB - 0.004f) }, "WireYellow");
+            W("UzoWireBlue", new[] { new Vector3(0.198f, ly, lz - 0.007f), new Vector3(0.197f, ly - 0.01f, lz - 0.016f), new Vector3(0.19f, ut + 0.004f, uzc + 0.02f),
+                new Vector3(0.198f, ut + 0.004f, uzc + 0.014f), new Vector3(0.205f, ut + 0.001f, uzc + 0.012f) }, "Blue");
+            W("UzoWireBrown", new[] { new Vector3(0.226f, ut + 0.001f, uzc + 0.012f), new Vector3(0.231f, ut + 0.005f, uzc + 0.016f), new Vector3(0.234f, ut, uzc + 0.03f),
+                new Vector3(0.235f, y0 + 0.06f, uzc + 0.04f), new Vector3(0.235f, y0 + 0.03f, uzB - 0.01f) }, "WireBrown");
+            Box(g, "UzoWireMark", new Vector3(0.2295f, ut + 0.004f, uzc + 0.015f), new Vector3(0.006f, 0.0045f, 0.0045f), "WireYellow", false, 0.001f);
+            foreach (float lx in new[] { 0.189f, 0.198f })
+                Cyl(g, "UzoLug", new Vector3(lx, ly, lz), new Vector3(0.0055f, 0.014f, 0.0055f), "Red", Quaternion.Euler(90, 0, 0));
             foreach (var c in g.GetComponentsInChildren<Collider>(true)) if (c.gameObject.name != "FrontBar") UnityEngine.Object.DestroyImmediate(c);
         }
 

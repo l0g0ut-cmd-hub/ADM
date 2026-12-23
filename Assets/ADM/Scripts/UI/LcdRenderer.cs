@@ -10,7 +10,8 @@ namespace Adm
     public static class LcdRenderer
     {
         public const int Cols = 23, Rows = 8, Margin = 2, Dot = 5; // 5 текселей на точку ЖК (4 + зазор): точки плотные, как на реальном экране
-        public const int PixW = Cols * 6 + Margin * 2, PixH = Rows * 8 + Margin * 2;
+        public const int MarginY = 8;   // окно ЖК v5 — 72×40 мм (фото спереди): по высоте поля больше, точки остаются квадратными
+        public const int PixW = Cols * 6 + Margin * 2, PixH = Rows * 8 + MarginY * 2;
         public static readonly Color32 Back = new Color32(196, 218, 252, 255);
         public static readonly Color32 DotOff = new Color32(184, 206, 244, 255);
         public static readonly Color32 DotOn = new Color32(14, 20, 96, 255);
@@ -65,19 +66,19 @@ namespace Adm
                             byte col = LcdFont.Data[g + x];
                             for (int y = 0; y < 8; y++)
                                 if ((col & (1 << y)) != 0)
-                                    Fill(Margin + i * 6 + x, Margin + r * 8 + y, w, h, DotOn, Back);
+                                    Fill(Margin + i * 6 + x, MarginY + r * 8 + y, w, h, DotOn, Back);
                         }
                     }
                 }
             if (on && qr != null)
             {
-                int n = qr.Length, x0 = PixW - Margin - n - 1, y0 = Margin + 8 + 1;
+                int n = qr.Length, x0 = PixW - Margin - n - 1, y0 = MarginY + 8 + 1;
                 for (int y = 0; y < n; y++)
                     for (int x = 0; x < qr[y].Length; x++)
                         Fill(x0 + x, y0 + y, w, h, qr[y][x] == '1' ? DotOn : DotOff, Back);
                 int tl = lines[0] != null ? lines[0].Length * 6 - 1 : 0;
-                for (int x = 0; x < tl; x++) Fill(Margin + x, Margin + 8, w, h, DotOn, Back);              // подчёркивание заголовка — на точку ниже строки, чтобы не срезать «хвосты» Д
-                for (int x = 0; x < x0 - Margin - 3; x++) Fill(Margin + x, Margin + 6 * 8 + 7, w, h, DotOn, Back); // черта над нижней строкой
+                for (int x = 0; x < tl; x++) Fill(Margin + x, MarginY + 8, w, h, DotOn, Back);              // подчёркивание заголовка — на точку ниже строки, чтобы не срезать «хвосты» Д
+                for (int x = 0; x < x0 - Margin - 3; x++) Fill(Margin + x, MarginY + 6 * 8 + 7, w, h, DotOn, Back); // черта над нижней строкой
             }
             tex.SetPixels32(_buf);
             tex.Apply(true); // мипмапы: при уменьшении точки не «теряются», текст остаётся чётким
