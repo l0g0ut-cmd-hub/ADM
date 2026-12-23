@@ -2468,6 +2468,14 @@ namespace Adm.EditorTools
             }
             Cyl(g, "PawlNut", new Vector3(-0.0362f, y0 + 0.0720f, -0.3032f), new Vector3(0.0086f, 0.0040f, 0.0086f), "Zinc", Quaternion.Euler(0, 0, 90));
             Cyl(g, "PawlBolt", new Vector3(-0.0415f, y0 + 0.0720f, -0.3032f), new Vector3(0.0050f, 0.0100f, 0.0050f), "Zinc", Quaternion.Euler(0, 0, 90));
+            // щека между цепями и левым рельсом валидатора: стоит на перегородке, спереди отгибается вправо над рельсом к поперечине
+            // (фото 1: x −8,8 мм, изгиб в 150 мм от лица панелей; v5_validator_pos_sensor_chains: задний край скошен)
+            MeshObj(g, "ChainGuard", AdmMeshKit.Plate("chain_guard128", new[] { new Vector2(0.0050f, 0.0940f), new Vector2(-0.2393f, 0.0940f), new Vector2(-0.2393f, 0.0740f), new Vector2(-0.0120f, 0.0740f) }, 0.0015f, 'x'), new Vector3(-0.0084f, y0, 0), Quaternion.identity, "SteelHammer", false);
+            {
+                var ga = new Vector3(-0.0084f, y0 + 0.0840f, -0.2393f); var gb = new Vector3(0.0059f, y0 + 0.0840f, -0.2592f);
+                Box(g, "ChainGuardJog", (ga + gb) / 2f, new Vector3(0.0015f, 0.0200f, (gb - ga).magnitude + 0.001f), "SteelHammer", false, 0f).transform.localRotation = Quaternion.LookRotation(gb - ga, Vector3.up);
+                Box(g, "ChainGuardFront", new Vector3(0.0059f, y0 + 0.0840f, -0.2655f), new Vector3(0.0015f, 0.0200f, 0.0130f), "SteelHammer", false, 0f);
+            }
             // боковины лотка — на всю длину, до лицевой панели; верх отбортован внутрь
             foreach (float sgn in new[] { -1f, 1f })
             {
