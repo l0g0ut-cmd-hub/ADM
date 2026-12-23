@@ -1786,7 +1786,7 @@ namespace Adm.EditorTools
                 Cyl(pt, "HingePinTip", new Vector3(0, 0, zb - Mathf.Sign(zb) * (lb / 2f + 0.0012f)), new Vector3(0.0036f, 0.0024f, 0.0036f), "Zinc", ax);
             }
             // чёрный настил между каналом и правой стенкой зоны, над платой: два круглых отверстия Ø17 мм с шагом 98 мм, в них винты
-            Box(s, "DeckR", new Vector3(0.0780f, 0.047f, 0.0100f), new Vector3(0.0370f, 0.002f, 0.268f), "SteelHammer", false, 0.0004f);
+            Box(s, "DeckR", new Vector3(0.07525f, 0.047f, 0.0100f), new Vector3(0.0425f, 0.002f, 0.268f), "SteelHammer", false, 0.0004f);
             foreach (float hz in new[] { 0.0930f, -0.0110f })
             {
                 Cyl(s, "DeckHoleRim", new Vector3(0.0800f, 0.0481f, hz), new Vector3(0.0180f, 0.0004f, 0.0180f), "Void");
