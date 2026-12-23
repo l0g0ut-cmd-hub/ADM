@@ -1397,49 +1397,56 @@ namespace Adm.EditorTools
             // (хромированное кольцо, шарниры строго слева и справа), 3 — индикатор зелёный [G] слева от 2-го ряда,
             // 4 — красный [R] справа от 2-го ряда, 5 — дуговая крышка разъёма резервного питания вверху; внизу шильдик.
             // Центр ≈299 мм от левого края корпуса, высота ≈271 мм; Ø рукоятки ≈88 мм, Ø лица ≈70 мм.
-            // v5_front_printer_receipt и pax (решены вместе): центр 301 мм от левого края, высота 273,6 мм, Ø99 мм, лицо выступает на 13,6 мм.
-            // Кольцо плоское, верхняя половина неподвижна, нижняя — откидная рукоятка (safe_keypad_closeup): разрезы ступенькой по бокам.
-            var kp = Node("safe_keypad", t, new Vector3(0.0583f + hw - HingeX, 0.2736f - DoorCY, zf));
+            // Контуры — Рис. 1.1 руководства PS 310/E31 (tools/panels/lock_geom.py), размер и глубины — по двум фото v5: чертёж ложится на них
+            // с ошибкой 0,8 px. Кольцо Ø100 мм, лицо кольца — конус (11,9 → 16,4 мм от дверцы), нижняя половина — откидная рукоятка.
+            var kp = Node("safe_keypad", t, new Vector3(0.0583f + hw - HingeX, 0.2718f - DoorCY, zf));
             var kt = kp.transform;
-            Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.00125f), new Vector3(0.0965f, 0.0025f, 0.0965f), "Rubber", Quaternion.Euler(90, 0, 0));
-            MeshObj(kt, "Handle", AdmMeshKit.Lathe("lock_handle8", new[] {
-                new Vector2(0.0480f, -0.0020f), new Vector2(0.0494f, -0.0024f), new Vector2(0.0496f, -0.0030f), new Vector2(0.0496f, -0.0128f), new Vector2(0.0494f, -0.0134f), new Vector2(0.0488f, -0.0136f),
-                new Vector2(0.0424f, -0.0136f), new Vector2(0.0420f, -0.0133f), new Vector2(0.0420f, -0.0060f) }), Vector3.zero, Quaternion.identity, "LockChrome", true);
-            Cyl(kt, "Face", new Vector3(0, 0, -0.0085f), new Vector3(0.0838f, 0.0070f, 0.0838f), "Void", Quaternion.Euler(90, 0, 0));
-            // борт вокруг лица: между ним и кольцом — тёмная щель; сверху и снизу борт прерван вырезами (в T_LockFace)
-            MeshObj(kt, "Bezel", AdmMeshKit.Lathe("lock_bezel8", new[] {
-                new Vector2(0.0412f, -0.0100f), new Vector2(0.0412f, -0.0132f), new Vector2(0.0409f, -0.0135f), new Vector2(0.0381f, -0.0135f), new Vector2(0.0378f, -0.0132f), new Vector2(0.0378f, -0.0100f) }), Vector3.zero, Quaternion.identity, "LockChrome", false);
-            Decal(kt, "FacePrint", new Vector3(0, 0, -0.0136f), new Vector2(0.0836f, 0.0836f), "T_LockFace", null, true);
-            // разрез кольца: от наружной кромки на высоте +5 мм внутрь, вниз и внутрь на −6,5 мм
-            for (int sgn = -1; sgn <= 1; sgn += 2)
+            Cyl(kt, "BaseRubber", new Vector3(0, 0, -0.00125f), new Vector3(0.0970f, 0.0025f, 0.0970f), "Rubber", Quaternion.Euler(90, 0, 0));
+            MeshObj(kt, "Handle", AdmMeshKit.Lathe("lock_handle9", new[] {
+                new Vector2(0.0484f, -0.0020f), new Vector2(0.0498f, -0.0024f), new Vector2(0.0500f, -0.0030f), new Vector2(0.0500f, -0.0112f), new Vector2(0.0498f, -0.0118f), new Vector2(0.0494f, -0.0122f),
+                new Vector2(0.0427f, -0.0161f), new Vector2(0.0422f, -0.0161f), new Vector2(0.0419f, -0.0157f), new Vector2(0.0419f, -0.0060f) }), Vector3.zero, Quaternion.identity, "LockChrome", true);
+            Cyl(kt, "Face", new Vector3(0, 0, -0.0080f), new Vector3(0.0838f, 0.0080f, 0.0838f), "Void", Quaternion.Euler(90, 0, 0));
+            Decal(kt, "FacePrint", new Vector3(0, 0, -0.0122f), new Vector2(0.0836f, 0.0836f), "T_LockFace", null, true);
+            MeshObj(kt, "Frame", AdmMeshKit.Data("lock_frame9", AdmPanelData.LockFrameV, AdmPanelData.LockFrameN, AdmPanelData.LockFrameT), Vector3.zero, Quaternion.identity, "LockChrome", false);
             {
-                Box(kt, "RingSplit", new Vector3(sgn * 0.0473f, 0.0035f, -0.0092f), new Vector3(0.0050f, 0.0006f, 0.0090f), "Void", false, 0f);
-                Box(kt, "RingSplit", new Vector3(sgn * 0.0450f, -0.0015f, -0.0092f), new Vector3(0.0006f, 0.0106f, 0.0090f), "Void", false, 0f);
-                Box(kt, "RingSplit", new Vector3(sgn * 0.0436f, -0.0065f, -0.0092f), new Vector3(0.0034f, 0.0006f, 0.0090f), "Void", false, 0f);
-                Cyl(kt, sgn < 0 ? "Led_G" : "Led_R", new Vector3(sgn * 0.0322f, 0.0045f, -0.0137f), new Vector3(0.0022f, 0.0006f, 0.0022f), "LedOff", Quaternion.Euler(90, 0, 0));
+                const float cone = 0.0045f / 0.0078f;                      // подъём лица кольца внутрь
+                float ConeZ(float r) => -0.0119f - (0.0500f - r) * cone;
+                Quaternion ConeRot(float x, float y)                       // лицом по нормали конуса, верх — наружу
+                {
+                    var rad = new Vector3(x, y, 0).normalized; float a = Mathf.Atan(cone);
+                    var nrm = rad * Mathf.Sin(a) + Vector3.back * Mathf.Cos(a);
+                    return Quaternion.LookRotation(-nrm, Vector3.ProjectOnPlane(rad, nrm));
+                }
+                // разрез кольца ступенькой: снаружи на +6,2 мм, внутри на −6 мм
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    void Split(float x, float y, float lr, float lt)
+                    {
+                        var b = Box(kt, "RingSplit", new Vector3(sx * x, y, ConeZ(x)), new Vector3(lt, lr, 0.0008f), "Void", false, 0f);
+                        b.transform.localRotation = ConeRot(sx, 0);
+                    }
+                    Split(0.0478f, 0.0062f, 0.0050f, 0.0009f); Split(0.0457f, 0.0001f, 0.0008f, 0.0130f); Split(0.0438f, -0.0060f, 0.0046f, 0.0009f);
+                    Box(kt, "RingSplit", new Vector3(sx * 0.0496f, 0.0062f, -0.0074f), new Vector3(0.0008f, 0.0009f, 0.0090f), "Void", false, 0f);
+                }
+                // рельеф «OPEN ▶» слева вверху (фото в сервисной инструкции на замок)
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = (124f - i * 6.6f) * Mathf.Deg2Rad, r = 0.0458f; var q = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0);
+                    Decal(kt, "RingOpen", new Vector3(q.x, q.y, ConeZ(r)) + ConeRot(q.x, q.y) * Vector3.back * 0.0003f, new Vector2(0.0050f, 0.0050f), "T_LockOpen" + i, ConeRot(q.x, q.y), true);
+                }
             }
-            // клавиши: 18,3 мм шириной, шаг 19,6 × 13 мм, у угловых срезан наружный угол
+            Cyl(kt, "Led_G", new Vector3(-0.0322f, 0.0086f, -0.0124f), new Vector3(0.0032f, 0.0006f, 0.0032f), "LedOffG", Quaternion.Euler(90, 0, 0));
+            Cyl(kt, "Led_R", new Vector3(0.0319f, 0.0088f, -0.0124f), new Vector3(0.0032f, 0.0006f, 0.0032f), "LedOffR", Quaternion.Euler(90, 0, 0));
             string[] keyNames = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "On", "0", "Enter" };
-            float[] rowY = { 0.0168f, 0.0034f, -0.0092f, -0.0219f }, rowH = { 0.0119f, 0.0110f, 0.0108f, 0.0115f };
+            float[][] kv = { AdmPanelData.LockKey1V, AdmPanelData.LockKey2V, AdmPanelData.LockKey3V, AdmPanelData.LockKey4V, AdmPanelData.LockKey5V, AdmPanelData.LockKey6V, AdmPanelData.LockKey7V, AdmPanelData.LockKey8V, AdmPanelData.LockKey9V, AdmPanelData.LockKeyOnV, AdmPanelData.LockKey0V, AdmPanelData.LockKeyEnterV };
+            float[][] kn = { AdmPanelData.LockKey1N, AdmPanelData.LockKey2N, AdmPanelData.LockKey3N, AdmPanelData.LockKey4N, AdmPanelData.LockKey5N, AdmPanelData.LockKey6N, AdmPanelData.LockKey7N, AdmPanelData.LockKey8N, AdmPanelData.LockKey9N, AdmPanelData.LockKeyOnN, AdmPanelData.LockKey0N, AdmPanelData.LockKeyEnterN };
+            int[][] kidx = { AdmPanelData.LockKey1T, AdmPanelData.LockKey2T, AdmPanelData.LockKey3T, AdmPanelData.LockKey4T, AdmPanelData.LockKey5T, AdmPanelData.LockKey6T, AdmPanelData.LockKey7T, AdmPanelData.LockKey8T, AdmPanelData.LockKey9T, AdmPanelData.LockKeyOnT, AdmPanelData.LockKey0T, AdmPanelData.LockKeyEnterT };
+            float[] kcx = { -0.01915f, 0f, 0.01902f }, kcy = { 0.01908f, 0.00706f, -0.00490f, -0.01692f };
             for (int i = 0; i < 12; i++)
             {
-                int krow = i / 3, kcol = i % 3;
-                float kw = 0.0183f / 2f, kh = rowH[krow] / 2f, kcx = 0.0037f, kcy = 0.0078f, kr0 = 0.0014f;
-                var kpos = new Vector3((kcol - 1) * 0.0196f, rowY[krow], -0.0141f);
-                // контур (z, y) для Prism: выдавливание вдоль x повёрнуто на ось z
-                var ko = new List<Vector2>();
-                bool kl0 = kcol == 0, kr1 = kcol == 2, kt0 = krow == 0, kb0 = krow == 3;
-                void keyCorner(float sx, float sy, bool cutIt)
-                {
-                    var pp = cutIt
-                        ? new[] { new Vector2(kw, kh - kcy - 0.0010f), new Vector2(kw - 0.0006f, kh - kcy + 0.0008f), new Vector2(kw - kcx + 0.0006f, kh - 0.0009f), new Vector2(kw - kcx - 0.0012f, kh) }
-                        : new[] { new Vector2(kw, kh - kr0), new Vector2(kw - 0.29f * kr0, kh - 0.29f * kr0), new Vector2(kw - kr0, kh) };
-                    if (sx * sy < 0) Array.Reverse(pp);
-                    foreach (var q in pp) ko.Add(new Vector2(sx * q.x, sy * q.y));
-                }
-                keyCorner(1, 1, kr1 && kt0); keyCorner(-1, 1, kl0 && kt0); keyCorner(-1, -1, kl0 && kb0); keyCorner(1, -1, kr1 && kb0);
-                MeshObj(kt, "Key_" + keyNames[i], AdmMeshKit.Prism("lock_key8_" + i, ko.ToArray(), 0.0014f, 0.0003f), kpos, Quaternion.Euler(0, 90, 0), "KeySilver", false);
-                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.0008f), new Vector2(0.0165f, 0.0110f), "T_LockKey_" + keyNames[i], null, true);
+                var kpos = new Vector3(kcx[i % 3], kcy[i / 3], -0.0136f);
+                MeshObj(kt, "Key_" + keyNames[i], AdmMeshKit.Data("lock_key9_" + keyNames[i], kv[i], kn[i], kidx[i]), kpos, Quaternion.identity, "KeySilver", false);
+                Decal(kt, "KeyLabel_" + keyNames[i], kpos + new Vector3(0, 0, -0.0001f), new Vector2(0.0170f, 0.0110f), "T_LockKey_" + keyNames[i], null, true);
             }
 
             // внутри двери: замок PS310 с «Кроной», плата шифрования (позиции относительно центра замка)
@@ -3063,7 +3070,8 @@ namespace Adm.EditorTools
                 case "LockChrome": c = new Color(0.72f, 0.69f, 0.64f); metal = 1f; smooth = 0.72f; break;   // сатинированный никель, тёплый (фото v5)
                 case "Zinc": c = new Color(0.60f, 0.61f, 0.63f); metal = 0.9f; smooth = 0.6f; break;
                 case "PlasticGloss": c = new Color(0.018f, 0.018f, 0.022f); smooth = 0.82f; break;
-                case "LedOff": c = new Color(0.10f, 0.045f, 0.045f); smooth = 0.5f; break;
+                case "LedOffG": c = new Color(0.02f, 0.17f, 0.08f); smooth = 0.6f; break;     // линзы индикаторов замка, не горят
+                case "LedOffR": c = new Color(0.26f, 0.03f, 0.05f); smooth = 0.6f; break;
                 case "TermGrey": c = new Color(0.42f, 0.44f, 0.46f); smooth = 0.35f; break;
                 case "Void": c = new Color(0.004f, 0.004f, 0.005f); smooth = 0.05f; break;   // тёмные проёмы (окно рамки, щели каретки)
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;

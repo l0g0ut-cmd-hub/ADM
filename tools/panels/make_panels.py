@@ -5,6 +5,7 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import panel_geom as G
+import lock_geom as K
 
 def orient(F):
     n = len(F); key = lambda p: tuple(np.round(p, 2)); E = {}
@@ -104,7 +105,7 @@ def parts():
     return dict(Validator=build(G.validator(), 1.3, rv), Handle=build(h, 1.2), Service=build(G.service(), 1.6, rs), Printer=build(G.printer(), 1.8))
 
 if __name__ == "__main__":
-    P = parts(); fm = lambda a: ",".join(("%.2f" % v).rstrip("0").rstrip(".") for v in np.asarray(a).ravel())
+    P = {**parts(), **K.meshes()}; fm = lambda a: ",".join(("%.2f" % v).rstrip("0").rstrip(".") for v in np.asarray(a).ravel())
     s = "// Сгенерировано tools/panels/make_panels.py — руками не править. Размеры — с фото v5 (см. panel_geom.py), мм.\nnamespace Adm.EditorTools\n{\n    static class AdmPanelData\n    {\n"
     for k, (V, N, T) in P.items():
         s += f"        public static readonly float[] {k}V = {{ {','.join(v+'f' for v in fm(V).split(','))} }};\n"

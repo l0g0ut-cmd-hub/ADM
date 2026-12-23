@@ -126,23 +126,40 @@ def qr_ver5():
 
 
 def lock_face():
-    """Лицо замка сейфа Ø83,6 мм (v5_front_printer_receipt, кольцо Ø99 решено по двум фото): чёрное поле под клавиши, сверху и снизу
-    тёмные вырезы в борту с тонкой светлой кромкой; между вырезами по бокам прозрачно — там металлический борт."""
-    import math
-    k = 14 * 2; S = int(83.6 * k); im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = S / 2
-    P = lambda x, y: (c + x * k, c - y * k)
-    d.ellipse((c - 37.8 * k, c - 37.8 * k, c + 37.8 * k, c + 37.8 * k), fill=(15, 15, 16, 255))
-    def seg(sg, mid, end, xe, col):
-        ln = [(x, mid + (end - mid) * (x / xe) ** 2) for x in np.linspace(-xe, xe, 41)]
-        arc = [(x, sg * math.sqrt(41.6 ** 2 - x * x)) for x in np.linspace(xe + .6, -xe - .6, 41)]
-        d.polygon([P(*q) for q in ln + arc], fill=col)
-        d.line([P(*q) for q in ln], fill=(196, 190, 178, 255), width=int(1.1 * k), joint="curve")
-        for s in (-1, 1): d.line((P(s * xe, end), P(s * (xe + .6), sg * math.sqrt(41.6 ** 2 - xe ** 2))), fill=(150, 145, 136, 255), width=int(.5 * k))
-    seg(1, 24.6, 27.2, 20.0, (34, 34, 36, 255)); seg(-1, -29.4, -35.6, 20.4, (20, 19, 17, 255))
-    d.line([P(-2, 34.6), P(6, 34.0), P(13, 33.4)], fill=(70, 72, 76, 255), width=int(.35 * k))
-    d.polygon([P(-7.5, -33.6), P(4.5, -33.6), P(3, -39.4), P(-6, -39.4)], fill=(74, 68, 52, 255))
-    d.line([P(-5, -40.4), P(3, -40.4)], fill=(170, 160, 130, 255), width=int(.5 * k))
-    im.resize((S // 2, S // 2), Image.LANCZOS).save(os.path.join(OUT, "T_LockFace.png"))
+    """Замок сейфа PROMET PS 310/E31 — по Рис. 1.1 руководства и фото в сервисной инструкции: поле лица Ø83,6 мм (рамку рисует меш),
+    подписи клавиш (цифры — Courier, буквы — гротеск), рельефное «OPEN ▶» на кольце."""
+    import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "panels")); import lock_geom as K
+    k = 24; S = int(83.6 * k); im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = S / 2; P = lambda x, y: (c + x * k, c - y * k)
+    disc = lambda r, f: d.ellipse((c - r * k, c - r * k, c + r * k, c + r * k), fill=f)
+    disc(41.7, (6, 6, 7, 255))
+    d.polygon([P(-24, 44), P(24, 44), P(20, 27), P(-20, 27)], fill=(24, 24, 27, 255)); ring = Image.new("L", (S, S), 0); ImageDraw.Draw(ring).ellipse((c - 41 * k, c - 41 * k, c + 41 * k, c + 41 * k), fill=255)
+    d.polygon([P(-24, -44), P(24, -44), P(20, -26), P(-20, -26)], fill=(13, 12, 12, 255))
+    d.line([P(*K.mm(q)) for q in [(748, 838), (757, 809), (820, 804), (889, 803), (958, 804), (1026, 810), (1035, 838)]], fill=(92, 88, 82, 255), width=int(.45 * k), joint="curve")
+    d.rounded_rectangle((*P(-2.6, 41.4), *P(2.6, 39.6)), int(.4 * k), fill=(8, 8, 9, 255))
+    d.polygon([P(*K.mm(q)) for q in K.FIELD], fill=(13, 13, 14, 255))
+    a = np.array(im); a[np.array(ring) == 0, 3] = 0; Image.fromarray(a).resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, "T_LockFace.png"))
+    mono = "/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf"; sans = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+    sub = {"1": "ABC", "2": "DEF", "3": "GHI", "4": "JK", "5": "LM", "6": "NO", "7": "PQ", "8": "RST", "9": "UVW", "0": "XYZ"}
+    q = 48; W, H = int(17 * q), int(11 * q)                    # 17×11 мм вокруг центра клавиши (K.CENTER)
+    def cap(font, h):
+        f = ImageFont.truetype(font, 200); b = f.getbbox("E"); return ImageFont.truetype(font, int(200 * h * q / (b[3] - b[1])))
+    for n in K.KEYS:
+        g = Image.new("RGBA", (W, H), (22, 22, 26, 0)); e = ImageDraw.Draw(g); ink = (22, 22, 26, 255); f = cap(mono, 3.95)
+        b = f.getbbox(n); y = H / 2 - (1.3 if n in sub else 0) * q; w0 = b[2] - b[0]; tw = min(w0, int(14.7 * q))      # «Enter» — 14,7 мм
+        lt = Image.new("L", (w0 + 8, b[3] - b[1] + 8), 0); ImageDraw.Draw(lt).text((4 - b[0], 4 - b[1]), n, font=f, fill=255); lt = lt.resize((tw + 8, lt.height), Image.LANCZOS)
+        g.paste(ink, (int(W / 2 - lt.width / 2), int(y - lt.height / 2)), lt); e = ImageDraw.Draw(g)
+        if n in sub:
+            f = cap(sans, 1.85); w = [f.getlength(ch) for ch in sub[n]]; sp = .62 * q; x = W / 2 - (sum(w) + sp * (len(w) - 1)) / 2; b = f.getbbox("E")
+            for ch, cw in zip(sub[n], w): e.text((x, H / 2 + 2.85 * q - (b[1] + b[3]) / 2), ch, font=f, fill=ink); x += cw + sp
+        g.resize((W // 2, H // 2), Image.LANCZOS).save(os.path.join(OUT, f"T_LockKey_{n}.png"))
+    # рельеф на кольце: светлая верхняя грань буквы и тёмная нижняя
+    f = cap(sans.replace("Regular", "Bold"), 3.0)
+    for i, ch in enumerate("OPEN>"):
+        g = Image.new("RGBA", (5 * q, 5 * q), (120, 115, 106, 0)); e = ImageDraw.Draw(g)
+        for off, col in ((.16, (74, 70, 64, 255)), (-.14, (236, 232, 222, 255)), (0, (168, 162, 150, 255))):
+            if ch == ">": e.polygon([(1.3 * q, (1 + off) * q), (4 * q, (2.5 + off) * q), (1.3 * q, (4 + off) * q)], fill=col)
+            else: b = f.getbbox(ch); e.text((2.5 * q - (b[0] + b[2]) / 2, (2.5 + off) * q - (b[1] + b[3]) / 2), ch, font=f, fill=col)
+        g.resize((120, 120), Image.LANCZOS).save(os.path.join(OUT, f"T_LockOpen{i}.png"))
 
 
 def side_barcode():

@@ -138,18 +138,7 @@ lock_keypad()
 #     чёрное лицо, вверху — овальная крышка разъёма резервного питания между индикаторами G и R, внизу — арка под пальцы;
 #     клавиши — отдельные объёмные колпачки, на каждом своя надпись (T_LockKey_*)
 # T_LockFace рисуется в make_panel_v5.py (по v5_front_printer_receipt)
-def lock_keys():
-    keys = [("1", "ABC"), ("2", "DEF"), ("3", "GHI"), ("4", "JK"), ("5", "LM"), ("6", "NO"),
-            ("7", "PQ"), ("8", "RST"), ("9", "UVW"), ("On", ""), ("0", "XYZ"), ("Enter", "")]
-    for k, sub in keys:
-        W, H = 192, 128; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        if sub:
-            ctext(d, (W/2, 50), k, F(70, False), (22, 22, 26, 255))
-            ctext(d, (W/2, 102), sub, F(24, False), (40, 40, 46, 255))
-        else:
-            ctext(d, (W/2, H/2), k, F(60 if k == "On" else 52, False), (22, 22, 26, 255))
-        im.save(os.path.join(OUT, f"T_LockKey_{k}.png"))
-lock_keys()
+# T_LockKey_* рисуются в make_panel_v5.py
 
 # --- предупреждающая жёлтая наклейка (кромка двери)
 def warning():
