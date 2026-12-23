@@ -75,59 +75,60 @@ def ground_sign():
     im.save(os.path.join(OUT, "T_GroundSign.png"))
 
 
-def net_box_face():
-    """Лицевая сторона блока: рамка, поле мелкой перфорации, круглая головка (логотип) по центру, подписи по бокам."""
-    W, H = 500, 420
-    im = Image.new("RGBA", (W, H), (22, 22, 24, 255))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((60, 30, W - 60, H - 30), radius=18, fill=(30, 30, 33, 255), outline=(14, 14, 15, 255), width=5)
-    for y in range(52, H - 50, 13):
-        for x in range(82, W - 80, 13):
-            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(10, 10, 11, 255))
-    c = (W // 2, H // 2 + 20)
-    d.ellipse((c[0] - 42, c[1] - 42, c[0] + 42, c[1] + 42), fill=(150, 152, 156, 255), outline=(60, 60, 62, 255), width=5)
-    d.line((c[0] - 22, c[1] - 22, c[0] + 22, c[1] + 22), fill=(70, 70, 74, 255), width=9)
-    d.line((c[0] - 22, c[1] + 22, c[0] + 22, c[1] - 22), fill=(70, 70, 74, 255), width=9)
-    # мелкая маркировка на боковых полях — на фото не читается, поэтому только светлые штрихи «как издали»
-    for x0 in (26, W - 40):
-        for y0, h in ((150, 60), (226, 26), (262, 18)):
-            d.rectangle((x0, y0, x0 + 10, y0 + h), fill=(120, 120, 124, 255))
-    im.save(os.path.join(OUT, "T_NetBox.png"))
+def magicbox_face():
+    """Лицо MagicBox Ingenico (фото 1 крупно и ЗИП T-06039): канавка со скруглением, поле мелкой перфорации 15×13, справа плашка с мелким тиснёным
+    текстом и стрелкой, слева значки гнёзд. 51,5×31 мм, 20 px/мм; верх картинки — к задней стенке."""
+    q = 20; W, H = int(51.5 * q), 31 * q; im = Image.new("RGB", (W, H), (17, 17, 19)); d = ImageDraw.Draw(im)
+    dk, lt = (5, 5, 6), (40, 41, 45)
+    X = lambda mm: int((mm - 0.5) * q); Y = lambda t: int((t - 9.5) * q)          # t — от задней кромки корпуса
+    d.rounded_rectangle((X(2), Y(10), W + 40, Y(41.6)), 34, outline=lt, width=3); d.rounded_rectangle((X(2) + 3, Y(10) + 3, W + 40, Y(41.6) + 3), 34, outline=dk, width=4)
+    d.rectangle((X(10), Y(16.5), X(41.6), Y(40.7)), outline=dk, width=3); d.rectangle((X(10) + 3, Y(16.5) + 3, X(41.6) - 3, Y(40.7) - 3), outline=lt, width=1)
+    for r in range(13):
+        for c in range(15):
+            x, y = X(11.3 + c * 2.07), Y(17.9 + r * 1.80); d.ellipse((x - 8, y - 8, x + 8, y + 8), fill=dk); d.arc((x - 9, y - 9, x + 9, y + 9), 20, 160, fill=(30, 30, 34), width=2)
+    d.rounded_rectangle((X(42.4), Y(17.3), X(50.2), Y(40.2)), 10, outline=dk, width=3); d.rounded_rectangle((X(42.4) + 3, Y(17.3) + 3, X(50.2) + 3, Y(40.2) + 3), 10, outline=lt, width=1)
+    import numpy as np
+    r = np.random.default_rng(3)     # тиснёный текст на фото не читается — штрихи вместо букв, слов не выдумываем
+    def strokes(x0, t0, t1, w):
+        t = t0
+        while t < t1:
+            h = float(r.uniform(.35, .75)); d.rectangle((X(x0), Y(t), X(x0 + w), Y(t + .22)), fill=lt)
+            if r.random() < .6: d.rectangle((X(x0 + (0 if r.random() < .5 else w - .25)), Y(t), X(x0 + (.25 if r.random() < .5 else w)), Y(t + h)), fill=lt)
+            t += h + .35
+    strokes(44.0, 18.6, 29.5, 1.3); strokes(46.6, 18.6, 27.0, 1.3)
+    x, y = X(44.6), Y(33.5); d.polygon(((x + 20, y), (x + 74, y - 20), (x + 46, y + 6), (x + 70, y + 8), (x, y + 30), (x + 34, y + 10)), fill=lt)          # молния
+    strokes(4.4, 15.0, 20.2, 1.7)
+    d.arc((X(3.8), Y(27.6), X(8.4), Y(33.6)), 190, 320, fill=lt, width=13); d.ellipse((X(3.7), Y(29.6), X(5.1), Y(31.4)), fill=lt); d.ellipse((X(7.0), Y(27.6), X(8.5), Y(29.3)), fill=lt)   # трубка
+    strokes(4.4, 34.6, 37.4, 1.7)
+    im.save(os.path.join(OUT, "T_MagicBox.png"))
 
 
 if __name__ == "__main__":
     chain_tops()
     ground_sign()
-    net_box_face()
+    magicbox_face()
     print("ok")
 
 
 def val_seal():
-    """Голографическая пломба на пьедестале валидатора. Эталон — видео 22.12 (13–14,5 с: «зелёное окошко» на лотке) и фото 1
-    сверху (21.12, крупно): прозрачная плёнка на чёрном лотке, почти невидимая; два зелёных голографических пятна, у одного яркая
-    четверть кольца; серый текст вдоль длинной стороны; номер замаскирован. Прежняя ярко-жёлтая пломба
-    (со старой версии с защёлкой) на эталоне не встречается."""
+    """Пломба на пьедестале (v5_carriage_jam_banknote крупно, 58×21 мм): прозрачная оливково-зелёная плёнка с косой сеткой светлых полос, вдоль неё чёрные
+    знак и слово MONIRON, штрихкод, номер (замаскирован) и строка мелкого текста. На фото 1 под другим углом она почти не видна — поэтому тон тёмный."""
     import numpy as np
-    W, H = 560, 200
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    base = np.zeros((H, W, 3), np.float32); base[:] = (37, 45, 43)                      # фото 1 крупно: плёнка почти не отличается от лотка
-    rng = np.random.default_rng(5); n = rng.normal(0, 1, (H // 8, W // 8)).astype(np.float32)
-    base += np.asarray(Image.fromarray(n).resize((W, H), Image.BICUBIC))[..., None] * 2.2
-    def glow(cx, cy, rx, ry, amp):
-        g = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) ** 2)
-        return g[..., None] * np.array(amp, np.float32)
-    base += glow(236, 88, 34, 34, (18, 60, 10)) + glow(376, 158, 42, 40, (44, 92, 48))   # два голографических пятна
-    r = np.hypot(xx - 226, yy - 104); a = np.degrees(np.arctan2(-(yy - 104), xx - 226))
-    arc = (np.abs(r - 34) < 4) & (a > -8) & (a < 118); base[arc] = (188, 228, 150)      # яркая четверть кольца
-    rim = (np.abs(r - 34) < 2.5) & ~arc; base[rim] = base[rim] * .6 + np.array((40, 66, 44))
-    im = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA")
-    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), radius=16, fill=255)
-    im.putalpha(m)
-    d = ImageDraw.Draw(im)
-    d.text((304, 30), "MONIRON", font=F(30), fill=(128, 138, 134, 255))
-    d.text((304, 76), "V05XXXX", font=F(38), fill=(120, 134, 128, 255))
-    d.text((424, 172), "XXXXXX", font=F(15), fill=(120, 130, 126, 255))
-    d.rounded_rectangle((2, 2, W - 3, H - 3), radius=15, outline=(74, 86, 82, 255), width=3)
+    k = 2; W, H = 1160, 420; rng = np.random.default_rng(5); n = rng.normal(0, 1, (H // 12, W // 12)).astype(np.float32)
+    base = np.zeros((H, W, 3), np.float32); base[:] = (56, 70, 42); base += np.asarray(Image.fromarray(n).resize((W, H), Image.BICUBIC))[..., None] * 2.0
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); g = np.exp(-(((xx - 640) / 90) ** 2 + ((yy - 235) / 70) ** 2)); base += g[..., None] * np.array((14, 62, 14), np.float32)
+    im = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA"); d = ImageDraw.Draw(im, "RGBA")
+    for c in range(-2, 7):
+        for sg in (1, -1):
+            x0 = c * 235; d.line((x0, 0 if sg > 0 else H, x0 + 330, H if sg > 0 else 0), fill=(92, 108, 74, 105), width=13)
+    a = Image.open("docs/kb/reference/moniron_logo_vector.png").convert("RGBA"); al = a.getchannel("A")
+    if al.getextrema()[0] == 255: al = a.convert("L").point(lambda v: 255 - v)
+    al = al.point(lambda v: 255 if v > 127 else 0); al = al.crop(al.getbbox()); al = al.resize((620, 58), Image.LANCZOS); im.paste(Image.new("RGBA", al.size, (16, 20, 12, 255)), (330, 62), al)
+    r = np.random.default_rng(11); x = 380
+    while x < 940: w = int(r.choice((4, 4, 7, 10))); d.rectangle((x, 146, x + w, 226), fill=(16, 20, 12, 255)); x += w + int(r.choice((4, 6, 9)))
+    d.text((500, 236), "V05XXXX", font=F(52), fill=(18, 22, 14, 255))
+    d.text((236, 338), "При вскрытии появляется надпись", font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 32), fill=(20, 26, 16, 235))
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), radius=34, fill=255); im.putalpha(m)
     im.save(os.path.join(OUT, "T_ValSeal.png"))
 
 
