@@ -34,23 +34,22 @@
 </head>
 <body>
 <main class="center" id="gate">
-  <form class="card" id="form" novalidate>
+  <section class="card" id="form">
     <h1>Тренажёр АДМ 6</h1>
     <p>Для входа нужен пароль.</p>
-    <input type="text" name="username" value="adm" autocomplete="username" hidden>
     <label for="pass">Пароль</label>
     <div class="field">
-      <input id="pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="msg" autofocus>
+      <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="msg" autofocus>
       <button type="button" id="show" aria-pressed="false">Показать</button>
     </div>
     <div class="msg" id="msg" role="alert"></div>
-    <button class="main" id="go">Войти</button>
-  </form>
+    <button type="button" class="main" id="go">Войти</button>
+  </section>
   <section class="card" id="load" aria-live="polite" hidden>
     <h1 id="what">Загружаю тренажёр</h1>
     <p id="how">Первая загрузка может занять пару минут.</p>
     <div class="bar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
-    <button class="main" id="again" hidden>Загрузить ещё раз</button>
+    <button type="button" class="main" id="again" hidden>Загрузить ещё раз</button>
   </section>
 </main>
 <div id="stage" hidden>
@@ -110,8 +109,10 @@ async function start(key) {
 
 $("show").onclick = () => { const on = $("pass").type === "password"; $("pass").type = on ? "text" : "password"; $("show").textContent = on ? "Скрыть" : "Показать"; $("show").setAttribute("aria-pressed", on); $("pass").focus(); };
 $("pass").oninput = () => { $("msg").textContent = ""; $("pass").removeAttribute("aria-invalid"); };
-$("form").onsubmit = async (e) => {
-  e.preventDefault(); const bad = (t) => { $("msg").textContent = t; $("pass").setAttribute("aria-invalid", "true"); $("pass").select(); $("pass").focus(); };
+// Сервер отдаёт страницу с заголовком «sandbox allow-scripts»: отправка форм в нём запрещена, поэтому здесь обычные кнопка и поле, без <form>
+$("pass").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("go").click(); } };
+$("go").onclick = async () => {
+  const bad = (t) => { $("msg").textContent = t; $("pass").setAttribute("aria-invalid", "true"); $("pass").select(); $("pass").focus(); };
   if (!$("pass").value.trim()) return bad("Введи пароль.");
   $("go").disabled = true; $("go").textContent = "Проверяю пароль";
   try {
@@ -119,7 +120,7 @@ $("form").onsubmit = async (e) => {
     if (!(await fits(key))) return bad("Пароль не подошёл. Проверь раскладку и регистр.");
     try { sessionStorage.setItem(KEEP, to64(raw)); } catch {}
     $("pass").value = ""; start(key);
-  } finally { $("go").disabled = false; $("go").textContent = "Войти"; }
+  } catch (e) { console.error(e); bad("Браузер не смог проверить пароль. Открой страницу в свежем Chrome или Edge."); } finally { $("go").disabled = false; $("go").textContent = "Войти"; }
 };
 (async () => {
   if (!window.crypto || !crypto.subtle) { $("msg").textContent = "Страницу нужно открыть по адресу с https."; $("go").disabled = true; return; }
