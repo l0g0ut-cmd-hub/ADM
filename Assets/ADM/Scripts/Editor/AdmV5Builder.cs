@@ -914,21 +914,23 @@ namespace Adm.EditorTools
             // ножки-опоры
             foreach (var p in new[] { new Vector2(-0.2f, -0.18f), new Vector2(0.2f, -0.18f), new Vector2(-0.2f, 0.18f), new Vector2(0.2f, 0.18f) })
                 Box(body, "Foot", new Vector3(p.x, 0.002f, p.y), new Vector3(0.04f, 0.006f, 0.04f), "Rubber", false);
-            // направляющие мешка под потолком (фото safe_open_no_bag / bag_installed_spare_left): два серых алюминиевых
-            // Г-профиля вдоль глубины сейфа, полкой к потолку; снизу внутрь загнута губа, по губам скользят отгибы скобы рамы
-            foreach (var (gx, side) in new[] { (BagX - BagRailHalf, -1f), (BagX + BagRailHalf, 1f) })
+            // направляющие мешка под потолком — по четырём фото сейфа вместе (safe_open_bag, bag_installed_spare_left, v5_safe_bag_box, safe_open_no_bag).
+            // Светлая щека вдоль сейфа, её передние 20 мм отогнуты наружу на 8 мм — заходная створка шириной ≈20 и высотой 52 мм; по низу щеки внутрь идёт
+            // полка 27 мм, вниз от неё — губа 11 мм вдоль щеки и отдельный зуб 7×11 мм спереди, между ними паз 10 мм. h — от оси мешка
+            foreach (float side in new[] { -1f, 1f })
             {
                 var g = Group(body, side < 0 ? "BagRail_L" : "BagRail_R");
-                g.localPosition = new Vector3(gx, SafeH - Wall, -0.0180f);
-                // safe_open_no_bag: наружная щека ≈60 мм высотой, внутренняя короче на 6 мм, у переднего конца в ней два зуба с пазом 8×17 мм; передний
-                // торец щеки — вровень с лицом рамы (bag_installed_spare_left: светлые пластины по бокам рамы)
-                Box(g, "Flange", new Vector3(side * 0.004f, -0.0015f, 0), new Vector3(0.026f, 0.003f, 0.291f), "Rail", false, 0.0005f);
-                MeshObj(g, "Web", AdmMeshKit.Plate("bag_rail_web127", new[] { new Vector2(-0.1455f, 0f), new Vector2(0.1455f, 0f), new Vector2(0.1455f, -0.0600f), new Vector2(-0.1425f, -0.0600f), new Vector2(-0.1445f, -0.0592f), new Vector2(-0.1455f, -0.0570f) }, 0.0025f, 'x'), Vector3.zero, Quaternion.identity, "Rail", true);
-                MeshObj(g, "Guide", AdmMeshKit.Plate("bag_rail_guide129", new[] { new Vector2(-0.1415f, 0f), new Vector2(0.1455f, 0f), new Vector2(0.1455f, -0.0338f), new Vector2(-0.1155f, -0.0338f), new Vector2(-0.1155f, -0.0545f), new Vector2(-0.1245f, -0.0545f), new Vector2(-0.1245f, -0.0338f), new Vector2(-0.1325f, -0.0338f), new Vector2(-0.1325f, -0.0545f), new Vector2(-0.1415f, -0.0545f) }, 0.0025f, 'x'), new Vector3(-side * 0.0092f, 0, 0), Quaternion.identity, "Rail", false);
+                g.localPosition = new Vector3(BagX, 0f, 0f);
+                const float zf0 = -0.1650f, zb0 = -0.1460f, zEnd = 0.1700f, hF = 0.1157f, hW = 0.1073f, yTopW = 0.5200f, yLow = 0.4680f, yPl = 0.4775f, yLip = 0.4665f;
+                float yaw = Mathf.Atan2(side * (hW - hF), zb0 - zf0) * Mathf.Rad2Deg, wl0 = Mathf.Sqrt((hF - hW) * (hF - hW) + (zb0 - zf0) * (zb0 - zf0)) + 0.0010f;
+                MeshObj(g, "Wing", AdmMeshKit.Plate("bag_rail_wing133", new[] { new Vector2(-wl0 / 2f, yLow + 0.0030f), new Vector2(-wl0 / 2f + 0.0030f, yLow), new Vector2(wl0 / 2f, yLow), new Vector2(wl0 / 2f, yTopW), new Vector2(-wl0 / 2f + 0.0025f, yTopW), new Vector2(-wl0 / 2f, yTopW - 0.0025f) }, 0.0016f, 'x'),
+                    new Vector3(side * (hF + hW) / 2f, 0, (zf0 + zb0) / 2f), Quaternion.Euler(0, yaw, 0), "BracketBeige", true);
+                Box(g, "Web", new Vector3(side * hW, (yPl + SafeH - Wall) / 2f, (zb0 + zEnd) / 2f), new Vector3(0.0016f, SafeH - Wall - yPl, zEnd - zb0), "BracketBeige", false, 0f);
+                Box(g, "Shelf", new Vector3(side * (hW - 0.0135f), yPl - 0.0008f, (zb0 + zEnd) / 2f), new Vector3(0.0270f, 0.0016f, zEnd - zb0), "BracketBeige", false, 0f);
+                Box(g, "Lip", new Vector3(side * (hW - 0.0004f), (yPl + yLip) / 2f, (zb0 + zEnd) / 2f), new Vector3(0.0024f, yPl - yLip, zEnd - zb0), "Rail", false, 0.0004f);
+                Box(g, "ShelfTooth", new Vector3(side * 0.0885f, (yPl + yLip) / 2f, zb0 + 0.0010f), new Vector3(0.0070f, yPl - yLip, 0.0020f), "Rail", false, 0.0004f);
                 // упор в конце направляющей (есть на реальной машине — подтвердил заказчик)
-                Box(g, "Stop", new Vector3(-side * 0.006f, -0.046f, 0.1410f), new Vector3(0.012f, 0.012f, 0.006f), "Rail", false, 0.0005f);
-                foreach (float sz in new[] { -0.11f, 0f, 0.11f })
-                    Cyl(g, "Screw", new Vector3(side * 0.014f, -0.0035f, sz), new Vector3(0.007f, 0.0015f, 0.007f), "Zinc");
+                Box(g, "Stop", new Vector3(side * (hW - 0.0070f), yPl + 0.0060f, zEnd - 0.0040f), new Vector3(0.0120f, 0.0120f, 0.0060f), "Rail", false, 0.0005f);
             }
             // запасной мешок у левой стенки: рама стоит на ребре окном к двери, сложенный мешок за ней
             {
@@ -975,8 +977,10 @@ namespace Adm.EditorTools
             // и safe_open_bag; место — пересечение лучей двух фото с невязкой 0,4 px)
             var sDoor = Node("sens_safe_door", _root, new Vector3(-0.1799f, 0.4644f, SafeFront + 0.0715f));
             Box(sDoor.transform, "SwitchPlate", new Vector3(-0.0095f, 0.0201f, 0.0010f), new Vector3(0.0449f, 0.0932f, 0.0020f), "SteelHammer", true, 0.0005f);
-            Box(sDoor.transform, "SwitchPlateSide", new Vector3(0.0119f, 0.0201f, 0.0345f), new Vector3(0.0020f, 0.0932f, 0.0690f), "SteelHammer", true, 0.0005f);   // боковина скобы уходит вглубь ≈70 мм, гофра выходит из-под неё (v5_safe_bag_box)
-            Box(sDoor.transform, "Body", new Vector3(0, 0, 0.0120f), new Vector3(0.0200f, 0.0280f, 0.0190f), "White", true, 0.0010f);
+            // короб датчика от стенки сейфа: 45 мм шириной, 93 высотой и ≈145 вглубь, лицо в шагрень, боковина и низ гладкие; гофра выходит снизу
+            // (v5_safe_bag_box и safe_open_bag: задний край короба на −8 мм, гофра в 98 мм от середины сейфа, у переднего края точка-углубление)
+            Box(sDoor.transform, "SwitchHousing", new Vector3(-0.0096f, 0.0199f, 0.0735f), new Vector3(0.0445f, 0.0925f, 0.1440f), "SteelInSafe", true, 0.0008f);
+            Cyl(sDoor.transform, "SwitchHousingDimple", new Vector3(0.0127f, -0.0084f, 0.0285f), new Vector3(0.0034f, 0.0003f, 0.0034f), "Void", Quaternion.Euler(0, 0, 90));
             Cyl(sDoor.transform, "Collar", new Vector3(0, 0, -0.0012f), new Vector3(0.0132f, 0.0026f, 0.0132f), "White", Quaternion.Euler(90, 0, 0));
             Cyl(sDoor.transform, "Plunger", new Vector3(0, 0, -0.0075f), new Vector3(0.0074f, 0.0115f, 0.0074f), "White", Quaternion.Euler(90, 0, 0));
             Sensor(sDoor, 4, AdmMachine.SafeDoorId, SensorWatch.Closed, "XP1.1-2");
@@ -1518,7 +1522,7 @@ namespace Adm.EditorTools
             if (body == null || door == null) return;
             float wallX = -SafeW / 2f + Wall;
             var a = new GameObject("ConduitWallEnd").transform; a.SetParent(body, false);
-            a.localPosition = new Vector3(-0.1795f, 0.4420f, SafeFront + 0.1340f);   // верх гофры — внутри скобы датчика (пересечение лучей трёх фото)
+            a.localPosition = new Vector3(-0.1795f, 0.4420f, SafeFront + 0.1270f);   // верх гофры — внутри короба датчика (пересечение лучей трёх фото)
             a.localRotation = Quaternion.LookRotation(new Vector3(0f, -1f, 0f), Vector3.forward);
             var bt = new GameObject("ConduitDoorEnd").transform; bt.SetParent(door, false);
             bt.localPosition = new Vector3(FrameSide + DoorGap - HingeX + 0.0410f, 0.3863f - DoorH / 2f, HingeZ + 0.0622f);   // внутри втулки: между скобой и гофрой просвета нет   // из втулки скобы на кромке кожуха
