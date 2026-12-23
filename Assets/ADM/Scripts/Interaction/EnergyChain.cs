@@ -24,6 +24,7 @@ namespace Adm
         public float pitch = 0.0369f;
         public float loopR;           // радиус петли, 0 — половина расстояния между ветвями; меньше — подвижная ветвь идёт наклонно
         public float minLoopR = 0.022f;
+        public float tightR, tightFrom, tightTo;   // к концу хода петля стягивается до tightR (положения подвижного конца по Z); 0 — не стягивается
         public bool flip;             // скруглённые концы звеньев смотрят к неподвижному концу (цепь валидатора)
 
         static readonly List<EnergyChain> All = new List<EnergyChain>();
@@ -65,6 +66,7 @@ namespace Adm
             float zB = drawer.localPosition.z * drawerScale + attachZ;
             _lastZB = zB;
             float w = Mathf.Abs(x2 - x1), sgn = Mathf.Sign(x2 - x1), r = loopR > 0f ? Mathf.Min(loopR, w / 2f) : w / 2f, zb = zA;
+            if (tightR > 0f) r = Mathf.Lerp(r, tightR, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(tightFrom, tightTo, zB)));
             if (PathLength(zA, zA, r, w, zB) > length)
             {   // зона вытянута до упора: петля сжимается
                 float lo = minLoopR, hi = r;
