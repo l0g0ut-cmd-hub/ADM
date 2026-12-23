@@ -66,23 +66,30 @@ if __name__ == "__main__":
 
 
 def val_seal():
-    """Голографическая пломба на пьедестале валидатора (фото v5_validator_sensor_latch_pedestal): жёлто-зелёная,
-    логотип MONIRON, штрихкод, номер (замаскирован), «ОПЕЧАТАНО! При вскрытии проявляется надпись», косые кресты голограммы."""
+    """Голографическая пломба на пьедестале валидатора. Эталон — видео 22.12 (13–14,5 с: «зелёное окошко» на лотке) и фото 1
+    сверху (21.12, крупно): прозрачная серебристо-серая плёнка на чёрном лотке, светло-зелёные голографические пятна
+    (кольцо логотипа и блик), мелкий белый текст вдоль длинной стороны; номер замаскирован. Прежняя ярко-жёлтая пломба
+    (со старой версии с защёлкой) на эталоне не встречается."""
+    import numpy as np
     W, H = 560, 200
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=14, fill=(186, 204, 44, 255))
-    for x0 in range(-200, W, 140):                       # косые кресты голограммы
-        d.line((x0, 0, x0 + 200, H), fill=(214, 228, 110, 255), width=10)
-        d.line((x0 + 200, 0, x0, H), fill=(214, 228, 110, 255), width=10)
-    k = (40, 44, 30, 255)
-    d.polygon([(150, 22), (172, 22), (184, 46), (172, 58)], fill=k); d.polygon([(206, 22), (184, 22), (172, 46), (184, 58)], fill=k)
-    d.text((212, 14), "MONIRON", font=F(44), fill=k)
-    for i in range(0, 300, 6):
-        d.rectangle((150 + i, 74, 150 + i + (2 if (i // 6) % 3 else 4), 116), fill=k)
-    d.text((22, 118), "V05XXXX", font=F(34), fill=k)
-    small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 19)
-    d.text((22, 164), "ОПЕЧАТАНО! При вскрытии проявляется надпись", font=small, fill=k)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    base = np.zeros((H, W, 3), np.float32); base[:] = (60, 72, 75)
+    base += (np.sin((xx + yy) / 9.0) * 4)[..., None]                       # тонкая диагональная штриховка плёнки
+    def glow(cx, cy, r, amp):
+        g = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))
+        return g[..., None] * np.array(amp, np.float32)
+    base += glow(300, 95, 40, (40, 110, 45)) + glow(150, 120, 55, (30, 90, 35))
+    ring = np.abs(np.hypot(xx - 300, yy - 95) - 30) < 7                     # кольцо логотипа голограммы
+    base[ring] = (150, 225, 130)
+    im = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA")
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), radius=16, fill=255)
+    im.putalpha(m)
+    d = ImageDraw.Draw(im); wt = (215, 222, 220, 255)
+    small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
+    d.text((380, 40), "MONIRON", font=F(26), fill=wt)
+    d.text((380, 120), "V05XXXX", font=F(24), fill=wt)
+    d.text((24, 172), "ОПЕЧАТАНО", font=small, fill=(190, 200, 198, 255))
+    d.rounded_rectangle((3, 3, W - 4, H - 4), radius=14, outline=(110, 124, 126, 255), width=3)
     im.save(os.path.join(OUT, "T_ValSeal.png"))
 
 

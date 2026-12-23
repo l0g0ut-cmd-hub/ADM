@@ -1937,7 +1937,7 @@ namespace Adm.EditorTools
             // дальше назад, чем стоял; передний конец остаётся под задним краем панели
             var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0005f, y0 + 0.0235f, -0.1415f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.126f, 0.015f, 0.244f), "ValidatorBlack");
+            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.126f, 0.015f, 0.244f), "PlasticGloss");   // глянцевый чёрный пластик (фото 1: блики как от зеркала)
             foreach (float cbx in new[] { -0.057f, 0.057f })
             {
                 Box(ped.transform, "Comb", new Vector3(cbx, 0.0085f, 0f), new Vector3(0.008f, 0.004f, 0.236f), "PlasticBlack", false, 0.0006f);
@@ -1947,17 +1947,23 @@ namespace Adm.EditorTools
             Decal(ped.transform, "Seal", new Vector3(-0.026f, 0.0079f, 0.018f), new Vector2(0.065f, 0.023f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
             foreach (var sp in new[] { new Vector2(-0.022f, 0.108f), new Vector2(0.022f, 0.108f), new Vector2(0.03f, 0.028f) })
                 Cyl(ped.transform, "PedScrew", new Vector3(sp.x, 0.0079f, sp.y), new Vector3(0.006f, 0.0008f, 0.006f), "Zinc");
-            // рамка каретки у заднего края пьедестала (открытая чёрная рамка, шестерня слева)
-            Box(ped.transform, "RackFrame", new Vector3(0, 0.006f, 0.132f), new Vector3(0.11f, 0.022f, 0.02f), "PlasticBlack", false, 0.001f);
-            Box(ped.transform, "RackOpening", new Vector3(0, 0.0172f, 0.132f), new Vector3(0.094f, 0.0006f, 0.012f), "PcbBlack", false, 0.0002f);
+            // каретка пьедестала (T-07002) — чёрная пластиковая рамка ≈34 мм вдоль у заднего края лотка: спереди тёмный проём,
+            // сзади поперечная зубчатая гребёнка; сразу за ней — концевик положения валидатора (фото 1 сверху 21.12, видео 22.12
+            // 13–14,5 с). Отдельного корпуса позади пьедестала нет — в сборке 110 там стояла коробка 130×80×50, закрывавшая
+            // шпильку заземления и жёлтый знак (на фото они видны открыто) — убрана.
+            var car = Node("carriage", ped.transform, new Vector3(0, 0.006f, 0.128f));
+            Box(car.transform, "RackFrame", Vector3.zero, new Vector3(0.112f, 0.022f, 0.034f), "PlasticBlack", true, 0.001f);
+            Box(car.transform, "RackOpening", new Vector3(0, 0.0112f, -0.008f), new Vector3(0.092f, 0.0006f, 0.012f), "Void", false, 0.0002f);
+            for (int t = 0; t < 8; t++)
+                Box(car.transform, "RackTooth", new Vector3(-0.0385f + t * 0.011f, 0.0122f, 0.008f), new Vector3(0.008f, 0.0024f, 0.012f), "PlasticBlack", false, 0.0004f);
+            for (int t = 0; t < 3; t++)
+                Box(car.transform, "RackSideSlot", new Vector3(-0.05f, 0.0112f, -0.011f + t * 0.011f), new Vector3(0.004f, 0.0006f, 0.006f), "Void", false, 0.0001f);
             // шестерни сбоку у каретки (каталог T-07018): зелёная и две чёрные
             foreach (var (gz, gy, gd, gm) in new[] { (0.13f, 0.012f, 0.026f, "Green"), (0.146f, 0.0f, 0.026f, "PlasticBlack"), (0.138f, -0.016f, 0.026f, "PlasticBlack") })
                 Cyl(ped.transform, "RackGear", new Vector3(-0.065f, gy, gz), new Vector3(gd, 0.005f, gd), gm, Quaternion.Euler(0, 0, 90));
-            var car = Node("carriage", ped.transform, new Vector3(0, -0.0335f, 0.269f));
-            Box(car.transform, "Body", Vector3.zero, new Vector3(0.13f, 0.08f, 0.05f), "PlasticDark");
-            Cyl(car.transform, "Gear", new Vector3(0.07f, 0.02f, 0), new Vector3(0.035f, 0.006f, 0.035f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
-            var ep = Node("end_plate", car.transform, new Vector3(-0.05f, -0.02f, -0.028f));
-            Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.02f, 0.004f), "PcbGreen");
+            // датчик каретки ADM END PLATE — под рамкой каретки (сверху не виден)
+            var ep = Node("end_plate", car.transform, new Vector3(-0.035f, -0.006f, 0.002f));
+            Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.004f, 0.02f), "PcbGreen");
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
 
             // датчик положения валидатора — по видео 22.12 покадрово (8–13,5 с: при задвинутой зоне скрыт под рамкой на заднем
@@ -2231,7 +2237,7 @@ namespace Adm.EditorTools
             Cyl(val, "Roller", new Vector3(-W / 2f - 0.008f, hy - 0.004f, hz - RB - 0.005f), new Vector3(0.0055f, 0.004f, 0.0055f), "White", Quaternion.Euler(0, 0, 90));
             foreach (float cx in new[] { 0.03f, 0.05f })
                 Box(val, "RearClip", new Vector3(cx, hy + 0.003f, hz - 0.006f), new Vector3(0.004f, 0.0035f, 0.009f), "White", false, 0.0008f);
-            Box(val, "RearCapWindow", new Vector3(0, hy + 0.0019f, rf0 + 0.028f), new Vector3(0.1f, 0.0006f, 0.036f), "PlasticBlack", false, 0.0004f);
+            Box(val, "RearCapWindow", new Vector3(0, hy + 0.0019f, rf0 + 0.028f), new Vector3(0.1f, 0.0006f, 0.036f), "Void", false, 0.0004f);   // окно рамки — тёмный проём (видео 2 с)
             // ---- откидная крышка тракта: шарнир сверху у заднего блока
             var lid = Node("validator_lid", val, new Vector3(0, hy, hz - RB - 0.0015f));
             var lc = lid.GetComponent<AdmComponent>();
@@ -2239,11 +2245,19 @@ namespace Adm.EditorTools
             var lt = lid.transform; float ll = L - RB - 0.003f, lz = -ll / 2f;
             // Вид сверху (фото заказчика 21.12): у шарнира крышка сужается в «язык» ≈69 мм шириной и ≈25 мм длиной, по бокам
             // от него — неподвижные «плечи» заднего блока; прорези между ними и показывают, где ось. Основная часть — на всю ширину.
-            const float TW = 0.0575f, TL = 0.025f;   // язык ≈57% ширины крышки
+            // Видео 22.12 (2 с, вид сверху на задвинутую зону, кадр с повышенной яркостью) и фото 1: язык ≈68 мм шириной (≈60 % ширины
+            // корпуса между плечами), вдоль ≈63 мм: передние ≈31 мм — заподлицо с верхом крышки, задние ≈32 мм у шарнира — углубление
+            // ≈6 мм, разделённое тремя тонкими рёбрами на 4 ячейки; плечи по бокам — на всю длину языка. Ступени и прорезей на основной
+            // части крышки нет (на рендере сборки 110 были 4 прорези посередине — убраны).
+            const float TW = 0.068f, TL = 0.063f, TR = 0.032f, RD = 0.006f;
             float ml = ll - TL, mz = -(TL + ll) / 2f;
             Box(lt, "LidTop", new Vector3(0, -0.0015f, mz), new Vector3(WL, 0.003f, ml), "ValidatorBlack", true, 0.0015f);
-            Box(lt, "LidTongue", new Vector3(0, -0.0015f, -TL / 2f - 0.0005f), new Vector3(TW, 0.003f, TL + 0.001f), "ValidatorBlack", true, 0.0012f);
-            Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -TL / 2f), new Vector3(TW, 0.024f, TL), "ValidatorBlack", false, 0.0012f);
+            Box(lt, "LidTongue", new Vector3(0, -0.0015f, -(TR + TL) / 2f - 0.0005f), new Vector3(TW, 0.003f, TL - TR + 0.001f), "ValidatorBlack", true, 0.0012f);
+            Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -(TR + TL) / 2f), new Vector3(TW, 0.024f, TL - TR), "ValidatorBlack", false, 0.0012f);
+            Box(lt, "LidRecessBody", new Vector3(0, (-RD - 0.0255f) / 2f, -TR / 2f), new Vector3(TW, 0.0255f - RD, TR), "ValidatorBlack", true, 0.001f);
+            for (int k = -1; k <= 1; k++)
+                Box(lt, "LidRecessRib", new Vector3(k * TW / 4f, -RD / 2f, -TR / 2f), new Vector3(0.0012f, RD, TR), "ValidatorBlack", false, 0.0002f);
+            Box(lt, "LidRecessLip", new Vector3(0, -RD / 2f, -0.0008f), new Vector3(TW, RD, 0.0016f), "ValidatorBlack", false, 0.0003f);
             Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, mz), new Vector2(ml, WL), "T_ValTop", Quaternion.Euler(90, -90, 0));
             foreach (float sx in new[] { -1f, 1f })
             {
@@ -2723,6 +2737,22 @@ namespace Adm.EditorTools
             go.GetComponent<Renderer>().sharedMaterial = Mat(mat);
             UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
             go.AddComponent<BoxCollider>();
+            // винт с потайной/полукруглой головкой: крестовой шлиц сверху (фото 1 и видео 22.12 — на всех оцинкованных винтах
+            // головы и зоны валидатора виден тёмный крест; на рендере сборки 110 винты были белыми точками)
+            if (mat == "Zinc" && name.EndsWith("Screw") && name != "BarScrew" && size.x <= 0.012f && size.y <= 0.004f)
+            {
+                var r = rot ?? Quaternion.identity;
+                var top = pos + r * new Vector3(0, size.y / 2f + 0.00008f, 0);
+                foreach (var sz in new[] { new Vector3(0.62f * size.x, 0.0003f, 0.13f * size.x), new Vector3(0.13f * size.x, 0.0003f, 0.62f * size.x) })
+                {
+                    var sl = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    sl.name = name + "Slot";
+                    sl.transform.SetParent(parent, false);
+                    sl.transform.localPosition = top; sl.transform.localRotation = r; sl.transform.localScale = sz;
+                    sl.GetComponent<Renderer>().sharedMaterial = Mat("Void");
+                    UnityEngine.Object.DestroyImmediate(sl.GetComponent<Collider>());
+                }
+            }
             return go;
         }
 
@@ -2945,11 +2975,11 @@ namespace Adm.EditorTools
                 case "DeskEdge": c = new Color(0.55f, 0.43f, 0.30f); smooth = 0.35f; break;
                 case "LanBlue": c = new Color(0.35f, 0.55f, 0.75f); smooth = 0.4f; break;
                 case "Skirting": c = new Color(0.55f, 0.53f, 0.50f); smooth = 0.3f; break;
-                case "Steel": c = new Color(0.032f, 0.032f, 0.036f); smooth = 0.45f; bump = "T_Hammer_N"; bumpScale = 0.55f; break;   // сейф, крышка, лотки: чёрная полуматовая шагрень (фото v5 спереди и сверху; на рендере была серой «наждачкой»)
-                case "LidCoat": c = new Color(0.03f, 0.03f, 0.034f); smooth = 0.45f; bump = "T_Hammer_N"; bumpScale = 0.6f; break;   // крышка головы: чёрная шагрень (фото v5_top_view)
+                case "Steel": c = new Color(0.03f, 0.03f, 0.034f); smooth = 0.5f; bump = "T_Hammer_N"; bumpScale = 0.3f; break;   // сейф, крышка, лотки: чёрная полуматовая шагрень (фото v5 спереди и сверху; на рендере была серой «наждачкой»)
+                case "LidCoat": c = new Color(0.03f, 0.03f, 0.034f); smooth = 0.5f; bump = "T_Hammer_N"; bumpScale = 0.28f; break;   // крышка головы: чёрная шагрень (фото v5_top_view)
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
-                case "SteelHammer": c = new Color(0.022f, 0.022f, 0.025f); smooth = 0.72f; bump = "T_Hammer_N"; bumpScale = 0.35f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
+                case "SteelHammer": c = new Color(0.014f, 0.014f, 0.016f); smooth = 0.84f; bump = "T_Hammer_N"; bumpScale = 0.5f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.60f, 0.63f, 0.68f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
@@ -2977,7 +3007,9 @@ namespace Adm.EditorTools
                 // хром ригелей: тёмное альбедо металла, иначе кубокарта светлой комнаты делает их белыми
                 case "RigelChrome": c = new Color(0.42f, 0.43f, 0.45f); metal = 1f; smooth = 0.9f; break;
                 case "LockChrome": c = new Color(0.66f, 0.67f, 0.69f); metal = 1f; smooth = 0.86f; break;
-                case "Zinc": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.85f; smooth = 0.55f; break;
+                case "Zinc": c = new Color(0.60f, 0.61f, 0.63f); metal = 0.9f; smooth = 0.6f; break;
+                case "PlasticGloss": c = new Color(0.018f, 0.018f, 0.022f); smooth = 0.82f; break;
+                case "Void": c = new Color(0.004f, 0.004f, 0.005f); smooth = 0.05f; break;   // тёмные проёмы (окно рамки, щели каретки)
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
                 case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;
                 case "Rubber": c = new Color(0.04f, 0.04f, 0.04f); smooth = 0.1f; break;

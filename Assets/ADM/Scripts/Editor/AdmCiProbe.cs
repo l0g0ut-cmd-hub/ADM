@@ -320,6 +320,8 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "03_side", 85, 15, 1.6f, log);
             Shot(cam, orbit, dir, "04_back", 200, 20, 1.6f, log);
             Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.32f, log, new Vector3(0.19f, 0.61f, -0.35f));
+            // ракурс фото панели зоны валидатора (спереди сверху ≈40°) — сверка кармана, ручки, скосов и углов 1:1
+            Shot(cam, orbit, dir, "P1_valpanel_like_photo", 0, 40, 0.40f, log, new Vector3(0.12f, 0.60f, -0.33f));
             Shot(cam, orbit, dir, "11_head_close", 18, 18, 0.85f, log, new Vector3(0.0f, 0.60f, -0.36f));
             Shot(cam, orbit, dir, "13_head_front", 0, 0, 0.75f, log, new Vector3(0.0f, 0.61f, -0.36f));
             Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
@@ -426,9 +428,13 @@ namespace Adm.EditorTools
                 // крупнее фото, камера отодвинута назад по оси взгляда на 94 мм)
                 var down = new Vector3(-0.0468f, -0.9818f, 0.1821f); var upz = new Vector3(0.0102f, 0.1818f, 0.9829f);
                 ShotAt(cam, dir, "T1_closed_like_video", new Vector3(0.0274f, 1.238f, -0.128f), down, upz, 88f, 720, 1280, log);
+                // крупно сверху: задний блок валидатора с рамкой, язык крышки с ячейками, позади — шпилька заземления и знак (видео 2 с)
+                Shot(cam, orbit, dir, "P2_val_rear_closed", 0, 78, 0.30f, log, new Vector3(0.075f, 0.6f, 0.0f));
                 C("validator_drawer").ForceOpen(true); Pose();
                 C("service_drawer").transform.localPosition += Vector3.back * 0.234f; Adm.EnergyChain.RefreshAll();
                 ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0274f, 1.238f, -0.128f), down, upz, 88f, 720, 1280, log);
+                // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
+                Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
                 ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.27f, 0.93f, -0.62f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
                 C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
                 ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
@@ -468,7 +474,7 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "42_validator_closed", 35, 25, 0.55f, log, vt.position - tg);
             C("validator_lid").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "43_validator_open", 70, 35, 0.6f, log, vt.position - tg + new Vector3(0, 0.05f, 0));
-            Shot(cam, orbit, dir, "44_validator_rear", 200, 15, 0.45f, log, vt.position - tg);
+            Shot(cam, orbit, dir, "44_validator_rear", 200, 32, 0.45f, log, vt.position - tg);   // 15° — камера уходила под крышку головы
             C("validator_lid").ForceOpen(false); Pose();
             // крышку тракта открывают и не снимая валидатор — в выдвинутой зоне (так кассиры устраняют замятия)
             C("validator").ForceInstalled(true); C("validator_drawer").ForceOpen(true); C("top_cover").ForceInstalled(true); C("validator_lid").ForceOpen(true); Pose();
