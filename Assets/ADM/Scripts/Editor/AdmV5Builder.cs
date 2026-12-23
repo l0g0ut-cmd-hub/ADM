@@ -513,7 +513,7 @@ namespace Adm.EditorTools
                 var g = root.Find(gn); if (g == null) continue;
                 foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    var r = mf.GetComponent<MeshRenderer>(); if (mf.sharedMesh == null || r == null || !r.enabled || mf.name.StartsWith("FrontPanel") || mf.name.StartsWith("Eth") || mf.name == "Coil") continue;   // панели, хвост Ethernet — снаружи; пружина сжимается
+                    var r = mf.GetComponent<MeshRenderer>(); if (mf.sharedMesh == null || r == null || !r.enabled || mf.name.StartsWith("FrontPanel") || mf.name.StartsWith("Eth") || mf.name == "Coil" || mf.name.StartsWith("Gear") || mf.name == "RackGear") continue;   // панели, хвост Ethernet — снаружи; пружина сжимается
                     var m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix; float mz = -9f, mx = 0f, ny = 9f;
                     foreach (var v in mf.sharedMesh.vertices) { var p = m.MultiplyPoint3x4(v); mz = Mathf.Max(mz, p.z); ny = Mathf.Min(ny, p.y); if (p.z > -0.27f) mx = Mathf.Max(mx, Mathf.Abs(p.x)); }
                     if (mz <= zr && mx <= xs && ny >= SafeH - 0.0008f) continue;
@@ -2381,58 +2381,60 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // длина по каталогу ЗИП T-07018 (пьедестал ≈26 см + каретка ≈4 см): передний конец уходит под панель зоны
             // по видео 22.12 (12,5–13,5 с, вид сверху): пломба ≈−0,12…−0,13, задняя кромка рамки каретки ≈0 — пьедестал на 26 мм
             // дальше назад, чем стоял; передний конец остаётся под задним краем панели
-            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0010f, y0 + 0.0235f, -0.1810f));
+            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX - 0.0002f, y0 + 0.0235f, -0.1810f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
-            Box(ped.transform, "Base", Vector3.zero, new Vector3(0.119f, 0.015f, 0.200f), "PlasticGloss");   // глянцевый чёрный пластик (фото 1: блики как от зеркала)
+            Box(ped.transform, "Base", new Vector3(0f, 0f, 0.0060f), new Vector3(0.119f, 0.015f, 0.195f), "PlasticGloss");   // глянцевый чёрный пластик (фото 1: блики как от зеркала)
             // бортики под валидатор — выступают над полом лотка на 7 мм: внутренняя стенка 2 мм, за ней сквозной паз 4 мм, поделённый рёбрами через ≈19 мм,
             // наружная стенка ниже; к каретке паз кончается и бортик сплошной (v5_carriage_jam_banknote крупно, v5_pedestal_top, ЗИП T-07001)
             foreach (float sgx in new[] { -1f, 1f })
             {
                 void Rl(string n, float xa, float xb, float ya, float yb, float za, float zb, string m, float r) =>
                     Box(ped.transform, n, new Vector3(sgx * (xa + xb) / 2f, (ya + yb) / 2f, (za + zb) / 2f), new Vector3(xb - xa, yb - ya, zb - za), m, false, r);
-                Rl("RailWall", 0.0412f, 0.0432f, 0.0065f, 0.0145f, -0.0885f, 0.0955f, "PlasticGloss", 0.0005f);
-                Rl("RailWallOut", 0.0472f, 0.0488f, 0.0065f, 0.0122f, -0.0885f, 0.0955f, "PlasticGloss", 0.0004f);
-                Rl("RailSlot", 0.0430f, 0.0474f, 0.0073f, 0.0077f, -0.0853f, 0.0604f, "Void", 0f);
-                Rl("RailSolid", 0.0430f, 0.0486f, 0.0065f, 0.0143f, 0.0604f, 0.0953f, "PlasticGloss", 0.0005f);
-                Rl("RailNose", 0.0414f, 0.0486f, 0.0065f, 0.0140f, -0.0935f, -0.0853f, "PlasticGloss", 0.0010f);
-                foreach (float rz in new[] { 0.0406f, 0.0219f, 0.0029f, -0.0169f, -0.0367f, -0.0572f, -0.0763f }) Rl("RailRib", 0.0431f, 0.0473f, 0.0070f, 0.0132f, rz - 0.0011f, rz + 0.0011f, "PlasticGloss", 0.0002f);
-                Rl("ClipSocket", 0.0345f, 0.0415f, 0.0075f, 0.0079f, 0.0910f, 0.0960f, "Void", 0f); Rl("Clip", 0.0360f, 0.0400f, 0.0070f, 0.0105f, 0.0912f, 0.0938f, "PlasticBlack", 0.0004f);
+                // места сняты с фото 1 (21.12, сверху): внутренняя стенка 41,5–43, паз до 47,1, наружная до 51,1; паз −72…+69,5, рёбра через 20,3 мм
+                float nose = sgx > 0f ? -0.0815f : -0.0748f;
+                Rl("RailWall", 0.0415f, 0.0430f, 0.0065f, 0.0145f, -0.0725f, 0.1030f, "PlasticGloss", 0.0005f);
+                Rl("RailWallOut", 0.0471f, 0.0511f, 0.0065f, 0.0122f, -0.0725f, 0.1030f, "PlasticGloss", 0.0005f);
+                Rl("RailSlot", 0.0428f, 0.0473f, 0.0073f, 0.0077f, -0.0722f, 0.0697f, "PlasticBlack", 0f);
+                Rl("RailSolid", 0.0428f, 0.0473f, 0.0065f, 0.0143f, 0.0695f, 0.1028f, "PlasticGloss", 0.0005f);
+                Rl("RailNose", 0.0416f, 0.0508f, 0.0065f, 0.0138f, nose, -0.0718f, "PlasticGloss", 0.0010f);
+                foreach (float rz in new[] { 0.0502f, 0.0291f, 0.0086f, -0.0114f, -0.0318f, -0.0512f }) Rl("RailRib", 0.0429f, 0.0472f, 0.0070f, 0.0132f, rz - 0.0008f, rz + 0.0008f, "PlasticGloss", 0.0002f);
+                Rl("ClipSocket", 0.0340f, 0.0410f, 0.0075f, 0.0079f, 0.0986f, 0.1034f, "Void", 0f); Rl("Clip", 0.0355f, 0.0395f, 0.0070f, 0.0105f, 0.0990f, 0.1016f, "PlasticBlack", 0.0004f);
             }
-            Decal(ped.transform, "Seal", new Vector3(-0.0283f, 0.0079f, 0.0345f), new Vector2(0.058f, 0.021f), "T_ValSeal", Quaternion.Euler(90, -90, 0), true);   // текст читается от двери к каретке (v5_carriage_jam_banknote)
-            foreach (var sp in new[] { new Vector3(-0.0342f, -0.0762f, 0.0058f), new Vector3(0.0303f, -0.0763f, 0.0058f), new Vector3(-0.0254f, 0.0915f, 0.0054f), new Vector3(0.0240f, 0.0910f, 0.0054f) })
+            Decal(ped.transform, "Seal", new Vector3(-0.0266f, 0.0084f, 0.0355f), new Vector2(0.0604f, 0.0195f), "T_ValSeal", Quaternion.Euler(90, 89f, 0), true);   // место, размер и поворот — по фото 1 (21.12); пломбу клеят от руки, на фото замятия она другая и повёрнута наоборот
+            foreach (var sp in new[] { new Vector3(-0.0324f, -0.0757f, 0.0058f), new Vector3(0.0308f, -0.0762f, 0.0058f), new Vector3(-0.0252f, 0.0966f, 0.0054f), new Vector3(0.0234f, 0.0966f, 0.0054f) })
             {   // головка полукруглая, со шлицем
                 MeshObj(ped.transform, "PedDome", AdmMeshKit.Lathe("ped_dome134", new[] { new Vector2(0.5f, 0f), new Vector2(0.49f, -0.10f), new Vector2(0.42f, -0.22f), new Vector2(0.28f, -0.31f), new Vector2(0.0001f, -0.35f) }, 28), new Vector3(sp.x, 0.0075f, sp.y), Quaternion.Euler(90, 0, 0), "Zinc", false).transform.localScale = Vector3.one * sp.z;
                 foreach (float qa in new[] { 25f, 115f }) Box(ped.transform, "PedDomeSlot", new Vector3(sp.x, 0.0075f + sp.z * 0.345f, sp.y), new Vector3(sp.z * 0.50f, 0.0003f, sp.z * 0.12f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
             }
             // овальные отверстия 7,8×11,8 мм вдоль лотка с приподнятым ободком, в них крепёжные винты Ø7 с крестом: два у переднего края и правый посередине;
             // левый средний закрыт пломбой (v5_carriage_jam_banknote крупно, v5_pedestal_top, ЗИП T-07001)
-            foreach (var (ox, oz) in new[] { (-0.0255f, -0.0875f), (0.0250f, -0.0880f), (0.0255f, 0.0320f), (-0.0255f, 0.0320f) })
+            foreach (var (ox, oz) in new[] { (-0.0257f, -0.0846f), (0.0239f, -0.0849f), (0.0241f, 0.0404f) })
             {
-                foreach (var (ow, oy, om) in new[] { (0.0098f, 0.0003f, "PlasticGloss"), (0.0078f, 0.0005f, "Void") })
+                foreach (var (ow, oy, om) in new[] { (0.0100f, 0.0004f, "PlasticGloss"), (0.0082f, 0.0006f, "PlasticBlack") })
                 {
                     Box(ped.transform, "PedSlot", new Vector3(ox, 0.0075f + oy / 2f, oz), new Vector3(ow, oy, 0.0040f), om, false, 0f);
                     foreach (float oe in new[] { -0.0020f, 0.0020f }) Cyl(ped.transform, "PedSlotEnd", new Vector3(ox, 0.0075f + oy / 2f, oz + oe), new Vector3(ow, oy, ow), om);
                 }
-                if (ox < 0f && oz > 0f) continue;
-                Cyl(ped.transform, "PedFixHead", new Vector3(ox, 0.0083f, oz + 0.0006f), new Vector3(0.0069f, 0.0008f, 0.0069f), "Zinc");
-                foreach (float qa in new[] { 8f, 98f }) Box(ped.transform, "PedFixSlot", new Vector3(ox, 0.00875f, oz + 0.0006f), new Vector3(0.0036f, 0.0002f, 0.0010f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
+                Cyl(ped.transform, "PedFixHead", new Vector3(ox, 0.0083f, oz + 0.0003f), new Vector3(0.0073f, 0.0010f, 0.0073f), "Zinc");
+                foreach (float qa in new[] { 8f, 98f }) Box(ped.transform, "PedFixSlot", new Vector3(ox, 0.00890f, oz + 0.0003f), new Vector3(0.0036f, 0.0002f, 0.0010f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
             }
             // шесть круглых следов литья Ø4 мм
-            foreach (float mz in new[] { 0.0604f, -0.0065f, -0.0660f }) foreach (float mx in new[] { -0.0345f, 0.0345f }) Cyl(ped.transform, "PedMark", new Vector3(mx, 0.00755f, mz), new Vector3(0.0044f, 0.0003f, 0.0044f), "PlasticBlack");
+            foreach (float mz in new[] { 0.0700f, -0.0010f, -0.0615f }) foreach (float mx in new[] { -0.0347f, 0.0329f }) Cyl(ped.transform, "PedMark", new Vector3(mx, 0.00755f, mz), new Vector3(0.0044f, 0.0003f, 0.0044f), "PlasticBlack");
             // каретка пьедестала (T-07002) — чёрная пластиковая рамка ≈34 мм вдоль у заднего края лотка: спереди тёмный проём,
             // сзади поперечная зубчатая гребёнка; сразу за ней — концевик положения валидатора (фото 1 сверху 21.12, видео 22.12
             // 13–14,5 с). Отдельного корпуса позади пьедестала нет — в сборке 110 там стояла коробка 130×80×50, закрывавшая
             // шпильку заземления и жёлтый знак (на фото они видны открыто) — убрана.
-            var car = Node("carriage", ped.transform, new Vector3(-0.0010f, 0f, 0.1029f));
+            var car = Node("carriage", ped.transform, new Vector3(0.0010f, 0f, 0.1094f));
             {   // мм: x — от оси, z — от петлевой щели назад (v5_validator_pos_sensor_chains крупно)
                 var ct2 = car.transform; void C(string n, float xa, float xb, float ya, float yb, float za, float zb, string m, float r = 0.0003f, bool col = false) => Box(ct2, n, new Vector3((xa + xb) / 2f, (ya + yb) / 2f, (za + zb) / 2f) * 0.001f, new Vector3(xb - xa, yb - ya, zb - za) * 0.001f, m, col, r);
                 C("Tray", -48.5f, 48.5f, 3.5f, 7.5f, 1.3f, 24.4f, "PlasticBlack", 0.0003f, true);
-                C("RearWallA", -49f, 49.2f, -5f, 17f, 28f, 30f, "PlasticBlack", 0.0004f); C("RearWallB", -49f, 49.2f, -5f, 17f, 22.7f, 24.6f, "PlasticBlack", 0.0004f); C("Trough", -47.5f, 47.5f, 9f, 10f, 24.6f, 28f, "Void", 0f);
+                C("RearWallA", -49f, 49.2f, -5f, 17f, 26.8f, 28.8f, "PlasticBlack", 0.0004f); C("RearWallB", -49f, 49.2f, -5f, 17f, 21.2f, 23.1f, "PlasticBlack", 0.0004f); C("Trough", -47.5f, 47.5f, 6f, 7f, 23.1f, 26.8f, "Void", 0f);
                 // боковины: сзади высокие (17 мм), в 13 мм от петли опускаются косым краем к лотку (v5_carriage_jam_banknote)
                 foreach (float swx in new[] { -48.1f, 48.3f })
-                    MeshObj(ct2, "SideWall", AdmMeshKit.Plate("car_side134", new[] { new Vector2(0.0300f, 0.0170f), new Vector2(0.0132f, 0.0170f), new Vector2(0.0122f, 0.0140f), new Vector2(0.0045f, 0.0092f), new Vector2(0.0020f, 0.0088f), new Vector2(0.0020f, -0.0050f), new Vector2(0.0300f, -0.0050f) }, 0.0018f, 'x'), new Vector3(swx * 0.001f, 0, 0), Quaternion.identity, "PlasticBlack", false);
-                foreach (var (oa, ob) in new[] { (-33f, -22.7f), (-20.1f, 16.6f), (19.3f, 41.8f) }) C("TrayWindow", oa, ob, 7.5f, 7.9f, 17.3f, 20.8f, "Void", 0f);
-                foreach (float rx in new[] { -21.9f, 18f }) C("TrayRib", rx - 0.5f, rx + 0.5f, 7.5f, 12.5f, 1.4f, 22.7f, "PlasticBlack", 0.0002f);
+                    MeshObj(ct2, "SideWall", AdmMeshKit.Plate("car_side139", new[] { new Vector2(0.0288f, 0.0170f), new Vector2(0.0132f, 0.0170f), new Vector2(0.0122f, 0.0140f), new Vector2(0.0045f, 0.0092f), new Vector2(0.0020f, 0.0088f), new Vector2(0.0020f, -0.0050f), new Vector2(0.0288f, -0.0050f) }, 0.0018f, 'x'), new Vector3(swx * 0.001f, 0, 0), Quaternion.identity, "PlasticBlack", false);
+                foreach (var (oa, ob) in new[] { (-33f, -22.7f), (-20.1f, 16.6f), (19.3f, 41.8f) }) C("TrayWindow", oa, ob, 7.5f, 7.9f, 16.8f, 20.9f, "SteelHammer", 0f);   // сквозь окна виден молотковый настил головы
+                foreach (float rx in new[] { -21.9f, 18f }) C("TrayRib", rx - 0.5f, rx + 0.5f, 7.5f, 12.5f, 1.4f, 21.2f, "PlasticBlack", 0.0002f);
+                foreach (float mx3 in new[] { -35.2f, 32.2f }) Cyl(ct2, "TrayMark", new Vector3(mx3, 7.55f, 11.5f) * 0.001f, new Vector3(0.0040f, 0.0003f, 0.0040f), "PlasticGloss");
                 foreach (float kx2 in new[] { -37.7f, -1.3f, 35f }) { C("ClipSocket", kx2 - 3.6f, kx2 + 3.6f, 7.5f, 7.9f, 3.1f, 8.4f, "Void", 0f); C("Clip", kx2 - 1.9f, kx2 + 1.9f, 7.6f, 9f, 5.2f, 7.4f, "PlasticBlack", 0.0002f); }
                 foreach (float vx in new[] { -25.7f, 22.2f }) Cyl(ct2, "TrayScrew", new Vector3(vx, 8.2f, 10f) * 0.001f, new Vector3(0.0053f, 0.0014f, 0.0053f), "Zinc");
                 C("HingeGap", -43f, 41f, 7.5f, 7.9f, -3.6f, -0.2f, "Void", 0f);
@@ -2440,7 +2442,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 foreach (float hx3 in new[] { -38f, -23.4f, -8.6f, 6.5f, 21.5f, 36.6f }) C("HingeKnuckle", hx3 - 3.4f, hx3 + 3.4f, 6f, 10.6f, -5.4f, 1.4f, "PlasticBlack", 0.0006f);
                 foreach (float hx3 in new[] { -30.7f, -16.1f, -1.1f, 14f, 28.8f }) C("HingeKnuckleLow", hx3 - 3.9f, hx3 + 3.9f, 6f, 8.6f, -6.4f, -0.6f, "PlasticBlack", 0.0004f);
                 C("HingeStep", -38f, 36.6f, 7.4f, 8.1f, -8.6f, -6.6f, "PlasticBlack", 0.0002f);
-                C("GearBlock", -59.5f, -49f, -4f, 10f, -1.8f, 7.6f, "PlasticBlack", 0.0006f);
+                C("GearBlock", -59.5f, -49f, -4f, 10f, -3.1f, 3.6f, "PlasticBlack", 0.0006f);
             }
             {   // шестерни слева у каретки: диаметры, число зубьев и взаимное место — v5_pedestal_gears_side (снято сбоку крупно), толщина 4,1 мм (малые 3,4), место по
                 // глубине и блестящие втулки — v5_carriage_jam_banknote. Две большие Ø21,6 на 22 зуба, средняя и зелёная на 16, две малые на 10
@@ -2450,7 +2452,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     for (int k = 0; k < n; k++) foreach (var (du, rr) in new[] { (-0.29f, r - 0.0022f), (-0.17f, r - 0.0007f), (-0.09f, r), (0.09f, r), (0.17f, r - 0.0007f), (0.29f, r - 0.0022f) }) { float a = (k + du) * p; g2.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rr); }
                     return g2.ToArray();
                 }
-                foreach (var (gz, gy, gr, gn, gm) in new[] { (0.1255f, 0.0175f, 0.0108f, 22, "PlasticBlack"), (0.1242f, -0.0056f, 0.0108f, 22, "PlasticBlack"), (0.1154f, 0.0063f, 0.0055f, 10, "PlasticBlack"), (0.1079f, -0.0138f, 0.0086f, 16, "PlasticBlack"), (0.1171f, -0.0235f, 0.0055f, 10, "PlasticBlack"), (0.1070f, -0.0321f, 0.0090f, 17, "Green") })
+                foreach (var (gz, gy, gr, gn, gm) in new[] { (0.1325f, 0.0175f, 0.0108f, 22, "PlasticBlack"), (0.1312f, -0.0056f, 0.0108f, 22, "PlasticBlack"), (0.1224f, 0.0063f, 0.0055f, 10, "PlasticBlack"), (0.1149f, -0.0138f, 0.0086f, 16, "PlasticBlack"), (0.1241f, -0.0235f, 0.0055f, 10, "PlasticBlack"), (0.1140f, -0.0321f, 0.0090f, 17, "Green") })
                 {
                     bool small = gr < 0.006f; float th = small ? 0.0034f : 0.0041f, gx0 = small ? -0.0536f : -0.0546f, face = gx0 - th / 2f;
                     MeshObj(ped.transform, "RackGear", AdmMeshKit.Plate($"ped_gear136_{gn}", Gear(gr, gn), th, 'x'), new Vector3(gx0, gy, gz), Quaternion.Euler(gn == 10 ? 9f : 0f, 0, 0), gm, false);
