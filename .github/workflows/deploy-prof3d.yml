@@ -6,6 +6,12 @@ run-name: Заливка веб-версии на сервер
 # Секреты: PROF3D_SSH_KEY — закрытый ключ, PROF3D_TARGET — пользователь@адрес:порт. На сервере файлы только добавляются и заменяются, лишнее не удаляется.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "Что залить: site — веб-версию, test — страницу «тест»"
+        type: choice
+        options: [site, test]
+        default: site
   workflow_run:
     workflows: ["Build WebGL"]
     types: [completed]
@@ -24,9 +30,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        if: github.event.inputs.what != 'test'
         with:
           ref: webgl-site
           path: site
+      - name: Test page
+        if: github.event.inputs.what == 'test'
+        run: |
+          mkdir -p site
+          printf '%s\n' '<!DOCTYPE html>' '<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>тест</title></head>' '<body style="margin:0;min-height:100vh;display:grid;place-items:center;font:600 64px sans-serif">тест</body></html>' > site/index.html
       - name: Upload over SFTP
         env:
           PROF3D_SSH_KEY: ${{ secrets.PROF3D_SSH_KEY }}
@@ -45,7 +57,7 @@ jobs:
           FP=$(ssh-keygen -lf "$D/known" | awk '{print $2}' | head -1)
           [ "$FP" = "$HOST_FP" ] || { echo "::error::Отпечаток сервера не совпал, заливка остановлена"; exit 1; }
           cd site; B="$D/batch"
-          { echo 'cd /public'
+          { echo 'cd /public'; echo 'ls -l'
             find . -mindepth 1 -type d -not -path './.git*' -printf '%P\n' | sort | while read -r d; do printf -- '-mkdir "%s"\n' "$d"; done
             find . -type f -not -path './.git/*' -not -name '.nojekyll' -not -path './index.html' -printf '%P\n' | sort | while read -r f; do printf 'put "%s" "%s"\n' "$f" "$f"; done
             echo 'put index.html index.html'; echo 'ls -l'; } > "$B"
@@ -54,4 +66,5 @@ jobs:
         run: |
           curl -fsS -m 60 -o page.html -w "страница %{http_code} %{size_download} байт\n" https://projects.hendz.ru/prof3d/
           cmp page.html site/index.html && echo "Стартовая страница на сервере совпадает со сборкой"
+          [ -d site/Build ] || exit 0
           for f in $(cd site && find Build -type f); do curl -fsSI -m 60 -o /dev/null -w "$f %{http_code}\n" "https://projects.hendz.ru/prof3d/$f"; done
