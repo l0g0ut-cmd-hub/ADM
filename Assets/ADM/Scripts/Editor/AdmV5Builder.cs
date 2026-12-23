@@ -1547,6 +1547,15 @@ namespace Adm.EditorTools
             // перегородка между зонами — ниже кабель-цепей: на фото сверху цепи лежат поверх неё (неподвижные ветви обеих
             // цепей и их концевики — над перегородкой и левее неё)
             Box(head, "Divider", new Vector3(-hw + SvcW + 0.006f, y0 + 0.01f + 0.04f, zc + 0.02f), new Vector3(0.004f, 0.08f, depth - 0.06f), "SteelHammer");
+            {   // видео 22.12 (2 с и 6,5 с — одинаково при задвинутой и выдвинутой сервисной зоне, значит неподвижна): по верху
+                // перегородки спереди — молотковая полка ≈25 мм с винтами от передней поперечины назад ≈150 мм, к её заднему концу
+                // крепятся концевики цепей; сзади короткая планка с двумя винтами
+                float dxp = -hw + SvcW + 0.006f - 0.0105f, dz0 = F + PanelD + 0.015f, dz1 = dz0 + 0.15f;
+                Box(head, "DividerShelf", new Vector3(dxp, y0 + 0.0915f, (dz0 + dz1) / 2f), new Vector3(0.025f, 0.003f, dz1 - dz0), "SteelHammer", false, 0.0006f);
+                Box(head, "DividerShelfTab", new Vector3(dxp, y0 + 0.0915f, dz1 + 0.018f), new Vector3(0.02f, 0.003f, 0.03f), "SteelHammer", false, 0.0006f);
+                foreach (float sz in new[] { dz0 + 0.012f, dz1 - 0.012f, dz1 + 0.01f, dz1 + 0.026f })
+                    Cyl(head, "DividerShelfScrew", new Vector3(dxp, y0 + 0.0935f, sz), new Vector3(0.006f, 0.0012f, 0.006f), "Zinc");
+            }
 
             float tz0 = F + PanelD + 0.0005f, tdep = SafeBack + 0.003f - tz0;
             var top = Node("top_cover", _root, new Vector3(0, y0 + HeadH - 0.004f, tz0 + tdep / 2f));
@@ -1772,13 +1781,13 @@ namespace Adm.EditorTools
                 At(ShInL, ShInR), Quaternion.identity, "PanelTray", true);
             const float HW = HL1 - HL0;                             // ширина рукоятки 94 мм
             float ValX = pcx;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
-            // Ложемент зоны — только под валидатором, справа от него стальная стенка (с хомутом жгута); дальше, под дисплейной
-            // частью панели, в реальности пусто (фото заказчика сверху 21.12) — раньше лист шёл на всю ширину зоны.
+            // Видео 22.12 (2 с — зона задвинута, 14,5 с — выдвинута): чёрная молотковая стенка с белой стяжкой справа вдоль зоны
+            // остаётся в голове — она неподвижна, на её внутренней стороне правая салазка, над ней проходит подвижная ветвь цепи.
+            // Выдвижного «ложемента» с дном под валидатором нет: под ним неподвижный пьедестал, валидатор висит на салазках.
             {
-                float tx0 = -ValW / 2f + 0.016f, tx1 = ValX + 0.06f + 0.006f, tz = (F + PanelD + SafeBack) / 2f, td = SafeBack - F - PanelD - 0.01f;
-                Box(v, "Tray", new Vector3((tx0 + tx1) / 2f, 0.012f, tz), new Vector3(tx1 - tx0, 0.006f, td), "Steel");
-                Box(v, "TrayWallR", new Vector3(tx1 - 0.0015f, 0.05f, tz), new Vector3(0.003f, 0.07f, td), "Steel", true, 0.001f);
-                Box(v, "HarnessTie", new Vector3(tx1 + 0.002f, 0.07f, tz - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
+                float wx = v.localPosition.x + 0.0375f, wz0 = F + PanelD + 0.01f, wz1 = 0.17f;
+                Box(_root, "ValZoneWallR", new Vector3(wx, y0 + 0.035f, (wz0 + wz1) / 2f), new Vector3(0.003f, 0.05f, wz1 - wz0), "SteelHammer", true, 0.0008f);
+                Box(_root, "ValZoneWallTie", new Vector3(wx + 0.0025f, y0 + 0.055f, (wz0 + wz1) / 2f - 0.02f), new Vector3(0.004f, 0.006f, 0.012f), "White", false, 0.001f);
                 // неподвижная стенка головы за дисплейной частью панели — утоплена на 2,5 см (разметка заказчика 22.12); УЗО на ней
                 // лицом вровень с проёмом: справа от зоны валидатора, от стенки зоны до правого
                 // борта, на всю высоту головы. При выдвинутой зоне внутрь головы не видно (замечание заказчика 22.12).
