@@ -116,14 +116,14 @@ def ups_icons():
     # значки повёрнуты набок (так на корпусе): два кольца с точкой, «~», батарея клеммами влево, батарея с косой чертой
     W, H = 480, 85; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = (206, 207, 212, 255); cy = 42; X = lambda mm: (mm - 33.6) * 12
     x = X(38.6)
-    for r, w in ((30, 4), (18, 4)): d.ellipse((x - r, cy - r, x + r, cy + r), outline=c, width=w)
-    d.ellipse((x - 9, cy - 9, x + 9, cy + 9), fill=c)
-    x = X(49.9); t = np.linspace(-1, 1, 40); d.line([(x + 8 * np.sin(v * np.pi) - 2 * v, cy + 20 * v) for v in t], fill=c, width=5, joint="curve")
+    for r, w in ((37, 5), (23, 5)): d.ellipse((x - r, cy - r, x + r, cy + r), outline=c, width=w)
+    d.ellipse((x - 11, cy - 11, x + 11, cy + 11), fill=c)
+    x = X(49.9); t = np.linspace(-1, 1, 40); d.line([(x + 11 * np.sin(v * np.pi) - 3 * v, cy + 27 * v) for v in t], fill=c, width=6, joint="curve")
     for k, mm in enumerate((58.0, 65.9)):
-        x = X(mm); d.rectangle((x - 13, cy - 22, x + 20, cy + 22), outline=c, width=4)
-        for dy in (-12, 12): d.ellipse((x - 25, cy + dy - 4, x - 17, cy + dy + 4), fill=c)
-        if k: d.line((x - 11, cy + 20, x + 18, cy - 20), fill=c, width=5)
-        else: d.line((x + 2, cy + 20, x + 18, cy - 4), fill=c, width=4)
+        x = X(mm); d.rectangle((x - 17, cy - 29, x + 27, cy + 29), outline=c, width=5)
+        for dy in (-16, 16): d.ellipse((x - 31, cy + dy - 5, x - 21, cy + dy + 5), fill=c)
+        if k: d.line((x - 15, cy + 27, x + 24, cy - 27), fill=c, width=6)
+        else: d.line((x + 2, cy + 27, x + 24, cy - 5), fill=c, width=5)
     im.save(os.path.join(OUT, "T_UpsIcons.png"))
 ups_icons()
 
@@ -182,7 +182,7 @@ psu_label()
 
 def psu_warn():
     # фото 22.12 (вид сверху): жёлтая наклейка у заднего торца, верхнюю строку закрывает прижимная планка; три строки текста
-    W, H = 760, 340; im = Image.new("RGB", (W, H), (238, 214, 38)); d = ImageDraw.Draw(im); k = (40, 34, 10)
+    W, H = 760, 340; im = Image.new("RGB", (W, H), (255, 236, 8)); d = ImageDraw.Draw(im); k = (40, 34, 10)
     N = lambda sz: ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf", sz)
     d.text((24, 10), "CAUTION !", font=N(58), fill=(200, 40, 20))
     for i, t in enumerate(["HIGH VOLTAGE PLS DO NOT REMOVE THE", "COVER! CHECK IT WHETHER THE VOLTAGES", "MATCHING BEFORE TURN ON THE POWER!"]):
@@ -194,7 +194,7 @@ psu_warn()
 
 def psu_input():
     # маленькая жёлтая наклейка у клеммного торца справа (фото 22.12): строка текста и ряд из шести клеток
-    W, H = 320, 180; im = Image.new("RGB", (W, H), (236, 222, 60)); d = ImageDraw.Draw(im); k = (70, 62, 20)
+    W, H = 320, 180; im = Image.new("RGB", (W, H), (250, 238, 30)); d = ImageDraw.Draw(im); k = (70, 62, 20)
     d.rectangle((3, 3, W - 4, H - 4), outline=(150, 136, 30), width=4)
     d.rectangle((60, 28, 270, 52), fill=(120, 108, 30))
     for i in range(6):
@@ -237,5 +237,7 @@ def mainboard():
         x, y = P(u, v); d.text((x, y - 14), t, font=F(24, True), fill=silk)
     for u, v in [(4, 4), (96, 4), (4, 196), (96, 196)]:
         x, y = P(u, v); d.ellipse((x - 32, y - 32, x + 32, y + 32), fill=(204, 180, 110)); d.ellipse((x - 17, y - 17, x + 17, y + 17), fill=(12, 12, 13))
+    a = np.asarray(im).astype(np.float32); m = (a[..., 2] > a[..., 1] * 1.6) & (a[..., 2] > 60); a[m] *= np.array([.86, .80, .70])     # маска темнее: сверено с фото 1 и видео 6,5 с
+    im = Image.fromarray(a.clip(0, 255).astype(np.uint8))
     im.save(os.path.join(OUT, "T_Mainboard.png"))
 mainboard()

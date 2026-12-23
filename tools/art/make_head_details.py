@@ -65,7 +65,7 @@ def ground_sign():
     W = 256
     im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.ellipse((4, 4, W - 4, W - 4), fill=(236, 206, 30, 255), outline=(40, 34, 10, 255), width=6)
+    d.ellipse((4, 4, W - 4, W - 4), fill=(255, 240, 0, 255), outline=(40, 34, 10, 255), width=6)
     c = W / 2
     k = (20, 20, 18, 255)
     d.line((c, 52, c, 128), fill=k, width=12)                 # стойка
@@ -78,8 +78,8 @@ def ground_sign():
 def magicbox_face():
     """Лицо MagicBox Ingenico (фото 1 крупно и ЗИП T-06039): канавка со скруглением, поле мелкой перфорации 15×13, справа плашка с мелким тиснёным
     текстом и стрелкой, слева значки гнёзд. 51,5×31 мм, 20 px/мм; верх картинки — к задней стенке."""
-    q = 20; W, H = int(51.5 * q), 31 * q; im = Image.new("RGB", (W, H), (17, 17, 19)); d = ImageDraw.Draw(im)
-    dk, lt = (5, 5, 6), (40, 41, 45)
+    q = 20; W, H = int(51.5 * q), 31 * q; im = Image.new("RGB", (W, H), (30, 31, 34)); d = ImageDraw.Draw(im)
+    dk, lt = (8, 8, 9), (74, 76, 82)
     X = lambda mm: int((mm - 0.5) * q); Y = lambda t: int((t - 9.5) * q)          # t — от задней кромки корпуса
     d.rounded_rectangle((X(2), Y(10), W + 40, Y(41.6)), 34, outline=lt, width=3); d.rounded_rectangle((X(2) + 3, Y(10) + 3, W + 40, Y(41.6) + 3), 34, outline=dk, width=4)
     d.rectangle((X(10), Y(16.5), X(41.6), Y(40.7)), outline=dk, width=3); d.rectangle((X(10) + 3, Y(16.5) + 3, X(41.6) - 3, Y(40.7) - 3), outline=lt, width=1)

@@ -3,44 +3,46 @@
 v5_front_printer_pax, v5_front_printer_receipt, v5_door_bolts_display и вид сверху 21.12; масштаб — ширина головы 500 мм).
 Координаты, мм: x — вправо от левой кромки панели, y — вверх от низа панели, z — назад от лица пояса."""
 import numpy as np
-H, B, SZ, D = 119.3, 69.4, 74.0, 104.3          # высота, пояс, глубина скоса, глубина панели
+H, B, SZ, D = 119.3, 69.4, 77.8, 108.1          # высота, пояс, глубина скоса, глубина панели (скос на 3,8 мм длиннее: низ скоса на видео 2 и 4,5 с и на фото 2, 23.12)
 WV, WS = 257.0, 240.0                             # ширина панели валидатора и сервисной
 SL = float(np.hypot(SZ, H - B))
 def S(x, v):                                      # точка на скосе: v — мм по склону от верха пояса
     return (x, B + v * (H - B) / SL, v * SZ / SL)
 CU, OP, FL = 80.0, 70.0, 61.6                     # ось кармана; полуширина проёма и дна
-LIP, FZ, FY = 43.7, 42.6, 72.6                    # губа; задняя кромка дна
+LIP, FZ, FY = 43.7, 45.6, 72.6                    # губа; задняя кромка дна
 SY = B + FZ * (H - B) / SZ                        # верх плеча — на скосе, прямо над задней кромкой дна
-HH, HV = 50.0, 73.9                               # полуширина рукоятки; нижняя кромка её скоса (мм по склону)
+HH, HV = 50.0, 77.1                               # полуширина рукоятки; нижняя кромка её скоса (мм по склону)
 KY, KZ = S(0, HV)[1:]
 CB = 37.5                                         # полуширина канала внизу
 def cw(y): return HH - (KY - y) * (HH - CB) / (KY - FY) if y < KY else HH
-LCD = (166.3, 238.3, 32.3, 69.7)                  # окно экрана x0,x1,v0,v1
-NX, NZ = 3.4, 11.0                                # вырез заднего угла у зазора между панелями
+LCD = (166.3, 238.3, 36.3, 73.7)                  # окно экрана x0,x1,v0,v1
+NX, NZ = 4.6, 11.0                                # вырез заднего угла у зазора между панелями
 
 # наружная боковина (правая у валидатора, левая у сервисной): сзади уступ (низ короче верха), низ опущен ниже лица на 18 мм —
 # v5_door_bolts_display (правый бок) и v5_top_view (левый бок), расхождение между фото 3–5 мм. Толщина стенки 3 мм.
 T3 = 3.0
-SKIRT = [(-18, 38), (-18, 56), (-12, 66), (-4, 69)]        # (y, z) низ боковины от лица назад
-N1, N2 = (44, 69), (68, D)                                  # уступ
+SKIRT = [(-18, 41.8), (-18, 59.8), (-12, 69.8), (-4, 72.8)]        # (y, z) низ боковины от лица назад
+N1, N2 = (44, 72.8), (68, D)                                  # уступ
 ZC = D - NZ                                                 # вырез у зазора: задняя кромка ближе на NZ
 YC = N1[0] + (ZC - N1[1]) * (N2[0] - N1[0]) / (N2[1] - N1[1])
-def shell(W, outer, top):
+X0V = 2.0                                                   # левая кромка панели валидатора: зазор между панелями шире на 2 мм (видео 2 и 4,5 с)
+GAPV = dict(gx=X0V, g1=(60, 60), gq=(0, 58.8), yc=90)       # боковина валидатора у зазора срезана выше и глубже наружной (фото 2 крупно)
+def shell(W, outer, top, gx=None, g1=None, gq=None, yc=None):
     """Бока, низ и тыл панели. outer — x наружного бока (0 или W), top — верхний край тыла между боками (от внутреннего к наружному).
     Сзади снизу — сквозной вырез на всю ширину: ниже 44 мм панель кончается на 69 мм от лица, выше 68 мм — на всей глубине."""
-    gx = W - outer; d = 1 if outer == 0 else -1            # gx — бок у зазора; d — направление внутрь от наружного бока
+    gx = W - outer if gx is None else gx; g1 = g1 or N1; gq = gq or (0, 72.8); YC = yc or globals()["YC"]; d = 1 if outer == 0 else -1            # gx — бок у зазора; d — направление внутрь от наружного бока
     xi = outer + d * T3; gn = gx - d * NX
-    o = lambda p: (outer, p[0], p[1]); i = lambda p: (xi, p[0], p[1]); a0 = (0, 0); q = (0, 69)
+    o = lambda p: (outer, p[0], p[1]); i = lambda p: (xi, p[0], p[1]); a0 = (0, 0); q = (0, 72.8)
     f = [[o(a0)] + [o(p) for p in SKIRT] + [o(N1), o(N2), (outer, H, D), (outer, H, SZ), (outer, B, 0)],
          [i(a0)] + [i(p) for p in SKIRT] + [i(q)]]
     ch = [a0] + SKIRT
     for u, v in zip(ch, ch[1:]): f.append([o(u), o(v), i(v), i(u)])
-    f.append([o(SKIRT[-1]), o(N1), (gx,)+N1, (gx,)+q, i(q), i(SKIRT[-1])])                     # тыл нижней части
-    f.append([o(N1), o(N2), (gn,)+N2, (gn, YC, ZC), (gx, YC, ZC), (gx,)+N1])                   # наклон уступа
+    f.append([o(SKIRT[-1]), o(N1), (gx,)+g1, (gx,)+gq, i(q), i(SKIRT[-1])])                     # тыл нижней части
+    f.append([o(N1), o(N2), (gn,)+N2, (gn, YC, ZC), (gx, YC, ZC), (gx,)+g1])                   # наклон уступа
     f.append([(gn,)+N2, o(N2), (outer, H, D)] + top[::-1] + [(gn, H, D)])                      # тыл верхней части
-    f.append([(gx, 0, 0), (gx,)+q, (gx,)+N1, (gx, YC, ZC), (gx, H, ZC), (gx, H, SZ), (gx, B, 0)])
+    f.append([(gx, 0, 0), (gx,)+gq, (gx,)+g1, (gx, YC, ZC), (gx, H, ZC), (gx, H, SZ), (gx, B, 0)])
     f.append([(gx, YC, ZC), (gn, YC, ZC), (gn, H, ZC), (gx, H, ZC)]); f.append([(gn, YC, ZC), (gn,)+N2, (gn, H, D), (gn, H, ZC)])
-    f.append([(gx, 0, 0), i(a0), i(q), (gx,)+q])                                               # низ
+    f.append([(gx, 0, 0), i(a0), i(q), (gx,)+gq])                                               # низ
     return f
 
 def validator():
@@ -48,9 +50,9 @@ def validator():
     a = f.append
     P = lambda s, h, y, z: (CU + s * h, y, z)
     # пояс с вырезом кармана
-    a([(0,0,0),(0,B,0),P(-1,OP,B,0),P(-1,FL,LIP,0),P(1,FL,LIP,0),P(1,OP,B,0),(WV,B,0),(WV,0,0),(WV-T3,0,0)])
+    a([(X0V,0,0),(X0V,B,0),P(-1,OP,B,0),P(-1,FL,LIP,0),P(1,FL,LIP,0),P(1,OP,B,0),(WV,B,0),(WV,0,0),(WV-T3,0,0)])
     # скос слева от кармана и справа (с окном экрана)
-    a([(0,B,0),(0,H,SZ),P(-1,HH,H,SZ),P(-1,HH,KY,KZ),P(-1,cw(SY),SY,FZ),P(-1,OP,SY,FZ),P(-1,OP,B,0)])
+    a([(X0V,B,0),(X0V,H,SZ),P(-1,HH,H,SZ),P(-1,HH,KY,KZ),P(-1,cw(SY),SY,FZ),P(-1,OP,SY,FZ),P(-1,OP,B,0)])
     x0,x1,v0,v1 = LCD; h = [S(x0,v0),S(x1,v0),S(x1,v1),S(x0,v1)]
     o0,o1 = P(1,OP,B,0),(WV,B,0); o2,o3 = (WV,H,SZ),P(1,HH,H,SZ)
     a([o0,h[0],h[1],o1]); a([o1,h[1],h[2],o2]); a([o2,h[2],h[3],o3])
@@ -68,9 +70,9 @@ def validator():
         a([P(s,HH,KY,KZ),P(s,HH,H,SZ),P(s,HH,H,D),P(s,HH,KY,D)])
     a([P(-1,CB,FY,FZ),P(-1,CB,FY,D),P(1,CB,FY,D),P(1,CB,FY,FZ)])
     # верх, бока, низ, тыл
-    a([(0,H,SZ),(0,H,D-NZ),(NX,H,D-NZ),(NX,H,D),P(-1,HH,H,D),P(-1,HH,H,SZ)])
+    a([(X0V,H,SZ),(X0V,H,D-NZ),(X0V+NX,H,D-NZ),(X0V+NX,H,D),P(-1,HH,H,D),P(-1,HH,H,SZ)])
     a([P(1,HH,H,SZ),P(1,HH,H,D),(WV,H,D),(WV,H,SZ)])
-    f.extend(shell(WV, WV, [P(-1,HH,H,D),P(-1,HH,KY,D),P(-1,CB,FY,D),P(1,CB,FY,D),P(1,HH,KY,D),P(1,HH,H,D)]))
+    f.extend(shell(WV, WV, [P(-1,HH,H,D),P(-1,HH,KY,D),P(-1,CB,FY,D),P(1,CB,FY,D),P(1,HH,KY,D),P(1,HH,H,D)], **GAPV))
     return f
 
 def handle():

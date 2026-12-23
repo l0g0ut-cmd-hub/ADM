@@ -27,6 +27,13 @@ for part, th in TH.items():
     zm = V[T][:, :, 2].mean(1); wide = np.ptp(V[T][:, :, 0], axis=1)
     if part == "Handle": drop = (fn[:, 2] > .8) & (zm > 100)
     else: drop = (fn[:, 2] > .35) & (fn[:, 1] < .3) & (zm > 60) & (wide > 30)
+    import panel_geom as PG  # noqa
+    gn = {"Service": PG.WS - PG.NX, "Validator": PG.X0V + PG.NX}.get(part)       # под верхним листом у зазора стенки нет — виден чёрный лист зоны (фото 2)
+    if gn is not None:           # у зазора: от граней тыла и стенки выреза остаются только верхний лист и сама боковина
+        gx, r = (PG.X0V, 1.35) if part == "Validator" else (PG.WS, 1.65)
+        far = np.abs(V[T][:, :, 0] - gx).max(1); ym = V[T][:, :, 1].min(1)
+        drop |= (far < 25) & (far > r) & (zm > 57) & (ym < 115) & (ym > 40) & ~((fn[:, 1] > .5) & (fn[:, 2] < -.2))
+        drop |= (wide > 150) & (V[T][:, :, 1].max(1) < 75) & (zm > 80)
     print(part, "убрано граней", drop.sum(), [(round(float(z)), [round(float(q), 2) for q in n]) for z, n in zip(zm[drop], fn[drop])][:14])
     T = T[~drop]; fn = fn[~drop]
     key = {}; wid = np.zeros(len(V), int)
@@ -48,10 +55,10 @@ for part, th in TH.items():
         d = np.linalg.lstsq(ns, -np.full(len(ns), th), rcond=.2)[0]; L = np.linalg.norm(d)      # точка, лежащая на th внутрь от всех граней
         off[w] = d * min(1, 1.7 * th / max(L, 1e-9))
     if part == "Validator":                                                         # окно экрана: изнутри стенка ровная, по плоскости скоса
-        ns = np.array([0, np.sin(np.radians(56)), -np.cos(np.radians(56))]); p0 = np.array([0, 69.4, 0.])
+        ns = np.array([0, np.sin(np.radians(57.32)), -np.cos(np.radians(57.32))]); p0 = np.array([0, 69.4, 0.])
         for w in range(nw):
             d = (pos[w] - p0) @ ns
-            if 158 < pos[w][0] < 246 and 74 < pos[w][1] < 117 and -6 < d < 1.5 and pos[w][2] < 72: off[w] = -ns * (d + th + 2.0)
+            if 158 < pos[w][0] < 246 and 74 < pos[w][1] < 117 and -6 < d < 1.5 and pos[w][2] < 76: off[w] = -ns * (d + th + 2.0)
     V2, N2, T2 = list(V), list(N), [list(t) for t in T]
     base = len(V2)
     for i in range(len(V)): V2.append(V[i] + off[wid[i]]); N2.append(-N[i])
