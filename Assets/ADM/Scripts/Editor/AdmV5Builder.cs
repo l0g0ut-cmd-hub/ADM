@@ -2796,18 +2796,18 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Cable("EthR140", new[] { new Vector3(0.1300f, y0 + 0.0665f, 0.1753f), new Vector3(0.1450f, y0 + 0.0660f, 0.1815f), new Vector3(0.1645f, y0 + 0.0660f, 0.1935f), new Vector3(0.1950f, y0 + 0.0700f, 0.1800f),
                 new Vector3(0.2200f, y0 + 0.060f, 0.1450f), new Vector3(cx, y0 + 0.048f, cpz + 0.004f) }, 0.0028f, "White");
             // толстый белый — из-под блока справа дугой к заднему концу правого рельса и под него (фото 1, видео 11,5–13,5 с)
-            Cable("PowerWhite140", new[] { new Vector3(0.0900f, y0 + 0.0520f, 0.1700f), new Vector3(0.0975f, y0 + 0.0540f, 0.1625f), new Vector3(0.1133f, y0 + 0.0500f, 0.1499f), new Vector3(0.1340f, y0 + 0.0400f, 0.1370f), new Vector3(0.1479f, y0 + 0.0300f, 0.1241f),
+            Cable("PowerWhite143", new[] { new Vector3(0.0800f, y0 + 0.0440f, 0.1870f), new Vector3(0.0965f, y0 + 0.0490f, 0.1790f), new Vector3(0.1035f, y0 + 0.0515f, 0.1640f), new Vector3(0.1133f, y0 + 0.0500f, 0.1499f), new Vector3(0.1340f, y0 + 0.0400f, 0.1370f), new Vector3(0.1479f, y0 + 0.0300f, 0.1241f),
                 new Vector3(0.1595f, y0 + 0.0200f, 0.1043f), new Vector3(0.1575f, yF + 0.0045f, 0.0760f) }, 0.0036f, "White");
             // чёрный — из-под скобы дугой к правой стяжке площадки концевика и к его клеммам
-            Cable("KdnWire140", new[] { new Vector3(0.0880f, y0 + 0.0380f, 0.1770f), new Vector3(0.1010f, y0 + 0.0320f, 0.1665f), new Vector3(0.1130f, yF + 0.0060f, 0.1458f), new Vector3(0.1161f, yF + 0.0050f, 0.1200f),
-                new Vector3(0.1135f, yF + 0.0090f, 0.0891f), new Vector3(0.1060f, y0 + 0.0400f, 0.0600f), new Vector3(0.1062f, y0 + 0.0540f, 0.0330f), new Vector3(0.1055f, y0 + 0.0615f, -0.001f) }, 0.0027f, "PlasticBlack");
+            Cable("KdnWire143", new[] { new Vector3(0.0840f, y0 + 0.0370f, 0.1880f), new Vector3(0.0980f, y0 + 0.0360f, 0.1790f), new Vector3(0.1055f, y0 + 0.0290f, 0.1640f), new Vector3(0.1130f, yF + 0.0060f, 0.1458f), new Vector3(0.1161f, yF + 0.0050f, 0.1200f),
+                new Vector3(0.1135f, yF + 0.0070f, 0.0891f), new Vector3(0.1165f, y0 + 0.0270f, 0.0640f), new Vector3(0.1193f, y0 + 0.0385f, 0.0410f) }, 0.0027f, "PlasticBlack");
             // второй чёрный, толще — из-под скобы вниз-влево под площадку концевика, мимо левой стяжки
-            Cable("LoomBlack140", new[] { new Vector3(0.0850f, y0 + 0.0340f, 0.1770f), new Vector3(0.0965f, y0 + 0.0260f, 0.1660f), new Vector3(0.0930f, yF + 0.0075f, 0.1390f), new Vector3(0.0790f, yF + 0.0070f, 0.1024f),
-                new Vector3(0.0675f, yF + 0.0070f, 0.0770f), new Vector3(0.0660f, yF + 0.0065f, 0.0420f), new Vector3(0.0690f, yF + 0.0060f, 0.0050f) }, 0.0043f, "PlasticBlack");
+            Cable("LoomBlack143", new[] { new Vector3(0.0800f, y0 + 0.0300f, 0.1890f), new Vector3(0.0985f, y0 + 0.0270f, 0.1790f), new Vector3(0.0995f, y0 + 0.0210f, 0.1620f), new Vector3(0.0935f, yF + 0.0060f, 0.1390f), new Vector3(0.0790f, yF + 0.0070f, 0.1024f),
+                new Vector3(0.0675f, yF + 0.0060f, 0.0770f), new Vector3(0.0660f, yF + 0.0055f, 0.0420f), new Vector3(0.0665f, yF + 0.0055f, 0.0050f), new Vector3(0.0630f, yF + 0.0055f, -0.0160f), new Vector3(0.0600f, yF + 0.0010f, -0.0340f), new Vector3(0.0592f, y0 - 0.0140f, -0.0390f) }, 0.0043f, "PlasticBlack");
             // тонкая чёрная петля справа и два чёрных хвоста слева от скобы (фото 1)
-            Cable("ThinLoop140", new[] { new Vector3(0.0900f, y0 + 0.0440f, 0.1660f), new Vector3(0.1054f, y0 + 0.0450f, 0.1646f), new Vector3(0.1226f, y0 + 0.0450f, 0.1641f), new Vector3(0.1360f, y0 + 0.0500f, 0.1639f), new Vector3(0.1423f, y0 + 0.0560f, 0.1697f), new Vector3(0.1353f, y0 + 0.0640f, 0.1741f) }, 0.0011f, "PlasticBlack");
+            Cable("ThinLoop143", new[] { new Vector3(0.0820f, y0 + 0.0420f, 0.1850f), new Vector3(0.0962f, y0 + 0.0440f, 0.1770f), new Vector3(0.1054f, y0 + 0.0450f, 0.1680f), new Vector3(0.1226f, y0 + 0.0450f, 0.1641f), new Vector3(0.1360f, y0 + 0.0500f, 0.1639f), new Vector3(0.1423f, y0 + 0.0560f, 0.1697f), new Vector3(0.1353f, y0 + 0.0640f, 0.1741f) }, 0.0011f, "PlasticBlack");
             foreach (var (tz0, tz1, nmT) in new[] { (0.1655f, 0.1717f, "a"), (0.1596f, 0.1645f, "b") })
-                Cable("TailL140" + nmT, new[] { new Vector3(0.0560f, y0 + 0.0440f, tz0 - 0.0005f), new Vector3(0.0465f, y0 + 0.0450f, tz0), new Vector3(0.0342f, y0 + 0.0400f, tz0 - 0.0005f), new Vector3(0.0215f, y0 + 0.0240f, tz1), new Vector3(0.0160f, yF + 0.0030f, tz1 + 0.0050f) }, 0.0019f, "PlasticBlack");
+                Cable("TailL143" + nmT, new[] { new Vector3(0.0600f, y0 + 0.0400f, tz0 + 0.0210f), new Vector3(0.0460f, y0 + 0.0440f, tz0 + 0.0120f), new Vector3(0.0342f, y0 + 0.0400f, tz0 + 0.0010f), new Vector3(0.0215f, y0 + 0.0240f, tz1), new Vector3(0.0160f, yF + 0.0030f, tz1 + 0.0050f) }, 0.0019f, "PlasticBlack");
             // шпилька заземления и знак
             float gx = 0.1000f, gz = 0.1218f;   // фото 1 (21.12) крупно
             Cyl(g, "GroundStud", new Vector3(gx, yF + 0.007f, gz), new Vector3(0.005f, 0.014f, 0.005f), "Zinc");
@@ -2815,8 +2815,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Cyl(g, "GroundWasher", new Vector3(gx, yF + 0.0065f, gz), new Vector3(0.012f, 0.001f, 0.012f), "Zinc");
             Cyl(g, "LugYellow", new Vector3(gx + 0.0095f, yF + 0.0075f, gz + 0.0055f), new Vector3(0.0055f, 0.010f, 0.0055f), "Red", Quaternion.Euler(0, -35, 90));
             Cyl(g, "LugYG", new Vector3(gx + 0.0115f, yF + 0.0045f, gz - 0.0005f), new Vector3(0.0055f, 0.011f, 0.0055f), "Red", Quaternion.Euler(0, 0, 90));
-            Cable("WireYellow140", new[] { new Vector3(gx + 0.0135f, yF + 0.0075f, gz + 0.0085f), new Vector3(0.1200f, yF + 0.0110f, 0.1380f), new Vector3(0.1314f, y0 + 0.0350f, 0.1514f),
-                new Vector3(0.1330f, y0 + 0.0550f, 0.1622f), new Vector3(0.1239f, y0 + 0.0640f, 0.1690f), new Vector3(0.1080f, y0 + 0.0640f, 0.1760f) }, 0.0015f, "WireYellow");
+            Cable("WireYellow143", new[] { new Vector3(gx + 0.0135f, yF + 0.0075f, gz + 0.0085f), new Vector3(0.1200f, yF + 0.0110f, 0.1380f), new Vector3(0.1314f, y0 + 0.0350f, 0.1514f),
+                new Vector3(0.1330f, y0 + 0.0520f, 0.1640f), new Vector3(0.1239f, y0 + 0.0530f, 0.1740f), new Vector3(0.1060f, y0 + 0.0440f, 0.1850f), new Vector3(0.0860f, y0 + 0.0400f, 0.1890f),
+                new Vector3(0.0560f, y0 + 0.0410f, 0.1880f), new Vector3(0.0360f, y0 + 0.0480f, 0.1850f), new Vector3(0.0160f, y0 + 0.0500f, 0.1835f), new Vector3(-0.0060f, y0 + 0.0400f, 0.1800f) }, 0.0015f, "WireYellow");   // под MagicBox, а не в него (заказчик, 23.12)
             Cable("WireYG9", new[] { new Vector3(gx + 0.017f, yF + 0.0045f, gz - 0.0005f), new Vector3(0.1330f, yF + 0.006f, 0.1205f), new Vector3(0.1500f, yF + 0.005f, 0.1170f),
                 new Vector3(0.1700f, yF + 0.004f, 0.1010f), new Vector3(0.1850f, yF + 0.0025f, 0.0880f), new Vector3(0.1950f, yF + 0.0015f, 0.0740f) }, 0.0015f, "WireYG");
             Decal(g, "GroundSign", new Vector3(0.0887f, yF + 0.0004f, 0.0942f), new Vector2(0.022f, 0.022f), "T_GroundSign", Quaternion.Euler(90, 0, 0), true);   // ≈57 мм за концевиком (видео 12,5–13,5 с)
@@ -2832,7 +2833,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             {
                 float o = (k - 3.5f) * 0.0011f;
                 Cable("Ribbon9" + k, new[] { new Vector3(0.0320f + o * 0.6f, yF + 0.0100f, 0.1300f + o * 0.6f), new Vector3(0.0375f + o, yF + 0.0115f - Mathf.Abs(o) * 0.4f, 0.1225f + o * 0.5f), new Vector3(0.0430f + o * 1.3f, yF + 0.0090f, 0.1165f) }, 0.0006f, rc[k]);
-                Cable("RibbonB9" + k, new[] { new Vector3(0.0460f + o * 1.3f, yF + 0.0080f, 0.0900f), new Vector3(0.0460f + o * 1.3f, yF + 0.0060f, 0.0740f), new Vector3(0.0480f + o * 1.2f, yF + 0.0020f, 0.0640f) }, 0.0006f, rc[(k + 3) % rc.Length]);
+                Cable("RibbonB143" + k, new[] { new Vector3(0.0460f + o * 1.3f, yF + 0.0080f, 0.0900f), new Vector3(0.0470f + o * 1.2f, yF + 0.0030f, 0.0720f), new Vector3(0.0490f + o, yF + 0.0012f, 0.0350f), new Vector3(0.0490f + o, yF + 0.0012f, -0.0180f), new Vector3(0.0490f + o, yF - 0.0010f, -0.0340f), new Vector3(0.0490f + o, y0 - 0.0120f, -0.0385f) }, 0.0006f, rc[(k + 3) % rc.Length]);
             }
             Box(g, "RibbonPlug", new Vector3(0.0478f, yF + 0.0075f, 0.1035f), new Vector3(0.0228f, 0.0130f, 0.0285f), "PlasticBlack", false, 0.0030f).transform.localRotation = Quaternion.Euler(0, 6f, 0);
             foreach (var c in g.GetComponentsInChildren<Collider>(true)) if (c.gameObject.name != "NetBox") UnityEngine.Object.DestroyImmediate(c);
