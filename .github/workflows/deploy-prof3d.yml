@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Что залить: site — веб-версию за паролем, form — только страницу входа, test — страницу «тест»"
+        description: "Что залить: site — веб-версию за паролем, form — только страницу входа, test — страницу «тест», check — ничего, только показать ответ сервера"
         type: choice
-        options: [site, form, test]
+        options: [site, form, test, check]
         default: site
   workflow_run:
     workflows: ["Build WebGL"]
@@ -25,8 +25,14 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    if: github.event.inputs.what == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl -sS -m 60 -D - -o page.html https://projects.hendz.ru/prof3d/ && wc -c page.html
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event.inputs.what != 'check' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
