@@ -1005,7 +1005,7 @@ namespace Adm.EditorTools
             // клеммник ввода 220 В на торце к БП, слева вверху: 4 винта (29–57 мм от левого края)
             Box(u, "AcTerminal", new Vector3(-W / 2f + 0.0435f, H / 2f - 0.004f, L / 2f + 0.006f), new Vector3(0.034f, 0.01f, 0.012f), "PlasticBlack", false, 0.0008f);
             for (int k = 0; k < 4; k++)
-                Cyl(u, "AcScrew" + k, new Vector3(-W / 2f + 0.031f + k * 0.0085f, H / 2f + 0.0012f, L / 2f + 0.006f), new Vector3(0.0048f, 0.0012f, 0.0048f), "RailChrome");
+                Cyl(u, "AcScrew" + k, new Vector3(-W / 2f + 0.031f + k * 0.0085f, H / 2f + 0.0012f, L / 2f + 0.006f), new Vector3(0.0048f, 0.0012f, 0.0048f), "Zinc");   // фото сверху 22.12: серые винты, не блестящие
             // ввод жгута проводов от БП в задней стенке (резиновая втулка)
             Box(u, "CableEntry", new Vector3(0.0f, 0.03f - 0.044f + 0.04f, L / 2f + 0.0004f), new Vector3(0.05f, 0.016f, 0.0012f), "Rubber", false, 0.004f);
             // боковина (к ящику валидатора): малое поле перфорации у торца и наклейка с QR
@@ -1753,7 +1753,7 @@ namespace Adm.EditorTools
                     float a = k * 2f * Mathf.PI / per;
                     spPts.Add(new Vector3(sr * Mathf.Cos(a), sr * Mathf.Sin(a), sl * k / (turns * per)));
                 }
-                MeshObj(s, "PushSpring", AdmMeshKit.Tube("push_spring", spPts.ToArray(), 0.0009f, 6, 1), new Vector3(tcx + 0.025f, 0.057f, SafeBack - 0.012f - sl), Quaternion.identity, "Zinc", false);
+                MeshObj(s, "PushSpring", AdmMeshKit.Tube("push_spring", spPts.ToArray(), 0.0009f, 6, 1), new Vector3(tcx + 0.025f, 0.057f, SafeBack - 0.012f - sl), Quaternion.identity, "Brass", false);   // фото сверху 22.12 и видео: пружина латунного цвета
             }
 
             // датчик сервисной зоны и защёлка PS-901 — в корпусе головы у фронта
