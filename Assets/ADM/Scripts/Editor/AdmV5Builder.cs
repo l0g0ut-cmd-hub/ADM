@@ -1050,8 +1050,8 @@ namespace Adm.EditorTools
             const float CW = 0.064f, CD = 0.0150f;   // вырез насквозь: между зажимами виден настил (фото 2 крупно)
             float cxr = -W / 2f + CW, czf = L / 2f - CD, cyb = -H / 2f;
             Box(u, "Wall_Rear", new Vector3((cxr + W / 2f) / 2f, 0, L / 2f - T / 2f), new Vector3(W - CW, H, T), "UpsBlack", false, 0.0005f);
-            Box(u, "NotchBack", new Vector3(-W / 2f + CW / 2f, (cyb + H / 2f) / 2f, czf - T / 2f), new Vector3(CW, H - CB, T), "UpsBlack", false, 0.0005f);
-            Box(u, "NotchSide", new Vector3(cxr + T / 2f, (cyb + H / 2f) / 2f, L / 2f - CD / 2f), new Vector3(T, H - CB, CD), "UpsBlack", false, 0.0005f);
+            Box(u, "NotchBack", new Vector3(-W / 2f + CW / 2f, (cyb + H / 2f) / 2f, czf - T / 2f), new Vector3(CW, H, T), "UpsBlack", false, 0.0005f);
+            Box(u, "NotchSide", new Vector3(cxr + T / 2f, (cyb + H / 2f) / 2f, L / 2f - CD / 2f), new Vector3(T, H, CD), "UpsBlack", false, 0.0005f);
             Box(u, "Wall_L", new Vector3(-W / 2f + T / 2f, 0, -CD / 2f), new Vector3(T, H, L - CD), "UpsBlack", false);
             Box(u, "Wall_R", new Vector3(W / 2f - T / 2f, 0, 0), new Vector3(T, H, L), "UpsBlack", false);
             // крышка: верх — сквозная перфорация (поле ближе к лицевой панели), борта крышки чуть выступают, по 2 винта
@@ -1423,6 +1423,16 @@ namespace Adm.EditorTools
             fc.Rebuild();
         }
 
+        /// <summary>Ригель: хромированный палец Ø22 мм с фаской ≈1,2 мм на торце (safe_door_bolts крупно). dir — куда выходит.</summary>
+        static GameObject Rigel(Transform parent, string name, Vector3 pos, Vector3 dir)
+        {
+            const float R = 0.011f, L = 0.0225f, C = 0.0012f;
+            var mesh = AdmMeshKit.Lathe("rigel124", new[] { new Vector2(R, L), new Vector2(R, -L + C), new Vector2(R, -L + C), new Vector2(R - C, -L), new Vector2(R - C, -L), new Vector2(0.00001f, -L) }, 40);
+            var go = MeshObj(parent, name, mesh, pos, Quaternion.LookRotation(-dir, Vector3.forward), "RigelChrome", false);
+            go.AddComponent<BoxCollider>();
+            return go;
+        }
+
         static void BuildDoor()
         {
             float w = DoorW, h = DoorH, hw = SafeW / 2f;
@@ -1468,14 +1478,14 @@ namespace Adm.EditorTools
                 // ригель Ø22 × 30 мм: отперто — целиком в торце, заперто — выходит на 14 мм
                 // отперто — торец ригеля на линии кромки наружного листа, из кожуха выступает ≈20 мм (оба фото)
                 // ригель 45 мм: торец как прежде, а хвост и выдвинутым остаётся в коробе (не «парит»)
-                var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.0225f, y, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome", Quaternion.Euler(0, 0, 90));
+                var r = Rigel(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.0225f, y, zr), Vector3.right);
                 rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.0225f, y, zr)); ext.Add(new Vector3(x0 + w - 0.0105f, y, zr));
             }
             for (int i = 0; i < 2; i++)
             {
                 float x = x0 + RigelTopX[i];
                 // верхние выходят на 10 мм: при открытой двери не задевают принтер (низ принтера ≈12 мм над дверью)
-                var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.0245f, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome");
+                var r = Rigel(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.0245f, zr), Vector3.up);
                 rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.0245f, zr)); ext.Add(new Vector3(x, h / 2f - 0.0135f, zr));
             }
             // ригельная планка (под кожухом, справа вверху): поднимается вместе с ригелями и нажимает лапку датчика замка
@@ -3356,7 +3366,7 @@ namespace Adm.EditorTools
                 case "RailChrome": c = new Color(0.62f, 0.63f, 0.64f); metal = 1f; smooth = 0.78f; break;   // салазки: на фото тёмный металл с бликами, не белый
                 case "KeySilver": c = new Color(0.78f, 0.79f, 0.81f); metal = 0.35f; smooth = 0.45f; break;
                 // хром ригелей: тёмное альбедо металла, иначе кубокарта светлой комнаты делает их белыми
-                case "RigelChrome": c = new Color(0.42f, 0.43f, 0.45f); metal = 1f; smooth = 0.9f; break;
+                case "RigelChrome": c = Color.white; albedo = "T_ChromeBand"; metal = 0.95f; smooth = 0.88f; break;   // хром: полосы отражений по окружности
                 case "LockChrome": c = new Color(0.72f, 0.69f, 0.64f); metal = 1f; smooth = 0.72f; break;   // сатинированный никель, тёплый (фото v5)
                 case "Zinc": c = new Color(0.60f, 0.61f, 0.63f); metal = 0.9f; smooth = 0.6f; break;
                 case "PlasticGloss": c = new Color(0.018f, 0.018f, 0.022f); smooth = 0.82f; break;

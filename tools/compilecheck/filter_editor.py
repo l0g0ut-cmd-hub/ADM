@@ -9,6 +9,7 @@ for f in glob.glob(os.path.join(root, 'Assets', '**', '*.cs'), recursive=True):
     src += open(f, encoding='utf-8', errors='ignore').read() + '\n'
 declared_types = set(re.findall(r'\b(?:class|struct|enum|interface|delegate\s+\w+)\s+(\w+)', src))
 declared_names = declared_types | set(re.findall(r'\b(?:const|static|readonly)\s+[\w<>\[\],. ]+?\s+(\w+)\s*[=;(]', src))
+EDITOR_NAME = re.compile(r'^(Asset|Build[A-Z]|Editor|PlayerSettings|Scripting|WebGL|Serialized|GameObjectUtility|Static|TextureImporter|UIOrientation|NamedBuild|Managed|Android|NewScene|OpenScene|KbImporter|MiniJson|LogOption|Menu|Selection|Undo|Prefab|Animation|Model|Mesh[A-Z])')
 line_re = re.compile(r'^(.*?)\((\d+),(\d+)\): error (CS\d+): (.*?)(?: \[.*\])?$')
 keep, dropped, canary = [], 0, False
 seen = set()
@@ -26,7 +27,8 @@ for raw in sys.stdin:
     base = name.split('<')[0].split('.')[-1]
     external = False
     if code == 'CS0246' and base not in declared_types: external = True
-    elif code == 'CS0103' and base[:1].isupper() and base not in declared_names: external = True
+    # CS0103 отсеиваем только для имён, похожих на UnityEditor: иначе пропадала опечатка в своей константе (сборка 123: 'CB')
+    elif code == 'CS0103' and EDITOR_NAME.match(base) and base not in declared_names: external = True
     elif code == 'CS0234' and len(q) > 1 and q[1].startswith('UnityEditor'): external = True
     elif 'UnityEditor' in msg: external = True
     if external:
