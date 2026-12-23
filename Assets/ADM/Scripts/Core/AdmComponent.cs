@@ -277,6 +277,10 @@ namespace Adm
             float t = 1f - Mathf.Exp(-animSpeed * Time.deltaTime);
             transform.localRotation = Quaternion.Slerp(transform.localRotation, rot, t);
             transform.localPosition = Vector3.Lerp(transform.localPosition, pos, t);
+            if (stopRelease == null) return;
+            if (!IsOpen) _pastStop = false;
+            // лапку держат рукой, только пока зона проходит упор; дальше она падает под своим весом (заказчик, 23.12)
+            if (stopRelease.IsOpen && (!IsOpen || _pastStop && (transform.localPosition - pos).magnitude < 0.006f)) stopRelease.ForceOpen(false);
         }
 
         /// <summary>Мгновенно поставить в текущую позу (для кадров в CI).</summary>

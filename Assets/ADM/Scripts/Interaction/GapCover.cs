@@ -9,6 +9,7 @@ namespace Adm
     {
         public Transform drawer;   // зона, чья панель закрывает щель (только сдвиг)
         public float home;         // положение задвинутой зоны
+        public bool whenOut;       // наоборот: деталь под панелью, показывать с выхода зоны на 20 мм
 
         static readonly List<GapCover> All = new List<GapCover>();
         void OnEnable() { All.Add(this); Refresh(); }
@@ -21,7 +22,7 @@ namespace Adm
         {
             if (drawer == null) return;
             _z = drawer.localPosition.z;
-            var r = GetComponent<Renderer>(); if (r != null) r.enabled = home - _z < 0.004f;
+            var r = GetComponent<Renderer>(); if (r != null) r.enabled = whenOut ? home - _z > 0.0195f : home - _z < 0.004f;
         }
     }
 }
