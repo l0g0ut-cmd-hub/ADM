@@ -531,7 +531,9 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             // камера фото сверху 21.12 (обе зоны выдвинуты до упора)
-            ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1044f, 1.1578f, -0.5343f), new Vector3(0.0202f, -0.9952f, 0.0953f), new Vector3(-0.0039f, 0.0952f, 0.9954f), 65.48f, 787, 1400, log);
+            ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1000f, 1.3542f, -0.5736f), new Vector3(0.0061f, -0.9990f, 0.0434f), new Vector3(0.0010f, 0.0434f, 0.9991f), 50.56f, 787, 1400, log);
+            ShotAt(cam, dir, "F7_psu_terminals_front", new Vector3(-0.131f, 0.887f, -0.7465f), new Vector3(0f, -0.72f, 0.69f), Vector3.up, 20f, 1280, 720, log);   // как каталог T-06175: спереди сверху
+            ShotAt(cam, dir, "F8_psu_terminals_top", new Vector3(-0.131f, 1.032f, -0.595f), new Vector3(0f, -0.98f, 0.20f), Vector3.forward, 18f, 1280, 720, log);
             Shot(cam, orbit, dir, "F5_ups_terminals", 180, 55, 0.24f, log, new Vector3(-0.17f, 0.62f, -0.47f));
             C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
             foreach (var go in hide) go.SetActive(true);

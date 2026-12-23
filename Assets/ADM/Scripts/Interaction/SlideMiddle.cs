@@ -9,7 +9,7 @@ namespace Adm
     {
         public Transform drawer;        // выдвижная зона (только сдвиг)
         public float drawerScale = 1f;  // ход зоны → единицы группы начинки
-        public float share = 0.54f;
+        public float share = 0.5f;
 
         static readonly List<SlideMiddle> All = new List<SlideMiddle>();
         void OnEnable() { All.Add(this); Refresh(); }

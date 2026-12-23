@@ -163,11 +163,22 @@ def lock_face():
 
 
 def side_barcode():
-    im = Image.new("RGB", (840, 200), (238, 238, 236)); d = ImageDraw.Draw(im); r = np.random.default_rng(5); x = 150
-    while x < 690:
-        w = int(r.choice([3, 3, 6, 9])); d.rectangle((x, 34, x + w - 1, 140), fill=(30, 30, 32)); x += w + int(r.choice([3, 6, 6, 9]))
-    ctext(d, 420, 150, "XXXXXXXXXXXX", F(24, False), (50, 50, 54))
+    # 43×20 мм (v5_top_view); номер скрыт
+    im = Image.new("RGB", (860, 400), (240, 240, 238)); d = ImageDraw.Draw(im); r = np.random.default_rng(5); x = 160
+    while x < 700:
+        w = int(r.choice([4, 4, 8, 12])); d.rectangle((x, 96, x + w - 1, 262), fill=(30, 30, 32)); x += w + int(r.choice([4, 8, 8, 12]))
+    ctext(d, 430, 278, "XXXXXXXXXXXX", F(38, False), (50, 50, 54))
     im.save(os.path.join(OUT, "T_SideBarcode.png"))
+
+
+def side_orange():
+    # оранжевая наклейка 49×21 мм на левом борту головы (v5_top_view): слева две строки, справа светлый круглый знак; текст на фото не читается
+    im = Image.new("RGB", (980, 420), (238, 150, 44)); d = ImageDraw.Draw(im); r = np.random.default_rng(9)
+    for y in (150, 236):
+        x = 120
+        while x < 560: w = int(r.integers(24, 78)); d.rounded_rectangle((x, y, x + w, y + 34), 8, fill=(176, 100, 26)); x += w + 16
+    d.ellipse((664, 88, 908, 332), fill=(246, 226, 196), outline=(70, 46, 24), width=20)
+    im.save(os.path.join(OUT, "T_SideOrange.png"))
 
 
 def key30():
@@ -341,4 +352,4 @@ if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
-    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode(), qr_ver5(), lock_face())
+    print("sticker_printer", sticker_printer(), printer_face(), key30(), side_barcode(), side_orange(), qr_ver5(), lock_face())

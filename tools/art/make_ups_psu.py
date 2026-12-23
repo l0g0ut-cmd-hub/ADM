@@ -98,26 +98,31 @@ qr_sticker()
 PL, PW, PH = 199, 98, 38
 perf("T_PsuTop.png", PL, PW, 8, (196, 198, 200), 3.2, 4.6, (30, 4, 195, 94), stagger=True, cut=True, grain=8)
 side = perf("T_PsuSide.png", PL, PH, 8, (196, 198, 200), 3.2, 4.6, (30, 4, 195, 34), stagger=True, cut=True, grain=8)
-side.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, "T_PsuSideB.png"))  # для противоположной боковины
+# передние 20 мм: крышки там нет — открытая ниша с клеммником (каталог T-06175, v5 21.12 и видео 22.12); справа идёт стенка основания
+_t = Image.open(os.path.join(OUT, "T_PsuTop.png")); _t.paste((0, 0, 0, 0), (0, 0, 20 * 8, _t.height)); _t.save(os.path.join(OUT, "T_PsuTop.png"))
+_b = side.copy(); _b.paste((0, 0, 0, 0), (0, 0, 20 * 8, _b.height)); _b.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, "T_PsuSideB.png"))  # левая боковина — это крышка
 
 def psu_term_label():
-    # маркировка клемм по фото 22.12: L · N · ⏚ · +12V · COM · COM · +24V · COM · +5V на цветных полях
-    W, H = 900, 70; im = Image.new("RGB", (W, H), (232, 232, 228)); d = ImageDraw.Draw(im)
-    cells = [("L", (150, 120, 80), (240, 240, 236)), ("N", (40, 90, 200), (255, 255, 255)), ("PE", (60, 150, 60), None),
-             ("+12V", (236, 236, 232), (20, 20, 20)), ("COM", (25, 25, 28), (235, 235, 235)), ("COM", (25, 25, 28), (235, 235, 235)),
-             ("+24V", (130, 130, 134), (245, 245, 245)), ("COM", (25, 25, 28), (235, 235, 235)), ("+5V", (205, 40, 35), (255, 255, 255))]
-    cw = W / len(cells)
+    # маркировка клемм по фото 21.12 (12:22) крупно: полоса 77×9,3 мм, девять квадратов 7,4 мм с шагом 8,4 мм
+    q = 24; W, H = int(77 * q), int(9.3 * q); im = Image.new("RGB", (W, H), (222, 223, 224)); d = ImageDraw.Draw(im)
+    cells = [("L", (106, 99, 62), (44, 40, 24)), ("N", (28, 136, 226), (14, 38, 92)), ("PE", None, None), ("+12V", (206, 207, 208), (70, 71, 76)),
+             ("COM", (74, 76, 80), (238, 238, 238)), ("COM", (74, 76, 80), (238, 238, 238)), ("+24V", (128, 130, 140), (52, 54, 64)),
+             ("COM", (74, 76, 80), (238, 238, 238)), ("+5V", (226, 72, 64), (96, 22, 22))]
+    N = lambda sz: ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf", sz)
     for i, (t, bg, fg) in enumerate(cells):
-        x0, x1 = i * cw + 4, (i + 1) * cw - 4
-        d.rectangle((x0, 6, x1, H - 6), fill=bg, outline=(150, 150, 150), width=2)
-        if t == "PE":   # знак заземления в жёлтом круге
-            cx, cy = (x0 + x1) / 2, H / 2
-            d.ellipse((cx - 24, cy - 24, cx + 24, cy + 24), fill=(235, 205, 30)); k = (20, 20, 18)
-            d.line((cx, cy - 16, cx, cy + 2), fill=k, width=4)
-            for j, hw_ in enumerate((14, 9, 4)): d.line((cx - hw_, cy + 4 + j * 6, cx + hw_, cy + 4 + j * 6), fill=k, width=3)
-            continue
-        b = d.textbbox((0, 0), t, font=F(30, True)); d.text((i * cw + cw / 2 - (b[2] - b[0]) / 2, 16), t, font=F(30, True), fill=fg)
-    im.save(os.path.join(OUT, "T_PsuTerm.png"))
+        x0 = (1.2 + i * 8.4) * q; y0 = .95 * q; a = 7.4 * q; box = (int(x0), int(y0), int(x0 + a), int(y0 + a))
+        if t == "PE":   # жёлто-зелёная косая штриховка, жёлтый круг со знаком земли
+            c = Image.new("RGB", (int(a), int(a)), (226, 214, 40)); e = ImageDraw.Draw(c)
+            for u in range(-int(a), int(a), int(1.9 * q)): e.line((u, a, u + a, 0), fill=(52, 118, 48), width=int(.75 * q))
+            m = a / 2; e.ellipse((m - 2.6 * q, m - 2.6 * q, m + 2.6 * q, m + 2.6 * q), fill=(230, 218, 44), outline=(96, 90, 20), width=int(.22 * q)); k = (84, 78, 16); w = int(.32 * q)
+            e.line((m, m - 1.8 * q, m, m + .1 * q), fill=k, width=w)
+            for z, h_ in enumerate((1.7, 1.1, .5)): e.line((m - h_ * q, m + (.1 + z * .65) * q, m + h_ * q, m + (.1 + z * .65) * q), fill=k, width=w)
+            im.paste(c, box[:2]); continue
+        d.rectangle(box, fill=bg, outline=tuple(int(v * .82) for v in bg), width=2)
+        f = N(int((4.6 if len(t) == 1 else 4.3) * q))
+        while d.textlength(t, font=f) > a * .94: f = N(f.size - 2)
+        b = d.textbbox((0, 0), t, font=f); d.text((x0 + a / 2 - (b[0] + b[2]) / 2, y0 + a / 2 - (b[1] + b[3]) / 2), t, font=f, fill=fg)
+    im.resize((W * 2 // 3, H * 2 // 3), Image.LANCZOS).save(os.path.join(OUT, "T_PsuTerm.png"))
 psu_term_label()
 
 def psu_label():

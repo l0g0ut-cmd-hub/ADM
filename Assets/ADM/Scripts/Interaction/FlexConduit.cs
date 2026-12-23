@@ -17,6 +17,8 @@ namespace Adm
         public float ribDepth = 0.12f;
         public float slack = 0.05f;
         public int sides = 10;
+        [Tooltip("Участок кривой: маркировочная трубка, надетая на провод с теми же концами")]
+        public float from = 0f, to = 1f;
 
         Mesh _mesh;
         Vector3 _la = new Vector3(float.NaN, 0, 0), _lb;
@@ -42,13 +44,14 @@ namespace Adm
             float len = 0f; Vector3 prev = p0;
             for (int i = 1; i <= 32; i++) { var q = Bez(p0, p1, p2, p3, i / 32f); len += Vector3.Distance(prev, q); prev = q; }
             int rings = Mathf.Clamp(Mathf.CeilToInt(len / ribPitch) * 4, 16, 2000);
+            bool part = from > 0f || to < 1f;
             var verts = new Vector3[(rings + 1) * (sides + 1)];
             var norms = new Vector3[verts.Length];
             var tris = new int[rings * sides * 6];
             Vector3 nrm = Vector3.zero;
             for (int i = 0; i <= rings; i++)
             {
-                float t = i / (float)rings;
+                float t = part ? Mathf.Lerp(from, to, Mathf.Clamp01((i - 1) / (float)(rings - 2))) : i / (float)rings;
                 var c = Bez(p0, p1, p2, p3, t);
                 var tan = (Bez(p0, p1, p2, p3, Mathf.Min(1f, t + 0.002f)) - Bez(p0, p1, p2, p3, Mathf.Max(0f, t - 0.002f))).normalized;
                 if (i == 0) nrm = Vector3.Cross(tan, Mathf.Abs(tan.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
@@ -56,6 +59,7 @@ namespace Adm
                 var bin = Vector3.Cross(tan, nrm);
                 float s = t * len;
                 float r = radius * (1f + ribDepth * Mathf.Cos(2f * Mathf.PI * s / ribPitch));
+                if (part && (i == 0 || i == rings)) r *= 0.5f;   // торец трубки
                 for (int j = 0; j <= sides; j++)
                 {
                     float ang = j * 2f * Mathf.PI / sides;

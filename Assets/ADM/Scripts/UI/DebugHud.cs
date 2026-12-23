@@ -226,7 +226,7 @@ namespace Adm
                 if (Btn("Приблизить к дисплею", a.width - 14))
                 {
                     var t = machine.Get(AdmMachine.DisplayId).transform;
-                    CameraFocus.Focus(t.position + t.up * 0.004f, -t.forward, t.up, new Vector2(0.13f, 0.1f));
+                    CameraFocus.Focus(t.position + t.up * 0.001f, -t.forward, t.up, new Vector2(0.13f, 0.106f));   // ряд кнопок под экраном виден целиком
                 }
             GUILayout.EndScrollView();
             GUILayout.EndArea();
@@ -339,8 +339,12 @@ namespace Adm
             float th = st.CalcHeight(new GUIContent(text), mw - Pad * 2);
             while (th > maxH && st.fontSize > 8) { st.fontSize--; th = st.CalcHeight(new GUIContent(text), mw - Pad * 2); }
             th = Mathf.Min(th + 2, maxH);
-            var a = Panel(new Rect(x, h - th - Pad * 2 - 8, mw, th + Pad * 2));
-            GUI.Label(a, text, st);
+            // камера у дисплея: снизу экрана — кнопки аппарата, поэтому сообщение уходит наверх, под верхний ряд кнопок программы.
+            // Плашка только показывает текст, поэтому касания не перехватывает: нажатие сквозь неё попадает в аппарат.
+            float my = CameraFocus.Active ? 46f : h - th - Pad * 2 - 8;
+            var r = new Rect(x, my, mw, th + Pad * 2);
+            GUI.Box(r, GUIContent.none, _panel);
+            GUI.Label(new Rect(r.x + Pad, r.y + Pad - 1, r.width - Pad * 2, r.height - Pad * 2 + 2), text, st);
         }
 
         void DrawLog(float w, float h)

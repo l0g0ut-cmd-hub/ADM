@@ -65,7 +65,7 @@ namespace Adm
             float s = Mathf.Clamp(Screen.height / 400f, 0.75f, 4f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
             float W = Screen.width / s, H = Screen.height / s;
-            if (GUI.Button(new Rect((W - 150) / 2f, H - 86, 150, 28), "Отдалить", _btn)) Back();
+            if (GUI.Button(BackRect(W, H), "Отдалить", _btn)) Back();
         }
 
         /// <summary>Прямоугольник кнопки «Отдалить» в пикселях экрана (чтобы касание не ушло в сцену).</summary>
@@ -75,7 +75,11 @@ namespace Adm
             float s = Mathf.Clamp(Screen.height / 400f, 0.75f, 4f);
             float W = Screen.width / s, H = Screen.height / s;
             var gui = new Vector2(screenPos.x, Screen.height - screenPos.y) / s;
-            return new Rect((W - 150) / 2f, H - 86, 150, 28).Contains(gui);
+            return BackRect(W, H).Contains(gui);
         }
+
+        /// <summary>Место кнопки: слева внизу, в стороне от кнопок аппарата; на узком экране, где сбоку места нет, — над ними.</summary>
+        static Rect BackRect(float W, float H) =>
+            W * 0.5f - H * 0.42f > 226f ? new Rect(8, H - 42, 210, 34) : new Rect((W - 150) / 2f, H - 98, 150, 26);
     }
 }
