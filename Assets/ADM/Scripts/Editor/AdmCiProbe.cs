@@ -322,9 +322,9 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.32f, log, new Vector3(0.19f, 0.61f, -0.35f));
             // ракурс фото панели зоны валидатора (спереди сверху ≈40°) — сверка кармана, ручки, скосов и углов 1:1
             {   // ракурс фронтального фото v5 (спереди сверху ≈35°, чуть слева): явная поза камеры, а не орбита
-                var pcp = new Vector3(0.036f, 0.935f, -0.779f); var pcd = new Vector3(0.039f, -0.315f, 0.449f);
-                ShotAt(cam, dir, "P1_valpanel_like_photo", pcp, pcd, Vector3.up, 20f, 1280, 720, log);
-                ShotAt(cam, dir, "P1b_valpocket_handle", pcp, pcd, Vector3.up, 11f, 1280, 720, log);
+                var pcp = new Vector3(-0.019f, 1.082f, -0.910f); var pcd = new Vector3(-0.031f, -0.462f, 0.590f);   // ≈0,75 м, 38° сверху, обе панели в кадре
+                ShotAt(cam, dir, "P1_valpanel_like_photo", pcp, pcd, Vector3.up, 22f, 1280, 720, log);
+                ShotAt(cam, dir, "P1b_valpocket_handle", pcp, pcd + new Vector3(0.12f, 0, 0), Vector3.up, 12f, 1280, 720, log);
             }
             Shot(cam, orbit, dir, "11_head_close", 18, 18, 0.85f, log, new Vector3(0.0f, 0.60f, -0.36f));
             Shot(cam, orbit, dir, "13_head_front", 0, 0, 0.75f, log, new Vector3(0.0f, 0.61f, -0.36f));

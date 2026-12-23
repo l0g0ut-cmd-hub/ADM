@@ -1614,12 +1614,12 @@ namespace Adm.EditorTools
             }
             // встроенный чековый принтер (фронтальное фото v5 с принтером; размеры по ширине панели 232 мм и поясу 60 мм):
             // серый корпус 97 мм шириной, от ≈8 мм ниже панели до ≈91 мм (≈31 мм выше пояса — верх заходит на скос), выступает
-            // вперёд ≈32 мм (задняя часть уходит в панель под скос); отступ от левой кромки ≈10 мм. Чёрная лицевая часть
+            // вперёд лишь ≈4 мм (верхняя грань ≈29 мм уходит назад до скоса); отступ от левой кромки ≈10 мм. Чёрная лицевая часть
             // 90×80 мм; щель выхода чека с зубчатой гребёнкой на 58 мм, шириной 64 мм; крышка 46×27 мм с полукруглым
             // вырезом снизу; зелёный светодиод справа вверху; справа на корпусе — ушко.
             {
                 var prn = Group(s, "ReceiptPrinter");
-                const float PW = 0.097f, PY0 = -0.008f, PY1 = 0.091f, PD = 0.032f;
+                const float PW = 0.097f, PY0 = -0.008f, PY1 = 0.091f, PD = 0.004f;   // лицо почти заподлицо с поясом (фото: верхняя грань ≈29 мм уходит назад до скоса) — в 111–112 выпирал на 32 мм
                 float px = pl + 0.010f + PW / 2f, pyc = (PY0 + PY1) / 2f, pzF = F - PD;
                 Box(prn, "Bezel", new Vector3(px, pyc, (pzF + F + 0.03f) / 2f), new Vector3(PW, PY1 - PY0, F + 0.03f - pzF), "Panel", true, 0.005f);
                 Box(prn, "Face", new Vector3(px, 0.0353f, pzF - 0.001f), new Vector3(0.090f, 0.0795f, 0.002f), "PlasticBlack", true, 0.003f);
@@ -1628,7 +1628,7 @@ namespace Adm.EditorTools
                 Box(prn, "Lid", new Vector3(px, 0.0315f, pzF - 0.0024f), new Vector3(0.046f, 0.027f, 0.0012f), "PlasticDark", false, 0.003f);
                 Cyl(prn, "LidNotch", new Vector3(px, 0.018f, pzF - 0.0031f), new Vector3(0.02f, 0.0006f, 0.02f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
                 Cyl(prn, "Led", new Vector3(px + 0.0345f, 0.068f, pzF - 0.0022f), new Vector3(0.0045f, 0.0015f, 0.0045f), "LedGreen", Quaternion.Euler(90, 0, 0));
-                Box(prn, "Ear", new Vector3(px + PW / 2f + 0.003f, 0.039f, pzF + 0.012f), new Vector3(0.006f, 0.018f, 0.02f), "Panel", false, 0.0015f);
+                Box(prn, "Ear", new Vector3(px + PW / 2f + 0.003f, 0.039f, F - 0.005f), new Vector3(0.006f, 0.018f, 0.014f), "Panel", false, 0.0015f);
             }
             // замок сервисной зоны (ключ «30»)
             float kx = pl + 0.154f, ky = 0.032f; // ключ — на поясе, центр ≈0,53 высоты пояса (фронтальное фото v5); снизу у панели висит ключ (фото 22.12)
@@ -1809,7 +1809,9 @@ namespace Adm.EditorTools
             var spv = SlopedProfile(F);
             var rimClip = new[] { spv[0], spv[1], spv[2], new Vector2(F + 0.031f, 0.064f + 0.028f * (0.0645f / 0.057f)), new Vector2(F + 0.040f, 0.064f + 0.037f * (0.0645f / 0.057f)),
                 new Vector2(F + ZB, 0.064f + 0.042f * (0.0645f / 0.057f)), new Vector2(F + ZB, 0.064f + 0.042f * (0.0645f / 0.057f)), new Vector2(F + ZB, 0f) };
-            var shoulder = new[] { new Vector2(F + ZB, 0f), new Vector2(F + ZB, YS), new Vector2(F + ZT, HeadH - 0.0005f), new Vector2(F + PanelD, HeadH - 0.0005f), new Vector2(F + PanelD, 0f) };
+            // плечи по бокам от рукоятки: на фронтальном фото v5 их внутренняя грань — одна наклонная плоскость от заднего края дна ванны
+            // до верха панели (тёмная трапеция), без вертикальной ступеньки (в сборках 110–112 была ступень 80→104 — плечо читалось колонной)
+            var shoulder = new[] { new Vector2(F + ZB, 0f), new Vector2(F + ZB, YB), new Vector2(F + ZT, HeadH - 0.0005f), new Vector2(F + PanelD, HeadH - 0.0005f), new Vector2(F + PanelD, 0f) };
             var ledge = new[] { new Vector2(F + ZB, 0f), new Vector2(F + ZB, YS), new Vector2(F + PanelD, YS), new Vector2(F + PanelD, 0f) };
             var chan = new[] { new Vector2(F + ZB, 0f), new Vector2(F + ZB, YB), new Vector2(F + PanelD, YR), new Vector2(F + PanelD, 0f) };
             MeshObj(v, "PocketRim", AdmMeshKit.Prism("pocket_rim6", SlopedProfile(F), RimL, 0.002f), At(0f, RimL), Quaternion.identity, "Panel", true);
