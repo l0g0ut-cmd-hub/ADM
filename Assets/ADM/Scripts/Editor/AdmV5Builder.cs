@@ -1933,7 +1933,9 @@ namespace Adm.EditorTools
             // лоток с гребёнками по бокам и винтами, на нём жёлто-зелёная голографическая пломба MONIRON (на видео — «зелёное
             // окошко»); сзади — рамка каретки с шестернёй слева. Валидатор с рамкой при выдвижении уезжает над ним.
             // длина по каталогу ЗИП T-07018 (пьедестал ≈26 см + каретка ≈4 см): передний конец уходит под панель зоны
-            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0005f, y0 + 0.0235f, -0.168f));
+            // по видео 22.12 (12,5–13,5 с, вид сверху): пломба ≈−0,12…−0,13, задняя кромка рамки каретки ≈0 — пьедестал на 26 мм
+            // дальше назад, чем стоял; передний конец остаётся под задним краем панели
+            var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX + 0.0005f, y0 + 0.0235f, -0.1415f));
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
             Box(ped.transform, "Base", Vector3.zero, new Vector3(0.126f, 0.015f, 0.244f), "ValidatorBlack");
             foreach (float cbx in new[] { -0.057f, 0.057f })
@@ -1958,22 +1960,24 @@ namespace Adm.EditorTools
             Box(ep.transform, "SenseEnd", Vector3.zero, new Vector3(0.025f, 0.02f, 0.004f), "PcbGreen");
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
 
-            // датчик положения валидатора (фото v5_validator_sensor_latch_pedestal + видео 22.12): сразу за рамкой каретки —
-            // чёрная молотковая площадка-ступенька; на ней белый концевик (толкатель вперёд, к валидатору; красные наконечники
-            // слева) и справа оцинкованная защёлка с двумя белыми роликами. При задвинутой зоне в толкатель упирается задний торец
-            // валидатора, сверху проходит его рамка.
-            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX, y0 + 0.058f, 0.056f));
-            Box(vp.transform, "Bracket", new Vector3(0.008f, -0.0135f, 0.016f), new Vector3(0.1f, 0.003f, 0.045f), "SteelHammer");
-            Box(vp.transform, "BracketFront", new Vector3(0.008f, -0.0275f, -0.006f), new Vector3(0.1f, 0.027f, 0.003f), "SteelHammer", false, 0.0005f);   // низ выше лотка зоны
+            // датчик положения валидатора — по видео 22.12 покадрово (8–13,5 с: при задвинутой зоне скрыт под рамкой на заднем
+            // торце валидатора, при выдвижении открывается) и фото сверху: белый концевик на чёрной молотковой площадке СРАЗУ за
+            // рамкой каретки пьедестала — толкатель вперёд, его конец ≈2 см от рамки; красные наконечники справа (к правому борту);
+            // корпус ≈на оси пьедестала (+5 мм); на площадке слева круглое отверстие и винты, позади — два белых капроновых штыря.
+            // Защёлки рядом нет (на эталоне снята — уточнение заказчика 23.12).
+            var vp = Node("sens_validator_pos", _root, new Vector3(hw - ValW / 2f - 0.002f + ValX + 0.005f, y0 + 0.058f, 0.045f));
+            Box(vp.transform, "Bracket", new Vector3(-0.004f, -0.0135f, 0.0215f), new Vector3(0.108f, 0.003f, 0.056f), "SteelHammer");
+            Box(vp.transform, "BracketFront", new Vector3(-0.004f, -0.0275f, -0.006f), new Vector3(0.108f, 0.027f, 0.003f), "SteelHammer", false, 0.0005f);   // низ выше лотка зоны
+            Cyl(vp.transform, "BracketHole", new Vector3(-0.045f, -0.0118f, 0.006f), new Vector3(0.012f, 0.0006f, 0.012f), "PcbBlack");
+            foreach (var (bsx, bsz) in new[] { (-0.056f, 0.02f), (0.036f, 0.006f) })
+                Cyl(vp.transform, "BracketScrew", new Vector3(bsx, -0.0114f, bsz), new Vector3(0.0062f, 0.001f, 0.0062f), "Zinc");
             Box(vp.transform, "KDN", Vector3.zero, new Vector3(0.034f, 0.022f, 0.02f), "White", true, 0.002f);
             Box(vp.transform, "KDNFlange", new Vector3(0, -0.009f, 0.002f), new Vector3(0.05f, 0.004f, 0.026f), "PlasticBlack", false, 0.0006f);
-            Cyl(vp.transform, "Plunger", new Vector3(0, -0.001f, -0.016f), new Vector3(0.007f, 0.014f, 0.007f), "White", Quaternion.Euler(90, 0, 0));
-            // на этом аппарате (видео 22.12, 10 с и 14,5 с; фото v5_validator_pos_sensor_chains) красные наконечники — справа,
-            // роликовой защёлки рядом нет; на площадке — два белых капроновых штыря под стяжки
+            Cyl(vp.transform, "Plunger", new Vector3(-0.004f, -0.001f, -0.016f), new Vector3(0.007f, 0.014f, 0.007f), "White", Quaternion.Euler(90, 0, 0));
             Box(vp.transform, "TermA", new Vector3(0.024f, 0.004f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
             Box(vp.transform, "TermB", new Vector3(0.024f, -0.003f, 0.004f), new Vector3(0.014f, 0.004f, 0.005f), "Red");
-            foreach (float tpx in new[] { -0.02f, 0.02f })
-                Cyl(vp.transform, "TiePin", new Vector3(tpx, -0.008f, 0.03f), new Vector3(0.005f, 0.01f, 0.005f), "White");
+            foreach (var (tpx, tpz) in new[] { (0.024f, 0.04f), (-0.027f, 0.04f) })
+                Cyl(vp.transform, "TiePin", new Vector3(tpx, -0.007f, tpz), new Vector3(0.005f, 0.01f, 0.005f), "White");
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
 
             // кабель-цепи от выдвижных зон к корпусу — по фото и видео головы без крышки (22.12), размеры сняты по кадрам
@@ -2136,9 +2140,10 @@ namespace Adm.EditorTools
                     new Vector3(0.19f, yF + 0.0035f, 0.155f), new Vector3(0.191f, yF + 0.0035f, 0.1f), new Vector3(xw - 0.004f, yF + 0.0035f, 0.07f), new Vector3(xw - 0.0005f, yF + 0.004f, 0.066f) }, 0.0035f, "White");
             }
             // чёрный — вниз к клеммам концевика KDN (датчик положения валидатора)
-            Cable("KdnWire", new[] { new Vector3(bx - 0.008f, by - 0.021f, bz), new Vector3(0.085f, y0 + 0.05f, 0.19f), new Vector3(0.11f, y0 + 0.058f, 0.181f), new Vector3(0.108f, y0 + 0.06f, 0.1755f) }, 0.0022f, "PlasticBlack");
+            Cable("KdnWire", new[] { new Vector3(bx - 0.008f, by - 0.021f, bz), new Vector3(0.088f, y0 + 0.045f, 0.19f), new Vector3(0.118f, yF + 0.012f, 0.15f),
+                new Vector3(0.122f, y0 + 0.045f, 0.085f), new Vector3(0.12f, y0 + 0.062f, 0.055f), new Vector3(0.117f, y0 + 0.0615f, 0.049f) }, 0.0022f, "PlasticBlack");
             // шпилька заземления и знак
-            float gx = 0.112f, gz = 0.152f;
+            float gx = 0.105f, gz = 0.142f;   // видео 22.12 (13,5 с): ≈95 мм за концевиком, правее его
             Cyl(g, "GroundStud", new Vector3(gx, yF + 0.007f, gz), new Vector3(0.005f, 0.014f, 0.005f), "Zinc");
             Cyl(g, "GroundNut", new Vector3(gx, yF + 0.0095f, gz), new Vector3(0.009f, 0.004f, 0.009f), "Zinc");
             Cyl(g, "GroundWasher", new Vector3(gx, yF + 0.0065f, gz), new Vector3(0.012f, 0.001f, 0.012f), "Zinc");
@@ -2148,7 +2153,7 @@ namespace Adm.EditorTools
                 new Vector3(0.109f, y0 + 0.055f, 0.195f), new Vector3(0.104f, y0 + 0.075f, zR - 0.014f), new Vector3(bx + 0.024f, y0 + 0.086f, zR - 0.012f) }, 0.0015f, "WireYellow");
             Cable("WireYG", new[] { new Vector3(gx + 0.013f, yF + 0.0045f, gz + 0.002f), new Vector3(0.14f, yF + 0.005f, 0.16f), new Vector3(0.17f, yF + 0.02f, 0.19f),
                 new Vector3(0.2f, y0 + 0.05f, zR - 0.01f), new Vector3(0.222f, y0 + 0.07f, 0.19f), new Vector3(0.224f, y0 + 0.08f, 0.15f) }, 0.0015f, "WireYG");
-            Decal(g, "GroundSign", new Vector3(0.098f, yF + 0.0004f, 0.134f), new Vector2(0.022f, 0.022f), "T_GroundSign", Quaternion.Euler(90, 0, 0), true);
+            Decal(g, "GroundSign", new Vector3(0.085f, yF + 0.0004f, 0.102f), new Vector2(0.022f, 0.022f), "T_GroundSign", Quaternion.Euler(90, 0, 0), true);   // ≈57 мм за концевиком (видео 12,5–13,5 с)
             // белое крестовое крепление стяжки, шлейф с колодкой и отверстие в дне
             float tx = 0.03f, tz = zR - 0.015f;
             Box(g, "TieMountA", new Vector3(tx, yF + 0.003f, tz), new Vector3(0.022f, 0.006f, 0.008f), "White", false, 0.001f);
