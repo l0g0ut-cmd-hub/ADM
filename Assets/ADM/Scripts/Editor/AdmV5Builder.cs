@@ -96,6 +96,7 @@ namespace Adm.EditorTools
             }
             fmc.catalog.Sort((a, b) => faults.FindIndex(x => x != null && x.id == a.id).CompareTo(faults.FindIndex(x => x != null && x.id == b.id)));
             BuildCameraAndUi(adm);
+            MergeMachine(adm.transform, report);
             BakeReflections(report);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -277,7 +278,7 @@ namespace Adm.EditorTools
             sun.color = new Color(1f, 0.95f, 0.86f);
             sun.transform.rotation = Quaternion.Euler(50, 60, 0); // пятно света ложится на пол у окна и край стола, на АДМ не попадает
             var fill = new GameObject("Fill Light").AddComponent<Light>();
-            fill.type = LightType.Directional; fill.intensity = 0.35f; fill.shadows = LightShadows.None;
+            fill.type = LightType.Directional; fill.intensity = 0.35f; fill.shadows = LightShadows.None; fill.renderMode = LightRenderMode.ForceVertex;
             fill.color = new Color(0.9f, 0.93f, 1f);
             fill.transform.rotation = Quaternion.Euler(30, 200, 0);
             var ceil = new GameObject("Ceiling Light").AddComponent<Light>();
@@ -493,6 +494,66 @@ namespace Adm.EditorTools
                     if (c is MeshRenderer || c is MeshFilter || c is Collider) UnityEngine.Object.DestroyImmediate(c);
             }
         }
+
+        /// <summary>
+        /// Аппарат собран из тысяч мелких деталей; каждая — отдельный вызов отрисовки (ещё по разу на точечный свет и карту теней), и на телефоне
+        /// проседал FPS. Здесь детали, неподвижные друг относительно друга, сливаются в одну сетку на материал — отдельно внутри каждого узла.
+        /// Граница группы — любой объект со скриптом (узел, клавиша, цепь…) или такой, на который ссылается поле скрипта (ригель, звено, экран):
+        /// он двигается, снимается и подсвечивается как раньше. Объекты и коллайдеры остаются на месте, убирается только их собственная отрисовка.
+        /// </summary>
+        static void MergeMachine(Transform root, StringBuilder report)
+        {
+            var bounds = new HashSet<Transform> { root };
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null) continue;
+                if (mb.transform.IsChildOf(root)) bounds.Add(mb.transform);
+                var it = new SerializedObject(mb).GetIterator();
+                while (it.Next(true))
+                {
+                    if (it.propertyType != SerializedPropertyType.ObjectReference) continue;
+                    var o = it.objectReferenceValue;
+                    var tr = o is GameObject go ? go.transform : o is Component cm ? cm.transform : null;
+                    if (tr != null && tr != root && tr.IsChildOf(root)) bounds.Add(tr);
+                }
+            }
+            foreach (var l in root.GetComponentsInChildren<Light>(true)) bounds.Add(l.transform);
+            foreach (var n in MergeKeep) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) bounds.Add(t); }
+            var groups = new Dictionary<(Transform, Material, bool), List<MeshRenderer>>();
+            int before = 0; long tris = 0;
+            foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mf = mr.GetComponent<MeshFilter>();
+                if (!mr.enabled || mf == null || mf.sharedMesh == null) continue;
+                before++; for (int k = 0; k < mf.sharedMesh.subMeshCount; k++) tris += mf.sharedMesh.GetIndexCount(k) / 3;
+                if (bounds.Contains(mr.transform) || !mr.gameObject.activeInHierarchy || mr.sharedMaterials.Length != 1 || mr.sharedMaterial == null || mf.sharedMesh.subMeshCount != 1) continue;
+                var own = mr.transform.parent; while (!bounds.Contains(own)) own = own.parent;
+                var key = (own, mr.sharedMaterial, mr.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off);
+                if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<MeshRenderer>();
+                list.Add(mr);
+            }
+            int n2 = 0, after = before;
+            foreach (var kv in groups)
+            {
+                if (kv.Value.Count < 2) continue;
+                var (own, mat, sh) = kv.Key; var w2l = own.worldToLocalMatrix;
+                var ci = new CombineInstance[kv.Value.Count];
+                for (int k = 0; k < ci.Length; k++) ci[k] = new CombineInstance { mesh = kv.Value[k].GetComponent<MeshFilter>().sharedMesh, transform = w2l * kv.Value[k].transform.localToWorldMatrix };
+                var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                m.CombineMeshes(ci, true, true);
+                AdmMeshKit.Save($"adm_{n2++}", m);
+                var go = new GameObject("Merged_" + mat.name); go.transform.SetParent(own, false); go.layer = own.gameObject.layer;
+                go.AddComponent<MeshFilter>().sharedMesh = m;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
+                r.shadowCastingMode = sh ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                foreach (var mr in kv.Value) { var mf = mr.GetComponent<MeshFilter>(); UnityEngine.Object.DestroyImmediate(mr); UnityEngine.Object.DestroyImmediate(mf); }
+                after -= ci.Length - 1;
+            }
+            int all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length;
+            report.Append($"PROBE|perf|аппарат: отрисовок было {before}, стало {after}; треугольников {tris}; во всей сцене теперь {all}\n");
+        }
+        // эти группы прячут или двигают целиком снимки и программа — сливать их содержимое с соседями нельзя
+        static readonly string[] MergeKeep = { "Cables", "TerminalCable", "TermCable", "ConduitClip", "EngineerCard", "SpareBag", "BagGuideBracket", "LanCable", "EthPlug", "EthCoupler", "LanPlug" };
 
         /// <summary>Неподвижная обстановка комнаты — статическое объединение отрисовки (Static Batching). Фигуры с
         /// поведением (кассир, инкассатор) и всё под ними исключаются.</summary>
@@ -787,14 +848,14 @@ namespace Adm.EditorTools
             Box(body, "Back", new Vector3(0, SafeH / 2, SafeBack - Wall / 2), new Vector3(SafeW - 0.01f, SafeH - 0.01f, Wall), "Steel", true, R);
             Box(body, "Bottom", new Vector3(0, FloorY / 2f, 0), new Vector3(SafeW - 0.01f, FloorY, SafeD - 0.004f), "SteelHammer", true, 0.003f);   // дно — вровень с порогом (safe_open_bag, safe_open_no_bag)
             Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
-            Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelHammer", false);
+            Box(body, "InnerLiner", new Vector3(0, SafeH / 2, SafeBack - Wall - 0.001f), new Vector3(SafeW - 2 * Wall, SafeH - 0.1f, 0.002f), "SteelInner", false);
             // внутри сейфа — молотковая эмаль (фото v5_safe_bag_box, safe_open_bag): облицовка боковин и потолка, ряд винтов
             // на левой стенке у фронта
             {
                 float iz0 = SafeFront + 0.036f, iz1 = SafeBack - Wall - 0.002f, iy0 = FloorY + 0.001f, iy1 = SafeH - Wall - 0.001f;
                 foreach (float sx in new[] { -1f, 1f })
-                    Box(body, "InnerSide", new Vector3(sx * (hw - Wall - 0.0006f), (iy0 + iy1) / 2f, (iz0 + iz1) / 2f), new Vector3(0.001f, iy1 - iy0, iz1 - iz0), "SteelHammer", false, 0.0002f);
-                Box(body, "InnerCeiling", new Vector3(0, iy1 - 0.0006f, (iz0 + iz1) / 2f), new Vector3(SafeW - 2 * Wall - 0.002f, 0.001f, iz1 - iz0), "SteelHammer", false, 0.0002f);
+                    Box(body, "InnerSide", new Vector3(sx * (hw - Wall - 0.0006f), (iy0 + iy1) / 2f, (iz0 + iz1) / 2f), new Vector3(0.001f, iy1 - iy0, iz1 - iz0), "SteelInner", false, 0.0002f);
+                Box(body, "InnerCeiling", new Vector3(0, iy1 - 0.0006f, (iz0 + iz1) / 2f), new Vector3(SafeW - 2 * Wall - 0.002f, 0.001f, iz1 - iz0), "SteelInner", false, 0.0002f);
                 for (int k = 0; k < 4; k++)
                     Cyl(body, "InnerWallScrew", new Vector3(-hw + Wall + 0.0012f, 0.14f + k * 0.1f, SafeFront + 0.05f), new Vector3(0.0075f, 0.0016f, 0.0075f), "SteelSatin", Quaternion.Euler(0, 0, 90));
             }
@@ -916,10 +977,12 @@ namespace Adm.EditorTools
                 for (int k = 40; k >= 0; k--) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(-1f, v, H, -1f)); }
                 MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe120", edge.ToArray(), 0.0019f, 8, 2), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "PlasticBlack", false);
                 // карман 112×172 мм: окантовка лентой, внутри мятая прозрачная плёнка (v5_safe_bag_box — без описи)
-                var pp = BagPoint(-0.06f, 0.585f, H, -1f); var pu = BagPoint(-0.06f, 0.46f, H, -1f); var pd = BagPoint(-0.06f, 0.71f, H, -1f);
+                var pu = BagPoint(0f, 0.44f, H, -1f); var pd = BagPoint(0f, 0.73f, H, -1f);
+                var pUp = (pu - pd).normalized; var pF = Vector3.Cross(Vector3.right, pUp).normalized; float lift = 0f; var pc0 = (pu + pd) / 2f;
+                for (int k = 0; k <= 10; k++) for (int q = 0; q <= 10; q++) lift = Mathf.Max(lift, -Vector3.Dot(BagPoint(Mathf.Lerp(-0.45f, 0.38f, q / 10f), Mathf.Lerp(0.33f, 0.84f, k / 10f), H, -1f) - pc0, pF));
                 var pocket = Group(bag.transform, "LabelPocket");
-                pocket.localPosition = new Vector3(-0.008f, top + pp.y, -BagFrameD / 2f + Mathf.Min(pp.z, (pu.z + pd.z) / 2f) - 0.0035f);
-                pocket.localRotation = Quaternion.LookRotation(Vector3.Cross(Vector3.right, (pu - pd).normalized), pu - pd);
+                pocket.localPosition = new Vector3(pc0.x - 0.004f, top + pc0.y, -BagFrameD / 2f + pc0.z) - pF * (lift + 0.0008f);
+                pocket.localRotation = Quaternion.LookRotation(pF, pUp);
                 Box(pocket, "Film", Vector3.zero, new Vector3(0.0980f, 0.1580f, 0.0010f), "BagFilm", false, 0f);
                 foreach (float sg in new[] { -1f, 1f })
                 {
@@ -1220,8 +1283,8 @@ namespace Adm.EditorTools
         }
 
         // Мешок: полуширина (мм) по доле высоты от рамы вниз — с двух фото; передняя поверхность — от лица рамы (мм)
-        static readonly Vector2[] BagHW = { new Vector2(0f, 95f), new Vector2(0.16f, 98f), new Vector2(0.38f, 113f), new Vector2(0.53f, 127f), new Vector2(0.72f, 143f), new Vector2(0.86f, 151f), new Vector2(0.94f, 150f), new Vector2(0.985f, 140f), new Vector2(1f, 126f) };
-        static readonly Vector2[] BagZF = { new Vector2(0f, 52f), new Vector2(0.10f, 34f), new Vector2(0.30f, 16f), new Vector2(0.60f, 2f), new Vector2(0.85f, -4f), new Vector2(1f, 6f) };
+        static readonly Vector2[] BagHW = { new Vector2(0f, 95f), new Vector2(0.16f, 99f), new Vector2(0.38f, 118f), new Vector2(0.53f, 134f), new Vector2(0.72f, 152f), new Vector2(0.86f, 162f), new Vector2(0.94f, 162f), new Vector2(0.985f, 154f), new Vector2(1f, 143f) };
+        static readonly Vector2[] BagZF = { new Vector2(0f, 52f), new Vector2(0.10f, 34f), new Vector2(0.30f, 16f), new Vector2(0.60f, -6f), new Vector2(0.85f, -16f), new Vector2(1f, -6f) };
         static float BagLerp(Vector2[] t, float v)
         {
             for (int i = 1; i < t.Length; i++) if (v <= t[i].x) { float u = Mathf.InverseLerp(t[i - 1].x, t[i].x, v); return Mathf.Lerp(t[i - 1].y, t[i].y, u * u * (3f - 2f * u) * 0.35f + u * 0.65f); }
@@ -1233,7 +1296,7 @@ namespace Adm.EditorTools
             float hw = BagLerp(BagHW, v) * 0.001f, front = BagLerp(BagZF, v) * 0.001f, back = Mathf.Lerp(0.222f, 0.245f, v), mid = (front + back) / 2f, half = (back - front) / 2f;
             float edge = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), 3.2f)), 1f / 2.6f);
             float bot = v > 0.93f ? Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((v - 0.93f) / 0.07f, 2f) * 0.75f)) : 1f;
-            float x = u * hw, y = -v * H;
+            float x = u * hw - 0.014f * Mathf.SmoothStep(0f, 1f, v * 1.2f), y = -v * H;   // на фото мешок висит чуть влево
             // мягкие складки: наискосок от рамы к карману и у боков, на уровне рамы и дна их нет
             float env = Mathf.Sin(Mathf.Clamp01(v * 1.05f) * Mathf.PI) * (1f - u * u);
             float fold = env * (0.0042f * Mathf.Sin(9f * (v + 0.55f * u) + 0.6f) + 0.0026f * Mathf.Sin(17f * (v * 0.6f - u) + 2.1f) + 0.0012f * Mathf.Sin(41f * u + 13f * v));
@@ -3198,6 +3261,7 @@ namespace Adm.EditorTools
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
                 case "SteelHammer": c = new Color(0.020f, 0.020f, 0.022f); metal = 0.6f; smooth = 0.80f; bump = "T_Hammer_N"; bumpScale = 0.28f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
+                case "SteelInner": c = new Color(0.030f, 0.030f, 0.034f); smooth = 0.16f; bump = "T_Hammer_N"; bumpScale = 0.3f; break;   // внутри сейфа: комната там не отражается
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.67f, 0.695f, 0.74f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
                 case "PanelTray": c = new Color(0.66f, 0.69f, 0.74f); smooth = 0.3f; break;
@@ -3239,14 +3303,14 @@ namespace Adm.EditorTools
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
                 case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;
                 case "Rubber": c = new Color(0.04f, 0.04f, 0.04f); smooth = 0.1f; break;
-                case "BagPlastic": c = new Color(0.17f, 0.168f, 0.165f); smooth = 0.42f; break;      // рама мешка: тёмно-серый сатиновый пластик
+                case "BagPlastic": c = new Color(0.23f, 0.228f, 0.222f); smooth = 0.42f; break;      // рама мешка: тёмно-серый сатиновый пластик
                 case "BagGreen": c = new Color(0.07f, 0.50f, 0.31f); smooth = 0.42f; break;
                 case "BagGreenDark": c = new Color(0.045f, 0.40f, 0.24f); smooth = 0.42f; break;
                 case "BagRed": c = new Color(0.66f, 0.10f, 0.12f); smooth = 0.42f; break;
-                case "BagCloth": c = new Color(0.052f, 0.052f, 0.058f); smooth = 0.16f; bump = "T_PowderCoat_N"; bumpScale = 0.5f; tiling = new Vector2(6, 6); break;
-                case "BagWeb": c = new Color(0.060f, 0.062f, 0.050f); smooth = 0.10f; bump = "T_PowderCoat_N"; bumpScale = 1.4f; tiling = new Vector2(3, 3); break;
-                case "BagFilm": c = new Color(0.42f, 0.42f, 0.44f, 0.38f); smooth = 0.93f; bump = "T_Hammer_N"; bumpScale = 1.6f; tiling = new Vector2(0.35f, 0.35f); break;
-                case "BracketBeige": c = new Color(0.66f, 0.62f, 0.55f); smooth = 0.35f; break;
+                case "BagCloth": c = new Color(0.088f, 0.088f, 0.096f); smooth = 0.16f; bump = "T_PowderCoat_N"; bumpScale = 0.5f; tiling = new Vector2(6, 6); break;
+                case "BagWeb": c = new Color(0.115f, 0.118f, 0.100f); smooth = 0.10f; bump = "T_PowderCoat_N"; bumpScale = 1.4f; tiling = new Vector2(3, 3); break;
+                case "BagFilm": c = new Color(0.42f, 0.42f, 0.44f, 0.38f); smooth = 0.94f; bump = "T_Hammer_N"; bumpScale = 2.2f; tiling = new Vector2(0.05f, 0.05f); break;
+                case "BracketBeige": c = new Color(0.84f, 0.82f, 0.77f); smooth = 0.35f; break;
                 case "Cloth": c = new Color(0.05f, 0.05f, 0.06f); smooth = 0.05f; bump = "T_PowderCoat_N"; bumpScale = 1.5f; break;
                 case "Green": c = new Color(0.12f, 0.62f, 0.25f); smooth = 0.4f; break;
                 case "Red": c = new Color(0.82f, 0.12f, 0.10f); smooth = 0.4f; break;

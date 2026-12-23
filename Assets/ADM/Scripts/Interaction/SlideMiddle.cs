@@ -14,12 +14,14 @@ namespace Adm
         static readonly List<SlideMiddle> All = new List<SlideMiddle>();
         void OnEnable() { All.Add(this); Refresh(); }
         void OnDisable() => All.Remove(this);
-        void LateUpdate() => Refresh();
+        float _z = float.NaN;
+        void LateUpdate() { if (drawer != null && drawer.localPosition.z != _z) Refresh(); }
         public static void RefreshAll() { foreach (var p in All) p.Refresh(); }
 
         public void Refresh()
         {
             if (drawer == null) return;
+            _z = drawer.localPosition.z;
             var p = transform.localPosition; p.z = drawer.localPosition.z * drawerScale * share; transform.localPosition = p;
         }
     }
