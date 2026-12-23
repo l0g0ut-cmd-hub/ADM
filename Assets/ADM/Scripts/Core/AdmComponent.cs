@@ -20,6 +20,8 @@ namespace Adm
         public float amount = 100f;
         [Tooltip("Смещение (локальное) при снятии узла")]
         public Vector3 removedOffset = new Vector3(0f, 0.25f, 0f);
+        /// <summary>Сначала вынуть по горизонтали и только потом опустить (мешок — через порог сейфа на пол); обратно — сперва поднять.</summary>
+        public bool dropAtEnd;
         public float animSpeed = 6f;
         [Header("Промежуточный упор")]
         [Tooltip("Slide: узел-лапка, который держит выдвижную зону на первом упоре. Лапку подняли — зона выходит на полный ход")]
@@ -258,6 +260,13 @@ namespace Adm
             if (IsOpen && motion == MotionKind.Hinge) rot = _homeRot * Quaternion.AngleAxis(amount, axis);
             if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * Travel;
             if (!Installed) pos += removedOffset;
+            if (dropAtEnd && removedOffset.y < 0f)
+            {
+                var cur = transform.localPosition; float full = new Vector2(removedOffset.x, removedOffset.z).magnitude;
+                float left = new Vector2(pos.x - cur.x, pos.z - cur.z).magnitude;
+                if (!Installed && left > 0.12f * full) pos.y = _homePos.y + removedOffset.y * 0.2f;
+                else if (Installed && left > 0.5f * full && cur.y < _homePos.y + removedOffset.y * 0.25f) { pos.x = cur.x; pos.z = cur.z; }
+            }
             float t = 1f - Mathf.Exp(-animSpeed * Time.deltaTime);
             transform.localRotation = Quaternion.Slerp(transform.localRotation, rot, t);
             transform.localPosition = Vector3.Lerp(transform.localPosition, pos, t);

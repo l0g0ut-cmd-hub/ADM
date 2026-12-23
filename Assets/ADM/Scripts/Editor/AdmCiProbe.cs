@@ -487,6 +487,8 @@ namespace Adm.EditorTools
             {   // снятый мешок сверху: вид как на фото заказчика (зелёная плита, проём с красной окантовкой, полоса с наклейкой)
                 var bt = C("bag").transform; var tgb = orbit.target != null ? orbit.target.position : Vector3.zero;
                 Shot(cam, orbit, dir, "50_bag_top", 0, 80, 0.7f, log, bt.position - tgb + new Vector3(0, 0.05f, 0.05f));
+                Shot(cam, orbit, dir, "59_bag_removed_side", 62, 12, 1.0f, log, bt.position - tgb + new Vector3(0, -0.15f, 0.05f));
+                Shot(cam, orbit, dir, "59_bag_removed_low", -40, -8, 0.8f, log, bt.position - tgb + new Vector3(0, -0.05f, 0.05f));
             }
             // валидатор снят: вблизи закрытый и с откинутой крышкой тракта; задняя панель
             var vt = C("validator").transform; var tg = orbit.target != null ? orbit.target.position : Vector3.zero;

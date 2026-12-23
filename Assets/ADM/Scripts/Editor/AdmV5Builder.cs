@@ -1017,17 +1017,24 @@ namespace Adm.EditorTools
             // ---- мешок с рамой (под зоной валидатора, правее центра), висит на направляющих
             var bag = Node("bag", _root, new Vector3(BagX, BagFrameY, BagFrontZ + BagFrameD * BagK / 2f));
             bag.transform.localScale = Vector3.one * BagK;
-            bag.GetComponent<AdmComponent>().removedOffset = new Vector3(0, -0.02f, -0.55f); // выдвигается по направляющим к себе
+            bag.GetComponent<AdmComponent>().removedOffset = new Vector3(0, -0.0510f, -0.55f); // выдвигается по направляющим к себе и ставится на пол
+            bag.GetComponent<AdmComponent>().dropAtEnd = true;
             BuildBagFrame(bag.transform, "bag_shutter", true);
             {
                 // мешок: гладкая чёрная ткань, от рамы до дна; полуширины по высоте — с двух фото. Кант — от середины боков вокруг низа; прозрачный карман
                 float top = -BagFrameH / 2f + 0.003f, H = (BagFrameBottom + 0.003f * BagK - 0.0525f) / BagK;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth132", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth137", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
+                Vector3 Seam(float sg, float v, float off) { var q = BagPoint(sg * BagSeam, v, H, -1f); return q + new Vector3(sg * off, 0, -off); }
                 var edge = new System.Collections.Generic.List<Vector3>();
-                for (int k = 0; k <= 40; k++) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(0.985f, v, H, -1f)); }
-                for (int k = 1; k < 30; k++) edge.Add(BagPoint(0.985f * (1f - k / 15f), 0.985f, H, -1f));
-                for (int k = 40; k >= 0; k--) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(-0.985f, v, H, -1f)); }
-                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe132", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f - 0.0022f), Quaternion.identity, "PlasticSlate", false);
+                for (int k = 0; k <= 44; k++) edge.Add(Seam(1f, Mathf.Lerp(0.52f, 0.985f, k / 44f), 0.0011f));
+                for (int k = 1; k < 40; k++) { var q = BagPoint(BagSeam * (1f - k / 20f), 0.992f, H, -1f); edge.Add(q + new Vector3(0, -0.0010f, -0.0010f)); }
+                for (int k = 44; k >= 0; k--) edge.Add(Seam(-1f, Mathf.Lerp(0.52f, 0.985f, k / 44f), 0.0011f));
+                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe137", edge.ToArray(), 0.0019f, 8, 2), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagPiping", false);
+                foreach (float sg in new[] { -1f, 1f })
+                {
+                    var up = new List<Vector3>(); for (int k = 0; k <= 24; k++) up.Add(Seam(sg, Mathf.Lerp(0f, 0.42f, k / 24f), 0.0008f));
+                    MeshObj(bag.transform, "PipingUpper", AdmMeshKit.Tube(sg < 0 ? "bag_pipe_up137l" : "bag_pipe_up137r", up.ToArray(), 0.0017f, 8, 2), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagPiping", false);
+                }
                 // карман 112×172 мм: окантовка лентой, внутри мятая прозрачная плёнка (v5_safe_bag_box — без описи)
                 var pu = BagPoint(0f, 0.405f, H, -1f); var pd = BagPoint(0f, 0.695f, H, -1f);
                 var pUp = (pu - pd).normalized; var pF = Vector3.Cross(Vector3.right, pUp).normalized; float lift = 0f; var pc0 = (pu + pd) / 2f;
@@ -1347,12 +1354,30 @@ namespace Adm.EditorTools
         }
 
         // Мешок: полуширина (мм) по доле высоты от рамы вниз — с двух фото; передняя поверхность — от лица рамы (мм)
-        static readonly Vector2[] BagHW = { new Vector2(0f, 102f), new Vector2(0.16f, 106f), new Vector2(0.22f, 110f), new Vector2(0.38f, 128f), new Vector2(0.53f, 149f), new Vector2(0.67f, 166f), new Vector2(0.81f, 178f), new Vector2(0.90f, 183f), new Vector2(0.955f, 182f), new Vector2(0.985f, 171f), new Vector2(1f, 157f) };   // safe_open_bag, bag_installed_spare_left и v5_safe_bag_box вместе
+        static readonly Vector2[] BagHW = { new Vector2(0f, 102f), new Vector2(0.16f, 106f), new Vector2(0.22f, 110f), new Vector2(0.38f, 128f), new Vector2(0.53f, 149f), new Vector2(0.67f, 166f), new Vector2(0.81f, 178f), new Vector2(0.90f, 183f), new Vector2(0.925f, 181.5f), new Vector2(0.95f, 178f), new Vector2(0.972f, 171f), new Vector2(0.988f, 161f), new Vector2(1f, 145f) };   // safe_open_bag, bag_installed_spare_left и v5_safe_bag_box вместе
         static readonly Vector2[] BagZF = { new Vector2(0f, 50f), new Vector2(0.10f, 48f), new Vector2(0.33f, 36f), new Vector2(0.60f, 14f), new Vector2(0.77f, 3f), new Vector2(0.95f, 1f), new Vector2(1f, 9f) };   // низ мешка вровень с лицом рамы
         // складки лица мешка: u0, v0, u1, v1, полуширина, высота в мм (bag_installed_spare_left и safe_open_bag)
         static readonly float[][] BagFolds = {
             new[] { 0.56f, 0.02f, -0.49f, 0.32f, 0.055f, 6.5f }, new[] { 0.28f, 0.02f, -0.66f, 0.22f, 0.050f, 5f }, new[] { 0.92f, 0.04f, 0.16f, 0.31f, 0.055f, 6f }, new[] { 0.86f, 0.26f, 0.93f, 0.50f, 0.060f, 5f },
             new[] { -0.80f, 0.36f, -0.93f, 0.60f, 0.060f, 5f }, new[] { 0.80f, 0.62f, 0.52f, 0.86f, 0.080f, 3.5f }, new[] { 0.44f, 0.42f, 0.86f, 0.34f, 0.045f, 4f }, new[] { -0.62f, 0.72f, -0.80f, 0.92f, 0.080f, 3f } };
+        const float BagU1 = 0.86f, BagU2 = 0.92f, BagSeam = 0.888f;   // доля лица, шва и боковины по поперечной координате
+        const float BagNeckTop = 0.106f, BagNeckFree = 0.0595f;       // горловина над низом рамы: верх зажат в раме, ниже красных планок ткань свободна
+        /// <summary>Горловина: ткань приклёпана под красными планками по бокам и за красной планкой затвора, оттуда спускается сквозь раму к мешку.
+        /// y — над верхом BagPoint, до BagNeckTop.</summary>
+        static Vector3 BagNeck(float u, float y, float H, float side)
+        {
+            const float hw = 0.1065f, front = 0.0465f, back = 0.3130f, r = 0.004f, mid = (front + back) / 2f, half = (back - front) / 2f;
+            float au = Mathf.Abs(u), su = u < 0f ? -1f : 1f, xs, dz;
+            if (au <= BagU1) { xs = au / BagU1 * (hw - r); dz = 0f; }
+            else if (au <= BagU2) { float q = (au - BagU1) / (BagU2 - BagU1) * Mathf.PI / 2f; xs = hw - r + r * Mathf.Sin(q); dz = r * (1f - Mathf.Cos(q)); }
+            else { xs = hw; dz = Mathf.Lerp(r, half, (au - BagU2) / (1f - BagU2)); }
+            var top = new Vector3(su * xs, y, mid + side * (half - dz));
+            float t = Mathf.SmoothStep(0f, 1f, (BagNeckFree - y) / BagNeckFree);
+            var low = BagPoint(u, 0f, H, side); low.y = y;
+            var p = Vector3.Lerp(top, low, t);
+            if (au > BagU2) p.x += su * (0.0020f + 0.0011f * Mathf.Sin(p.z * 108f + 0.7f)) * Mathf.Sin(t * Mathf.PI);   // между заклёпками ткань чуть собрана
+            return p;
+        }
         static float BagLerp(Vector2[] t, float v)
         {
             for (int i = 1; i < t.Length; i++) if (v <= t[i].x) { float u = Mathf.InverseLerp(t[i - 1].x, t[i].x, v); return Mathf.Lerp(t[i - 1].y, t[i].y, u * u * (3f - 2f * u) * 0.35f + u * 0.65f); }
@@ -1362,11 +1387,13 @@ namespace Adm.EditorTools
         static Vector3 BagPoint(float u, float v, float H, float side)
         {
             float hw = BagLerp(BagHW, v) * 0.001f, front = BagLerp(BagZF, v) * 0.001f, back = Mathf.Lerp(0.285f, 0.300f, v), mid = (front + back) / 2f, half = (back - front) / 2f;
-            // лицо — плоское полотнище до канта, у горловины мягкое скругление (на фото внизу полотно ровное от канта до канта)
-            float sq = Mathf.SmoothStep(0f, 1f, (v - 0.25f) / 0.40f);
-            float edge = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), Mathf.Lerp(7f, 16f, sq))), Mathf.Lerp(0.36f, 0.30f, sq));
-            float bot = v > 0.93f ? Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((v - 0.93f) / 0.07f, 2f) * 0.75f)) : 1f;
-            float x = u * hw - Mathf.Lerp(0.010f, 0.031f, Mathf.SmoothStep(0f, 1f, v * 1.15f)), y = -v * H;   // мешок висит со сдвигом влево: у рамы 9 мм, внизу 27 (три фото)
+            // сумка сшита из полотнищ: лицо плоское от шва до шва, по шву кант, дальше боковина (safe_open_bag, bag_installed_spare_left, v5_safe_bag_box)
+            float low = Mathf.SmoothStep(0f, 1f, (v - 0.08f) / 0.35f), r = Mathf.Lerp(0.016f, 0.005f, low), au = Mathf.Abs(u), su = u < 0f ? -1f : 1f, xs, dz;
+            if (au <= BagU1) { xs = au / BagU1 * (hw - r); dz = 0f; }
+            else if (au <= BagU2) { float q = (au - BagU1) / (BagU2 - BagU1) * Mathf.PI / 2f; xs = hw - r + r * Mathf.Sin(q); dz = r * (1f - Mathf.Cos(q)); }
+            else { float q = (au - BagU2) / (1f - BagU2); xs = hw - Mathf.Lerp(0.002f, 0.009f, low) * Mathf.Sin(q * Mathf.PI / 2f); dz = Mathf.Lerp(r, half, q); }
+            if (v > 0.982f) { float q = Mathf.Min(1f, (v - 0.982f) / 0.018f); dz = Mathf.Max(dz, 0.007f * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - q * q)))); }
+            float x = su * xs - Mathf.Lerp(0.009f, 0.026f, Mathf.SmoothStep(0f, 1f, v * 1.6f)), y = -v * H;   // мешок висит со сдвигом влево: у рамы 9 мм, ниже 20–26 (три фото)
             // мягкие складки: наискосок от рамы к карману и у боков, на уровне рамы и дна их нет
             float env = Mathf.Sin(Mathf.Clamp01(v * 1.05f) * Mathf.PI) * (1f - u * u);
             float fold = env * (0.0030f * Mathf.Sin(9f * (v + 0.55f * u) + 0.6f) + 0.0018f * Mathf.Sin(17f * (v * 0.6f - u) + 2.1f) + 0.0010f * Mathf.Sin(41f * u + 13f * v));
@@ -1376,7 +1403,7 @@ namespace Adm.EditorTools
                 float w = q.magnitude / f[4], sd = Mathf.Sign(d.x * q.y - d.y * q.x) * w, tp = Mathf.SmoothStep(0f, 1f, (t + 0.12f) / 0.3f) * Mathf.SmoothStep(0f, 1f, (1.12f - t) / 0.45f);
                 fold += 0.001f * f[5] * tp * (Mathf.Exp(-w * w) + 0.55f * sd * Mathf.Exp(-0.5f * w * w));
             }
-            return new Vector3(x, y, mid + side * (half * edge * bot + fold));
+            return new Vector3(x, y, mid + side * (half - dz + fold * (1f - dz / half)));
         }
         /// <summary>Сложенная ткань запасного мешка в осях рамы (y — от середины рамы, −y — к левой стенке сейфа, −x — вверх): ком 62×187×200 мм,
         /// верх чуть выше рамы, заломы идут сверху вниз. strap — перекинутая лямка поверх кома.</summary>
@@ -1438,18 +1465,24 @@ namespace Adm.EditorTools
         /// <summary>Мешок: передняя и задняя поверхности, сшитые по бокам, с закрытым дном.</summary>
         static Mesh BagMesh(string key, float H)
         {
-            const int NU = 72, NV = 84;
+            // поперёк: боковина, шов, лицо, шов, боковина; вдоль: горловина в раме, полотно, к дну чаще
+            var us = new List<float>(); var vs = new List<float>();
+            void Seg(List<float> t, float a, float b, int n) { for (int k = 0; k < n; k++) t.Add(Mathf.Lerp(a, b, k / (float)n)); }
+            Seg(us, -1f, -BagU2, 6); Seg(us, -BagU2, -BagU1, 5); Seg(us, -BagU1, BagU1, 58); Seg(us, BagU1, BagU2, 5); Seg(us, BagU2, 1f, 6); us.Add(1f);
+            Seg(vs, -1f, -BagNeckFree / BagNeckTop, 2); Seg(vs, -BagNeckFree / BagNeckTop, 0f, 12); Seg(vs, 0f, 0.90f, 74); Seg(vs, 0.90f, 0.98f, 12); Seg(vs, 0.98f, 1f, 8); vs.Add(1f);
+            int NU = us.Count - 1, NV = vs.Count - 1;
             var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
             for (int side = 0; side < 2; side++)
             {
-                int b0 = verts.Count;
+                int b0 = verts.Count; float sd = side == 0 ? -1f : 1f;
                 for (int j = 0; j <= NV; j++)
-                    for (int i = 0; i <= NU; i++)
-                    {
-                        float a = (i / (float)NU - 0.5f) * Mathf.PI, u = Mathf.Lerp(Mathf.Sin(a), a / (Mathf.PI / 2f), 0.12f);
-                        var p = BagPoint(u, j / (float)NV, H, side == 0 ? -1f : 1f);
-                        verts.Add(p); uvs.Add(new Vector2(p.x * 4f, p.y * 4f));
-                    }
+                {
+                    int r0 = verts.Count;
+                    for (int i = 0; i <= NU; i++) verts.Add(vs[j] < 0f ? BagNeck(us[i], -vs[j] * BagNeckTop, H, sd) : BagPoint(us[i], vs[j], H, sd));
+                    // развёртка — по длине ткани от середины лица, чтобы на боковине плетение не тянулось
+                    var len = new float[NU + 1]; for (int i = 1; i <= NU; i++) { var d = verts[r0 + i] - verts[r0 + i - 1]; len[i] = len[i - 1] + Mathf.Sqrt(d.x * d.x + d.z * d.z); }
+                    for (int i = 0; i <= NU; i++) uvs.Add(new Vector2((len[i] - len[NU] / 2f) * 4f, verts[r0 + i].y * 4f));
+                }
                 for (int j = 0; j < NV; j++)
                     for (int i = 0; i < NU; i++)
                     {
@@ -3697,6 +3730,7 @@ namespace Adm.EditorTools
                 case "BagRedDark": c = new Color(0.46f, 0.04f, 0.05f); smooth = 0.4f; break;
                 case "BagRed": c = new Color(0.66f, 0.10f, 0.12f); smooth = 0.42f; break;
                 case "BagCloth": c = new Color(0.128f, 0.126f, 0.135f); smooth = 0.14f; bump = "T_Cloth_N"; bumpScale = 0.8f; tiling = new Vector2(5.5f, 5.5f); break;
+                case "BagPiping": c = new Color(0.030f, 0.030f, 0.034f); smooth = 0.62f; break;   // чёрный глянцевый кант
                 case "BagWeb": c = new Color(0.115f, 0.117f, 0.095f); smooth = 0.12f; bump = "T_Cloth_N"; bumpScale = 1.1f; tiling = new Vector2(4, 4); break;
                 case "BagFilm": c = new Color(0.42f, 0.42f, 0.44f, 0.38f); smooth = 0.94f; bump = "T_Hammer_N"; bumpScale = 2.2f; tiling = new Vector2(0.05f, 0.05f); break;
                 case "BracketBeige": c = new Color(0.84f, 0.82f, 0.77f); smooth = 0.35f; break;
