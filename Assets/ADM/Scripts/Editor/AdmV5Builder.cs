@@ -2288,39 +2288,39 @@ namespace Adm.EditorTools
                 Vector3 M(float mx, float y, float mz) => new Vector3(mx * 0.001f / InKx, y, -0.0076f + mz * 0.001f / InKz);
                 Vector2 Q(float mx, float mz) => new Vector2(mx * 0.001f / InKx, -0.0076f + mz * 0.001f / InKz);
                 Vector3 S(float sx, float y, float sz) => new Vector3(sx * 0.001f / InKx, y, sz * 0.001f / InKz);
-                var vt = vp.transform; const float top = -0.0120f;
-                MeshObj(vt, "Bridge", AdmMeshKit.Plate("vps_bridge128", new[] { Q(-54f, 0f), Q(54f, 0f), Q(52.8f, 27.5f), Q(47.4f, 36.2f), Q(47f, 45.2f), Q(46f, 46f), Q(-46f, 46f), Q(-47f, 45.2f), Q(-46.6f, 36.2f), Q(-53.6f, 27.5f) }, 0.0020f, 'y'), new Vector3(0, top - 0.0010f, 0), Quaternion.identity, "SteelHammer", false);
-                foreach (var (sa, sb) in new[] { (-45.5f, -24.6f), (22.3f, 45f) }) Box(vt, "BridgeSlot", M((sa + sb) / 2f, top + 0.0001f, 36.6f), S(sb - sa, 0.0003f, 1.4f), "Void", false, 0f);
-                foreach (var (hx2, hz2, hd) in new[] { (-45.5f, 16f, 11f), (46.2f, 15.4f, 11f), (26f, 3.9f, 4f), (48.4f, 3.9f, 4f) }) Cyl(vt, "BridgeHole", M(hx2, top + 0.0001f, hz2), new Vector3(hd * 0.001f, 0.0003f, hd * 0.001f), "Void");
-                foreach (float rx in new[] { -48.4f, -27.3f }) { Cyl(vt, "BridgeRivet", M(rx, top + 0.0005f, 4.7f), new Vector3(0.0056f, 0.0011f, 0.0056f), "Zinc"); Cyl(vt, "BridgeRivetPit", M(rx, top + 0.0011f, 4.7f), new Vector3(0.0027f, 0.0003f, 0.0027f), "Void"); }
+                var vt = vp.transform; const float yb0 = -0.0120f;
+                MeshObj(vt, "Bridge", AdmMeshKit.Plate("vps_bridge128", new[] { Q(-54f, 0f), Q(54f, 0f), Q(52.8f, 27.5f), Q(47.4f, 36.2f), Q(47f, 45.2f), Q(46f, 46f), Q(-46f, 46f), Q(-47f, 45.2f), Q(-46.6f, 36.2f), Q(-53.6f, 27.5f) }, 0.0020f, 'y'), new Vector3(0, yb0 - 0.0010f, 0), Quaternion.identity, "SteelHammer", false);
+                foreach (var (sa, sb) in new[] { (-45.5f, -24.6f), (22.3f, 45f) }) Box(vt, "BridgeSlot", M((sa + sb) / 2f, yb0 + 0.0001f, 36.6f), S(sb - sa, 0.0003f, 1.4f), "Void", false, 0f);
+                foreach (var (hx2, hz2, hd) in new[] { (-45.5f, 16f, 11f), (46.2f, 15.4f, 11f), (26f, 3.9f, 4f), (48.4f, 3.9f, 4f) }) Cyl(vt, "BridgeHole", M(hx2, yb0 + 0.0001f, hz2), new Vector3(hd * 0.001f, 0.0003f, hd * 0.001f), "Void");
+                foreach (float rx in new[] { -48.4f, -27.3f }) { Cyl(vt, "BridgeRivet", M(rx, yb0 + 0.0005f, 4.7f), new Vector3(0.0056f, 0.0011f, 0.0056f), "Zinc"); Cyl(vt, "BridgeRivetPit", M(rx, yb0 + 0.0011f, 4.7f), new Vector3(0.0027f, 0.0003f, 0.0027f), "Void"); }
                 foreach (float sg in new[] { -1f, 1f })
                 {
-                    Box(vt, "BridgeLeg", M(sg * 53.2f, (top - 0.0470f) / 2f, 14f), S(1.5f, 0.0350f, 26f), "SteelHammer", false, 0f);
+                    Box(vt, "BridgeLeg", M(sg * 53.2f, (yb0 - 0.0470f) / 2f, 14f), S(1.5f, 0.0350f, 26f), "SteelHammer", false, 0f);
                     Box(vt, "BridgeFoot", M(sg * 45.2f, -0.0466f, 1f), S(17.5f, 0.0016f, 26f), "SteelHammer", false, 0.0006f);
                     Cyl(vt, "FootWasher", M(sg * 42.5f, -0.0454f, -3.5f), new Vector3(0.0110f, 0.0010f, 0.0110f), "Zinc"); Cyl(vt, "FootNut", M(sg * 42.5f, -0.0432f, -3.5f), new Vector3(0.0084f, 0.0036f, 0.0084f), "Zinc"); Cyl(vt, "FootStud", M(sg * 42.5f, -0.0392f, -3.5f), new Vector3(0.0044f, 0.0060f, 0.0044f), "Zinc");
                 }
-                MeshObj(vt, "AdjustPlate", AdmMeshKit.Plate("vps_adjust128", new[] { Q(-23f, 1.8f), Q(23.5f, 1.8f), Q(22f, 36.8f), Q(16f, 42.3f), Q(-16.5f, 42.3f), Q(-22.5f, 37f) }, 0.0015f, 'y'), new Vector3(0, top + 0.0008f, 0), Quaternion.identity, "SteelHammer", false);
-                foreach (var (ax2, az2) in new[] { (-15f, 35.6f), (12.4f, 35.6f) }) Box(vt, "AdjustSlot", M(ax2, top + 0.0016f, az2), S(3.2f, 0.0003f, 11f), "Void", false, 0f);
-                foreach (var (bx2, bz2) in new[] { (-14.8f, 27.5f), (12.6f, 28.6f) }) { Cyl(vt, "AdjustWasher", M(bx2, top + 0.0019f, bz2), new Vector3(0.0070f, 0.0007f, 0.0070f), "Zinc"); Cyl(vt, "AdjustBolt", M(bx2, top + 0.0034f, bz2), new Vector3(0.0054f, 0.0026f, 0.0054f), "Zinc"); Cyl(vt, "AdjustHex", M(bx2, top + 0.0048f, bz2), new Vector3(0.0026f, 0.0003f, 0.0026f), "Void"); }
-                Box(vt, "AdjustFlange", M(1.2f, top + 0.0088f, 2.9f), S(47.5f, 0.0176f, 1.3f), "SteelHammer", false, 0.0004f);
+                MeshObj(vt, "AdjustPlate", AdmMeshKit.Plate("vps_adjust128", new[] { Q(-23f, 1.8f), Q(23.5f, 1.8f), Q(22f, 36.8f), Q(16f, 42.3f), Q(-16.5f, 42.3f), Q(-22.5f, 37f) }, 0.0015f, 'y'), new Vector3(0, yb0 + 0.0008f, 0), Quaternion.identity, "SteelHammer", false);
+                foreach (var (ax2, az2) in new[] { (-15f, 35.6f), (12.4f, 35.6f) }) Box(vt, "AdjustSlot", M(ax2, yb0 + 0.0016f, az2), S(3.2f, 0.0003f, 11f), "Void", false, 0f);
+                foreach (var (bx2, bz2) in new[] { (-14.8f, 27.5f), (12.6f, 28.6f) }) { Cyl(vt, "AdjustWasher", M(bx2, yb0 + 0.0019f, bz2), new Vector3(0.0070f, 0.0007f, 0.0070f), "Zinc"); Cyl(vt, "AdjustBolt", M(bx2, yb0 + 0.0034f, bz2), new Vector3(0.0054f, 0.0026f, 0.0054f), "Zinc"); Cyl(vt, "AdjustHex", M(bx2, yb0 + 0.0048f, bz2), new Vector3(0.0026f, 0.0003f, 0.0026f), "Void"); }
+                Box(vt, "AdjustFlange", M(1.2f, yb0 + 0.0088f, 2.9f), S(47.5f, 0.0176f, 1.3f), "SteelHammer", false, 0.0004f);
                 // KDN-1: белая планка спереди, воротник и толкатель, корпус позади щеки — слева скошен, угол скруглён
-                Box(vt, "KDN", M(0.7f, top + 0.0084f, 1.1f), S(40.3f, 0.0150f, 2.2f), "White", true, 0.0006f);
-                MeshObj(vt, "KDNBody", AdmMeshKit.Plate("kdn_body128", new[] { Q(-15.4f, 3.5f), Q(16.8f, 3.5f), Q(16.2f, 21f), Q(-7.6f, 21f), Q(-9.6f, 20.5f), Q(-11.4f, 19f), Q(-12.6f, 16.6f) }, 0.0130f, 'y'), new Vector3(0, top + 0.0088f, 0), Quaternion.identity, "White", true);
-                Cyl(vt, "PlungerCollar", new Vector3(-0.0046f, top + 0.0090f, -0.0092f), new Vector3(0.0092f, 0.0036f, 0.0092f), "White", Quaternion.Euler(90, 0, 0));
-                Cyl(vt, "Plunger", new Vector3(-0.0046f, top + 0.0090f, -0.0170f), new Vector3(0.0064f, 0.0130f, 0.0064f), "White", Quaternion.Euler(90, 0, 0));
-                MeshObj(vt, "PlungerTip", AdmMeshKit.Lathe("vps_tip128", new[] { new Vector2(0.0032f, 0f), new Vector2(0.0030f, -0.0010f), new Vector2(0.0022f, -0.0019f), new Vector2(0.0010f, -0.0024f), new Vector2(0.00001f, -0.0025f) }, 20), new Vector3(-0.0046f, top + 0.0090f, -0.0235f), Quaternion.identity, "White", false);
+                Box(vt, "KDN", M(0.7f, yb0 + 0.0084f, 1.1f), S(40.3f, 0.0150f, 2.2f), "White", true, 0.0006f);
+                MeshObj(vt, "KDNBody", AdmMeshKit.Plate("kdn_body128", new[] { Q(-15.4f, 3.5f), Q(16.8f, 3.5f), Q(16.2f, 21f), Q(-7.6f, 21f), Q(-9.6f, 20.5f), Q(-11.4f, 19f), Q(-12.6f, 16.6f) }, 0.0130f, 'y'), new Vector3(0, yb0 + 0.0088f, 0), Quaternion.identity, "White", true);
+                Cyl(vt, "PlungerCollar", new Vector3(-0.0046f, yb0 + 0.0090f, -0.0092f), new Vector3(0.0092f, 0.0036f, 0.0092f), "White", Quaternion.Euler(90, 0, 0));
+                Cyl(vt, "Plunger", new Vector3(-0.0046f, yb0 + 0.0090f, -0.0170f), new Vector3(0.0064f, 0.0130f, 0.0064f), "White", Quaternion.Euler(90, 0, 0));
+                MeshObj(vt, "PlungerTip", AdmMeshKit.Lathe("vps_tip128", new[] { new Vector2(0.0032f, 0f), new Vector2(0.0030f, -0.0010f), new Vector2(0.0022f, -0.0019f), new Vector2(0.0010f, -0.0024f), new Vector2(0.00001f, -0.0025f) }, 20), new Vector3(-0.0046f, yb0 + 0.0090f, -0.0235f), Quaternion.identity, "White", false);
                 for (int k = 0; k < 2; k++)
                 {
                     float lz = 18.6f - k * 5.7f; var along = Quaternion.Euler(0, 0, 90);
-                    Cyl(vt, "Lug", M(22.8f, top + 0.0088f, lz), new Vector3(0.0056f, 0.0124f, 0.0056f), "LugRed", along); Cyl(vt, "LugNeck", M(34.4f, top + 0.0088f, lz), new Vector3(0.0045f, 0.0116f, 0.0045f), "LugRed", along);
-                    MeshObj(vt, "LugWire", AdmMeshKit.Tube("vps_wire128_" + k, new[] { M(39f, top + 0.0088f, lz), M(45.5f, top + 0.0095f, lz + 2.5f), M(50.5f - k, top + 0.0100f, 27f), M(50f - k, top + 0.0060f, 40f), M(44f - k, top - 0.0080f, 52f) }, 0.0009f, 6, 6), Vector3.zero, Quaternion.identity, k == 0 ? "White" : "PlasticBlack", false);
+                    Cyl(vt, "Lug", M(22.8f, yb0 + 0.0088f, lz), new Vector3(0.0056f, 0.0124f, 0.0056f), "LugRed", along); Cyl(vt, "LugNeck", M(34.4f, yb0 + 0.0088f, lz), new Vector3(0.0045f, 0.0116f, 0.0045f), "LugRed", along);
+                    MeshObj(vt, "LugWire", AdmMeshKit.Tube("vps_wire128_" + k, new[] { M(39f, yb0 + 0.0088f, lz), M(45.5f, yb0 + 0.0095f, lz + 2.5f), M(50.5f - k, yb0 + 0.0100f, 27f), M(50f - k, yb0 + 0.0060f, 40f), M(44f - k, yb0 - 0.0080f, 52f) }, 0.0009f, 6, 6), Vector3.zero, Quaternion.identity, k == 0 ? "White" : "PlasticBlack", false);
                 }
                 // белые стяжки: хвост в отверстии планки, головка над ней
                 foreach (float tx2 in new[] { -19.8f, 18.5f })
                 {
-                    Box(vt, "TieTail", M(tx2, top + 0.0030f, 43.2f), S(3.2f, 0.0060f, 1.4f), "Capron", false, 0.0004f);
-                    Box(vt, "TieHead", M(tx2, top + 0.0092f, 44.4f), S(5.8f, 0.0075f, 3.8f), "Capron", false, 0.0008f).transform.localRotation = Quaternion.Euler(18f, 0, 0);
-                    Box(vt, "TieHeadWindow", M(tx2, top + 0.0098f, 42.3f), S(2.6f, 0.0028f, 0.3f), "White", false, 0f).transform.localRotation = Quaternion.Euler(18f, 0, 0);
+                    Box(vt, "TieTail", M(tx2, yb0 + 0.0030f, 43.2f), S(3.2f, 0.0060f, 1.4f), "Capron", false, 0.0004f);
+                    Box(vt, "TieHead", M(tx2, yb0 + 0.0092f, 44.4f), S(5.8f, 0.0075f, 3.8f), "Capron", false, 0.0008f).transform.localRotation = Quaternion.Euler(18f, 0, 0);
+                    Box(vt, "TieHeadWindow", M(tx2, yb0 + 0.0098f, 42.3f), S(2.6f, 0.0028f, 0.3f), "White", false, 0f).transform.localRotation = Quaternion.Euler(18f, 0, 0);
                 }
             }
             Sensor(vp, 10, "validator_drawer", SensorWatch.Closed, "XP4.3-4");
