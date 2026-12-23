@@ -1897,7 +1897,7 @@ namespace Adm.EditorTools
                 Box(head, "DividerShelf", new Vector3(dxp, y0 + 0.0745f, (dz0 + dz1) / 2f), new Vector3(0.0265f, 0.003f, dz1 - dz0), "SteelHammer", false, 0.0006f);
                 Box(head, "DividerShelfTab", new Vector3(dxp, y0 + 0.0745f, dz1 + 0.0175f), new Vector3(0.023f, 0.003f, 0.032f), "SteelHammer", false, 0.0006f);
                 foreach (float shz in new[] { -0.242f, -0.156f, -0.1345f, -0.120f })
-                    Cyl(head, "DividerShelfBolt", new Vector3(-0.0150f, y0 + 0.0765f, shz), new Vector3(0.0082f, 0.0016f, 0.0082f), "Zinc");
+                    Cyl(head, "DividerShelfBolt", new Vector3(-0.0150f, y0 + 0.0764f, shz), new Vector3(0.0062f, 0.0012f, 0.0062f), "SteelSatin");   // заклёпки Ø6 (фото 1 крупно)
             }
 
             float tz0 = F + PanelD + 0.0005f, tdep = HeadRear + 0.001f - tz0;
@@ -2337,8 +2337,17 @@ namespace Adm.EditorTools
                 Box(ped.transform, "ClipSocket", new Vector3(sgx * 0.0380f, 0.0077f, 0.0935f), new Vector3(0.0070f, 0.0004f, 0.0050f), "Void", false, 0f); Box(ped.transform, "Clip", new Vector3(sgx * 0.0380f, 0.0080f, 0.0940f), new Vector3(0.0040f, 0.0010f, 0.0024f), "PlasticBlack", false, 0.0002f);
             }
             Decal(ped.transform, "Seal", new Vector3(-0.0283f, 0.0079f, 0.0345f), new Vector2(0.058f, 0.021f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
-            foreach (var sp in new[] { new Vector3(-0.0342f, -0.0762f, 0.006f), new Vector3(0.0303f, -0.0763f, 0.006f), new Vector3(0.0235f, 0.0389f, 0.0085f), new Vector3(-0.0263f, 0.0938f, 0.0045f), new Vector3(0.0228f, 0.0933f, 0.0045f) })
+            foreach (var sp in new[] { new Vector3(-0.0342f, -0.0762f, 0.006f), new Vector3(0.0303f, -0.0763f, 0.006f), new Vector3(-0.0263f, 0.0938f, 0.0045f), new Vector3(0.0228f, 0.0933f, 0.0045f) })
                 Cyl(ped.transform, "PedScrew", new Vector3(sp.x, 0.0079f, sp.y), new Vector3(sp.z, 0.0008f, sp.z), "Zinc");
+            // овальные отверстия 7×11 мм с крепёжными винтами: два у переднего края и справа посередине; левое среднее закрыто пломбой (v5_pedestal_top, фото 1)
+            foreach (var (ox, oz) in new[] { (-0.0255f, -0.0875f), (0.0250f, -0.0880f), (0.0245f, 0.0325f) })
+            {
+                Box(ped.transform, "PedSlot", new Vector3(ox, 0.0077f, oz), new Vector3(0.0078f, 0.0004f, 0.0040f), "Void", false, 0f);
+                foreach (float oe in new[] { -0.0020f, 0.0020f }) Cyl(ped.transform, "PedSlotEnd", new Vector3(ox, 0.0077f, oz + oe), new Vector3(0.0078f, 0.0004f, 0.0078f), "Void");
+                Cyl(ped.transform, "PedFixScrew", new Vector3(ox, 0.0078f, oz), new Vector3(0.0066f, 0.0006f, 0.0066f), "Zinc");
+            }
+            // шесть круглых следов литья Ø4 мм
+            foreach (float mz in new[] { 0.0604f, -0.0065f, -0.0660f }) foreach (float mx in new[] { -0.0345f, 0.0345f }) Cyl(ped.transform, "PedMark", new Vector3(mx, 0.00765f, mz), new Vector3(0.0040f, 0.0004f, 0.0040f), "PlasticBlack");
             // каретка пьедестала (T-07002) — чёрная пластиковая рамка ≈34 мм вдоль у заднего края лотка: спереди тёмный проём,
             // сзади поперечная зубчатая гребёнка; сразу за ней — концевик положения валидатора (фото 1 сверху 21.12, видео 22.12
             // 13–14,5 с). Отдельного корпуса позади пьедестала нет — в сборке 110 там стояла коробка 130×80×50, закрывавшая
@@ -2874,14 +2883,15 @@ namespace Adm.EditorTools
             BuildChainEnd(fe, Le, Wp, Tc, !moveOnWall);
             if (moveOnWall)
             {   // жгут сервисной цепи огибает снизу концевики и уходит в цепь валидатора
-                float xl = -0.0468f, xr = x1, yb = y - Tc / 2f, ze = zA - Le;
-                MeshObj(_root, name + "_HarnessFix", AdmMeshKit.Tube("chain_loop127", new[] {
-                    new Vector3(xl - 0.0040f, y - 0.004f, zA + 0.0060f), new Vector3(xl - 0.0062f, yb - 0.004f, zA - 0.0120f), new Vector3(xl - 0.0040f, yb - 0.010f, ze + 0.0040f), new Vector3((xl + xr) / 2f - 0.0060f, yb - 0.014f, ze - 0.0110f),
-                    new Vector3((xl + xr) / 2f + 0.0070f, yb - 0.014f, ze - 0.0110f), new Vector3(xr + 0.0040f, yb - 0.010f, ze + 0.0040f), new Vector3(xr + 0.0060f, yb - 0.004f, zA - 0.0120f), new Vector3(xr + 0.0035f, y - 0.004f, zA + 0.0060f) }, 0.0062f, 12, 8), Vector3.zero, Quaternion.identity, "Cloth", false);
-                MeshObj(_root, name + "_HarnessFix2", AdmMeshKit.Tube("chain_loop127b", new[] {
-                    new Vector3(xl + 0.0020f, y - 0.004f, zA + 0.0060f), new Vector3(xl + 0.0010f, yb - 0.004f, zA - 0.0120f), new Vector3(xl + 0.0040f, yb - 0.008f, ze + 0.0080f), new Vector3((xl + xr) / 2f, yb - 0.010f, ze - 0.0020f),
-                    new Vector3(xr - 0.0040f, yb - 0.008f, ze + 0.0080f), new Vector3(xr - 0.0010f, yb - 0.004f, zA - 0.0120f), new Vector3(xr - 0.0020f, y - 0.004f, zA + 0.0060f) }, 0.0052f, 10, 8), Vector3.zero, Quaternion.identity, "Cloth", false);
-                MeshObj(_root, name + "_HarnessTape", AdmMeshKit.Tube("chain_loop127c", new[] { new Vector3((xl + xr) / 2f - 0.0085f, yb - 0.0070f, ze + 0.0000f), new Vector3((xl + xr) / 2f - 0.0010f, yb - 0.0085f, ze - 0.0050f), new Vector3((xl + xr) / 2f + 0.0075f, yb - 0.0070f, ze - 0.0010f) }, 0.0022f, 8, 6), Vector3.zero, Quaternion.identity, "Cream", false);   // светлая лента в просвете петли
+                // петля лежит поверх полки перегородки: два чёрных жгута, между ними слева полоска светлого провода (видео 13 с и 22 с, фото 1)
+                float xl = -0.0468f, xr = x1, yb = y - Tc / 2f, ze = zA - Le, yl0 = yb + 0.0056f;
+                MeshObj(_root, name + "_HarnessFix", AdmMeshKit.Tube("chain_loop130", new[] {
+                    new Vector3(xl - 0.0040f, y - 0.004f, zA + 0.0060f), new Vector3(xl - 0.0064f, yl0, zA - 0.0120f), new Vector3(xl - 0.0060f, yl0, ze + 0.0020f), new Vector3((xl + xr) / 2f - 0.0090f, yl0, ze - 0.0165f),
+                    new Vector3((xl + xr) / 2f + 0.0070f, yl0, ze - 0.0175f), new Vector3(xr + 0.0045f, yl0, ze + 0.0010f), new Vector3(xr + 0.0060f, yl0, zA - 0.0120f), new Vector3(xr + 0.0035f, y - 0.004f, zA + 0.0060f) }, 0.0068f, 12, 8), Vector3.zero, Quaternion.identity, "Cloth", false);
+                MeshObj(_root, name + "_HarnessFix2", AdmMeshKit.Tube("chain_loop130b", new[] {
+                    new Vector3(xl + 0.0020f, y - 0.004f, zA + 0.0060f), new Vector3(xl + 0.0010f, yl0, zA - 0.0120f), new Vector3(xl + 0.0030f, yl0, ze + 0.0060f), new Vector3((xl + xr) / 2f, yl0 + 0.0004f, ze - 0.0055f),
+                    new Vector3(xr - 0.0035f, yl0, ze + 0.0060f), new Vector3(xr - 0.0010f, yl0, zA - 0.0120f), new Vector3(xr - 0.0020f, y - 0.004f, zA + 0.0060f) }, 0.0064f, 10, 8), Vector3.zero, Quaternion.identity, "Cloth", false);
+                MeshObj(_root, name + "_HarnessTape", AdmMeshKit.Tube("chain_loop130c", new[] { new Vector3((xl + xr) / 2f - 0.0110f, yl0 + 0.0046f, ze - 0.0060f), new Vector3((xl + xr) / 2f - 0.0040f, yl0 + 0.0050f, ze - 0.0105f), new Vector3((xl + xr) / 2f + 0.0050f, yl0 + 0.0046f, ze - 0.0115f) }, 0.0014f, 8, 6), Vector3.zero, Quaternion.identity, "Cream", false);
             }
             // подвижный концевик — на зоне: продолжает ветвь вперёд; под ним кронштейн, жгут в оплётке — вниз в зону
             float dx = x2 - drawer.localPosition.x, dz = zB - drawer.localPosition.z, yl = y - y0;
@@ -3657,7 +3667,7 @@ namespace Adm.EditorTools
             }
             else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
             {
-                float shade = key switch { "SteelHammer" => 0.55f, "SteelMatte" => 0.5f, "BlackSheet" => 0.6f, "SteelInSafe" => 0.4f, "ValidatorBlack" => 0.25f, "PcbBlack" => 0.5f, "UpsBlack" => 0.25f, "PcbPurple" => 0.2f, "Void" => 1f, _ => 0f };
+                float shade = key switch { "SteelHammer" => 0.55f, "SteelMatte" => 0.5f, "BlackSheet" => 0.6f, "DoorCoat" => 0.35f, "SteelInSafe" => 0.4f, "ValidatorBlack" => 0.25f, "PcbBlack" => 0.5f, "UpsBlack" => 0.25f, "PcbPurple" => 0.2f, "Void" => 1f, _ => 0f };
                 m.SetTexture("_OcclusionMap", shade > 0f ? Tex("T_Black") : null); m.SetFloat("_OcclusionStrength", shade);
                 bool flat = key == "Void"; m.SetFloat("_GlossyReflections", flat ? 0f : 1f); m.SetFloat("_SpecularHighlights", flat ? 0f : 1f);   // тёмный проём не блестит
                 if (flat) { m.EnableKeyword("_GLOSSYREFLECTIONS_OFF"); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); } else { m.DisableKeyword("_GLOSSYREFLECTIONS_OFF"); m.DisableKeyword("_SPECULARHIGHLIGHTS_OFF"); }

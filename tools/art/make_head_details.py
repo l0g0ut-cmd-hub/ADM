@@ -104,29 +104,30 @@ if __name__ == "__main__":
 
 def val_seal():
     """Голографическая пломба на пьедестале валидатора. Эталон — видео 22.12 (13–14,5 с: «зелёное окошко» на лотке) и фото 1
-    сверху (21.12, крупно): прозрачная серебристо-серая плёнка на чёрном лотке, светло-зелёные голографические пятна
-    (кольцо логотипа и блик), мелкий белый текст вдоль длинной стороны; номер замаскирован. Прежняя ярко-жёлтая пломба
+    сверху (21.12, крупно): прозрачная плёнка на чёрном лотке, почти невидимая; два зелёных голографических пятна, у одного яркая
+    четверть кольца; серый текст вдоль длинной стороны; номер замаскирован. Прежняя ярко-жёлтая пломба
     (со старой версии с защёлкой) на эталоне не встречается."""
     import numpy as np
     W, H = 560, 200
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    base = np.zeros((H, W, 3), np.float32); base[:] = (60, 72, 75)
-    base += (np.sin((xx + yy) / 9.0) * 4)[..., None]                       # тонкая диагональная штриховка плёнки
-    def glow(cx, cy, r, amp):
-        g = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))
+    base = np.zeros((H, W, 3), np.float32); base[:] = (37, 45, 43)                      # фото 1 крупно: плёнка почти не отличается от лотка
+    rng = np.random.default_rng(5); n = rng.normal(0, 1, (H // 8, W // 8)).astype(np.float32)
+    base += np.asarray(Image.fromarray(n).resize((W, H), Image.BICUBIC))[..., None] * 2.2
+    def glow(cx, cy, rx, ry, amp):
+        g = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) ** 2)
         return g[..., None] * np.array(amp, np.float32)
-    base += glow(300, 95, 40, (40, 110, 45)) + glow(150, 120, 55, (30, 90, 35))
-    ring = np.abs(np.hypot(xx - 300, yy - 95) - 30) < 7                     # кольцо логотипа голограммы
-    base[ring] = (150, 225, 130)
+    base += glow(236, 88, 34, 34, (18, 60, 10)) + glow(376, 158, 42, 40, (44, 92, 48))   # два голографических пятна
+    r = np.hypot(xx - 226, yy - 104); a = np.degrees(np.arctan2(-(yy - 104), xx - 226))
+    arc = (np.abs(r - 34) < 4) & (a > -8) & (a < 118); base[arc] = (188, 228, 150)      # яркая четверть кольца
+    rim = (np.abs(r - 34) < 2.5) & ~arc; base[rim] = base[rim] * .6 + np.array((40, 66, 44))
     im = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA")
     m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), radius=16, fill=255)
     im.putalpha(m)
-    d = ImageDraw.Draw(im); wt = (215, 222, 220, 255)
-    small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
-    d.text((380, 40), "MONIRON", font=F(26), fill=wt)
-    d.text((380, 120), "V05XXXX", font=F(24), fill=wt)
-    d.text((24, 172), "ОПЕЧАТАНО", font=small, fill=(190, 200, 198, 255))
-    d.rounded_rectangle((3, 3, W - 4, H - 4), radius=14, outline=(110, 124, 126, 255), width=3)
+    d = ImageDraw.Draw(im)
+    d.text((304, 30), "MONIRON", font=F(30), fill=(128, 138, 134, 255))
+    d.text((304, 76), "V05XXXX", font=F(38), fill=(120, 134, 128, 255))
+    d.text((424, 172), "XXXXXX", font=F(15), fill=(120, 130, 126, 255))
+    d.rounded_rectangle((2, 2, W - 3, H - 3), radius=15, outline=(74, 86, 82, 255), width=3)
     im.save(os.path.join(OUT, "T_ValSeal.png"))
 
 
