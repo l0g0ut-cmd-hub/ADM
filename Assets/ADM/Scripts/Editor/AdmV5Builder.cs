@@ -1509,7 +1509,7 @@ namespace Adm.EditorTools
         {
             var head = Group(_root, "Head");
             float y0 = SafeH, hw = HeadW / 2f, F = HeadFront;
-            float hz0 = F + PanelD - 0.004f;
+            float hz0 = F + PanelD + 0.003f;      // между бортом и панелью видна тёмная щель ≈3 мм (v5_top_view)
             float depth = SafeBack - hz0, zc = (SafeBack + hz0) / 2f;
             // стальной корпус головы за пластиковыми панелями
             Box(head, "Floor", new Vector3(0, y0 + 0.005f, zc), new Vector3(HeadW, 0.01f, depth), "SteelHammer", true, 0.003f);
@@ -1521,7 +1521,7 @@ namespace Adm.EditorTools
             // вверху передней стенки паза, вертикально. За пластиной — сплошная часть борта с двумя отверстиями сверху.
             // борт головы заходит вперёд в вырез боковин панелей (уступ 44→68 мм, фото v5_top_view и v5_door_bolts_display)
             foreach (float sgn in new[] { -1f, 1f })
-                MeshObj(head, "HeadSideTab", AdmMeshKit.Prism("head_side_tab", new[] { new Vector2(F + 0.0705f, 0.0005f), new Vector2(F + 0.0705f, 0.0432f), new Vector2(F + 0.1058f, 0.0672f), new Vector2(F + 0.1058f, 0.0005f) }, 0.0098f, 0.0005f),
+                MeshObj(head, "HeadSideTab", AdmMeshKit.Prism("head_side_tab", new[] { new Vector2(F + 0.0735f, 0.0005f), new Vector2(F + 0.0735f, 0.0456f), new Vector2(F + 0.1075f, 0.0686f), new Vector2(F + 0.1075f, 0.0005f) }, 0.0098f, 0.0005f),
                     new Vector3(sgn * (hw - 0.005f), y0, 0), Quaternion.identity, "SteelHammer", false);
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
             Box(head, "SideR_Front", new Vector3(hw - 0.005f, y0 + sh / 2, (hz0 + nzA) / 2f), new Vector3(0.01f, sh, nzA - hz0), "SteelHammer", true, 0.003f);
@@ -1608,10 +1608,10 @@ namespace Adm.EditorTools
             top.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.25f, 0.25f);
             // крышка с вырезом над пазом подключения справа
             {
-                float zc0 = tz0 + tdep / 2f, za = NicheZ0 - zc0, zb2 = NicheZ1 - zc0, zt0 = -tdep / 2f, zt1 = tdep / 2f, wN = HeadW + 0.004f - NicheD;
+                float zc0 = tz0 + tdep / 2f, za = NicheZ0 - zc0, zb2 = NicheZ1 - zc0, zt0 = -tdep / 2f, zt1 = tdep / 2f, wN = HeadW - NicheD;
                 // крышка — один лист (фото v5_top_view: швов поперёк нет): три части без скруглений на стыках, кромки — отдельной
                 // узкой фаской не делаем; покрытие — чёрная шагрень с мелким рисунком, полуматовая (не глянцевая, как внутри)
-                float hx = (HeadW + 0.004f) / 2f;
+                float hx = HeadW / 2f;
                 Box(top.transform, "PlateLeft", new Vector3(-NicheD / 2f, 0, 0), new Vector3(wN, 0.008f, tdep), "LidCoat", true, 0f);
                 Box(top.transform, "PlateFrontR", new Vector3(hx - NicheD / 2f, 0, (zt0 + za) / 2f), new Vector3(NicheD, 0.008f, za - zt0), "LidCoat", true, 0f);
                 Box(top.transform, "PlateRearR", new Vector3(hx - NicheD / 2f, 0, (zb2 + zt1) / 2f), new Vector3(NicheD, 0.008f, zt1 - zb2), "LidCoat", true, 0f);
