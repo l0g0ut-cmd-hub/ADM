@@ -555,8 +555,11 @@ namespace Adm.EditorTools
             // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
             Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
             ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
+            // фото 21.12 (12:22): зона валидатора выдвинута на 326 мм, сервисная — на 418; камера решена по голове, панелям и крышке ИБП
+            C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
+            C("service_drawer").transform.localPosition += Vector3.back * 0.418f; C("validator_drawer").transform.localPosition += Vector3.back * 0.326f; Adm.EnergyChain.RefreshAll();
+            ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.1f, 1.3542f, -0.5736f), new Vector3(0.0061f, -0.999f, 0.0434f), new Vector3(0.001f, 0.0434f, 0.9991f), 50.56f, 787, 1400, log);
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
-            ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
             // фото 2: обе зоны выдвинуты до конца — лапку поднимали, потом она легла обратно
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); C("zone_pawl").ForceOpen(true); Pose(); C("zone_pawl").ForceOpen(false); Pose();
             ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1000f, 1.3542f, -0.5736f), new Vector3(0.0061f, -0.9990f, 0.0434f), new Vector3(0.0010f, 0.0434f, 0.9991f), 50.56f, 787, 1400, log);

@@ -193,6 +193,13 @@ namespace Adm
                     return ActionResult.Ok("Загрязнений нет");
 
                 case ActionType.ClearJam:
+                    if (Id == "bag" || Id == "bag_shutter")
+                    {   // в самом мешке замятия не устраняют: его расправляют, а затвор доводят до упора
+                        bool bag = Id == "bag", was = Condition == ComponentCondition.Jammed;
+                        if (was) { Condition = ComponentCondition.Ok; _machine.OnRepaired(this); }
+                        return ActionResult.Ok(bag ? (was ? "Ткань мешка расправлена, шторка открыта полностью" : "Мешок и так расправлен")
+                                                   : (was ? "Затвор доведён до упора, ходит свободно" : "Затвор и так стоит до упора"));
+                    }
                     if (Condition == ComponentCondition.Jammed) { Condition = ComponentCondition.Ok; _machine.OnRepaired(this); return ActionResult.Ok("Замятие устранено, банкноты извлечены"); }
                     return ActionResult.Fail("Замятия здесь нет");
 
@@ -244,7 +251,7 @@ namespace Adm
         {
             switch (Condition)
             {
-                case ComponentCondition.Jammed: return "видна замятая банкнота";
+                case ComponentCondition.Jammed: return Id == "bag" ? "ткань не расправлена" : Id == "bag_shutter" ? "затвор задвинут наполовину" : "видна замятая банкнота";
                 case ComponentCondition.Dirty: return "заметно загрязнение";
                 case ComponentCondition.Damaged: return Sensor != null ? "внешних повреждений не видно" : "есть признаки повреждения";
                 case ComponentCondition.Misaligned: return Sensor != null ? "внешних повреждений не видно" : "положение нарушено";

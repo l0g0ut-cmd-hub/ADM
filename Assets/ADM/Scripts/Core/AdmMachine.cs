@@ -450,7 +450,8 @@ namespace Adm
                 if (c.Id == ValidatorId && a == ActionType.Connect) return "Подключить кабель валидатора";
                 if (c.Id == ValidatorId && a == ActionType.Disconnect) return "Отсоединить кабель валидатора";
                 if (c.Id == ValidatorId && a == ActionType.Adjust) return "Переключатели: 1-OFF 2-ON 3-OFF 4-ON";
-                if (c.Id == "bag_shutter" && a == ActionType.ClearJam) return "Расправить мешок, открыть шторку";
+                if (c.Id == "bag" && a == ActionType.ClearJam) return "Расправить мешок";
+                if (c.Id == "bag_shutter" && a == ActionType.ClearJam) return "Довести затвор до упора, покачивая раму";
                 if (c.Id == "door_cover" && a == ActionType.Remove) return "Открутить винты и снять кожух";
                 if (c.Id == "door_cover" && a == ActionType.Install) return "Установить кожух и закрутить винты";
                 if (c.Id == "safe_handle" && a == ActionType.Open) return "Откинуть скобу на себя";

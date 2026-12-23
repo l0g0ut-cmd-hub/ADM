@@ -33,22 +33,51 @@ def perf(name, w_mm, h_mm, ppm, base, hole_d, pitch, field, stagger=False, cut=T
     return im
 
 # --- ИБП: чёрная порошковая краска, крупная прямая сетка Ø4/6 мм в квадратном поле сверху
-UW, UL = 146.5, 162.5
-# верх ИБП (фото 21.12, 12:22, крупно): отверстия Ø3 мм «косой сеткой» — в ряду шаг 8,2 мм, ряды через 4,27 мм со сдвигом на полшага;
-# первый ряд в 97 мм от переднего торца, крайнее отверстие в 14,9 мм от левой кромки, в ряду 15 и 14 штук
+UW, UL = 146.5, 166.5
+# верх ИБП (фото 21.12, 12:22, крупно; мм в осях узла): отверстия Ø3,1 «косой сеткой» — в ряду шаг 8,15, рядов 25 через 4,22 со сдвигом
+# на полшага; первый ряд в 62,5 мм от заднего торца, крайнее отверстие в 15,5 мм от левой кромки, в ряду 15 и 14 штук
 def ups_top(ppm=8):
     W, H = int(UW * ppm), int(UL * ppm); base = (47, 49, 55); a = np.zeros((H, W, 4), np.uint8); a[..., :3] = base; a[..., 3] = 255
-    a[..., :3] = np.clip(a[..., :3].astype(int) + rng.integers(-5, 6, (H, W, 1)), 0, 255); im = Image.fromarray(a, "RGBA"); d = ImageDraw.Draw(im); r = 1.5 * ppm
-    for k in range(23):
-        y = (96.9 - k * 4.265) * ppm
+    a[..., :3] = np.clip(a[..., :3].astype(int) + rng.integers(-5, 6, (H, W, 1)), 0, 255); im = Image.fromarray(a, "RGBA"); d = ImageDraw.Draw(im); r = 1.55 * ppm
+    for k in range(25):
+        y = (UL - 62.5 - k * 4.22) * ppm
         for q in range(15 - k % 2):
-            x = (UW - (14.85 + (q + .5 * (k % 2)) * 8.19)) * ppm    # x отсчитан справа: текстура на крышке развёрнута
-            d.ellipse((x - r - 1.6, y - r - 1.6, x + r + 1.6, y + r + 1.6), fill=(74, 77, 84, 255)); d.ellipse((x - r + .8, y - r + .8, x + r + 1.6, y + r + 1.6), fill=(24, 25, 28, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(8, 8, 9, 0))
-    im.paste((0, 0, 0, 0), (int(W * (1 - 64.0 / UW)), int(H * (1 - 15.0 / UL)), W, H))     # вырез заднего левого угла под клеммник 220 В
+            x = (UW - (15.5 + (q + .5 * (k % 2)) * 8.153)) * ppm    # x отсчитан справа: текстура на крышке развёрнута
+            d.ellipse((x - r - 1.6, y - r - 1.6, x + r + 1.6, y + r + 1.6), fill=(70, 73, 80, 255)); d.ellipse((x - r + .8, y - r + .8, x + r + 1.6, y + r + 1.6), fill=(24, 25, 28, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(8, 8, 9, 0))
+    im.paste((0, 0, 0, 0), (int(W * (1 - 63.0 / UW)), int(H * (1 - 13.3 / UL)), W, H))     # вырез заднего левого угла под клеммник 220 В
     im.save(os.path.join(OUT, "T_UpsTop.png"))
 
 
 ups_top()
+
+# что видно внутри сквозь отверстия (фото 2 крупно) — своя картинка по замеренным местам: координаты в пикселях увеличенного снимка → мм
+def ups_inside(ppm=6):
+    from PIL import ImageFilter
+    w, h = 134.0, 109.0; W, H = int(w * ppm), int(h * ppm)
+    P = lambda x, y: (((x - 36) / 9.69 - (UW - w) / 2) * ppm, ((y - 6) / 9.5 - (UL - h) - .75) * ppm)
+    im = Image.new("RGB", (W, H), (15, 17, 21)); d = ImageDraw.Draw(im)
+    for _ in range(90):
+        x, y = rng.uniform(0, W), rng.uniform(0, H); a, b = rng.uniform(8, 40), rng.uniform(6, 26); c = int(rng.integers(12, 32)); d.rectangle((x, y, x + a, y + b), fill=(c, c + 1, c + 5))
+    im = im.filter(ImageFilter.GaussianBlur(3)); d = ImageDraw.Draw(im)
+    for (x0, y0), (x1, y1), c in [((952, 560), (1112, 1700), (47, 50, 56)), ((1156, 560), (1192, 1700), (40, 43, 49)), ((150, 640), (366, 885), (50, 53, 58)), ((150, 1040), (300, 1100), (38, 40, 44))]:
+        d.rectangle(P(x0, y0) + P(x1, y1), fill=c)
+    d.rounded_rectangle(P(160, 900) + P(282, 1052), 12, fill=(122, 114, 52)); d.rounded_rectangle(P(240, 1130) + P(276, 1262), 6, fill=(92, 88, 46))
+    im = im.filter(ImageFilter.GaussianBlur(1.6)); d = ImageDraw.Draw(im)
+    def wire(pts, wd, c, hl):
+        q = [P(*p) for p in pts]; d.line(q, fill=tuple(v // 2 for v in c), width=int(wd * ppm + 3), joint="curve"); d.line(q, fill=c, width=int(wd * ppm), joint="curve"); d.line([(x - 2, y - 2) for x, y in q], fill=hl, width=max(1, int(wd * ppm * .35)), joint="curve")
+    wh = ((150, 152, 158), (205, 207, 212)); rd = ((118, 34, 38), (170, 62, 62))
+    wire([(905, 560), (858, 638), (820, 720), (779, 797), (740, 870), (700, 957), (640, 1057), (590, 1157), (540, 1198), (498, 1270), (456, 1362), (412, 1430), (412, 1500)], 2.6, *wh)
+    wire([(582, 560), (545, 638), (582, 690), (540, 797), (500, 916), (460, 957), (500, 1010), (460, 1057), (458, 1117), (418, 1157), (370, 1240), (336, 1320), (295, 1443), (250, 1590)], 2.4, *wh)
+    wire([(945, 700), (896, 757), (896, 837), (858, 877), (818, 997), (818, 1077), (780, 1117), (740, 1157), (690, 1260), (658, 1320), (616, 1362)], 1.9, *rd)
+    wire([(700, 1450), (658, 1403), (575, 1403), (495, 1403)], 1.8, *rd); wire([(480, 797), (381, 797)], 2.2, (86, 48, 34), (112, 66, 48)); wire([(421, 837), (381, 885), (340, 997)], 1.8, (80, 38, 34), (104, 54, 48))
+    im.filter(ImageFilter.GaussianBlur(.9)).rotate(180).save(os.path.join(OUT, "T_UpsInside.png"))
+ups_inside()
+
+# рамка на задней стенке вокруг разъёма: тонкая белая линия, надписи на фото не читаются — не рисую
+def ups_rear():
+    W, H = 840, 260; im = Image.new("RGBA", (W, H), (40, 42, 47, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((8, 8, W - 9, H - 9), radius=26, outline=(178, 180, 186, 255), width=9); im.save(os.path.join(OUT, "T_UpsRear.png"))
+ups_rear()
 perf("T_UpsSide.png", UL, 62, 5, (52, 53, 57), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
 
 REGF = lambda s: ImageFont.truetype(REG, s)
@@ -56,18 +85,20 @@ REGF = lambda s: ImageFont.truetype(REG, s)
 # шильдик ИБП — по фото 22.12 (текст читается): белая наклейка со скруглёнными углами, серый текст, знаки EAC и CE
 # внизу справа, слева внизу поверх края — серебристая наклейка со штрихкодом (номер скрыт)
 def ups_label():
-    W, H = 580, 300; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=18, fill=(244, 244, 240, 255))
-    g = (120, 120, 124, 255)
+    # шильдик 64,5×33 мм; сверху справа (если смотреть спереди) поверх края и с наклоном 3° — серая наклейка 24×13 мм со штрихкодом
+    W, H, B = 580, 300, 21; im = Image.new("RGBA", (W, H + B), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=16, fill=(244, 244, 242, 255))
+    g = (112, 112, 118, 255)
     for i, t in enumerate(["Model: 450VA_Ver.2", "Input: 220Vac 50/60Hz, 1\u0424", "Output: 220Vac 50/60Hz, 1\u0424", "Capacity: 450VA/270W"]):
-        d.text((26, 12 + i * 40), t, font=REGF(30), fill=g)
-    d.text((300, 212), "EAC", font=REGF(42), fill=g)
-    d.text((412, 212), "CE", font=REGF(42), fill=g)
-    d.rectangle((500, 216, 526, 254), outline=g, width=3); d.line((494, 264, 532, 264), fill=g, width=4)
-    # серебристая наклейка со штрихкодом, номер замаскирован
-    d.rounded_rectangle((4, 190, 262, 298), radius=8, fill=(196, 198, 202, 255))
-    for i in range(0, 210, 6): d.rectangle((22 + i, 200, 22 + i + (2 if (i // 6) % 3 else 4), 252), fill=(60, 60, 64, 255))
-    d.text((40, 258), "E2512XXXX", font=F(28, True), fill=(60, 60, 64, 255))
+        d.text((28, 16 + i * 40), t, font=REGF(28), fill=g)
+    d.text((322, 222), "EAC", font=REGF(38), fill=g)
+    d.text((408, 222), "CE", font=REGF(38), fill=g)
+    d.rectangle((524, 226, 548, 256), outline=g, width=3); d.line((520, 266, 554, 266), fill=g, width=4)
+    st = Image.new("RGBA", (222, 118), (188, 190, 195, 255)); q = ImageDraw.Draw(st)
+    x = 18
+    while x < 196: b = int(rng.integers(2, 6)); q.rectangle((x, 14, x + b - 1, 74), fill=(62, 62, 68, 255)); x += b + int(rng.integers(2, 5))
+    q.text((26, 80), "E2512XXXX", font=F(25, True), fill=(66, 66, 72, 255))
+    st = st.rotate(-3, expand=True, resample=Image.BICUBIC); im.alpha_composite(st, (0, H + B - st.size[1]))
     im.save(os.path.join(OUT, "T_UpsLabel.png"))
 ups_label()
 
@@ -82,11 +113,17 @@ ups_warn()
 
 # значки над кнопкой и светодиодами: питание, сеть «~», батарея, неисправность
 def ups_icons():
-    W, H = 400, 60; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = (190, 190, 194, 255)
-    d.arc((18, 10, 58, 50), 300, 240, fill=c, width=5); d.line((38, 6, 38, 30), fill=c, width=5)            # ⏻
-    d.arc((120, 18, 140, 38), 180, 360, fill=c, width=4); d.arc((138, 18, 158, 38), 0, 180, fill=c, width=4)  # ~
-    d.rectangle((222, 14, 246, 48), outline=c, width=4); d.rectangle((229, 8, 239, 14), fill=c)              # батарея
-    d.rectangle((316, 14, 346, 48), outline=c, width=4); d.line((316, 48, 346, 14), fill=c, width=4)          # неисправность
+    # значки повёрнуты набок (так на корпусе): два кольца с точкой, «~», батарея клеммами влево, батарея с косой чертой
+    W, H = 480, 85; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = (206, 207, 212, 255); cy = 42; X = lambda mm: (mm - 33.6) * 12
+    x = X(38.6)
+    for r, w in ((30, 4), (18, 4)): d.ellipse((x - r, cy - r, x + r, cy + r), outline=c, width=w)
+    d.ellipse((x - 9, cy - 9, x + 9, cy + 9), fill=c)
+    x = X(49.9); t = np.linspace(-1, 1, 40); d.line([(x + 8 * np.sin(v * np.pi) - 2 * v, cy + 20 * v) for v in t], fill=c, width=5, joint="curve")
+    for k, mm in enumerate((58.0, 65.9)):
+        x = X(mm); d.rectangle((x - 13, cy - 22, x + 20, cy + 22), outline=c, width=4)
+        for dy in (-12, 12): d.ellipse((x - 25, cy + dy - 4, x - 17, cy + dy + 4), fill=c)
+        if k: d.line((x - 11, cy + 20, x + 18, cy - 20), fill=c, width=5)
+        else: d.line((x + 2, cy + 20, x + 18, cy - 4), fill=c, width=4)
     im.save(os.path.join(OUT, "T_UpsIcons.png"))
 ups_icons()
 
