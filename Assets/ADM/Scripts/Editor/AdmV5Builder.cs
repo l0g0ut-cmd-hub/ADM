@@ -1580,9 +1580,12 @@ namespace Adm.EditorTools
             // крышка с вырезом над пазом подключения справа
             {
                 float zc0 = tz0 + tdep / 2f, za = NicheZ0 - zc0, zb2 = NicheZ1 - zc0, zt0 = -tdep / 2f, zt1 = tdep / 2f, wN = HeadW + 0.004f - NicheD;
-                Box(top.transform, "PlateFront", new Vector3(0, 0, (zt0 + za) / 2f), new Vector3(HeadW + 0.004f, 0.008f, za - zt0), "Steel", true, 0.003f);
-                Box(top.transform, "PlateMid", new Vector3(-NicheD / 2f, 0, (za + zb2) / 2f), new Vector3(wN, 0.008f, zb2 - za), "Steel", true, 0.003f);
-                Box(top.transform, "PlateRear", new Vector3(0, 0, (zb2 + zt1) / 2f), new Vector3(HeadW + 0.004f, 0.008f, zt1 - zb2), "Steel", true, 0.003f);
+                // крышка — один лист (фото v5_top_view: швов поперёк нет): три части без скруглений на стыках, кромки — отдельной
+                // узкой фаской не делаем; покрытие — чёрная шагрень с мелким рисунком, полуматовая (не глянцевая, как внутри)
+                float hx = (HeadW + 0.004f) / 2f;
+                Box(top.transform, "PlateLeft", new Vector3(-NicheD / 2f, 0, 0), new Vector3(wN, 0.008f, tdep), "LidCoat", true, 0f);
+                Box(top.transform, "PlateFrontR", new Vector3(hx - NicheD / 2f, 0, (zt0 + za) / 2f), new Vector3(NicheD, 0.008f, za - zt0), "LidCoat", true, 0f);
+                Box(top.transform, "PlateRearR", new Vector3(hx - NicheD / 2f, 0, (zb2 + zt1) / 2f), new Vector3(NicheD, 0.008f, zt1 - zb2), "LidCoat", true, 0f);
             }
             // шильдик АДМ (фото v5_top_view): белая наклейка ≈60×90 мм справа у переднего края крышки, текст вдоль глубины
             Decal(top.transform, "ServiceSticker", new Vector3(0.15f, 0.0042f, -tdep / 2 + 0.07f), new Vector2(0.06f, 0.09f), "T_Nameplate", Quaternion.Euler(90, 0, 0), true);
@@ -2917,7 +2920,8 @@ namespace Adm.EditorTools
                 case "DeskEdge": c = new Color(0.55f, 0.43f, 0.30f); smooth = 0.35f; break;
                 case "LanBlue": c = new Color(0.35f, 0.55f, 0.75f); smooth = 0.4f; break;
                 case "Skirting": c = new Color(0.55f, 0.53f, 0.50f); smooth = 0.3f; break;
-                case "Steel": c = new Color(0.045f, 0.045f, 0.05f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; break;
+                case "Steel": c = new Color(0.032f, 0.032f, 0.036f); smooth = 0.45f; bump = "T_Hammer_N"; bumpScale = 0.55f; break;   // сейф, крышка, лотки: чёрная полуматовая шагрень (фото v5 спереди и сверху; на рендере была серой «наждачкой»)
+                case "LidCoat": c = new Color(0.03f, 0.03f, 0.034f); smooth = 0.45f; bump = "T_Hammer_N"; bumpScale = 0.6f; break;   // крышка головы: чёрная шагрень (фото v5_top_view)
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
                 case "SteelHammer": c = new Color(0.022f, 0.022f, 0.025f); smooth = 0.72f; bump = "T_Hammer_N"; bumpScale = 0.35f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
