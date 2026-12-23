@@ -1810,16 +1810,16 @@ namespace Adm.EditorTools
             // (u от левой кромки, v от заднего торца, мм) → координаты платы
             Vector3 MbP(float u, float v, float up) => new Vector3((100f - v) * 0.001f, up, (50f - u) * 0.001f);
             Box(mb.transform, "MCU", MbP(54, 102, 0.0026f), new Vector3(0.017f, 0.0016f, 0.017f), "PcbBlack", false, 0.0003f);
-            foreach (var (u, v, along) in new[] { (12f, 15f, false), (32f, 9f, true), (56f, 9f, true), (78f, 9f, true), (12f, 34f, false), (12f, 57f, false), (12f, 77f, false), (12f, 96f, false), (12f, 111f, false), (67f, 77f, false), (67f, 136f, false) })
+            foreach (var (mu, mv, along) in new[] { (12f, 15f, false), (32f, 9f, true), (56f, 9f, true), (78f, 9f, true), (12f, 34f, false), (12f, 57f, false), (12f, 77f, false), (12f, 96f, false), (12f, 111f, false), (67f, 77f, false), (67f, 136f, false) })
             {   // разъёмы JST: белый корпус, тёмная щель контактов
-                Box(mb.transform, "Header", MbP(u, v, 0.0047f), along ? new Vector3(0.0058f, 0.0064f, 0.0125f) : new Vector3(0.0125f, 0.0064f, 0.0058f), "White", false, 0.0004f);
-                Box(mb.transform, "HeaderSlot", MbP(u, v, 0.0080f), along ? new Vector3(0.0026f, 0.0003f, 0.0100f) : new Vector3(0.0100f, 0.0003f, 0.0026f), "PlasticDark", false, 0f);
+                Box(mb.transform, "Header", MbP(mu, mv, 0.0047f), along ? new Vector3(0.0058f, 0.0064f, 0.0125f) : new Vector3(0.0125f, 0.0064f, 0.0058f), "White", false, 0.0004f);
+                Box(mb.transform, "HeaderSlot", MbP(mu, mv, 0.0080f), along ? new Vector3(0.0026f, 0.0003f, 0.0100f) : new Vector3(0.0100f, 0.0003f, 0.0026f), "PlasticDark", false, 0f);
             }
             int swn = 2;
-            foreach (var (u, v) in new[] { (11f, 127f), (10f, 144f), (37f, 122f) })
+            foreach (var (mu, mv) in new[] { (11f, 127f), (10f, 144f), (37f, 122f) })
             {
-                Box(mb.transform, "SW" + swn, MbP(u, v, 0.0033f), new Vector3(0.0062f, 0.0032f, 0.0062f), "Zinc", false, 0.0003f);
-                Cyl(mb.transform, "SW" + swn++ + "Cap", MbP(u, v, 0.0054f), new Vector3(0.0034f, 0.0014f, 0.0034f), "Red");
+                Box(mb.transform, "SW" + swn, MbP(mu, mv, 0.0033f), new Vector3(0.0062f, 0.0032f, 0.0062f), "Zinc", false, 0.0003f);
+                Cyl(mb.transform, "SW" + swn++ + "Cap", MbP(mu, mv, 0.0054f), new Vector3(0.0034f, 0.0014f, 0.0034f), "Red");
             }
             Box(mb.transform, "RJ45", MbP(12, 190, 0.0082f), new Vector3(0.021f, 0.0135f, 0.016f), "Zinc", false, 0.0005f);
             foreach (float du in new[] { 40f, 74f }) Box(mb.transform, "DB9", MbP(du, 193, 0.0078f), new Vector3(0.017f, 0.0125f, 0.031f), "Zinc", false, 0.001f);
@@ -1848,17 +1848,17 @@ namespace Adm.EditorTools
                     var wp = d.gameObject.AddComponent<WallPress>();
                     wp.drawer = s; wp.drawerScale = 1f / InKz; wp.tip = tip; wp.wall = SafeBack - 0.0105f; wp.length = len; wp.squeeze = sq; wp.home = d.localPosition;
                 }
-                var pl = Group(sw, "Plunger");
-                pl.localPosition = new Vector3(-0.0035f, 0.0015f, 0.0115f);
-                Cyl(pl, "Rod", new Vector3(0, 0, 0.0075f), new Vector3(0.0060f, 0.0190f, 0.0060f), "White", Quaternion.Euler(90, 0, 0));
-                Cyl(pl, "Tip", new Vector3(0, 0, 0.0178f), new Vector3(0.0046f, 0.0024f, 0.0046f), "White", Quaternion.Euler(90, 0, 0));
-                Press(pl, 0.1920f + 0.0115f + 0.0190f, 0.0190f, false);
+                var plg = Group(sw, "Plunger");
+                plg.localPosition = new Vector3(-0.0035f, 0.0015f, 0.0115f);
+                Cyl(plg, "Rod", new Vector3(0, 0, 0.0075f), new Vector3(0.0060f, 0.0190f, 0.0060f), "White", Quaternion.Euler(90, 0, 0));
+                Cyl(plg, "Tip", new Vector3(0, 0, 0.0178f), new Vector3(0.0046f, 0.0024f, 0.0046f), "White", Quaternion.Euler(90, 0, 0));
+                Press(plg, 0.1920f + 0.0115f + 0.0190f, 0.0190f, false);
                 for (int k = 0; k < 2; k++)
                 {
-                    float fz = 0.0040f - k * 0.0080f;
-                    Cyl(sw, "Ferrule" + k, new Vector3(0.0245f, 0.0010f, fz), new Vector3(0.0055f, 0.0150f, 0.0055f), "Red", Quaternion.Euler(0, 0, 90));
+                    float ferZ = 0.0040f - k * 0.0080f;
+                    Cyl(sw, "Ferrule" + k, new Vector3(0.0245f, 0.0010f, ferZ), new Vector3(0.0055f, 0.0150f, 0.0055f), "Red", Quaternion.Euler(0, 0, 90));
                     MeshObj(sw, "Wire" + k, AdmMeshKit.Tube("rear_sw8_w" + k, new[] {
-                        new Vector3(0.0320f, 0.0010f, fz), new Vector3(0.0440f, 0.0000f, fz - 0.0010f), new Vector3(0.0580f, -0.0080f, fz - 0.0060f), new Vector3(0.0700f, -0.0240f, -0.0160f) }, 0.0013f),
+                        new Vector3(0.0320f, 0.0010f, ferZ), new Vector3(0.0440f, 0.0000f, ferZ - 0.0010f), new Vector3(0.0580f, -0.0080f, ferZ - 0.0060f), new Vector3(0.0700f, -0.0240f, -0.0160f) }, 0.0013f),
                         Vector3.zero, Quaternion.identity, k == 0 ? "White" : "PlasticBlack", false);
                 }
                 foreach (var c in sw.GetComponentsInChildren<Collider>(true)) if (c.gameObject.name != "Body") UnityEngine.Object.DestroyImmediate(c);
