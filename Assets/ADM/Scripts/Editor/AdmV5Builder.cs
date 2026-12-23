@@ -982,12 +982,12 @@ namespace Adm.EditorTools
             {
                 // мешок: гладкая чёрная ткань, от рамы до дна; полуширины по высоте — с двух фото. Кант — от середины боков вокруг низа; прозрачный карман
                 float top = -BagFrameH / 2f + 0.003f, H = 0.3916f - FloorY - 0.0030f;
-                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth122", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
+                MeshObj(bag.transform, "Cloth", BagMesh("bag_cloth123", H), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "BagCloth", true);
                 var edge = new System.Collections.Generic.List<Vector3>();
                 for (int k = 0; k <= 40; k++) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(0.985f, v, H, -1f)); }
                 for (int k = 1; k < 30; k++) edge.Add(BagPoint(0.985f * (1f - k / 15f), 0.985f, H, -1f));
                 for (int k = 40; k >= 0; k--) { float v = Mathf.Lerp(0.50f, 0.985f, k / 40f); edge.Add(BagPoint(-0.985f, v, H, -1f)); }
-                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe122", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f), Quaternion.identity, "PlasticBlack", false);
+                MeshObj(bag.transform, "Piping", AdmMeshKit.Tube("bag_pipe123", edge.ToArray(), 0.0023f, 8, 2), new Vector3(0, top, -BagFrameD / 2f - 0.0022f), Quaternion.identity, "PlasticSlate", false);
                 // карман 112×172 мм: окантовка лентой, внутри мятая прозрачная плёнка (v5_safe_bag_box — без описи)
                 var pu = BagPoint(0f, 0.44f, H, -1f); var pd = BagPoint(0f, 0.73f, H, -1f);
                 var pUp = (pu - pd).normalized; var pF = Vector3.Cross(Vector3.right, pUp).normalized; float lift = 0f; var pc0 = (pu + pd) / 2f;
@@ -1043,19 +1043,16 @@ namespace Adm.EditorTools
         {
             // невидимый коллайдер на весь корпус (клик по ИБП)
             Box(u, "Case", Vector3.zero, new Vector3(W, H, L), "UpsBlack", true).GetComponent<Renderer>().enabled = false;
-            const float T = 0.0012f;
-            Box(u, "Bottom", new Vector3(0, -H / 2f + T / 2f, 0), new Vector3(W, T, L), "UpsBlack", false);
+            const float T = 0.0012f, CDb = 0.0150f;
+            Box(u, "Bottom", new Vector3(0, -H / 2f + T / 2f, -CDb / 2f), new Vector3(W, T, L - CDb), "UpsBlack", false);
             Box(u, "Wall_Front", new Vector3(0, 0, -L / 2f + T / 2f), new Vector3(W, H, T), "UpsBlack", false, 0.0008f);
             // задний левый угол корпуса вырезан (фото сверху 21.12): 59×11 мм; внизу выреза, ≈57 мм ниже крышки, — клеммник 220 В
-            const float CW = 0.064f, CD = 0.0105f, CB = 0.018f;
-            float cxr = -W / 2f + CW, czf = L / 2f - CD, cyb = -H / 2f + CB;
+            const float CW = 0.064f, CD = 0.0150f;   // вырез насквозь: между зажимами виден настил (фото 2 крупно)
+            float cxr = -W / 2f + CW, czf = L / 2f - CD, cyb = -H / 2f;
             Box(u, "Wall_Rear", new Vector3((cxr + W / 2f) / 2f, 0, L / 2f - T / 2f), new Vector3(W - CW, H, T), "UpsBlack", false, 0.0005f);
-            Box(u, "Wall_RearLow", new Vector3(-W / 2f + CW / 2f, (cyb - H / 2f) / 2f, L / 2f - T / 2f), new Vector3(CW, CB, T), "UpsBlack", false, 0.0005f);
             Box(u, "NotchBack", new Vector3(-W / 2f + CW / 2f, (cyb + H / 2f) / 2f, czf - T / 2f), new Vector3(CW, H - CB, T), "UpsBlack", false, 0.0005f);
             Box(u, "NotchSide", new Vector3(cxr + T / 2f, (cyb + H / 2f) / 2f, L / 2f - CD / 2f), new Vector3(T, H - CB, CD), "UpsBlack", false, 0.0005f);
-            Box(u, "NotchFloor", new Vector3(-W / 2f + CW / 2f, cyb - T / 2f, L / 2f - CD / 2f), new Vector3(CW, T, CD), "UpsBlack", false, 0.0005f);
             Box(u, "Wall_L", new Vector3(-W / 2f + T / 2f, 0, -CD / 2f), new Vector3(T, H, L - CD), "UpsBlack", false);
-            Box(u, "Wall_LLow", new Vector3(-W / 2f + T / 2f, (cyb - H / 2f) / 2f, L / 2f - CD / 2f), new Vector3(T, CB, CD), "UpsBlack", false);
             Box(u, "Wall_R", new Vector3(W / 2f - T / 2f, 0, 0), new Vector3(T, H, L), "UpsBlack", false);
             // крышка: верх — сквозная перфорация (поле ближе к лицевой панели), борта крышки чуть выступают, по 2 винта
             Decal(u, "LidTop", new Vector3(0, H / 2f + 0.0004f, 0), new Vector2(W + 0.002f, L), "T_UpsTop", Quaternion.Euler(90, 180, 0), true);
@@ -1069,17 +1066,23 @@ namespace Adm.EditorTools
             Box(u, "InnerFloor", new Vector3(0, -H / 2f + 0.0016f, 0), new Vector3(W - 0.004f, 0.0006f, L - 0.004f), "PcbBlack", false);
             float bl = Mathf.Min(0.15f, L - 0.034f), pl = Mathf.Min(0.15f, L - 0.024f);
             float bw = Mathf.Min(0.095f, W * 0.48f), bx = -W / 2f + 0.004f + bw / 2f, pw = W - bw - 0.012f, px = W / 2f - 0.004f - pw / 2f;
-            Box(u, "Battery", new Vector3(bx, -H / 2f + 0.002f + (H - 0.012f) / 2f, -0.012f), new Vector3(bw, H - 0.012f, bl), "PlasticDark", false, 0.003f);
-            Box(u, "BatteryTop", new Vector3(bx, H / 2f - 0.0095f, -0.012f), new Vector3(bw - 0.005f, 0.0008f, bl - 0.01f), "UpsBlack", false);
+            Box(u, "Battery", new Vector3(bx, -H / 2f + 0.002f + (H - 0.026f) / 2f, -0.012f), new Vector3(bw, H - 0.026f, bl), "PcbBlack", false, 0.003f);
+            {   // сквозь отверстия (фото 2 крупно) видны наискосок красный провод, пучок белых и жёлтая обмотка у левого края
+                Vector3 I(float left, float front, float down) => new Vector3(-W / 2f + left, H / 2f - down, -L / 2f + front);
+                MeshObj(u, "InWireRed", AdmMeshKit.Tube("ups_in_red13", new[] { I(94f * .001f, .093f, .012f), I(.084f, .070f, .010f), I(.074f, .048f, .012f), I(.060f, .024f, .014f), I(.050f, .010f, .020f) }, 0.0013f, 6, 6), Vector3.zero, Quaternion.identity, "Red", false);
+                MeshObj(u, "InWireWhiteA", AdmMeshKit.Tube("ups_in_wa13", new[] { I(.088f, .094f, .013f), I(.080f, .086f, .010f), I(.066f, .062f, .011f), I(.048f, .036f, .012f), I(.032f, .009f, .016f) }, 0.0013f, 6, 6), Vector3.zero, Quaternion.identity, "White", false);
+                MeshObj(u, "InWireWhiteB", AdmMeshKit.Tube("ups_in_wb13", new[] { I(.050f, .096f, .016f), I(.056f, .080f, .011f), I(.044f, .060f, .010f), I(.050f, .045f, .012f), I(.041f, .020f, .016f) }, 0.0013f, 6, 6), Vector3.zero, Quaternion.identity, "White", false);
+                Box(u, "InCoil", I(.0195f, .064f, .016f), new Vector3(0.010f, 0.008f, 0.016f), "Yellow", false, 0.002f);
+            }
             // фото 22.12: сквозь перфорацию ИБП внутри темно (лишь редкие красные блики) — плата и трансформатор тёмные
             Box(u, "Pcb", new Vector3(px, -H / 2f + 0.012f, -0.005f), new Vector3(pw, 0.0016f, pl), "PcbDark", false);
-            Box(u, "Transformer", new Vector3(px, -H / 2f + 0.035f, -0.04f), new Vector3(Mathf.Min(0.045f, pw - 0.006f), 0.044f, 0.04f), "PlasticDark", false, 0.004f);
+            Box(u, "Transformer", new Vector3(px, -H / 2f + 0.030f, -0.04f), new Vector3(Mathf.Min(0.045f, pw - 0.006f), 0.034f, 0.04f), "PcbBlack", false, 0.004f);
             for (int k = 0; k < 3; k++)
                 Cyl(u, "Cap" + k, new Vector3(px - pw / 2f + 0.011f + k * (pw - 0.022f) / 2f, -H / 2f + 0.028f, 0.035f), new Vector3(0.016f, 0.015f, 0.016f), "PlasticDark");
             // у торца к БП (фото 22.12, крупно; расстояния от левого края и от торца): оранжевая наклейка «При демонтаже
             // отключить ИБП» поперёк (17/40 мм), чёрная круглая кнопка (37/30), светодиоды зелёный, жёлтый, красный (47, 55, 62/30),
             // над ними значки (18 мм от торца), белый шильдик справа (71–129 мм, 12–42 мм от торца) — читается со стороны БП
-            float top = H / 2f + 0.0008f, zr = L / 2f;
+            float top = H / 2f + 0.0008f, zr = L / 2f - 0.0045f;   // отсчёт приборов — от прежнего торца
             Decal(u, "WarnSticker", new Vector3(-W / 2f + 0.016f, top, zr - 0.044f), new Vector2(0.0184f, 0.0495f), "T_UpsWarn", Quaternion.Euler(90, 0, 0), true);
             Cyl(u, "PowerButtonRing", new Vector3(-W / 2f + 0.0384f, top + 0.0004f, zr - 0.0315f), new Vector3(0.0135f, 0.0006f, 0.0135f), "PlasticBlack");
             Cyl(u, "PowerButton", new Vector3(-W / 2f + 0.0384f, top + 0.0018f, zr - 0.0315f), new Vector3(0.0112f, 0.002f, 0.0112f), "PlasticDark");
@@ -1093,8 +1096,8 @@ namespace Adm.EditorTools
             for (int k = 0; k < 5; k++)
             {
                 float tx = -W / 2f + UpsTermX0 + k * UpsTermStep;
-                Box(u, "AcClamp" + k, new Vector3(tx, H / 2f - UpsTermDrop - 0.006f, L / 2f - 0.0055f), new Vector3(0.0068f, 0.012f, 0.0095f), "TermGrey", false, 0.0006f);
-                Cyl(u, "AcClampScrew", new Vector3(tx, H / 2f - UpsTermDrop + 0.0004f, L / 2f - 0.0062f), new Vector3(0.0044f, 0.001f, 0.0044f), "Zinc");
+                Box(u, "AcClamp" + k, new Vector3(tx, H / 2f - UpsTermDrop - 0.006f, L / 2f - 0.0100f), new Vector3(0.0068f, 0.012f, 0.0095f), "TermGrey", false, 0.0006f);
+                Cyl(u, "AcClampScrew", new Vector3(tx, H / 2f - UpsTermDrop + 0.0004f, L / 2f - 0.0107f), new Vector3(0.0044f, 0.001f, 0.0044f), "Zinc");
             }
             // белый разъём на задней стенке справа от выреза: 87 мм от левого края, ≈17 мм ниже крышки
             Box(u, "CommPlug", new Vector3(-W / 2f + 0.094f, H / 2f - 0.0175f, L / 2f + 0.0025f), new Vector3(0.009f, 0.006f, 0.006f), "White", false, 0.0005f);
@@ -1277,11 +1280,11 @@ namespace Adm.EditorTools
             // по бокам отгибы вниз на 60 мм
             var gb = Group(t.parent, "BagGuideBracket"); gb.localPosition = t.localPosition; gb.localRotation = t.localRotation;
             {
-                var bp = new List<Vector2> { new Vector2(-0.126f, 0.1195f), new Vector2(0.126f, 0.1195f), new Vector2(0.126f, 0.139f), new Vector2(0.047f, 0.139f) };
+                var bp = new List<Vector2> { new Vector2(-0.1165f, 0.1195f), new Vector2(0.1165f, 0.1195f), new Vector2(0.1295f, 0.139f), new Vector2(0.047f, 0.139f) };
                 for (int k = 0; k <= 8; k++) { float a = k / 8f * Mathf.PI / 2f; bp.Add(new Vector2(0.0360f + 0.011f * Mathf.Cos(a), 0.1382f - 0.011f * Mathf.Sin(a))); }
                 for (int k = 8; k >= 0; k--) { float a = k / 8f * Mathf.PI / 2f; bp.Add(new Vector2(-0.0360f - 0.011f * Mathf.Cos(a), 0.1382f - 0.011f * Mathf.Sin(a))); }
-                bp.Add(new Vector2(-0.047f, 0.139f)); bp.Add(new Vector2(-0.126f, 0.139f));
-                MeshObj(gb, "BracketFront", AdmMeshKit.Plate("bag_bracket12", bp.ToArray(), 0.0016f, 'z'), P(0f, 0f, 8.8f), Quaternion.identity, "BracketBeige", false);
+                bp.Add(new Vector2(-0.047f, 0.139f)); bp.Add(new Vector2(-0.1295f, 0.139f));
+                MeshObj(gb, "BracketFront", AdmMeshKit.Plate("bag_bracket13", bp.ToArray(), 0.0016f, 'z'), P(0f, 0f, 8.8f), Quaternion.identity, "BracketBeige", false);
             }
             foreach (float s in new[] { -1f, 1f })
             {
@@ -1298,8 +1301,8 @@ namespace Adm.EditorTools
         }
 
         // Мешок: полуширина (мм) по доле высоты от рамы вниз — с двух фото; передняя поверхность — от лица рамы (мм)
-        static readonly Vector2[] BagHW = { new Vector2(0f, 95f), new Vector2(0.16f, 99f), new Vector2(0.22f, 102f), new Vector2(0.38f, 115f), new Vector2(0.53f, 137f), new Vector2(0.67f, 150f), new Vector2(0.81f, 160f), new Vector2(0.90f, 166f), new Vector2(0.955f, 165f), new Vector2(0.985f, 153f), new Vector2(1f, 139f) };   // обмер по фото bag_installed_spare_left: у низа 332 мм
-        static readonly Vector2[] BagZF = { new Vector2(0f, 52f), new Vector2(0.10f, 34f), new Vector2(0.30f, 14f), new Vector2(0.60f, -14f), new Vector2(0.85f, -32f), new Vector2(0.95f, -36f), new Vector2(1f, -28f) };   // низ выступает вперёд рамы на ≈35 мм
+        static readonly Vector2[] BagHW = { new Vector2(0f, 95f), new Vector2(0.16f, 99f), new Vector2(0.22f, 102f), new Vector2(0.38f, 115f), new Vector2(0.53f, 137f), new Vector2(0.67f, 150f), new Vector2(0.81f, 161f), new Vector2(0.90f, 168f), new Vector2(0.955f, 167f), new Vector2(0.985f, 156f), new Vector2(1f, 143f) };   // обмер по фото bag_installed_spare_left: у низа 332 мм
+        static readonly Vector2[] BagZF = { new Vector2(0f, 48f), new Vector2(0.10f, 30f), new Vector2(0.30f, 8f), new Vector2(0.60f, -24f), new Vector2(0.85f, -44f), new Vector2(0.95f, -48f), new Vector2(1f, -40f) };   // низ выступает вперёд рамы: 65 мм на одном фото, 5 на другом
         static float BagLerp(Vector2[] t, float v)
         {
             for (int i = 1; i < t.Length; i++) if (v <= t[i].x) { float u = Mathf.InverseLerp(t[i - 1].x, t[i].x, v); return Mathf.Lerp(t[i - 1].y, t[i].y, u * u * (3f - 2f * u) * 0.35f + u * 0.65f); }
@@ -1311,12 +1314,12 @@ namespace Adm.EditorTools
             float hw = BagLerp(BagHW, v) * 0.001f, front = BagLerp(BagZF, v) * 0.001f, back = Mathf.Lerp(0.222f, 0.245f, v), mid = (front + back) / 2f, half = (back - front) / 2f;
             // лицо — плоское полотнище до канта, у горловины мягкое скругление (на фото внизу полотно ровное от канта до канта)
             float sq = Mathf.SmoothStep(0f, 1f, (v - 0.25f) / 0.40f);
-            float edge = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), Mathf.Lerp(3.2f, 16f, sq))), Mathf.Lerp(1f / 2.6f, 0.30f, sq));
+            float edge = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(u), Mathf.Lerp(7f, 16f, sq))), Mathf.Lerp(0.36f, 0.30f, sq));
             float bot = v > 0.93f ? Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((v - 0.93f) / 0.07f, 2f) * 0.75f)) : 1f;
             float x = u * hw - 0.014f * Mathf.SmoothStep(0f, 1f, v * 1.2f), y = -v * H;   // на фото мешок висит чуть влево
             // мягкие складки: наискосок от рамы к карману и у боков, на уровне рамы и дна их нет
             float env = Mathf.Sin(Mathf.Clamp01(v * 1.05f) * Mathf.PI) * (1f - u * u);
-            float fold = env * (0.0042f * Mathf.Sin(9f * (v + 0.55f * u) + 0.6f) + 0.0026f * Mathf.Sin(17f * (v * 0.6f - u) + 2.1f) + 0.0012f * Mathf.Sin(41f * u + 13f * v));
+            float fold = env * (0.0062f * Mathf.Sin(9f * (v + 0.55f * u) + 0.6f) + 0.0040f * Mathf.Sin(17f * (v * 0.6f - u) + 2.1f) + 0.0016f * Mathf.Sin(41f * u + 13f * v));
             return new Vector3(x, y, mid + side * (half * edge * bot + fold));
         }
         /// <summary>Мешок: передняя и задняя поверхности, сшитые по бокам, с закрытым дном.</summary>
@@ -1759,7 +1762,7 @@ namespace Adm.EditorTools
                 Box(head, "DividerShelf", new Vector3(dxp, y0 + 0.0745f, (dz0 + dz1) / 2f), new Vector3(0.0265f, 0.003f, dz1 - dz0), "SteelHammer", false, 0.0006f);
                 Box(head, "DividerShelfTab", new Vector3(dxp, y0 + 0.0745f, dz1 + 0.0175f), new Vector3(0.023f, 0.003f, 0.032f), "SteelHammer", false, 0.0006f);
                 foreach (float shz in new[] { -0.242f, -0.156f, -0.1345f, -0.120f })
-                    Cyl(head, "DividerShelfScrew", new Vector3(-0.0150f, y0 + 0.0765f, shz), new Vector3(0.006f, 0.0012f, 0.006f), "Zinc");
+                    Cyl(head, "DividerShelfBolt", new Vector3(-0.0150f, y0 + 0.0765f, shz), new Vector3(0.0082f, 0.0016f, 0.0082f), "Zinc");
             }
 
             float tz0 = F + PanelD + 0.0005f, tdep = HeadRear + 0.001f - tz0;
@@ -1817,14 +1820,14 @@ namespace Adm.EditorTools
             // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261). По фото сверху 22.12 задний торец БП при
             // задвинутой зоне ≈ на 0,107 (три замера сходятся), а при выдвинутой до упора он едва выходит из-под крышки
             // (её передний край −0,261): ход ≈375 мм. Значит ИБП короче прежних 200 мм: верх 135×≈150 мм, за ним зазор с проводами до БП.
-            const float UpsL = 0.158f, UpsW = 0.1465f, UpsX = -0.0026f;   // 146,5 мм, задний торец −0,124 (видео 2 с)
+            const float UpsL = 0.1625f, UpsW = 0.1465f, UpsX = -0.0026f;   // 146,5 мм, задний торец −0,124 (видео 2 с)
             const float UpsH = 0.087f, UpsY = 0.015f + UpsH / 2f;   // верх ≈119 мм — проходит под передней поперечиной рамы головы
             var ups = Node("ups", s, new Vector3(UpsX, UpsY, F + PanelD + 0.004f + UpsL / 2f));
             BuildUps(ups.transform, UpsW, UpsH, UpsL);   // ширина 135 мм — по фото 22.12 (сравнение с шириной серой панели на том же уровне)
             {   // фото сверху 22.12 и видео (5.5–6 с): у левого борта ИБП, на его заднем торце — чёрный молотковый кронштейн
                 // ≈16×34 мм сверху, из него наружу (влево) торчит белый капроновый штырь
-                float ubz = F + PanelD + 0.1703f, ubx = UpsX - UpsW / 2f;
-                Box(s, "UpsBracketWall", new Vector3(ubx - 0.001f, (0.015f + 0.095f) / 2f, ubz), new Vector3(0.002f, 0.080f, 0.0397f), "SteelHammer", false, 0.0006f);
+                float ubz = F + PanelD + 0.1630f, ubx = UpsX - UpsW / 2f - 0.0015f;
+                Box(s, "UpsBracketWall", new Vector3(ubx - 0.001f, (0.015f + 0.095f) / 2f, ubz), new Vector3(0.002f, 0.080f, 0.0397f), "BlackSheet", false, 0.0006f);
                 Box(s, "UpsBracketTop", new Vector3(ubx - 0.0089f, 0.094f, ubz), new Vector3(0.0178f, 0.002f, 0.0397f), "SteelHammer", false, 0.0006f);
                 Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0168f, 0.083f, ubz), new Vector3(0.002f, 0.024f, 0.0397f), "SteelHammer", false, 0.0006f);
                 Cyl(s, "UpsBracketPin", new Vector3(ubx - 0.0222f, 0.086f, ubz - 0.003f), new Vector3(0.005f, 0.01f, 0.005f), "White", Quaternion.Euler(0, 0, 90));
@@ -1866,13 +1869,23 @@ namespace Adm.EditorTools
                 Cyl(pt, "HingePinTip", new Vector3(0, 0, zb - Mathf.Sign(zb) * (lb / 2f + 0.0012f)), new Vector3(0.0036f, 0.0024f, 0.0036f), "Zinc", ax);
             }
             // чёрный настил между каналом и правой стенкой зоны, над платой: два круглых отверстия Ø17 мм с шагом 98 мм, в них винты
-            Box(s, "DeckR", new Vector3(0.07525f, 0.047f, 0.0100f), new Vector3(0.0425f, 0.002f, 0.268f), "SteelHammer", false, 0.0004f);
-            foreach (float hz in new[] { 0.0930f, -0.0110f })
-            {
-                Cyl(s, "DeckHoleRim", new Vector3(0.0800f, 0.0481f, hz), new Vector3(0.0180f, 0.0004f, 0.0180f), "Void");
-                Cyl(s, "DeckHole", new Vector3(0.0800f, 0.0483f, hz), new Vector3(0.0168f, 0.0004f, 0.0168f), "SteelSatin");
-                Cyl(s, "DeckHoleNut", new Vector3(0.0824f, 0.0488f, hz - 0.0006f), new Vector3(0.0062f, 0.0010f, 0.0062f), "Zinc");
-                Cyl(s, "DeckHoleBolt", new Vector3(0.0824f, 0.0493f, hz - 0.0006f), new Vector3(0.0030f, 0.0010f, 0.0030f), "Void");
+{
+                const float dx0 = 0.0450f, dx1 = 0.0965f, dz0 = -0.1240f, dz1 = 0.1440f, dhx = 0.0800f, dhr = 0.0086f; float[] dhz = { -0.0110f, 0.0930f };
+                foreach (int side in new[] { -1, 1 })
+                {   // лист из двух половин, стык по осям отверстий: у каждой — полукруглые вырезы
+                    var dp = new List<Vector2>(); float xe = side < 0 ? dx0 : dx1;
+                    dp.Add(new Vector2(xe, dz0)); dp.Add(new Vector2(dhx, dz0));
+                    foreach (float hz in dhz)
+                        for (int k = 0; k <= 12; k++) { float an = -Mathf.PI / 2f + k / 12f * Mathf.PI; dp.Add(new Vector2(dhx + side * dhr * Mathf.Cos(an), hz + dhr * Mathf.Sin(an))); }
+                    dp.Add(new Vector2(dhx, dz1)); dp.Add(new Vector2(xe, dz1));
+                    MeshObj(s, "DeckR", AdmMeshKit.Plate("deck_r13" + (side < 0 ? "a" : "b"), dp.ToArray(), 0.0020f, 'y'), new Vector3(0, 0.0470f, 0), Quaternion.identity, "BlackSheet", false);
+                }
+                foreach (float hz in dhz)
+                {
+                    Box(s, "DeckHoleFloor", new Vector3(dhx, 0.0155f, hz), new Vector3(0.030f, 0.0016f, 0.034f), "SteelHammer", false, 0f);
+                    Cyl(s, "DeckHoleBolt", new Vector3(dhx + 0.0009f, 0.0172f, hz + 0.0008f), new Vector3(0.0080f, 0.0020f, 0.0080f), "Zinc");
+                    Cyl(s, "DeckHoleBoltPit", new Vector3(dhx + 0.0009f, 0.0183f, hz + 0.0008f), new Vector3(0.0032f, 0.0004f, 0.0032f), "Void");
+                }
             }
             // T-120D 199×98×38 — лежит на площадке, клеммник у торца к ИБП
             var psuBody = Group(pt, "PsuBody");
@@ -1887,7 +1900,7 @@ namespace Adm.EditorTools
                 // все провода от клеммника БП — гибкие: один конец на клеммнике (откидывается с БП), другой неподвижен — на вводе ИБП
                 // (L, N, ⏚) или во втулке на заднем торце ИБП (выходы); при подъёме площадки провода изгибаются, а не висят в воздухе
                 Vector3 cd = new Vector3(0f, 0.75f, 0.66f).normalized;       // провода выходят из зажимов вверх и назад, к БП
-                Vector3 clamp(int c) => new Vector3(UpsX - UpsW / 2f + UpsTermX0 + c * UpsTermStep, UpsY + UpsH / 2f - UpsTermDrop - 0.003f, upsRear - 0.001f);
+                Vector3 clamp(int c) => new Vector3(UpsX - UpsW / 2f + UpsTermX0 + c * UpsTermStep, UpsY + UpsH / 2f - UpsTermDrop - 0.003f, upsRear - 0.0055f);
                 Vector3 hub = new Vector3(UpsX - UpsW / 2f + 0.065f, UpsY + UpsH / 2f - 0.030f, upsRear + 0.011f);   // здесь провода сходятся в чёрный жгут
                 string[] wCol = { "WireBrown", "Blue", "WireYG", "White", "PlasticBlack", "PlasticBlack", "WireGrey", "PlasticBlack", "Red" };
                 for (int k = 0; k < 9; k++)
@@ -2048,9 +2061,9 @@ namespace Adm.EditorTools
             // ---- зона валидатора (правый ящик): купюроприёмник с ручкой-козырьком слева, дисплей с клавиатурой справа
             var vd = Node("validator_drawer", _root, new Vector3(hw - ValW / 2f, y0, 0));
             var vdc = vd.GetComponent<AdmComponent>();
-            // первый упор (лапка опущена) — 287 мм по фото 1 (на видео 14,5 с — 274 мм), полный ход (лапку подняли) — 322 мм по фото 2:
+            // первый упор (лапка опущена) — 295 мм по фото 1 (на видео 14,5 с — 274 мм), полный ход (лапку подняли) — 322 мм по фото 2:
             // ход снят по кремовому ролику и винтам рамки валидатора
-            vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.322f; vdc.stopAmount = 0.287f;
+            vdc.motion = MotionKind.Slide; vdc.axis = Vector3.back; vdc.amount = 0.323f; vdc.stopAmount = 0.295f;
             var v = vd.transform;
 
             // панель — одна литая деталь (AdmPanelData, tools/panels): карман с наклонными стенками, плечи вровень со скосом, канал под
@@ -2511,11 +2524,20 @@ namespace Adm.EditorTools
             {
                 // задний блок под рамкой: вокруг окна, само окно — глубокий проём
                 float c0 = hz - RB, cy = hy - 0.0135f, w1 = rf0 + 0.0026f, w2 = rf0 + wnd;
-                Box(val, "RearCap", new Vector3(0, cy, (c0 + w1) / 2f), new Vector3(W, 0.027f, w1 - c0), "ValidatorBlack", true, 0.0010f);
+                Box(val, "RearCap", new Vector3(0, cy - 0.0025f, (c0 + w1) / 2f), new Vector3(W - 0.004f, 0.022f, w1 - c0), "PcbBlack", true, 0f);
+                float by = hy - 0.0050f;
+                Decal(val, "RearBoard", new Vector3(0, by + 0.0002f, (c0 + rf0) / 2f), new Vector2(0.120f, rf0 - c0), "T_ValBoard", Quaternion.Euler(90, 0, 0));
+                Box(val, "RearBoardEdge", new Vector3(-0.0295f, by + 0.0012f, rf0 - 0.0014f), new Vector3(0.0560f, 0.0024f, 0.0036f), "Cream", false, 0.0004f);
+                Box(val, "RearBoardEdge", new Vector3(0.0370f, by + 0.0012f, rf0 - 0.0022f), new Vector3(0.0170f, 0.0024f, 0.0036f), "Cream", false, 0.0004f);
+                foreach (float ex in new[] { -1f, 1f }) Box(val, "RearBoardSide", new Vector3(ex * (W / 2f - 0.0022f), by + 0.0010f, (c0 + rf0) / 2f - 0.0004f), new Vector3(0.0018f, 0.0030f, rf0 - c0 - 0.002f), "Cream", false, 0.0003f);
+                Box(val, "RearBoardUsb", new Vector3(-0.0105f, by + 0.0016f, rf0 - 0.0046f), new Vector3(0.0104f, 0.0032f, 0.0064f), "Zinc", false, 0.0004f);
+                Box(val, "RearBoardUsbSlot", new Vector3(-0.0105f, by + 0.0033f, rf0 - 0.0022f), new Vector3(0.0070f, 0.0003f, 0.0014f), "Void", false, 0f);
+                Box(val, "RearBoardPlug", new Vector3(0.0054f, by + 0.0014f, rf0 - 0.0030f), new Vector3(0.0052f, 0.0028f, 0.0052f), "PcbBlack", false, 0.0004f);
+                foreach (var (px, pz) in new[] { (-0.0438f, -0.0142f), (0.0413f, -0.0146f) }) Cyl(val, "RearBoardPin", new Vector3(px, by + 0.0006f, rf0 + pz), new Vector3(0.0030f, 0.0010f, 0.0030f), "Zinc");
                 Box(val, "RearCap", new Vector3(0, cy, (w2 + hz) / 2f), new Vector3(W, 0.027f, hz - w2), "ValidatorBlack", true, 0.0010f);
                 Box(val, "RearCap", new Vector3((-W / 2f + wl) / 2f, cy, (w1 + w2) / 2f), new Vector3(wl + W / 2f, 0.027f, w2 - w1 + 0.002f), "ValidatorBlack", true, 0.0005f);
                 Box(val, "RearCap", new Vector3((W / 2f + wr) / 2f, cy, (w1 + w2) / 2f), new Vector3(W / 2f - wr, 0.027f, w2 - w1 + 0.002f), "ValidatorBlack", true, 0.0005f);
-                Box(val, "RearWindowFloor", new Vector3((wl + wr) / 2f, hy - 0.0255f, (w1 + w2) / 2f), new Vector3(wr - wl, 0.0010f, w2 - w1), "Void", false, 0f);
+                Box(val, "RearWindowFloor", new Vector3((wl + wr) / 2f, hy - 0.0180f, (w1 + w2) / 2f), new Vector3(wr - wl, 0.0010f, w2 - w1), "Void", false, 0f);
                 // рамка — один лист: П-образный перед с двумя лапками, сзади слева язык, переход к нему по дуге R≈18 мм (фото 2 крупно)
                 const float rr = 0.018f;
                 var rf = new List<Vector2> { new Vector2(rxl, rf0), new Vector2(wl, rf0), new Vector2(wl, rf0 + wnd), new Vector2(wr, rf0 + wnd), new Vector2(wr, rf0), new Vector2(rxr, rf0), new Vector2(rxr, rf0 + rfM) };
@@ -2550,6 +2572,7 @@ namespace Adm.EditorTools
             var tie = new Vector3[13];
             for (int k = 0; k < 13; k++) { float a = k * Mathf.PI / 6f; tie[k] = new Vector3(0.0300f + 0.0012f * Mathf.Cos(a), hy + 0.0022f + 0.0052f * Mathf.Sin(a), 0.0762f + 0.0054f * Mathf.Cos(a)); }
             MeshObj(val, "RearTie", AdmMeshKit.Tube("val_rear_tie9", tie, 0.0011f, 6, 2), Vector3.zero, Quaternion.identity, "White", false);
+            Box(val, "RearTieLabel", new Vector3(0.0240f, hy + 0.0052f, rf0 - 0.0092f), new Vector3(0.0088f, 0.0068f, 0.0160f), "White", false, 0.0024f);   // белая бирка-обмотка на конце жгута (фото 1)
             Box(val, "RearTieHead", new Vector3(0.0290f, hy + 0.0068f, 0.0815f), new Vector3(0.0052f, 0.0040f, 0.0050f), "White", false, 0.0006f);
             Box(val, "RearTieTail", new Vector3(0.0305f, hy + 0.0070f, 0.0720f), new Vector3(0.0028f, 0.0010f, 0.0120f), "White", false, 0.0003f);
             // ---- откидная крышка тракта: шарнир сверху у заднего блока
@@ -2563,23 +2586,27 @@ namespace Adm.EditorTools
             // корпуса между плечами), вдоль ≈63 мм: передние ≈31 мм — заподлицо с верхом крышки, задние ≈32 мм у шарнира — углубление
             // ≈6 мм, разделённое тремя тонкими рёбрами на 4 ячейки; плечи по бокам — на всю длину языка. Ступени и прорезей на основной
             // части крышки нет (на рендере сборки 110 были 4 прорези посередине — убраны).
-            const float TW = 0.0747f, TL = 0.0688f, TR = 0.0285f, TS = 0.0385f, RD = 0.006f;   // видео 2 с: ячейки 28,5 мм, тёмная щель 10 мм, язык 30 мм
+            const float TW = 0.0747f, TL = 0.0688f, TR = 0.0205f, TS = 0.0435f, RD = 0.006f;   // фото 1 крупно (1,5 пикс/мм): углубление 20 мм, проём 23 мм. Прежде —   // видео 2 с: ячейки 28,5 мм, тёмная щель 10 мм, язык 30 мм
             float ml = ll - TL, mz = -(TL + ll) / 2f;
             Box(lt, "LidTop", new Vector3(0, -0.0015f, mz), new Vector3(WL, 0.003f, ml), "ValidatorBlack", true, 0.0015f);
             Box(lt, "LidTongue", new Vector3(0, -0.0015f, -(TS + TL) / 2f - 0.0005f), new Vector3(TW, 0.003f, TL - TS + 0.001f), "ValidatorBlack", true, 0.0012f);
             Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -(TS + TL) / 2f), new Vector3(TW, 0.024f, TL - TS), "ValidatorBlack", false, 0.0012f);
-            Box(lt, "LidGap", new Vector3(0, -0.0165f, -(TR + TS) / 2f), new Vector3(TW, 0.018f, TS - TR), "Void", false, 0f);
-            Box(lt, "LidRecessBody", new Vector3(0, (-RD - 0.0255f) / 2f, -TR / 2f), new Vector3(TW, 0.0255f - RD, TR), "ValidatorBlack", true, 0.001f);
+            Box(lt, "LidGap", new Vector3(0, -0.0205f, -(TR + TS) / 2f), new Vector3(TW, 0.010f, TS - TR), "Void", false, 0f);
+            Box(lt, "LidRecessBody", new Vector3(0, (-RD - 0.0255f) / 2f, -TR / 2f), new Vector3(TW, 0.0255f - RD, TR), "PlasticSlate", true, 0.001f);
+            Cyl(lt, "LidRecessNotch", new Vector3(0.0252f, -RD + 0.0002f, -TR + 0.0006f), new Vector3(0.0066f, 0.0004f, 0.0066f), "Void");
+            foreach (var (ca, cb) in new[] { (-0.0372f, -0.0202f), (-0.0185f, -0.0112f), (-0.0098f, -0.0025f), (-0.0010f, 0.0070f), (0.0080f, 0.0154f), (0.0163f, 0.0258f) })
+                Box(lt, "LidGapComb", new Vector3((ca + cb) / 2f, -0.0085f, -TR - 0.0066f), new Vector3(cb - ca, 0.0030f, 0.0034f), "PlasticSlate", false, 0.0004f);
+            MeshObj(lt, "LidGapHarness", AdmMeshKit.Tube("val_gap_harness13", new[] { new Vector3(0.0275f, -0.0140f, -TR - 0.0040f), new Vector3(0.0278f, -0.0080f, -TR - 0.0110f), new Vector3(0.0276f, -0.0085f, -TR - 0.0170f), new Vector3(0.0272f, -0.0150f, -TR - 0.0220f) }, 0.0032f, 8, 5), Vector3.zero, Quaternion.identity, "Cloth", false);
             for (int k = -1; k <= 1; k++)
-                Box(lt, "LidRecessRib", new Vector3(k * TW / 4f, -RD / 2f, -TR / 2f), new Vector3(0.0012f, RD, TR), "ValidatorBlack", false, 0.0002f);
+                Box(lt, "LidRecessRib", new Vector3(-0.0022f + k * 0.0197f, -RD / 2f, -0.0030f), new Vector3(0.0010f, RD, 0.0052f), "ValidatorBlack", false, 0.0002f);   // рёбра короткие, у задней кромки (фото 1)
             Box(lt, "LidRecessLip", new Vector3(0, -RD / 2f, -0.0008f), new Vector3(TW, RD, 0.0016f), "ValidatorBlack", false, 0.0003f);
             Decal(lt, "LidTopMark", new Vector3(0, 0.0002f, mz), new Vector2(ml, WL), "T_ValTop", Quaternion.Euler(90, -90, 0));
             foreach (float sx in new[] { -1f, 1f })
             {
                 Box(lt, "LidSide", new Vector3(sx * (WL / 2f - t / 2f), -0.0135f, mz), new Vector3(t, 0.024f, ml - 0.004f), "ValidatorBlack", true, 0.0015f);
                 // неподвижные плечи заднего блока по бокам от языка (прорезь 1,5 мм)
-                float shw = (WL - TW) / 2f - 0.0015f;
-                Box(val, "RearShoulder", new Vector3(sx * (WL / 2f - shw / 2f), hy - 0.0135f, hz - RB - 0.0015f - TL / 2f), new Vector3(shw, 0.027f, TL), "ValidatorBlack", true, 0.0012f);
+                float sh0 = TW / 2f + 0.0010f, sh1 = W / 2f - 0.0042f, shw = sh1 - sh0;   // плечо 23 мм, снаружи остаётся узкая кромка стенки ≈4 мм (фото 1)
+                Box(val, "RearShoulder", new Vector3(sx * (sh0 + sh1) / 2f, hy - 0.0132f, hz - RB - 0.0015f - TL / 2f), new Vector3(shw, 0.027f, TL), "ValidatorBlack", true, 0.0012f);
                 // боковые стенки нижней половины поднимаются до верха по обе стороны крышки (крышка ≈100 мм утоплена между ними,
                 // корпус ≈120 мм — фото сверху)
                 float sw = (W - WL) / 2f - 0.001f;
@@ -3300,7 +3327,8 @@ namespace Adm.EditorTools
                 case "LidCoat": c = new Color(0.024f, 0.024f, 0.027f); metal = 0.5f; smooth = 0.64f; bump = "T_Hammer_N"; bumpScale = 0.28f; break;   // крышка головы: чёрная шагрень (фото v5_top_view)
                 case "SteelInner": c = new Color(0.04f, 0.04f, 0.045f); smooth = 0.25f; bump = "T_PowderCoat_N"; bumpScale = 0.6f; break;
                 // молотковая порошковая эмаль рамы и стенок головы (фото сверху 22.12): лунки 2–5 мм, блеск на гребнях
-                case "SteelHammer": c = new Color(0.020f, 0.020f, 0.022f); metal = 0.6f; smooth = 0.80f; bump = "T_Hammer_N"; bumpScale = 0.28f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
+                case "SteelHammer": c = new Color(0.020f, 0.020f, 0.022f); metal = 0.6f; smooth = 0.76f; bump = "T_Hammer_N"; bumpScale = 0.36f; break;   // фото/видео 22.12: глянцевая чёрная, мелкие лунки ≈1,5–2 мм (make_hammer.py)
+                case "BlackSheet": c = new Color(0.022f, 0.022f, 0.026f); smooth = 0.42f; bump = "T_PowderCoat_N"; bumpScale = 0.25f; break;   // гладкий чёрный лист без молотковой фактуры
                 case "SteelInSafe": c = new Color(0.030f, 0.030f, 0.034f); smooth = 0.16f; bump = "T_Hammer_N"; bumpScale = 0.3f; break;   // внутри сейфа: комната там не отражается
                 case "SteelSatin": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.55f; break;
                 case "Panel": c = new Color(0.67f, 0.695f, 0.74f); smooth = 0.28f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3, 3); break;
@@ -3316,7 +3344,8 @@ namespace Adm.EditorTools
                 case "WireYG": c = new Color(0.40f, 0.62f, 0.12f); smooth = 0.45f; break;
                 case "WireBrown": c = new Color(0.36f, 0.22f, 0.12f); smooth = 0.45f; break;
                 case "PlasticClear": c = new Color(0.75f, 0.78f, 0.8f); smooth = 0.85f; break;
-                case "ValidatorBlack": c = new Color(0.185f, 0.19f, 0.205f); smooth = 0.3f; break;   // видео 22.12: корпус валидатора заметно светлее молотковой эмали рамы — матовый тёмно-серый пластик
+                case "ValidatorBlack": c = new Color(0.185f, 0.19f, 0.205f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.45f; tiling = new Vector2(2, 2); break;   // видео 22.12: корпус валидатора светлее молотковых стенок; фото 1 — мелкая зернистая фактура
+                case "PlasticSlate": c = new Color(0.17f, 0.18f, 0.20f); smooth = 0.72f; break;   // глянцевая вставка языка крышки
                 case "GreenDark": c = new Color(0.05f, 0.42f, 0.22f); smooth = 0.3f; break;
                 case "BagFabric": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.1f; break;
                 case "GreyLip": c = new Color(0.56f, 0.57f, 0.6f); smooth = 0.3f; break;
@@ -3347,7 +3376,7 @@ namespace Adm.EditorTools
                 case "BagGreen": c = new Color(0.07f, 0.50f, 0.31f); smooth = 0.42f; break;
                 case "BagGreenDark": c = new Color(0.045f, 0.40f, 0.24f); smooth = 0.42f; break;
                 case "BagRed": c = new Color(0.66f, 0.10f, 0.12f); smooth = 0.42f; break;
-                case "BagCloth": c = new Color(0.175f, 0.172f, 0.182f); smooth = 0.14f; bump = "T_Cloth_N"; bumpScale = 0.8f; tiling = new Vector2(5.5f, 5.5f); break;
+                case "BagCloth": c = new Color(0.205f, 0.200f, 0.212f); smooth = 0.14f; bump = "T_Cloth_N"; bumpScale = 0.8f; tiling = new Vector2(5.5f, 5.5f); break;
                 case "BagWeb": c = new Color(0.17f, 0.172f, 0.145f); smooth = 0.12f; bump = "T_Cloth_N"; bumpScale = 1.1f; tiling = new Vector2(4, 4); break;
                 case "BagFilm": c = new Color(0.42f, 0.42f, 0.44f, 0.38f); smooth = 0.94f; bump = "T_Hammer_N"; bumpScale = 2.2f; tiling = new Vector2(0.05f, 0.05f); break;
                 case "BracketBeige": c = new Color(0.84f, 0.82f, 0.77f); smooth = 0.35f; break;
@@ -3370,7 +3399,7 @@ namespace Adm.EditorTools
                 case "Brass": c = new Color(0.78f, 0.62f, 0.32f); metal = 0.9f; smooth = 0.55f; break;
                 case "WirePurple": c = new Color(0.42f, 0.25f, 0.55f); smooth = 0.4f; break;
                 case "WireGrey": c = new Color(0.55f, 0.56f, 0.58f); smooth = 0.4f; break;
-                case "UpsBlack": c = new Color(0.16f, 0.162f, 0.172f); smooth = 0.35f; break;
+                case "UpsBlack": c = new Color(0.135f, 0.138f, 0.152f); smooth = 0.35f; break;
                 case "Mesh": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.7f; smooth = 0.45f; break;
                 case "PcbPurple": c = new Color(0.42f, 0.20f, 0.62f); smooth = 0.6f; break;
                 case "PcbBlack": c = new Color(0.05f, 0.05f, 0.06f); break;
@@ -3397,6 +3426,12 @@ namespace Adm.EditorTools
                 m.SetTexture("_BumpMap", Tex(bump)); m.SetFloat("_BumpScale", bumpScale); m.EnableKeyword("_NORMALMAP");
             }
             else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
+            {
+                float shade = key switch { "SteelHammer" => 0.55f, "SteelMatte" => 0.5f, "BlackSheet" => 0.6f, "SteelInSafe" => 0.4f, "ValidatorBlack" => 0.25f, "PcbBlack" => 0.5f, "UpsBlack" => 0.25f, "PcbPurple" => 0.2f, _ => 0f };
+                m.SetTexture("_OcclusionMap", shade > 0f ? Tex("T_Black") : null); m.SetFloat("_OcclusionStrength", shade);
+                bool flat = key == "Void"; m.SetFloat("_GlossyReflections", flat ? 0f : 1f); m.SetFloat("_SpecularHighlights", flat ? 0f : 1f);   // тёмный проём не блестит
+                if (flat) { m.EnableKeyword("_GLOSSYREFLECTIONS_OFF"); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); } else { m.DisableKeyword("_GLOSSYREFLECTIONS_OFF"); m.DisableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
+            }
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", emit);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;

@@ -33,13 +33,22 @@ def perf(name, w_mm, h_mm, ppm, base, hole_d, pitch, field, stagger=False, cut=T
     return im
 
 # --- ИБП: чёрная порошковая краска, крупная прямая сетка Ø4/6 мм в квадратном поле сверху
-UW, UL = 146.5, 158   # видео 22.12, 2 с
-# верх ИБП (фото 22.12, крупно): мелкие круглые отверстия Ø2,6 мм в шахматку с шагом ≈5,2 мм — от переднего края почти
-# до ряда кнопки и светодиодов (≈53 мм от торца к БП свободны), справа поле не доходит до края на ≈14 мм
-perf("T_UpsTop.png", UW, UL, 7, (56, 57, 61), 3.4, 5.3, (UW - 131, 3, UW - 14, UL - 61), stagger=True, cut=True, grain=5)  # x отсчитан справа: текстура на крышке развёрнута
-# вырез заднего левого угла корпуса 59×11 мм под клеммник 220 В (фото сверху 21.12)
-_im = Image.open(os.path.join(OUT, "T_UpsTop.png")); _w, _h = _im.size
-_im.paste((0, 0, 0, 0), (int(_w * (1 - 64.0 / UW)), int(_h * (1 - 10.5 / UL)), _w, _h)); _im.save(os.path.join(OUT, "T_UpsTop.png"))
+UW, UL = 146.5, 162.5
+# верх ИБП (фото 21.12, 12:22, крупно): отверстия Ø3 мм «косой сеткой» — в ряду шаг 8,2 мм, ряды через 4,27 мм со сдвигом на полшага;
+# первый ряд в 97 мм от переднего торца, крайнее отверстие в 14,9 мм от левой кромки, в ряду 15 и 14 штук
+def ups_top(ppm=8):
+    W, H = int(UW * ppm), int(UL * ppm); base = (47, 49, 55); a = np.zeros((H, W, 4), np.uint8); a[..., :3] = base; a[..., 3] = 255
+    a[..., :3] = np.clip(a[..., :3].astype(int) + rng.integers(-5, 6, (H, W, 1)), 0, 255); im = Image.fromarray(a, "RGBA"); d = ImageDraw.Draw(im); r = 1.5 * ppm
+    for k in range(23):
+        y = (96.9 - k * 4.265) * ppm
+        for q in range(15 - k % 2):
+            x = (UW - (14.85 + (q + .5 * (k % 2)) * 8.19)) * ppm    # x отсчитан справа: текстура на крышке развёрнута
+            d.ellipse((x - r - 1.6, y - r - 1.6, x + r + 1.6, y + r + 1.6), fill=(74, 77, 84, 255)); d.ellipse((x - r + .8, y - r + .8, x + r + 1.6, y + r + 1.6), fill=(24, 25, 28, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(8, 8, 9, 0))
+    im.paste((0, 0, 0, 0), (int(W * (1 - 64.0 / UW)), int(H * (1 - 15.0 / UL)), W, H))     # вырез заднего левого угла под клеммник 220 В
+    im.save(os.path.join(OUT, "T_UpsTop.png"))
+
+
+ups_top()
 perf("T_UpsSide.png", UL, 62, 5, (52, 53, 57), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
 
 REGF = lambda s: ImageFont.truetype(REG, s)
