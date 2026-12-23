@@ -687,6 +687,7 @@ namespace Adm
             {
                 case "end_plate":
                 {
+                    if (!Powered) return "[PHOTO]: 0 В — питания нет. Датчики каретки меряют на включённом АДМ со снятым пьедесталом";
                     string open = Ov("measure.end_plate.open", c.Condition == ComponentCondition.Damaged ? "0,5" : "0,45");
                     string blocked = Ov("measure.end_plate.blocked", c.Condition == ComponentCondition.Damaged ? "0,6" : "2,8");
                     return $"[PHOTO]: открытый {open} В (норма 0,2–0,7), перекрыт чековой лентой {blocked} В (норма больше 2)";

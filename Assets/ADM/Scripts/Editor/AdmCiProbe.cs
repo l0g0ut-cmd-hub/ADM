@@ -518,40 +518,37 @@ namespace Adm.EditorTools
                 var go = GameObject.Find(nm);
                 if (go != null && go.activeSelf) { go.SetActive(false); hide.Add(go); }
             }
-            C("validator_drawer").transform.localPosition += Vector3.back * 0.0044f;   // на видео зона валидатора не дожата на 4 мм
-            ShotAt(cam, dir, "T1_closed_like_video", new Vector3(-0.0156f, 1.4243f, -0.2741f), new Vector3(0.0127f, -0.9581f, 0.2860f), new Vector3(-0.0514f, 0.2850f, 0.9571f), 56.59f, 720, 1280, log);
+            // камеры всех двойников решены вместе по семи снимкам (≈40 общих точек, средняя ошибка 0,8 пикселя, 23.12)
+            ShotAt(cam, dir, "T1_closed_like_video", new Vector3(-0.0140f, 1.3472f, -0.2329f), new Vector3(0.0128f, -0.9657f, 0.2592f), new Vector3(-0.0542f, 0.2581f, 0.9646f), 62.74f, 720, 1280, log);
             C("validator_drawer").ForceOpen(false); Pose();   // камера кадра видео 2 с
             // крупно сверху: задний блок валидатора с рамкой, язык крышки с ячейками, позади — шпилька заземления и знак (видео 2 с)
             Shot(cam, orbit, dir, "P2_val_rear_closed", 0, 78, 0.30f, log, new Vector3(0.075f, 0.6f, 0.0f));
             // ракурсы видео 22.12 — поза камеры решена по углам обода головы на кадрах 2 с и 14,5 с (4,5 с — поза кадра 2 с) (f≈1000 px, 720×1280,
             // поворот кадра — перед внизу); положение ящиков — как на соответствующем кадре видео
             {
-                var vp2 = new Vector3(0.1419f, 1.3408f, -0.0376f); var vd2 = new Vector3(-0.1906f, -0.9816f, 0.0076f); var vu2 = new Vector3(-0.017f, 0.0111f, 0.9998f);
-                var vp14 = new Vector3(0.0888f, 1.3704f, -0.4571f); var vd14 = new Vector3(-0.072f, -0.9468f, 0.3135f); var vu14 = new Vector3(-0.0781f, 0.3187f, 0.9446f);
-                const float vidFov = 65.2f;
                 void VidState(float sv, float vv)
                 {
                     C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
-                    C("service_drawer").transform.localPosition += Vector3.back * (0.375f * InKz * sv);
-                    C("validator_drawer").transform.localPosition += Vector3.back * (0.295f * vv);   // до первого упора
+                    C("service_drawer").transform.localPosition += Vector3.back * (InKz * sv);
+                    C("validator_drawer").transform.localPosition += Vector3.back * (InKz * vv);   // ходы — по самим кадрам
                     Adm.EnergyChain.RefreshAll();
                 }
-                VidState(0.5f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", vp2, vd2, vu2, vidFov, 720, 1280, log);
+                VidState(0.186f, 0f); ShotAt(cam, dir, "V045_like_video_4_5s", new Vector3(0.0051f, 1.3584f, -0.3156f), new Vector3(-0.0737f, -0.9692f, 0.2348f), new Vector3(-0.0783f, 0.2403f, 0.9675f), 62.74f, 720, 1280, log);
                 // 6,5 с и 11 с — своя поза камеры (оператор подносит телефон ближе): решена по ободу головы, левому краю поперечины,
                 // верху закрытой панели валидатора (6,5 с) и по правым углам обода с линиями заднего края и поперечины (11 с)
-                VidState(1f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(-0.2600f, 1.3023f, -0.3797f), new Vector3(0.3309f, -0.9142f, 0.2341f), new Vector3(-0.1097f, 0.2091f, 0.9717f), vidFov, 720, 1280, log);
-                VidState(1f, 0.46f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.1588f, 1.0429f, -0.3736f), new Vector3(-0.0929f, -0.8416f, 0.5321f), new Vector3(-0.1399f, 0.5401f, 0.8299f), vidFov, 720, 1280, log);
-                VidState(1.09f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
+                VidState(0.446f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(0.0336f, 1.3229f, -0.3819f), new Vector3(-0.1172f, -0.9732f, 0.1980f), new Vector3(-0.0428f, 0.2042f, 0.9780f), 62.74f, 720, 1280, log);
+                VidState(0.446f, 0.205f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.0926f, 1.2534f, -0.3177f), new Vector3(-0.0142f, -0.9533f, 0.3017f), new Vector3(-0.1130f, 0.3013f, 0.9468f), 62.74f, 720, 1280, log);
+                VidState(0.4455f, 0.344f); ShotAt(cam, dir, "V145_like_video_14_5s", new Vector3(0.1473f, 1.3946f, -0.4935f), new Vector3(-0.1121f, -0.9388f, 0.3256f), new Vector3(-0.0832f, 0.3354f, 0.9384f), 62.74f, 720, 1280, log);
             {   // двойник фото замятия (v5_carriage_jam_banknote): камера решена в осях пьедестала
                 var pt = C("pedestal").transform; var mr2 = M.transform; Vector3 JP(Vector3 q) => mr2.InverseTransformPoint(pt.TransformPoint(q)); Vector3 JD(Vector3 q) => mr2.InverseTransformDirection(pt.TransformDirection(q));
-                VidState(0f, 1f);
+                VidState(0f, 0.3207f);
                 ShotAt(cam, dir, "J1_like_jam", JP(new Vector3(0.0035f, 0.1986f, -0.0190f)), JD(new Vector3(-0.0203f, -0.8789f, 0.4766f)), JD(new Vector3(-0.0276f, 0.4770f, 0.8784f)), 44.85f, 1400, 1400, log);
             }
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
             }
             C("validator_drawer").ForceOpen(true); Pose();
-            C("service_drawer").transform.localPosition += Vector3.back * (0.2835f * InKz); Adm.EnergyChain.RefreshAll();
-            ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0607f, 1.4533f, -0.2933f), new Vector3(-0.0718f, -0.9511f, 0.3003f), new Vector3(0.0155f, 0.3f, 0.9538f), 64.47f, 787, 1400, log);   // камера фото 21.12
+            C("service_drawer").transform.localPosition += Vector3.back * (0.2910f * InKz); Adm.EnergyChain.RefreshAll();
+            ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0526f, 1.3147f, -0.1969f), new Vector3(-0.0766f, -0.9712f, 0.2254f), new Vector3(0.0088f, 0.2254f, 0.9742f), 76.55f, 787, 1400, log);   // камера фото 21.12
             // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
             Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
             // вырез у каретки и зелёная шестерня: вид слева-сверху; затем пьедестал снят, валидатор на месте
@@ -563,12 +560,12 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
             // фото 21.12 (12:22): зона валидатора выдвинута на 326 мм, сервисная — на 418; камера решена по голове, панелям и крышке ИБП
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
-            C("service_drawer").transform.localPosition += Vector3.back * 0.418f; C("validator_drawer").transform.localPosition += Vector3.back * 0.326f; Adm.EnergyChain.RefreshAll();
-            ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.1f, 1.3542f, -0.5736f), new Vector3(0.0061f, -0.999f, 0.0434f), new Vector3(0.001f, 0.0434f, 0.9991f), 50.56f, 787, 1400, log);
+            C("service_drawer").transform.localPosition += Vector3.back * (0.4450f * InKz); C("validator_drawer").transform.localPosition += Vector3.back * (0.3435f * InKz); Adm.EnergyChain.RefreshAll();
+            ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.1068f, 1.1284f, -0.5705f), new Vector3(0.0298f, -0.9986f, 0.0435f), new Vector3(-0.0009f, 0.0435f, 0.9991f), 70.94f, 787, 1400, log);
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
             // фото 2: обе зоны выдвинуты до конца — лапку поднимали, потом она легла обратно
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); C("zone_pawl").ForceOpen(true); Pose(); C("zone_pawl").ForceOpen(false); Pose();
-            ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1000f, 1.3542f, -0.5736f), new Vector3(0.0061f, -0.9990f, 0.0434f), new Vector3(0.0010f, 0.0434f, 0.9991f), 50.56f, 787, 1400, log);
+            ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1068f, 1.1284f, -0.5705f), new Vector3(0.0298f, -0.9986f, 0.0435f), new Vector3(-0.0009f, 0.0435f, 0.9991f), 70.94f, 787, 1400, log);
             ShotAt(cam, dir, "F7_psu_terminals_front", new Vector3(-0.131f, 0.887f, -0.7465f), new Vector3(0f, -0.72f, 0.69f), Vector3.up, 20f, 1280, 720, log);   // как каталог T-06175: спереди сверху
             ShotAt(cam, dir, "F8_psu_terminals_top", new Vector3(-0.131f, 1.032f, -0.595f), new Vector3(0f, -0.98f, 0.20f), Vector3.forward, 18f, 1280, 720, log);
             Shot(cam, orbit, dir, "F5_ups_terminals", 180, 55, 0.24f, log, new Vector3(-0.17f, 0.62f, -0.47f));
