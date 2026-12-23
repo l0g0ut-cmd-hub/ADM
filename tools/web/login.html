@@ -26,6 +26,7 @@
   :focus-visible { outline: 3px solid #9dbdf0; outline-offset: 2px; }
   .msg { min-height: 24px; margin-top: 8px; color: var(--bad); }
   .bar { height: 8px; margin-top: 16px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .note { margin-top: 8px; font-size: 14px; overflow-wrap: anywhere; }
   .bar i { display: block; height: 100%; width: 0; background: var(--accent-on); }
   #stage { position: fixed; inset: 0; }
   #stage canvas { display: block; width: 100%; height: 100%; background: #231f20; outline: none; touch-action: none; }
@@ -49,6 +50,7 @@
     <h1 id="what">Загружаю симулятор</h1>
     <p id="how">Первая загрузка может занять пару минут.</p>
     <div class="bar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
+    <p class="note" id="note" aria-hidden="true"></p>
     <button type="button" class="main" id="again" hidden>Загрузить ещё раз</button>
   </section>
 </main>
@@ -71,19 +73,20 @@ async function fromPassword(p) {
   return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: un64(M.salt), iterations: M.iter, hash: "SHA-256" }, base, 256));
 }
 
-/** Скачивает файл и расшифровывает по кускам: в памяти лежит не больше одного лишнего куска. */
+/** Скачивает файл, расшифровывает и распаковывает по кускам: в памяти лежит не больше одного лишнего куска. */
 async function fetchFile(key, role, step) {
   const f = M.files[role], r = await fetch(f.url); if (!r.ok) throw new Error("HTTP " + r.status);
-  const rd = r.body.getReader(), pre = un64(f.iv), full = M.chunk + 16, out = []; let hold = [], have = 0, i = 0;
+  const rd = r.body.getReader(), pre = un64(f.iv), full = M.chunk + 16, gz = new DecompressionStream("gzip"), w = gz.writable.getWriter(), out = new Response(gz.readable).blob(); out.catch(() => {}); let hold = [], have = 0, i = 0;
   const take = (len) => { const b = new Uint8Array(len); let p = 0; while (p < len) { const h = hold[0], k = Math.min(h.length, len - p); b.set(h.subarray(0, k), p); p += k; if (k === h.length) hold.shift(); else hold[0] = h.subarray(k); } have -= len; return b; };
   for (;;) {
     const { done, value } = await rd.read(); if (value) { hold.push(value); have += value.length; step(value.length); }
-    while (have >= full) { out.push(new Blob([await open(key, pre, role, i, f.n, take(full))])); i++; }
+    while (have >= full) { await w.write(new Uint8Array(await open(key, pre, role, i, f.n, take(full)))); i++; }
     if (done) break;
   }
-  if (have) { out.push(new Blob([await open(key, pre, role, i, f.n, take(have))])); i++; }
+  if (have) { await w.write(new Uint8Array(await open(key, pre, role, i, f.n, take(have)))); i++; }
   if (i !== f.n) throw new Error("файл пришёл не целиком");
-  return URL.createObjectURL(new Blob(out, { type: role === "loader" ? "text/javascript" : "application/octet-stream" }));
+  await w.close();
+  return URL.createObjectURL(new Blob([await out], { type: role === "loader" ? "text/javascript" : "application/octet-stream" }));
 }
 function bar(p) { const v = Math.round(p * 100); $("fill").style.width = v + "%"; $("bar").setAttribute("aria-valuenow", v); }
 
@@ -91,21 +94,31 @@ async function start(key) {
   if (!M.files) { $("form").hidden = true; $("load").hidden = false; $("bar").hidden = true; $("what").textContent = "Пароль подошёл"; $("how").textContent = "Веб-версия ещё собирается. Обнови страницу чуть позже."; return; }
   $("form").hidden = true; $("load").hidden = false; $("again").hidden = true; $("bar").hidden = false;
   $("what").textContent = "Загружаю симулятор"; $("how").textContent = "Первая загрузка может занять пару минут."; bar(0);
+  // ошибки Unity приходят мимо обещаний, поэтому слушаем их сами; рядом идёт счёт секунд, чтобы было видно, что запуск жив
+  { const c = $("unity-canvas"); c.replaceWith(c.cloneNode()); }   // после сорванного запуска нужен чистый холст
+  let stage = "загрузка", stop, tick, last = ""; const t0 = performance.now(), secs = () => Math.round((performance.now() - t0) / 1000);
+  const broken = new Promise((_, no) => { stop = (e) => no((e && (e.reason || e.error)) || new Error((e && e.message) || "неизвестная ошибка")); }); broken.catch(() => {});
+  const lost = () => stop({ message: "видеокарта отключила страницу, не хватило памяти" });
+  addEventListener("error", stop); addEventListener("unhandledrejection", stop); $("unity-canvas").addEventListener("webglcontextlost", lost);
+  tick = setInterval(() => { $("note").textContent = "Прошло " + secs() + " с"; }, 1000);
   try {
     const all = Object.values(M.files).reduce((s, f) => s + f.size + 16 * f.n, 0); let got = 0; const step = (n) => { got += n; bar(Math.min(.8, .8 * got / all)); };
     const u = {}; for (const role of ["loader", "framework", "code", "data"]) u[role] = await fetchFile(key, role, step);
     // загрузчик Unity всегда ждёт файл потоков, хотя сборка однопоточная и такого файла в ней нет: без этой заглушки запуск молча замирает
     u.worker = URL.createObjectURL(new Blob(["/* однопоточная сборка, файл потоков не нужен */"], { type: "text/javascript" }));
     await new Promise((ok, no) => { const s = document.createElement("script"); s.src = u.loader; s.onload = ok; s.onerror = () => no(new Error("загрузчик")); document.body.appendChild(s); });
-    $("what").textContent = "Запускаю"; $("how").textContent = "Осталось несколько секунд.";
+    stage = "запуск"; $("what").textContent = "Запускаю"; $("how").textContent = "На компьютере это несколько секунд, на телефоне может быть около минуты.";
     $("stage").hidden = false; $("stage").style.visibility = "hidden";
-    const app = await createUnityInstance($("unity-canvas"), { arguments: [], dataUrl: u.data, frameworkUrl: u.framework, codeUrl: u.code, workerUrl: u.worker, streamingAssetsUrl: "StreamingAssets", productName: M.productName, companyName: M.companyName, productVersion: M.productVersion,
-      showBanner: (m, t) => { if (t === "error") console.error(m); else console.warn(m); } }, (p) => bar(.8 + .2 * p));
+    const app = await Promise.race([broken, createUnityInstance($("unity-canvas"), { arguments: [], dataUrl: u.data, frameworkUrl: u.framework, codeUrl: u.code, workerUrl: u.worker, streamingAssetsUrl: "StreamingAssets", productName: M.productName, companyName: M.companyName, productVersion: M.productVersion,
+      showBanner: (m, t) => { if (t === "error") { console.error(m); stop({ message: m }); } else console.warn(m); },
+      printErr: (m) => { last = String(m); console.error(m); } }, (p) => bar(.8 + .2 * p))]);
     Object.values(u).forEach((x) => URL.revokeObjectURL(x));
     $("gate").hidden = true; $("stage").style.visibility = ""; $("unity-canvas").focus(); $("full").onclick = () => app.SetFullscreen(1);
   } catch (e) {
-    console.error(e); $("stage").hidden = true; $("bar").hidden = true; $("what").textContent = "Загрузка прервалась";
+    console.error(e); $("stage").hidden = true; clearInterval(tick); $("note").textContent = "Для разработчика: " + stage + ", " + secs() + " с, " + String((e && e.message) || e).slice(0, 220) + (last ? " | " + last.slice(0, 160) : ""); $("bar").hidden = true; $("what").textContent = "Загрузка прервалась";
     $("how").textContent = "Проверь интернет и загрузи ещё раз. Если не помогает, открой страницу в Chrome или Edge на компьютере."; $("again").hidden = false; $("again").onclick = () => start(key); $("again").focus();
+  } finally {
+    clearInterval(tick); removeEventListener("error", stop); removeEventListener("unhandledrejection", stop); $("unity-canvas").removeEventListener("webglcontextlost", lost);
   }
 }
 

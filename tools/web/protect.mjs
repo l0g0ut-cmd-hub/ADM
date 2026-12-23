@@ -3,6 +3,7 @@
 // Вместо сайта можно указать «form»: выйдет одна страница входа, без тренажёра за ней.
 import { webcrypto as wc } from "node:crypto";
 import fs from "node:fs";
+import zlib from "node:zlib";
 import path from "node:path";
 
 const [src, dst] = process.argv.slice(2), pass = (process.env.WEB_PASSWORD || "").trim();
@@ -36,11 +37,15 @@ for (const [role, name] of Object.entries(files)) {
     if (cut === js) throw new Error("в загрузчике Unity не нашлось место с кешем: проверь protect.mjs");
     buf = Buffer.from(cut, "utf8");
   }
+  // Unity сжимает файлы Brotli и распаковывает их своим скриптом: на телефоне это долго и съедает память. Перекладываем в gzip, его браузер распаковывает сам и по частям
+  const raw = buf.length, br = buf.subarray(0, 64).includes("UnityWeb Compressed Content (brotli)");
+  if (name.endsWith(".unityweb") && !br) throw new Error(name + ": неизвестное сжатие");
+  buf = zlib.gzipSync(br ? zlib.brotliDecompressSync(buf, { maxOutputLength: 2 ** 31 - 1 }) : buf, { level: 9 });
   const n = Math.max(1, Math.ceil(buf.length / CHUNK)), p = wc.getRandomValues(new Uint8Array(8)), out = [];
   for (let i = 0; i < n; i++) out.push(Buffer.from(await seal(p, role, i, n, buf.subarray(i * CHUNK, (i + 1) * CHUNK))));
   const f = `Build/${role}.bin`; fs.writeFileSync(path.join(dst, f), Buffer.concat(out));
   man.files[role] = { url: `${f}?v=${stamp}`, iv: b64(p), n, size: buf.length };
-  console.log(role, (buf.length / 1048576).toFixed(1) + " МБ", "кусков " + n);
+  console.log(role, (raw / 1048576).toFixed(1) + " → " + (buf.length / 1048576).toFixed(1) + " МБ", "кусков " + n);
 }
 const page = fs.readFileSync(new URL("./login.html", import.meta.url), "utf8");
 if (!page.includes("/*MANIFEST*/null")) throw new Error("в login.html нет места под описание файлов");
