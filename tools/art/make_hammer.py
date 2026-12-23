@@ -1,31 +1,35 @@
 #!/usr/bin/env python3
-"""Нормаль «молотковой» порошковой эмали (рама, стенки головы — фото сверху 22.12): ячейки-лунки 2–5 мм с гребнями
-между ними, бесшовная. 512 px = 0,1 м (UV в метрах × 10). Запуск из корня репо: python3 tools/art/make_hammer.py"""
+"""Нормаль «молотковой» порошковой эмали (рама, стенки головы, пластины зоны валидатора).
+Сверено с фото v5_validator_pos_sensor_chains (крупный план чёрной пластины): глянцевая поверхность с мелкими
+округлыми лунками ≈1,5–2 мм без сетки гребней, местами мягкая волна ≈5 мм. Прежний вариант (ячейки Вороного 3,3 мм
+с гребнями) вблизи выглядел как кожа крокодила — заменён.
+Бесшовная: 512 px = 0,1 м (UV в метрах × 10). Глубина рельефа в карте умеренная, окончательно — _BumpScale материала.
+Запуск из корня репо: python3 tools/art/make_hammer.py"""
 import os
 import numpy as np
 from PIL import Image
-from scipy.spatial import cKDTree
 
 OUT = "Assets/ADM/Textures"
 S = 512
-rng = np.random.default_rng(11)
-pts = rng.random((900, 2)) * S                      # ≈3,3 мм между центрами лунок
-tree = cKDTree(pts, boxsize=S)
-yy, xx = np.mgrid[0:S, 0:S]
-q = np.stack([xx.ravel() + 0.5, yy.ravel() + 0.5], -1) % S
-d, idx = tree.query(q, k=2)
-d1 = d[:, 0].reshape(S, S); d2 = d[:, 1].reshape(S, S)
-# лунка: глубже в центре ячейки, гребень по границе (d2 − d1 → 0)
-edge = np.clip(2.0 * (d2 - d1) / (d2 + d1 + 1e-6), 0, 1)
-depth = 0.6 + 0.4 * rng.random(len(pts))            # лунки разной глубины
-h = -(edge * (2 - edge)) * depth[idx[:, 0]].reshape(S, S)   # плавная чаша, мягкий гребень
-# мелкое «зерно» краски
-fine = rng.standard_normal((S, S))
-fy = np.fft.fftfreq(S)[:, None]; fx = np.fft.fftfreq(S)[None, :]
+fy = np.fft.fftfreq(S)[:, None]
+fx = np.fft.fftfreq(S)[None, :]
 f = np.sqrt(fx ** 2 + fy ** 2)
-fine = np.real(np.fft.ifft2(np.fft.fft2(fine) * np.exp(-((f - 0.22) / 0.1) ** 2))); fine /= fine.std()
-h = h + 0.05 * fine
-strength = 9.0
+
+
+def band(lam, w, seed):
+    """Бесшовный шум с длиной волны lam px (полоса ±w·f0)."""
+    r = np.random.default_rng(seed).standard_normal((S, S))
+    f0 = 1.0 / lam
+    n = np.real(np.fft.ifft2(np.fft.fft2(r) * np.exp(-((f - f0) / (w * f0)) ** 2)))
+    return n / n.std()
+
+
+a = band(9.0, 0.4, 1)     # лунки ≈1,8 мм
+b = band(24.0, 0.5, 2)    # мягкая волна ≈4,7 мм
+c = band(3.2, 0.5, 3)     # зерно краски
+# softplus: ровные плато между лунками и округлые чаши (без острых гребней)
+h = -np.log1p(np.exp(2.0 * (a - 0.4))) / 2.0 + 0.35 * b + 0.03 * c
+strength = 1.2
 gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength
 gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength
 nz = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
