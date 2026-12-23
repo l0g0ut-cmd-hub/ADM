@@ -33,6 +33,12 @@
   #turn { position: fixed; inset: 0; z-index: 2; background: var(--bg); }
   #turn .card { text-align: center; }
   #turn svg { display: block; margin: 0 auto 16px; color: #9dbdf0; }
+  #edit { position: fixed; inset: 0; z-index: 1; padding: 8px 16px; background: #14171ce6; overflow: auto; }
+  #edit .card { max-width: 640px; margin: 0 auto; padding: 16px; }
+  #edit label { margin: 0 0 8px; }
+  #edit .row { display: flex; gap: 8px; align-items: flex-start; }
+  #edit textarea { flex: 1; min-width: 0; height: 48px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid #667080; border-radius: 8px; resize: none; }
+  #edit button.main { width: auto; margin: 0; }
   #full { position: fixed; right: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0; background: #14171ccc; line-height: 0; }
 </style>
 </head>
@@ -61,6 +67,12 @@
 <div id="stage" hidden>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <button id="full" type="button" aria-label="На весь экран" title="На весь экран"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
+</div>
+<div id="edit" role="dialog" aria-modal="true" aria-labelledby="editl" hidden>
+  <div class="card">
+    <label for="editt" id="editl">Текст для поля</label>
+    <div class="row"><textarea id="editt" rows="1" autocomplete="off"></textarea><button type="button" id="editno">Отменить</button><button type="button" class="main" id="editok">Вписать</button></div>
+  </div>
 </div>
 <div class="center" id="turn" role="alert" hidden>
   <div class="card">
@@ -106,6 +118,14 @@ let guard = false, onSide = () => {};
 function turn() { const up = upright(); $("turn").hidden = !(guard && up); if (!up) onSide(); }
 TALL.addEventListener("change", turn); addEventListener("resize", turn); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turn);
 $("side").hidden = !TOUCH;
+/** Окно ввода текста для телефона: Unity в браузере клавиатуру не открывает. Симулятор зовёт open() и ждёт state: 0 — вводят, 1 — готово, 2 — отмена. */
+window.admText = { touch: TOUCH, state: 2, value: "", multi: false, open(text, multi) {
+  this.state = 0; this.multi = multi; const t = $("editt"); t.value = text; t.style.height = multi ? "96px" : ""; t.setAttribute("enterkeyhint", multi ? "enter" : "done");
+  $("edit").hidden = false; t.focus(); t.setSelectionRange(text.length, text.length);
+} };
+function textDone(ok) { const a = window.admText, t = $("editt"); if (ok) a.value = a.multi ? t.value : t.value.replace(/\s*\n\s*/g, " "); a.state = ok ? 1 : 2; t.blur(); $("edit").hidden = true; }
+$("editok").onclick = () => textDone(true); $("editno").onclick = () => textDone(false);
+$("editt").onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter" && !window.admText.multi && !e.isComposing) { e.preventDefault(); textDone(true); } if (e.key === "Escape") textDone(false); };
 function bar(p) { const v = Math.round(p * 100); $("fill").style.width = v + "%"; $("bar").setAttribute("aria-valuenow", v); }
 
 async function start(key) {
@@ -132,7 +152,9 @@ async function start(key) {
       showBanner: (m, t) => { if (t === "error") { console.error(m); stop({ message: m }); } else console.warn(m); },
       printErr: (m) => { last = String(m); console.error(m); } }, (p) => bar(.8 + .2 * p))]);
     Object.values(u).forEach((x) => URL.revokeObjectURL(x));
-    $("gate").hidden = true; $("stage").style.visibility = ""; $("unity-canvas").focus(); $("full").onclick = () => app.SetFullscreen(1); turn();
+    $("gate").hidden = true; $("stage").style.visibility = ""; $("unity-canvas").focus(); $("full").onclick = () => {   // на весь экран — страницу целиком: с одним холстом не видно ни окна ввода, ни заставки
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => app.SetFullscreen(1));
+    }; turn();
   } catch (e) {
     console.error(e); guard = false; turn(); $("stage").hidden = true; clearInterval(tick); $("note").textContent = "Для разработчика: " + stage + ", " + secs() + " с, " + String((e && e.message) || e).slice(0, 220) + (last ? " | " + last.slice(0, 160) : ""); $("bar").hidden = true; $("what").textContent = "Загрузка прервалась";
     $("how").textContent = "Проверь интернет и загрузи ещё раз. Если не помогает, открой страницу в Chrome или Edge на компьютере."; $("again").hidden = false; $("again").onclick = () => start(key); $("again").focus();

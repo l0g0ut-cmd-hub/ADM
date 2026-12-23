@@ -66,7 +66,8 @@ namespace Adm
         Vector2 _scroll;
         Rect _view; float _maxScroll, _guiScale = 1f;
         // перетягивание пальцем (или мышью) по листу: сдвиг > 12 px — это прокрутка, а не нажатие
-        Vector2 _dragStart; float _dragScroll0; bool _dragging, _down;
+        Vector2 _dragStart; float _dragScroll0; bool _dragging, _down; int _dragFrame = -10;
+        bool Dragged => Time.frameCount - _dragFrame < 4;   // палец только что листал бланк: это не нажатие на поле
 
         void DragScroll()
         {
@@ -80,6 +81,7 @@ namespace Adm
             if (!_down) return;
             float dy = gui.y - _dragStart.y;
             if (!_dragging && Mathf.Abs(dy) * _guiScale > 12f) { _dragging = true; GUI.FocusControl(null); }
+            if (_dragging) _dragFrame = Time.frameCount;
             if (_dragging) _scroll.y = Mathf.Clamp(_dragScroll0 - dy, 0f, _maxScroll);
         }
 
@@ -205,8 +207,8 @@ namespace Adm
                 _v.TryGetValue(f.key, out var val); if (val == null) val = "";
                 switch (f.kind)
                 {
-                    case K.Text: _v[f.key] = GUI.TextField(R(f.r), val, _in); break;
-                    case K.Area: _v[f.key] = GUI.TextArea(R(f.r), val, _inArea); break;
+                    case K.Text: _v[f.key] = WebText.Field(R(f.r), val, _in, "act_" + f.key, false, Dragged); break;
+                    case K.Area: _v[f.key] = WebText.Field(R(f.r), val, _inArea, "act_" + f.key, true, Dragged); break;
                     case K.Check:
                         bool on = _pick.TryGetValue(f.key, out var cv) && cv == 1;
                         if (GUI.Button(R(f.r), GUIContent.none, GUIStyle.none)) _pick[f.key] = on ? 0 : 1;

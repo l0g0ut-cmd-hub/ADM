@@ -1443,7 +1443,7 @@ namespace Adm
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, _txt, GUILayout.Width(80));
-            v = GUILayout.TextField(v ?? "", _field, GUILayout.Height(20), GUILayout.MinWidth(160));
+            v = WebText.Field(GUILayoutUtility.GetRect(160f, 20f, _field, GUILayout.Height(20), GUILayout.MinWidth(160), GUILayout.ExpandWidth(true)), v ?? "", _field, "mai_" + label);
             GUILayout.EndHorizontal();
         }
 
@@ -1549,7 +1549,7 @@ namespace Adm
             GUI.Box(new Rect(r.x, r.y, r.width, 22), GUIContent.none, _outBox);
             GUI.Label(new Rect(r.x + 8, r.y + 1, r.width - 16, 20), _msgTitle, _title);
             GUI.Label(new Rect(r.x + 10, r.y + 28, r.width - 20, h - 70), _msg, _txt);
-            if (_msgAskSn) _snInput = GUI.TextField(new Rect(r.x + 10, r.yMax - 62, r.width - 20, 22), _snInput, _field);
+            if (_msgAskSn) _snInput = WebText.Field(new Rect(r.x + 10, r.yMax - 62, r.width - 20, 22), _snInput, _field, "mai_sn");
             if (GUI.Button(new Rect(r.xMax - 90, r.yMax - 32, 80, 24), "ОК", _btn))
             {
                 var ok = _onOk; var onSn = _onSn; var sn = string.IsNullOrEmpty(_snInput) ? ClientMenu.SerialNumber : _snInput;
