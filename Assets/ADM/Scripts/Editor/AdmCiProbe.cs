@@ -539,7 +539,7 @@ namespace Adm.EditorTools
                 VidState(0.186f, 0.0032f); ShotAt(cam, dir, "V045_like_video_4_5s", new Vector3(0.0051f, 1.3584f, -0.3156f), new Vector3(-0.0737f, -0.9692f, 0.2348f), new Vector3(-0.0783f, 0.2403f, 0.9675f), 62.74f, 720, 1280, log);
                 // 6,5 с и 11 с — своя поза камеры (оператор подносит телефон ближе): решена по ободу головы, левому краю поперечины,
                 // верху закрытой панели валидатора (6,5 с) и по правым углам обода с линиями заднего края и поперечины (11 с)
-                VidState(0.446f, 0.0032f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(0.0336f, 1.3229f, -0.3819f), new Vector3(-0.1172f, -0.9732f, 0.1980f), new Vector3(-0.0428f, 0.2042f, 0.9780f), 62.74f, 720, 1280, log);
+                VidState(0.4488f, 0.0032f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(0.0336f, 1.3229f, -0.3819f), new Vector3(-0.1172f, -0.9732f, 0.1980f), new Vector3(-0.0428f, 0.2042f, 0.9780f), 62.74f, 720, 1280, log);
                 VidState(0.446f, 0.2082f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.0926f, 1.2534f, -0.3177f), new Vector3(-0.0142f, -0.9533f, 0.3017f), new Vector3(-0.1130f, 0.3013f, 0.9468f), 62.74f, 720, 1280, log);
                 VidState(0.4455f, 0.3470f); ShotAt(cam, dir, "V145_like_video_14_5s", new Vector3(0.1473f, 1.3946f, -0.4935f), new Vector3(-0.1121f, -0.9388f, 0.3256f), new Vector3(-0.0832f, 0.3354f, 0.9384f), 62.74f, 720, 1280, log);
             {   // двойник фото замятия (v5_carriage_jam_banknote): камера решена в осях пьедестала
