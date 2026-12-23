@@ -3,14 +3,15 @@ run-name: Заливка веб-версии на сервер
 
 # Берёт готовый сайт из ветки webgl-site и кладёт его по SFTP в папку /public сервера.
 # Запускается сам после успешной сборки WebGL или вручную. Unity здесь не нужна.
-# Секреты: PROF3D_SSH_KEY — закрытый ключ, PROF3D_TARGET — пользователь@адрес:порт. На сервере файлы только добавляются и заменяются, лишнее не удаляется.
+# Веб-версия закрыта паролем: tools/web/protect.mjs шифрует файлы, без секрета PROF3D_WEB_PASSWORD заливка останавливается.
+# Секреты: PROF3D_SSH_KEY — закрытый ключ, PROF3D_TARGET — пользователь@адрес:порт, PROF3D_WEB_PASSWORD — пароль на вход. На сервере файлы только добавляются и заменяются, лишнее не удаляется.
 on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Что залить: site — веб-версию, test — страницу «тест»"
+        description: "Что залить: site — веб-версию за паролем, form — только страницу входа, test — страницу «тест»"
         type: choice
-        options: [site, test]
+        options: [site, form, test]
         default: site
   workflow_run:
     workflows: ["Build WebGL"]
@@ -32,8 +33,23 @@ jobs:
       - uses: actions/checkout@v4
         if: github.event.inputs.what != 'test'
         with:
+          ref: main
+          path: repo
+          sparse-checkout: tools/web
+      - uses: actions/checkout@v4
+        if: github.event.inputs.what != 'test' && github.event.inputs.what != 'form'
+        with:
           ref: webgl-site
-          path: site
+          path: raw
+      - name: Close with password
+        if: github.event.inputs.what != 'test'
+        env:
+          WEB_PASSWORD: ${{ secrets.PROF3D_WEB_PASSWORD }}
+          WHAT: ${{ github.event.inputs.what }}
+        run: |
+          if [ -z "$WEB_PASSWORD" ]; then echo "::error::Нет секрета PROF3D_WEB_PASSWORD, без пароля веб-версию не заливаю"; exit 1; fi
+          if [ "$WHAT" = form ]; then node repo/tools/web/protect.mjs form site; else node repo/tools/web/protect.mjs raw site; fi
+          if find site -name '*.unityweb' -o -name '*.js' | grep -q .; then echo "::error::В заливку попали открытые файлы"; exit 1; fi
       - name: Test page
         if: github.event.inputs.what == 'test'
         run: |
