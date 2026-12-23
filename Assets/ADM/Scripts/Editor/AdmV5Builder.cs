@@ -150,7 +150,7 @@ namespace Adm.EditorTools
                 new D { id = "validator_lid", name = "Крышка тракта валидатора", zone = AdmZone.ValidatorDrawer, open = true, clean = true, reqOpen = new[] { VD },
                         desc = "Верхняя половина валидатора с серой губой входа: откидывается назад на шарнире у задней панели. Внутри — тракт: ролики, датчики, стекло сканера CIS" },
                 new D { id = "validator_rear_cover", name = "Задняя крышка валидатора DS STOPPER 2", pn = "T-06698", zone = AdmZone.ValidatorDrawer, repl = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" } },
-                new D { id = "pedestal", name = "Пьедестал валидатора V3", pn = "T-07001", zone = AdmZone.ValidatorDrawer, rem = true, repl = true, adj = true, pOff = true, reqOpen = new[] { VD }, reqRem = new[] { "validator" },
+                new D { id = "pedestal", name = "Пьедестал валидатора V3", pn = "T-07001", zone = AdmZone.ValidatorDrawer, rem = true, repl = true, adj = true, pOff = true, reqOpen = new[] { VD },   // снимается при выдвинутой зоне, валидатор снимать не нужно (заказчик, 23.12)
                         desc = "Опломбирован (пломба на задний винт). Валидатор в пьедестале — на 2–3 мм дальше пьедестала" },
                 new D { id = "carriage", name = "Каретка пьедестала V3", pn = "T-07002", zone = AdmZone.ValidatorDrawer, repl = true, clean = true, reqOpen = new[] { VD }, reqRem = new[] { "pedestal" } },
                 new D { id = "end_plate", name = "Датчик каретки ADM END PLATE", pn = "T-06784", zone = AdmZone.ValidatorDrawer, repl = true, adj = true, meas = true, pOff = true, reqOpen = new[] { VD }, reqRem = new[] { "pedestal" },
@@ -900,7 +900,8 @@ namespace Adm.EditorTools
                     }
                 }
             }
-            Box(body, "Ceiling", new Vector3(0, SafeH - Wall / 2, 0), new Vector3(SafeW - 0.01f, Wall, SafeD - 0.004f), "Steel", true, R);
+            PlateWithHole(body, "Ceiling", -SafeW / 2f + 0.005f, SafeW / 2f - 0.005f, -SafeD / 2f + 0.002f, SafeD / 2f - 0.002f, InKx * PedHoleX0, InKx * PedHoleX1,
+                InCz + InKz * PedHoleZ0 - SafeShift, InCz + InKz * PedHoleZ1 - SafeShift, SafeH - Wall / 2, Wall, "Steel");
             Box(body, "InnerLiner", new Vector3(0, (FloorY + SafeH - Wall) / 2f, BackIn - 0.0008f), new Vector3(SafeW - 2 * Wall, SafeH - Wall - FloorY, 0.0016f), "SteelInSafe", false, 0f);
             // внутри сейфа — молотковая эмаль (фото v5_safe_bag_box, safe_open_bag): облицовка боковин и потолка, ряд винтов
             // на левой стенке у фронта
@@ -1838,6 +1839,16 @@ namespace Adm.EditorTools
             return new Vector3(x, BeltH + v * Mathf.Cos(a) + up * Mathf.Sin(a), HeadFront + v * Mathf.Sin(a) - up * Mathf.Cos(a));
         }
 
+        // вырез в дне головы и потолке сейфа под нижнюю часть каретки пьедестала: по нему купюры падают в мешок, сбоку видны нижние шестерни
+        // (v5_validator_pos_sensor_chains, фото 1: чёрная полоса слева от каретки и за ней)
+        const float PedAxisX = HeadW / 2f - ValW + ValAxisU - 0.0002f, PedHoleX0 = PedAxisX - 0.0670f, PedHoleX1 = PedAxisX + 0.0620f, PedHoleZ0 = -0.1810f + 0.0850f, PedHoleZ1 = -0.1810f + 0.1500f;
+        /// <summary>Горизонтальный лист с прямоугольным вырезом — из четырёх полос.</summary>
+        static void PlateWithHole(Transform p, string n, float xa, float xb, float za, float zb, float hx0, float hx1, float hz0, float hz1, float y, float t, string m)
+        {
+            void Strip(string k, float x0, float x1, float z0, float z1) => Box(p, n + k, new Vector3((x0 + x1) / 2f, y, (z0 + z1) / 2f), new Vector3(x1 - x0, t, z1 - z0), m, true, 0f);
+            Strip("", xa, xb, za, hz0); Strip("Rear", xa, xb, hz1, zb); Strip("Left", xa, hx0, hz0, hz1); Strip("Right", hx1, xb, hz0, hz1);
+        }
+
         static void BuildHead()
         {
             var head = Group(_root, "Head");
@@ -1845,7 +1856,7 @@ namespace Adm.EditorTools
             float hz0 = F + PanelD + 0.003f;      // между бортом и панелью видна тёмная щель ≈3 мм (v5_top_view)
             float depth = SafeBack - hz0, zc = (SafeBack + hz0) / 2f;
             // стальной корпус головы за пластиковыми панелями
-            Box(head, "Floor", new Vector3(0, y0 + 0.005f, zc), new Vector3(HeadW, 0.01f, depth), "SteelHammer", true, 0.003f);
+            PlateWithHole(head, "Floor", -HeadW / 2f, HeadW / 2f, hz0, SafeBack, PedHoleX0, PedHoleX1, PedHoleZ0, PedHoleZ1, y0 + 0.005f, 0.01f, "SteelHammer");
             Box(head, "SideL", new Vector3(-hw + 0.005f, y0 + (HeadH - 0.008f) / 2, zc), new Vector3(0.01f, HeadH - 0.008f, depth), "SteelHammer", true, 0.003f);
             // Правый борт — по изометрии руководства (docs/kb/reference/manual/v5_isometric.png) и пометкам заказчика 15.12.2026:
             // паз подключения, открытый сверху и сбоку, глубиной ≈49 мм на всю высоту головы, от ≈180 до ≈400 мм от передней
@@ -2382,7 +2393,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // по видео 22.12 (12,5–13,5 с, вид сверху): пломба ≈−0,12…−0,13, задняя кромка рамки каретки ≈0 — пьедестал на 26 мм
             // дальше назад, чем стоял; передний конец остаётся под задним краем панели
             var ped = Node("pedestal", _root, new Vector3(v.localPosition.x + ValX - 0.0002f, y0 + 0.0235f, -0.1810f));
-            ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, -0.1f);
+            ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, 0f);
             Box(ped.transform, "Base", new Vector3(0f, 0f, 0.0060f), new Vector3(0.119f, 0.015f, 0.195f), "PlasticGloss");   // глянцевый чёрный пластик (фото 1: блики как от зеркала)
             // бортики под валидатор — выступают над полом лотка на 7 мм: внутренняя стенка 2 мм, за ней сквозной паз 4 мм, поделённый рёбрами через ≈19 мм,
             // наружная стенка ниже; к каретке паз кончается и бортик сплошной (v5_carriage_jam_banknote крупно, v5_pedestal_top, ЗИП T-07001)
@@ -2441,6 +2452,12 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 foreach (float hx3 in new[] { -38f, -23.4f, -8.6f, 6.5f, 21.5f, 36.6f }) C("HingeKnuckle", hx3 - 3.4f, hx3 + 3.4f, 6f, 10.6f, -5.4f, 1.4f, "PlasticBlack", 0.0006f);
                 foreach (float hx3 in new[] { -30.7f, -16.1f, -1.1f, 14f, 28.8f }) C("HingeKnuckleLow", hx3 - 3.9f, hx3 + 3.9f, 6f, 8.6f, -6.4f, -0.6f, "PlasticBlack", 0.0004f);
                 C("HingeStep", -38f, 36.6f, 7.4f, 8.1f, -8.6f, -6.6f, "PlasticBlack", 0.0002f);
+                {   // под лотком: корпус каретки с боковыми пластинами, профиль (z, y) снят с фото снятого узла сбоку; нижний задний угол скруглён
+                    var hp = new[] { new Vector2(-0.0284f, -0.0230f), new Vector2(-0.0264f, -0.0040f), new Vector2(0.0219f, -0.0040f), new Vector2(0.0219f, -0.0365f), new Vector2(0.0214f, -0.0386f), new Vector2(0.0202f, -0.0403f), new Vector2(0.0185f, -0.0413f), new Vector2(0.0169f, -0.0415f), new Vector2(-0.0134f, -0.0415f), new Vector2(-0.0224f, -0.0340f) };
+                    foreach (float px5 in new[] { -0.0490f, 0.0490f }) MeshObj(ct2, "GearSidePlate", AdmMeshKit.Plate("car_low_side142", hp, 0.0018f, 'x'), new Vector3(px5, 0, 0), Quaternion.identity, "PlasticBlack", false);
+                    var hb2 = System.Array.ConvertAll(hp, q => new Vector2(Mathf.Clamp(q.x, -0.0270f, 0.0205f), Mathf.Clamp(q.y, -0.0395f, -0.0045f)));
+                    MeshObj(ct2, "GearHousing", AdmMeshKit.Plate("car_low_body142", hb2, 0.0950f, 'x'), Vector3.zero, Quaternion.identity, "PcbBlack", false);
+                }
                 C("GearBlock", -59.5f, -49f, -4f, 10f, -3.1f, 3.6f, "PlasticBlack", 0.0006f);
             }
             {   // шестерни слева у каретки: диаметры, число зубьев и взаимное место — v5_pedestal_gears_side (снято сбоку крупно), толщина 4,1 мм (малые 3,4), место по
