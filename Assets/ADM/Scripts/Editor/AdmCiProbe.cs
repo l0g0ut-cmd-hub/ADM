@@ -458,10 +458,14 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
             Shot(cam, orbit, dir, "28_door_inside", -90, 12, 0.75f, log, new Vector3(-0.26f, 0.27f, -0.44f));
             {   // ракурсы фото v5_safe_open_door_bolts и safe_door_bolts: камеры решены относительно двери
-                var dt = C("safe_door").transform;
-                ShotAt(cam, dir, "S1_like_safe_open", dt.TransformPoint(new Vector3(0.8049f, 0.4498f, 0.4642f)), dt.TransformDirection(new Vector3(-0.8401f, -0.4192f, -0.3442f)), dt.TransformDirection(new Vector3(-0.3873f, 0.9079f, -0.1603f)), 76.05f, 1050, 1400, log);
-                ShotAt(cam, dir, "S2_like_door_bolts", dt.TransformPoint(new Vector3(0.6105f, 0.3695f, 0.2364f)), dt.TransformDirection(new Vector3(-0.5931f, -0.7149f, -0.3703f)), dt.TransformDirection(new Vector3(-0.6270f, 0.6986f, -0.3446f)), 66.42f, 1050, 1400, log);
+                var dt = C("safe_door").transform; var mr = M.transform;
+                Vector3 LP(Vector3 v) => mr.InverseTransformPoint(dt.TransformPoint(v)); Vector3 LD(Vector3 v) => mr.InverseTransformDirection(dt.TransformDirection(v));
+                ShotAt(cam, dir, "S1_like_safe_open", LP(new Vector3(0.8049f, 0.4498f, 0.4642f)), LD(new Vector3(-0.8401f, -0.4192f, -0.3442f)), LD(new Vector3(-0.3873f, 0.9079f, -0.1603f)), 76.05f, 1050, 1400, log);
+                ShotAt(cam, dir, "S2_like_door_bolts", LP(new Vector3(0.6105f, 0.3695f, 0.2364f)), LD(new Vector3(-0.5931f, -0.7149f, -0.3703f)), LD(new Vector3(-0.6270f, 0.6986f, -0.3446f)), 66.42f, 1050, 1400, log);
             }
+            // двойники фото safe_open_bag и bag_installed_spare_left
+            ShotAt(cam, dir, "S3_like_safe_open_bag", new Vector3(-0.0418f, 0.5442f, -0.8354f), new Vector3(0.0472f, -0.3279f, 0.9435f), new Vector3(0.0059f, 0.9447f, 0.3280f), 67.44f, 788, 1400, log);
+            ShotAt(cam, dir, "S4_like_bag_front", new Vector3(0.1073f, 0.4421f, -0.6218f), new Vector3(-0.0309f, -0.3298f, 0.9435f), new Vector3(0.0499f, 0.9423f, 0.3310f), 67.44f, 1050, 1400, log);
             Shot(cam, orbit, dir, "29_bag_rails", 20, 8, 0.75f, log, new Vector3(0.03f, 0.3f, -0.05f));
             C("bag").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
@@ -545,7 +549,7 @@ namespace Adm.EditorTools
             C("top_cover").ForceInstalled(true); Pose();
         }
 
-        static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); }
+        static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); foreach (var fc in M.GetComponentsInChildren<Adm.FlexConduit>(true)) fc.Rebuild(); }
 
         /// <summary>Кадр-двойник фото: камера ставится прямо (позиция и направление в системе АДМ, вертикальный угол обзора, размер).</summary>
         static void ShotAt(Camera cam, string dir, string name, Vector3 pos, Vector3 fwd, Vector3 up, float vfov, int w, int h, StringBuilder log)
