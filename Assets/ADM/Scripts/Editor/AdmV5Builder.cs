@@ -889,8 +889,8 @@ namespace Adm.EditorTools
                     Fl("L" + r, -fx, hx[0] - hc, za, zb2); Fl("M" + r, hx[0] + hc, hx[1] - hc, za, zb2); Fl("R" + r, hx[1] + hc, fx, za, zb2);
                     for (int c = 0; c < 2; c++)
                     {
-                        MeshObj(body, "FloorHole", AdmMeshKit.HolePlate("safe_hole129", hc, 0.0175f, FloorY - 0.0020f), new Vector3(hx[c], FloorY, hz[r]), Quaternion.identity, "SteelInSafe", false);
-                        Cyl(body, "FloorHoleBottom", new Vector3(hx[c], 0.0012f, hz[r]), new Vector3(0.0352f, 0.0012f, 0.0352f), "Concrete");
+                        MeshObj(body, "FloorHole", AdmMeshKit.HolePlate("safe_hole136", hc, 0.0175f, 0.0140f), new Vector3(hx[c], FloorY, hz[r]), Quaternion.identity, "SteelInSafe", false);
+                        Cyl(body, "FloorHoleBottom", new Vector3(hx[c], FloorY - 0.0136f, hz[r]), new Vector3(0.0352f, 0.0012f, 0.0352f), "Concrete");   // светлая стяжка видна на глубине ≈13 мм
                         var plug = Node("anchor_plug_" + (r * 2 + c + 1), body, new Vector3(hx[c], FloorY, hz[r]));
                         plug.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.06f, -0.12f);
                         MeshObj(plug.transform, "Cap", AdmMeshKit.Lathe("anchor_cap129", new[] {   // плоский «грибок» Ø40 с пологой фаской, снизу — юбка в отверстие
@@ -1552,7 +1552,7 @@ namespace Adm.EditorTools
             // Узел — на оси петель; дверь открывается наружу (поворот вокруг Y на +100°)
             var door = Node(AdmMachine.SafeDoorId, _root, new Vector3(-hw + HingeX, DoorCY, SafeFront - HingeZ));
             var dc = door.GetComponent<AdmComponent>();
-            dc.motion = MotionKind.Hinge; dc.axis = Vector3.up; dc.amount = 100f;
+            dc.motion = MotionKind.Hinge; dc.axis = Vector3.up; dc.amount = 108f;
             var t = door.transform;
             float x0 = FrameSide + DoorGap - HingeX;   // левая кромка двери в локальных координатах
             float zf = HingeZ;                          // лицевая плоскость двери = плоскость рамки
@@ -1561,7 +1561,7 @@ namespace Adm.EditorTools
             Box(t, "Outer", new Vector3(cx, 0, zf + DoorSlab / 2f), new Vector3(w, h, DoorSlab), "Steel", true, 0.0015f);
             // Основание под кожухом: кожух уже листа — у петель на 76 мм, у замка на 18, сверху 17, снизу 16 мм
             float ib0 = x0 + InL, ib1 = x0 + w - InR, iy0 = -h / 2f + InB, iy1 = h / 2f - InT;
-            Box(t, "Inner", new Vector3((ib0 + ib1) / 2f, (iy0 + iy1) / 2f, zf + DoorSlab + (DoorT - DoorSlab) / 2f), new Vector3(ib1 - ib0, iy1 - iy0, DoorT - DoorSlab), "SteelHammer", true, 0.002f);
+            Box(t, "Inner", new Vector3((ib0 + ib1) / 2f, (iy0 + iy1) / 2f, zf + DoorSlab + (DoorT - DoorSlab) / 2f), new Vector3(ib1 - ib0 - 0.0016f, iy1 - iy0 - 0.0016f, DoorT - DoorSlab), "SteelHammer", true, 0.002f);
             // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
             // клин: круглый нос на оси, сужается к двери (65 мм), у двери приварен к накладке
             var hz7 = new Vector2[15];
@@ -1702,7 +1702,7 @@ namespace Adm.EditorTools
             cov.GetComponent<AdmComponent>().removedOffset = new Vector3(0.0f, -0.05f, 0.32f);
             var ct = cov.transform;
             Vector3 DP(float px, float py, float pz) => new Vector3((px - (X0 + X1) / 2f) * 0.001f, (py - (Y0 + Y1) / 2f) * 0.001f, pz * 0.001f + DoorSlab - DoorT);
-            void Sheet(string n, float xa, float xb, float ya, float yb, float za, float zb2, bool col) =>
+            GameObject Sheet(string n, float xa, float xb, float ya, float yb, float za, float zb2, bool col) =>
                 Box(ct, n, DP((xa + xb) / 2f, (ya + yb) / 2f, (za + zb2) / 2f), new Vector3(xb - xa, yb - ya, zb2 - za) * 0.001f, "SteelHammer", col, 0f);
             const float St = 1.5f, Zi = 14.6f;   // лист кожуха; борта — до основания
             // листы внутри, снаружи — цельная гнутая оболочка с радиусом 3 мм (safe_door_bolts: у кожуха мягкие гнутые кромки, стыков листов не видно)
@@ -1724,16 +1724,18 @@ namespace Adm.EditorTools
                 const float H0 = 7.5f, HzF = 47.9f;
                 MeshObj(t, "HingeStrip", AdmMeshKit.Shell("door_strip130", new[] { V(H0, Y0), V(X0 - 0.2f, Y0), V(X0 - 0.2f, Y1), V(H0, Y1) }, new[] { true, false, true, true }, 0.0030f, (HzF - 0.3f) * 0.001f),
                     new Vector3(x0 + (X0 + X1) / 2000f, (Y0 + Y1) / 2000f - h / 2f, zf + DoorSlab + HzF * 0.001f), Quaternion.identity, "DoorCoat", true);
+                // левая кромка кожуха — ребро 1 мм, ловит свет: на фото вдоль стыка светлая линия
+                Box(ct, "CoverEdge", DP(X0 + 0.3f, (Y0 + Y1) / 2f, FaceZ - 0.35f), new Vector3(0.0012f, (Y1 - Y0 - 7f) * 0.001f, 0.0012f), "DoorCoat", false, 0.0005f);
                 foreach (float vy in new[] { 435f, 232f, 36f })
                     Cyl(t, "StripScrew", new Vector3(x0 + 0.0175f, vy * 0.001f - h / 2f, zf + DoorSlab + (HzF + 0.8f) * 0.001f), new Vector3(0.0058f, 0.0018f, 0.0058f), "Zinc", Quaternion.Euler(90, 0, 0));
             }
             // вырез вверху у кромки замка закрыт скобой концевика почти вровень с кожухом: вокруг неё щель 1,2 мм, сверху прорезь с двумя болтами скобы;
             // белый концевик стоит на скобе у правого края, под ним 26 мм чёрной пластины (v5_safe_open_door_bolts, safe_door_bolts)
             const float NZ = 45.8f;
-            Sheet("NicheFloor", NX0 + 1.2f, NX1 - 1.2f, NY0 + 1.2f, Y1 - 1.0f, NZ - St, NZ, false);
-            Sheet("NicheGap", NX0, NX1, NY0, Y1 - 1.5f, NZ - 9f, NZ - 8f, false);
-            Sheet("NicheTop", NX0, NX1, Y1 - St, Y1 - 0.2f, Zi, 41f, false);
-            Box(ct, "NicheTopSlot", DP(328f, Y1 + 0.1f, 27f), new Vector3(0.0085f, 0.0003f, 0.0280f), "Void", false, 0f);
+            Sheet("NicheFloor", NX0 + 1.2f, NX1 - 1.2f, NY0 + 1.2f, Y1 - 1.0f, NZ - St, NZ, false).GetComponent<Renderer>().sharedMaterial = Mat("DoorCoat");
+            Sheet("NicheGap", NX0, NX1, NY0, Y1 - 1.5f, NZ - 9f, NZ - 8f, false).GetComponent<Renderer>().sharedMaterial = Mat("DoorCoat");
+            Sheet("NicheTop", NX0, NX1, Y1 - St, Y1 - 0.2f, Zi, 41f, false).GetComponent<Renderer>().sharedMaterial = Mat("DoorCoat");
+            Box(ct, "NicheTopSlot", DP(328f, Y1 + 0.1f, 27f), new Vector3(0.0074f, 0.0003f, 0.0270f), "Void", false, 0f);
             foreach (float bz in new[] { 19.5f, 34f })
             {
                 Cyl(ct, "SensorBolt", DP(328f, Y1 + 2.9f, bz), new Vector3(0.0062f, 0.0050f, 0.0062f), "Zinc");
@@ -2346,7 +2348,7 @@ namespace Adm.EditorTools
                 foreach (float rz in new[] { 0.0406f, 0.0219f, 0.0029f, -0.0169f, -0.0367f, -0.0572f, -0.0763f }) Rl("RailRib", 0.0431f, 0.0473f, 0.0070f, 0.0132f, rz - 0.0011f, rz + 0.0011f, "PlasticGloss", 0.0002f);
                 Rl("ClipSocket", 0.0345f, 0.0415f, 0.0075f, 0.0079f, 0.0910f, 0.0960f, "Void", 0f); Rl("Clip", 0.0360f, 0.0400f, 0.0070f, 0.0105f, 0.0912f, 0.0938f, "PlasticBlack", 0.0004f);
             }
-            Decal(ped.transform, "Seal", new Vector3(-0.0283f, 0.0079f, 0.0345f), new Vector2(0.058f, 0.021f), "T_ValSeal", Quaternion.Euler(90, 90, 0), true);
+            Decal(ped.transform, "Seal", new Vector3(-0.0283f, 0.0079f, 0.0345f), new Vector2(0.058f, 0.021f), "T_ValSeal", Quaternion.Euler(90, -90, 0), true);   // текст читается от двери к каретке (v5_carriage_jam_banknote)
             foreach (var sp in new[] { new Vector3(-0.0342f, -0.0762f, 0.0058f), new Vector3(0.0303f, -0.0763f, 0.0058f), new Vector3(-0.0254f, 0.0915f, 0.0054f), new Vector3(0.0240f, 0.0910f, 0.0054f) })
             {   // головка полукруглая, со шлицем
                 MeshObj(ped.transform, "PedDome", AdmMeshKit.Lathe("ped_dome134", new[] { new Vector2(0.5f, 0f), new Vector2(0.49f, -0.10f), new Vector2(0.42f, -0.22f), new Vector2(0.28f, -0.31f), new Vector2(0.0001f, -0.35f) }, 28), new Vector3(sp.x, 0.0075f, sp.y), Quaternion.Euler(90, 0, 0), "Zinc", false).transform.localScale = Vector3.one * sp.z;
@@ -2390,20 +2392,32 @@ namespace Adm.EditorTools
                 C("HingeStep", -38f, 36.6f, 7.4f, 8.1f, -8.6f, -6.6f, "PlasticBlack", 0.0002f);
                 C("GearBlock", -59.5f, -49f, -4f, 10f, -1.8f, 7.6f, "PlasticBlack", 0.0006f);
             }
-            {   // шестерни слева у каретки по v5_pedestal_gears_side (снято сбоку), толщина и место поперёк — v5_carriage_jam_banknote: две большие Ø20, две малые,
-                // средняя и зелёная Ø16,5; у больших ступица с четырьмя спицами, оси стальные
-                Vector2[] Gear(float r, int n) { var g2 = new Vector2[n * 4]; for (int k = 0; k < n * 4; k++) { float a = (k + (k % 4 < 2 ? -0.25f : 0.25f) * ((k % 2) * 2 - 1)) * Mathf.PI * 2f / (n * 4), rr = k % 4 < 2 ? r : r - 0.0021f; g2[k] = new Vector2(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr); } return g2; }
-                foreach (var (gz, gy, gr, gn, gm) in new[] { (0.1205f, 0.0142f, 0.0100f, 22, "PlasticBlack"), (0.1195f, -0.0083f, 0.0100f, 22, "PlasticBlack"), (0.1085f, 0.0035f, 0.0054f, 12, "PlasticBlack"), (0.1020f, -0.0161f, 0.0083f, 18, "PlasticBlack"), (0.1110f, -0.0255f, 0.0046f, 10, "PlasticBlack"), (0.1010f, -0.0345f, 0.0083f, 18, "Green") })
+            {   // шестерни слева у каретки: диаметры, число зубьев и взаимное место — v5_pedestal_gears_side (снято сбоку крупно), толщина 4,1 мм (малые 3,4), место по
+                // глубине и блестящие втулки — v5_carriage_jam_banknote. Две большие Ø21,6 на 22 зуба, средняя и зелёная на 16, две малые на 10
+                Vector2[] Gear(float r, int n)
                 {
-                    MeshObj(ped.transform, "RackGear", AdmMeshKit.Plate($"ped_gear134_{gn}", Gear(gr, gn), 0.0052f, 'x'), new Vector3(-0.0551f, gy, gz), Quaternion.identity, gm, false);
-                    if (gr > 0.009f)
-                    {
-                        Cyl(ped.transform, "GearWeb", new Vector3(-0.05775f, gy, gz), new Vector3(2f * gr - 0.0066f, 0.0002f, 2f * gr - 0.0066f), "Void", Quaternion.Euler(0, 0, 90));
-                        foreach (float qa in new[] { 45f, 135f }) Box(ped.transform, "GearSpoke", new Vector3(-0.0579f, gy, gz), new Vector3(0.0004f, 2f * gr - 0.0064f, 0.0014f), "PlasticBlack", false, 0f).transform.localRotation = Quaternion.Euler(qa, 0, 0);
-                        Cyl(ped.transform, "GearHub", new Vector3(-0.0579f, gy, gz), new Vector3(0.0052f, 0.0010f, 0.0052f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
+                    var g2 = new List<Vector2>(); float p = Mathf.PI * 2f / n;
+                    for (int k = 0; k < n; k++) foreach (var (du, rr) in new[] { (-0.29f, r - 0.0022f), (-0.17f, r - 0.0007f), (-0.09f, r), (0.09f, r), (0.17f, r - 0.0007f), (0.29f, r - 0.0022f) }) { float a = (k + du) * p; g2.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rr); }
+                    return g2.ToArray();
+                }
+                foreach (var (gz, gy, gr, gn, gm) in new[] { (0.1255f, 0.0175f, 0.0108f, 22, "PlasticBlack"), (0.1242f, -0.0056f, 0.0108f, 22, "PlasticBlack"), (0.1154f, 0.0063f, 0.0055f, 10, "PlasticBlack"), (0.1079f, -0.0138f, 0.0086f, 16, "PlasticBlack"), (0.1171f, -0.0235f, 0.0055f, 10, "PlasticBlack"), (0.1070f, -0.0321f, 0.0090f, 17, "Green") })
+                {
+                    bool small = gr < 0.006f; float th = small ? 0.0034f : 0.0041f, gx0 = small ? -0.0536f : -0.0546f, face = gx0 - th / 2f;
+                    MeshObj(ped.transform, "RackGear", AdmMeshKit.Plate($"ped_gear136_{gn}", Gear(gr, gn), th, 'x'), new Vector3(gx0, gy, gz), Quaternion.Euler(gn == 10 ? 9f : 0f, 0, 0), gm, false);
+                    if (!small)
+                    {   // с обеих сторон — выборка с четырьмя спицами
+                        float rw = gr - 0.0032f;
+                        foreach (float sd2 in new[] { -1f, 1f })
+                        {
+                            float fx = gx0 + sd2 * (th / 2f);
+                            Cyl(ped.transform, "GearWeb", new Vector3(fx + sd2 * 0.00004f, gy, gz), new Vector3(2f * rw, 0.0001f, 2f * rw), "PcbBlack", Quaternion.Euler(0, 0, 90));
+                            foreach (float qa in new[] { 5f, 95f }) Box(ped.transform, "GearSpoke", new Vector3(fx, gy, gz), new Vector3(0.0004f, 2f * rw, 0.0009f), gm, false, 0f).transform.localRotation = Quaternion.Euler(qa, 0, 0);
+                        }
                     }
-                    Cyl(ped.transform, "GearShaft", new Vector3(-0.0546f, gy, gz), new Vector3(0.0028f, 0.0092f, 0.0028f), "SteelSatin", Quaternion.Euler(0, 0, 90));
-                    if (gr > 0.009f || gn == 12) Cyl(ped.transform, "GearSpacer", new Vector3(-0.0510f, gy, gz), new Vector3(0.0056f, 0.0024f, 0.0056f), "SteelSatin", Quaternion.Euler(0, 0, 90));
+                    Cyl(ped.transform, "GearHub", new Vector3(face, gy, gz), new Vector3(0.0058f, 0.0008f, 0.0058f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
+                    Cyl(ped.transform, "GearShaft", new Vector3(face, gy, gz), new Vector3(0.0038f, 0.0022f, 0.0038f), "SteelSatin", Quaternion.Euler(0, 0, 90));
+                    Cyl(ped.transform, "GearShaftTip", new Vector3(face - 0.0013f, gy, gz), new Vector3(0.0019f, 0.0010f, 0.0019f), "SteelSatin", Quaternion.Euler(0, 0, 90));
+                    if (gy > -0.01f) Cyl(ped.transform, "GearSpacer", new Vector3(-0.0508f, gy, gz), new Vector3(0.0046f, 0.0032f, 0.0046f), "SteelSatin", Quaternion.Euler(0, 0, 90));
                 }
             }
             // датчик каретки ADM END PLATE — под рамкой каретки (сверху не виден)

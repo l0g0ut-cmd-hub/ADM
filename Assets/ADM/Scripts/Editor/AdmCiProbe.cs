@@ -540,6 +540,11 @@ namespace Adm.EditorTools
                 VidState(1f, 0f); ShotAt(cam, dir, "V065_like_video_6_5s", new Vector3(-0.2600f, 1.3023f, -0.3797f), new Vector3(0.3309f, -0.9142f, 0.2341f), new Vector3(-0.1097f, 0.2091f, 0.9717f), vidFov, 720, 1280, log);
                 VidState(1f, 0.46f); ShotAt(cam, dir, "V11_like_video_11s", new Vector3(0.1588f, 1.0429f, -0.3736f), new Vector3(-0.0929f, -0.8416f, 0.5321f), new Vector3(-0.1399f, 0.5401f, 0.8299f), vidFov, 720, 1280, log);
                 VidState(1.09f, 1f); ShotAt(cam, dir, "V145_like_video_14_5s", vp14, vd14, vu14, vidFov, 720, 1280, log);
+            {   // двойник фото замятия (v5_carriage_jam_banknote): камера решена в осях пьедестала
+                var pt = C("pedestal").transform; var mr2 = M.transform; Vector3 JP(Vector3 q) => mr2.InverseTransformPoint(pt.TransformPoint(q)); Vector3 JD(Vector3 q) => mr2.InverseTransformDirection(pt.TransformDirection(q));
+                VidState(0f, 1f);
+                ShotAt(cam, dir, "J1_like_jam", JP(new Vector3(0.0035f, 0.1986f, -0.0340f)), JD(new Vector3(-0.0203f, -0.8789f, 0.4766f)), JD(new Vector3(-0.0276f, 0.4770f, 0.8784f)), 44.85f, 1400, 1400, log);
+            }
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
             }
             C("validator_drawer").ForceOpen(true); Pose();
@@ -547,11 +552,6 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0607f, 1.4533f, -0.2933f), new Vector3(-0.0718f, -0.9511f, 0.3003f), new Vector3(0.0155f, 0.3f, 0.9538f), 64.47f, 787, 1400, log);   // камера фото 21.12
             // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
             Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
-            {   // двойник фото замятия (v5_carriage_jam_banknote): камера решена в осях пьедестала
-                var pt = C("pedestal").transform; var mr2 = M.transform; Vector3 JP(Vector3 q) => mr2.InverseTransformPoint(pt.TransformPoint(q)); Vector3 JD(Vector3 q) => mr2.InverseTransformDirection(pt.TransformDirection(q));
-                VidState(0f, 1f);
-                ShotAt(cam, dir, "J1_like_jam", JP(new Vector3(0.0035f, 0.1986f, -0.0340f)), JD(new Vector3(-0.0203f, -0.8789f, 0.4766f)), JD(new Vector3(-0.0276f, 0.4770f, 0.8784f)), 44.85f, 1400, 1400, log);
-            }
             ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
             ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);

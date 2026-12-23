@@ -93,7 +93,7 @@ def magicbox_face():
         t = t0
         while t < t1:
             h = float(r.uniform(.35, .75)); d.rectangle((X(x0), Y(t), X(x0 + w), Y(t + .22)), fill=lt)
-            if r.random() < .6: d.rectangle((X(x0 + (0 if r.random() < .5 else w - .25)), Y(t), X(x0 + (.25 if r.random() < .5 else w)), Y(t + h)), fill=lt)
+            if r.random() < .6: xs = x0 + (0 if r.random() < .5 else w - .25); d.rectangle((X(xs), Y(t), X(xs + .25), Y(t + h)), fill=lt)
             t += h + .35
     strokes(44.0, 18.6, 29.5, 1.3); strokes(46.6, 18.6, 27.0, 1.3)
     x, y = X(44.6), Y(33.5); d.polygon(((x + 20, y), (x + 74, y - 20), (x + 46, y + 6), (x + 70, y + 8), (x, y + 30), (x + 34, y + 10)), fill=lt)          # молния
