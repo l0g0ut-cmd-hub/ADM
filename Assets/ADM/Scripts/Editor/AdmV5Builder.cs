@@ -2081,15 +2081,26 @@ namespace Adm.EditorTools
             Box(s, "UpsUnderPanel", new Vector3(UpsX, UpsY - 0.0002f, F + PanelD - 0.0060f), new Vector3(UpsW, UpsH, 0.0124f), "UpsBlack", false, 0f);   // передний конец ИБП уходит под открытую сзади панель (фото 2)
             BuildUps(ups.transform, UpsW, UpsH, UpsL);   // ширина 135 мм — по фото 22.12 (сравнение с шириной серой панели на том же уровне)
             {   // фото сверху 22.12 и видео (5.5–6 с): у левого борта ИБП, на его заднем торце — чёрный молотковый кронштейн
-                // ≈16×34 мм сверху, из него наружу (влево) торчит белый капроновый штырь
+                // ≈16×34 мм сверху, из него наружу (влево) выходит белая стяжка
                 float ubz = F + PanelD + 0.1574f, ubx = UpsX - UpsW / 2f - 0.0030f;
                 Box(s, "UpsBracketWall", new Vector3(ubx - 0.001f, (0.0066f + 0.0915f) / 2f, ubz), new Vector3(0.002f, 0.0849f, 0.0437f), "ShelfBlack", false, 0.0006f);
                 Box(s, "UpsBracketTop", new Vector3(ubx - 0.0082f, 0.0905f, ubz), new Vector3(0.0165f, 0.002f, 0.0437f), "HammerDark", false, 0.0006f);
                 Box(s, "UpsBracketEdge", new Vector3(ubx - 0.0010f, 0.0916f, ubz), new Vector3(0.0018f, 0.0006f, 0.0420f), "HammerLit", false, 0f);
                 Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0155f, 0.0795f, ubz), new Vector3(0.002f, 0.024f, 0.0437f), "HammerDark", false, 0.0006f);
-                // белый капроновый штырь проходит скобу насквозь: снаружи торчит на 7 мм, внутри заострён и стоит за вырезом ИБП (фото 1 и 2 крупно)
-                MeshObj(s, "UpsBracketPin", AdmMeshKit.Lathe("ups_pin172", new[] { new Vector2(0.0024f, 0f), new Vector2(0.0031f, -0.0007f), new Vector2(0.0033f, -0.0018f), new Vector2(0.0033f, -0.0068f), new Vector2(0.0030f, -0.0080f), new Vector2(0.0022f, -0.0088f), new Vector2(0.00001f, -0.0091f) }, 24), new Vector3(ubx - 0.0163f, 0.0880f, ubz - 0.0040f), Quaternion.Euler(0, 90, 0), "Capron", false);   // белый пластиковый штифт-заклёпка, оба края скруглены (фото 2 и видео 2 с крупно)
-                MeshObj(s, "UpsBracketPinTip", AdmMeshKit.Lathe("ups_pin_tip157", new[] { new Vector2(0.0024f, 0f), new Vector2(0.0022f, -0.0024f), new Vector2(0.0012f, -0.0042f), new Vector2(0.00001f, -0.0045f) }, 20), new Vector3(ubx - 0.0010f, 0.0880f, ubz - 0.0040f), Quaternion.Euler(0, -90, 0), "White", false);
+                // белая стяжка держит на скобе провода (уточнение заказчика 24.12: не штырь): лента проходит скобу насквозь через прорезь у внутреннего края
+                // и охватывает провода внутри, замок остаётся снаружи слева (фото 1 и 2, видео 2 и 4,5 с)
+                {
+                    float tz = ubz - 0.0040f; const float xa = -0.0174f, xb = 0.0034f, ya = 0.0800f, yb = 0.0892f, br = 0.0022f, bt = 0.0011f;
+                    var lo = new List<Vector2>(); var li = new List<Vector2>();
+                    void Cor(float cx, float cy, float a0) { for (int k = 0; k <= 5; k++) { float a = (a0 - 18f * k) * Mathf.Deg2Rad; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); var c = new Vector2(cx, cy); lo.Add(c + d * br); li.Add(c + d * (br - bt)); } }
+                    lo.Add(new Vector2(xa, (ya + yb) / 2f + 0.0004f)); li.Add(new Vector2(xa + bt, (ya + yb) / 2f + 0.0004f));
+                    Cor(xa + br, yb - br, 180f); Cor(xb - br, yb - br, 90f); Cor(xb - br, ya + br, 0f); Cor(xa + br, ya + br, -90f);
+                    lo.Add(new Vector2(xa, (ya + yb) / 2f - 0.0004f)); li.Add(new Vector2(xa + bt, (ya + yb) / 2f - 0.0004f)); li.Reverse(); lo.AddRange(li);
+                    MeshObj(s, "UpsBracketTie", AdmMeshKit.Plate("ups_tie173", lo.ToArray(), 0.0044f, 'z'), new Vector3(ubx, 0, tz), Quaternion.identity, "Capron", false);
+                    Box(s, "UpsBracketTieHead", new Vector3(ubx - 0.0206f, 0.0860f, tz), new Vector3(0.0076f, 0.0054f, 0.0066f), "Capron", false, 0.0013f);
+                    Box(s, "UpsBracketTieEnd", new Vector3(ubx - 0.0252f, 0.0868f, tz), new Vector3(0.0022f, 0.0011f, 0.0042f), "Capron", false, 0.0003f);
+                    Box(s, "UpsBracketTieSlot", new Vector3(ubx - 0.0014f, 0.0917f, tz), new Vector3(0.0030f, 0.0009f, 0.0056f), "Void", false, 0f);
+                }
             }
             {   // у левой кромки спереди — молотковая планка 21×60 мм с двумя прямоугольными окнами (фото сверху 21.12, 12:22; видео 2 с)
                 float bzc = F + PanelD + 0.0215f; const float bxc = -0.0970f;   // на 13 мм ближе к двери и на 3 мм левее (фото 2 и видео 4,5 с)
