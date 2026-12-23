@@ -1127,7 +1127,7 @@ namespace Adm.EditorTools
             float top = H / 2f + 0.0008f, zr = L / 2f;   // отсчёт приборов — от заднего торца крышки (фото 2 крупно)
             Decal(u, "WarnSticker", new Vector3(-W / 2f + 0.0163f, top, zr - 0.0453f), new Vector2(0.0190f, 0.0500f), "T_UpsWarn", Quaternion.Euler(90, 1.6f, 0), true);
             Cyl(u, "PowerButtonRing", new Vector3(-W / 2f + 0.0388f, top - 0.0004f, zr - 0.0337f), new Vector3(0.0124f, 0.0006f, 0.0130f), "Void");
-            MeshObj(u, "PowerButton", AdmMeshKit.Lathe("ups_button138", new[] { new Vector2(0f, -0.0027f), new Vector2(0.0018f, -0.00255f), new Vector2(0.0034f, -0.0020f), new Vector2(0.0046f, -0.0011f), new Vector2(0.0053f, 0f), new Vector2(0.0054f, 0.0008f) }, 36), new Vector3(-W / 2f + 0.0388f, top, zr - 0.0337f), Quaternion.Euler(90, 0, 0), "UpsButton", false);
+            MeshObj(u, "PowerButton", AdmMeshKit.Lathe("ups_button141", new[] { new Vector2(0.0054f, 0.0008f), new Vector2(0.0053f, 0f), new Vector2(0.0046f, -0.0011f), new Vector2(0.0034f, -0.0020f), new Vector2(0.0018f, -0.00255f), new Vector2(0.00001f, -0.0027f) }, 36), new Vector3(-W / 2f + 0.0388f, top, zr - 0.0337f), Quaternion.Euler(90, 0, 0), "UpsButton", false);
             string[] led = { "LedGreen", "LedAmber", "LedRedOff" };
             float[] ledX = { 0.0505f, 0.0584f, 0.0666f };
             for (int k = 0; k < 3; k++)
@@ -2013,7 +2013,7 @@ namespace Adm.EditorTools
                 Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0168f, 0.083f, ubz), new Vector3(0.002f, 0.024f, 0.0397f), "DoorCoat", false, 0.0006f);
                 // белый капроновый штырь проходит скобу насквозь: снаружи торчит на 7 мм, внутри заострён и стоит за вырезом ИБП (фото 1 и 2 крупно)
                 Cyl(s, "UpsBracketPin", new Vector3(ubx - 0.0212f, 0.0915f, ubz - 0.0063f), new Vector3(0.0053f, 0.0105f, 0.0053f), "White", Quaternion.Euler(0, 0, 90));
-                MeshObj(s, "UpsBracketPinTip", AdmMeshKit.Lathe("ups_pin_tip138", new[] { new Vector2(0f, -0.0095f), new Vector2(0.0007f, -0.0092f), new Vector2(0.0024f, -0.0030f), new Vector2(0.0026f, 0f) }, 20), new Vector3(ubx + 0.0004f, 0.0915f, ubz - 0.0063f), Quaternion.Euler(0, -90, 0), "White", false);
+                MeshObj(s, "UpsBracketPinTip", AdmMeshKit.Lathe("ups_pin_tip141", new[] { new Vector2(0.0026f, 0f), new Vector2(0.0024f, -0.0030f), new Vector2(0.0007f, -0.0092f), new Vector2(0.00001f, -0.0095f) }, 20), new Vector3(ubx + 0.0004f, 0.0915f, ubz - 0.0063f), Quaternion.Euler(0, -90, 0), "White", false);
             }
             {   // у левой кромки спереди — молотковая планка 21×60 мм с двумя прямоугольными окнами (фото сверху 21.12, 12:22; видео 2 с)
                 float bzc = F + PanelD + 0.0348f; const float bxc = -0.0940f;
@@ -2397,7 +2397,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                                 Rl("RailSolid", 0.0428f, 0.0473f, 0.0065f, 0.0143f, 0.0695f, 0.1028f, "PlasticGloss", 0.0005f);
                 Rl("RailNose", 0.0416f, 0.0508f, 0.0065f, 0.0138f, nose, -0.0718f, "PlasticGloss", 0.0010f);
                 foreach (float rz in new[] { 0.0502f, 0.0291f, 0.0086f, -0.0114f, -0.0318f, -0.0512f }) Rl("RailRib", 0.0429f, 0.0472f, 0.0070f, 0.0132f, rz - 0.0008f, rz + 0.0008f, "PlasticGloss", 0.0002f);
-                Rl("ClipSocket", 0.0340f, 0.0410f, 0.0075f, 0.0079f, 0.0986f, 0.1034f, "Void", 0f); Rl("Clip", 0.0355f, 0.0395f, 0.0070f, 0.0105f, 0.0990f, 0.1016f, "PlasticBlack", 0.0004f);
+                Rl("ClipSocket", 0.0340f, 0.0410f, 0.0075f, 0.0079f, 0.0986f, 0.1034f, "PcbBlack", 0f); Rl("Clip", 0.0355f, 0.0395f, 0.0070f, 0.0105f, 0.0990f, 0.1016f, "PlasticBlack", 0.0004f);
             }
             Decal(ped.transform, "Seal", new Vector3(-0.0266f, 0.0084f, 0.0355f), new Vector2(0.0604f, 0.0195f), "T_ValSeal", Quaternion.Euler(90, 89f, 0), true);   // место, размер и поворот — по фото 1 (21.12); пломбу клеят от руки, на фото замятия она другая и повёрнута наоборот
             foreach (var sp in new[] { new Vector3(-0.0324f, -0.0757f, 0.0058f), new Vector3(0.0308f, -0.0762f, 0.0058f), new Vector3(-0.0252f, 0.0966f, 0.0054f), new Vector3(0.0234f, 0.0966f, 0.0054f) })
@@ -2434,9 +2434,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 foreach (var (oa, ob) in new[] { (-33f, -22.7f), (-20.1f, 16.6f), (19.3f, 41.8f) }) C("TrayWindow", oa, ob, 7.5f, 7.9f, 16.8f, 20.9f, "SteelHammer", 0f);   // сквозь окна виден молотковый настил головы
                 foreach (float rx in new[] { -21.9f, 18f }) C("TrayRib", rx - 0.5f, rx + 0.5f, 7.5f, 12.5f, 1.4f, 21.2f, "PlasticBlack", 0.0002f);
                 foreach (float mx3 in new[] { -35.2f, 32.2f }) Cyl(ct2, "TrayMark", new Vector3(mx3, 7.55f, 11.5f) * 0.001f, new Vector3(0.0040f, 0.0003f, 0.0040f), "PlasticGloss");
-                foreach (float kx2 in new[] { -37.7f, -1.3f, 35f }) { C("ClipSocket", kx2 - 3.6f, kx2 + 3.6f, 7.5f, 7.9f, 3.1f, 8.4f, "Void", 0f); C("Clip", kx2 - 1.9f, kx2 + 1.9f, 7.6f, 9f, 5.2f, 7.4f, "PlasticBlack", 0.0002f); }
+                foreach (float kx2 in new[] { -37.7f, -1.3f, 35f }) { C("ClipSocket", kx2 - 3.6f, kx2 + 3.6f, 7.5f, 7.9f, 3.1f, 8.4f, "PcbBlack", 0f); C("Clip", kx2 - 1.9f, kx2 + 1.9f, 7.6f, 9f, 5.2f, 7.4f, "PlasticBlack", 0.0002f); }
                 foreach (float vx in new[] { -25.7f, 22.2f }) Cyl(ct2, "TrayScrew", new Vector3(vx, 8.2f, 10f) * 0.001f, new Vector3(0.0053f, 0.0014f, 0.0053f), "Zinc");
-                C("HingeGap", -43f, 41f, 7.5f, 7.9f, -3.6f, -0.2f, "Void", 0f);
+                C("HingeGap", -43f, 41f, 7.5f, 7.9f, -3.6f, -0.2f, "PcbBlack", 0f);
                 // проушины петли вперемежку: шесть высоких и между ними пять низких
                 foreach (float hx3 in new[] { -38f, -23.4f, -8.6f, 6.5f, 21.5f, 36.6f }) C("HingeKnuckle", hx3 - 3.4f, hx3 + 3.4f, 6f, 10.6f, -5.4f, 1.4f, "PlasticBlack", 0.0006f);
                 foreach (float hx3 in new[] { -30.7f, -16.1f, -1.1f, 14f, 28.8f }) C("HingeKnuckleLow", hx3 - 3.9f, hx3 + 3.9f, 6f, 8.6f, -6.4f, -0.6f, "PlasticBlack", 0.0004f);

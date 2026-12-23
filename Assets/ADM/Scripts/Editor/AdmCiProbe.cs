@@ -545,7 +545,7 @@ namespace Adm.EditorTools
             {   // двойник фото замятия (v5_carriage_jam_banknote): камера решена в осях пьедестала
                 var pt = C("pedestal").transform; var mr2 = M.transform; Vector3 JP(Vector3 q) => mr2.InverseTransformPoint(pt.TransformPoint(q)); Vector3 JD(Vector3 q) => mr2.InverseTransformDirection(pt.TransformDirection(q));
                 VidState(0f, 1f);
-                ShotAt(cam, dir, "J1_like_jam", JP(new Vector3(0.0035f, 0.1986f, -0.0260f)), JD(new Vector3(-0.0203f, -0.8789f, 0.4766f)), JD(new Vector3(-0.0276f, 0.4770f, 0.8784f)), 44.85f, 1400, 1400, log);
+                ShotAt(cam, dir, "J1_like_jam", JP(new Vector3(0.0035f, 0.1986f, -0.0190f)), JD(new Vector3(-0.0203f, -0.8789f, 0.4766f)), JD(new Vector3(-0.0276f, 0.4770f, 0.8784f)), 44.85f, 1400, 1400, log);
             }
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
             }
