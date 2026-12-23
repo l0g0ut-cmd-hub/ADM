@@ -62,17 +62,12 @@ def chain_tops():
 
 
 def ground_sign():
-    W = 256
-    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.ellipse((4, 4, W - 4, W - 4), fill=(255, 240, 0, 255), outline=(40, 34, 10, 255), width=6)
-    c = W / 2
-    k = (20, 20, 18, 255)
-    d.line((c, 52, c, 128), fill=k, width=12)                 # стойка
-    for i, half in enumerate((70, 48, 26)):                   # три черты
-        yy = 132 + i * 26
-        d.line((c - half, yy, c + half, yy), fill=k, width=11)
-    im.save(os.path.join(OUT, "T_GroundSign.png"))
+    # жёлтый кружок Ø22 с тонким чёрным ободом чуть внутри края и жирным знаком (фото 1 крупно)
+    K = 2; W = 256 * K; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = W / 2; k = (24, 22, 16, 255)
+    d.ellipse((4 * K, 4 * K, W - 4 * K, W - 4 * K), fill=(255, 240, 0, 255)); d.ellipse((13 * K, 13 * K, W - 13 * K, W - 13 * K), outline=k, width=7 * K)
+    d.line((c, 44 * K, c, 124 * K), fill=k, width=15 * K)
+    for i, half in enumerate((72, 48, 24)): yy = (126 + i * 30) * K; d.line((c - half * K, yy, c + half * K, yy), fill=k, width=15 * K)
+    im.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, "T_GroundSign.png"))
 
 
 def magicbox_face():

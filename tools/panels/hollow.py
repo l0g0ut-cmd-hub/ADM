@@ -28,7 +28,7 @@ for part, th in TH.items():
     if part == "Handle": drop = (fn[:, 2] > .8) & (zm > 100)
     else: drop = (fn[:, 2] > .35) & (fn[:, 1] < .3) & (zm > 60) & (wide > 30)
     import panel_geom as PG  # noqa
-    gn = {"Service": PG.WS - PG.NX, "Validator": PG.X0V + PG.NX}.get(part)       # под верхним листом у зазора стенки нет — виден чёрный лист зоны (фото 2)
+    gn = {"Service": PG.WS - PG.NXS, "Validator": PG.X0V + PG.NX}.get(part)       # под верхним листом у зазора стенки нет — виден чёрный лист зоны (фото 2)
     if gn is not None:           # у зазора: от граней тыла и стенки выреза остаются только верхний лист и сама боковина
         gx, r = (PG.X0V, 1.35) if part == "Validator" else (PG.WS, 1.65)
         far = np.abs(V[T][:, :, 0] - gx).max(1); ym = V[T][:, :, 1].min(1)

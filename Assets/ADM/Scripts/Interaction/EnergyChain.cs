@@ -27,6 +27,7 @@ namespace Adm
         public float tightR, tightFrom, tightTo;   // к концу хода петля стягивается до tightR (положения подвижного конца по Z); 0 — не стягивается
         // формы цепи в конце хода, снятые с видео и фото: для каждого положения подвижного конца keyZ — 15 шарниров (x, z) подряд. С tightFrom форма плавно переходит в них
         public float[] keyZ; public Vector2[] keyP;
+        public Vector2[] homeP; public float homeZ, homeTo;   // форма цепи при задвинутой зоне (снята с видео): от homeTo до homeZ плавно переходит в неё
         public bool flip;             // скруглённые концы звеньев смотрят к неподвижному концу (цепь валидатора)
 
         static readonly List<EnergyChain> All = new List<EnergyChain>();
@@ -117,6 +118,13 @@ namespace Adm
                         var q1 = KeyLink(1, i, n, zB, out var d1); float k01 = Mathf.InverseLerp(keyZ[0], keyZ[1], zB);
                         p = Vector3.Lerp(q0, q1, k01); tg = Vector3.Slerp(d0, d1, k01);
                     }
+                }
+                if (homeP != null && homeP.Length == n + 1 && zB > homeTo)
+                {
+                    float kh = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(homeTo, homeZ, zB)), dzh = zB - homeZ;
+                    Vector2 H(int j) { float wj = j / (float)n; var qh = homeP[j]; qh.y += dzh * wj * wj; return qh; }
+                    var ha = H(i); var hb = H(i + 1);
+                    p = Vector3.Lerp(p, new Vector3((ha.x + hb.x) * 0.5f, y, (ha.y + hb.y) * 0.5f), kh); tg = Vector3.Slerp(tg.normalized, new Vector3(hb.x - ha.x, 0f, hb.y - ha.y).normalized, kh);
                 }
                 var c = transform.GetChild(i);
                 bool on = s <= run1 + arc + run2 + pitch * 0.5f || (keyZ != null && keyZ.Length > 0 && zB < tightFrom);

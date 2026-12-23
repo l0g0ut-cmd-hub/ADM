@@ -37,14 +37,15 @@ UW, UL = 148.0, 166.5
 # верх ИБП (фото 21.12, 12:22, крупно; мм в осях узла): отверстия Ø3,1 «косой сеткой» — в ряду шаг 8,15, рядов 25 через 4,22 со сдвигом
 # на полшага; первый ряд в 65,2 мм от заднего торца, крайнее отверстие в 17,3 мм от левой кромки, в ряду 15 и 14 штук
 def ups_top(ppm=8):
-    W, H = int(UW * ppm), int(UL * ppm); base = (102, 103, 108); a = np.zeros((H, W, 4), np.uint8); a[..., :3] = base; a[..., 3] = 255
+    W, H = int(UW * ppm), int(UL * ppm); base = (112, 114, 121); a = np.zeros((H, W, 4), np.uint8); a[..., :3] = base; a[..., 3] = 255
     a[..., :3] = np.clip(a[..., :3].astype(int) + rng.integers(-5, 6, (H, W, 1)), 0, 255); im = Image.fromarray(a, "RGBA"); d = ImageDraw.Draw(im); r = 1.55 * ppm
     for k in range(25):
-        y = (UL - 65.2 - k * 4.22) * ppm
+        y = (UL - 65.0 - k * 4.36) * ppm
+        if y < 0: break
         for q in range(15 - k % 2):
-            x = (UW - (17.3 + (q + .5 * (k % 2)) * 8.153)) * ppm    # x отсчитан справа: текстура на крышке развёрнута
-            d.ellipse((x - r - 1.6, y - r - 1.6, x + r + 1.6, y + r + 1.6), fill=(132, 133, 138, 255)); d.ellipse((x - r + .8, y - r + .8, x + r + 1.6, y + r + 1.6), fill=(34, 34, 37, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(8, 8, 9, 0))
-    im.paste((0, 0, 0, 0), (int(W * (1 - 64.8 / UW)), int(H * (1 - 13.3 / UL)), W, H))     # вырез заднего левого угла под клеммник 220 В
+            x = (UW - (15.3 + (q + .5 * (k % 2)) * 8.286)) * ppm    # x отсчитан справа: текстура на крышке развёрнута
+            d.ellipse((x - r - 1.6, y - r - 1.6, x + r + 1.6, y + r + 1.6), fill=(144, 146, 152, 255)); d.ellipse((x - r + .8, y - r + .8, x + r + 1.6, y + r + 1.6), fill=(34, 34, 37, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(8, 8, 9, 0))
+    im.paste((0, 0, 0, 0), (int(W * (1 - 62.9 / UW)), int(H * (1 - 13.3 / UL)), W, H))     # вырез заднего левого угла под клеммник 220 В
     im.save(os.path.join(OUT, "T_UpsTop.png"))
 
 
@@ -140,13 +141,9 @@ def qr_sticker():
     im.save(os.path.join(OUT, "T_QrSticker.png"))
 qr_sticker()
 
-# --- блок питания T-120D: оцинкованная сетка Ø3.2 мм, шаг 4.6 мм, в шахматку (как у Mean Well)
+# --- блок питания T-120D
 PL, PW, PH = 199, 98, 38
-perf("T_PsuTop.png", PL, PW, 8, (196, 198, 200), 3.2, 4.6, (30, 4, 195, 94), stagger=True, cut=True, grain=8)
-side = perf("T_PsuSide.png", PL, PH, 8, (196, 198, 200), 3.2, 4.6, (30, 4, 195, 34), stagger=True, cut=True, grain=8)
-# передние 20 мм: крышки там нет — открытая ниша с клеммником (каталог T-06175, v5 21.12 и видео 22.12); справа идёт стенка основания
-_t = Image.open(os.path.join(OUT, "T_PsuTop.png")); _t.paste((0, 0, 0, 0), (0, 0, 20 * 8, _t.height)); _t.save(os.path.join(OUT, "T_PsuTop.png"))
-_b = side.copy(); _b.paste((0, 0, 0, 0), (0, 0, 20 * 8, _b.height)); _b.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, "T_PsuSideB.png"))  # левая боковина — это крышка
+# решётка крышки и начинка БП — tools/art/make_psu_inside.py (шаг и сдвиг рядов сняты с фото v5)
 
 def psu_term_label():
     # маркировка клемм по фото 21.12 (12:22) крупно: полоса 77×9,3 мм, девять квадратов 7,4 мм с шагом 8,4 мм

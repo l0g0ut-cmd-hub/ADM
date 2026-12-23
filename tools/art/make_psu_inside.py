@@ -1,23 +1,55 @@
-"""Начинка БП T-120D, как она видна сквозь сетку крышки (фото сверху 21.12, 12:22): кремовая плата, детали по местам. Рисунок свой."""
+"""Блок питания T-120D, вид сверху: перфорация крышки и начинка под ней.
+Решётка снята с фото v5 сверху 21.12 (приведено к плоскости крышки): ряды идут поперёк блока, в ряду шаг 6,115 мм, между рядами 5,083 мм,
+соседние ряды сдвинуты на полшага, отверстия Ø4,1; справа гладкое поле 6 мм, слева отверстия заходят на сгиб.
+Начинка нарисована заново: у каждого отверстия — свой цвет того, что в нём видно (таблица ниже), поверх — крышечки электролитов."""
+import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-K = 8; W, H = 97 * K, 178 * K
-X = lambda px: (px - 240) / 6.22 * K            # пиксели увеличенного снимка → мм → точки
-Y = lambda py: (py - 45) / 6.34 * K
-im = Image.new("RGB", (W, H), (196, 187, 160)); d = ImageDraw.Draw(im); r = np.random.default_rng(12)
-for _ in range(70):   # мелочь на плате: выводы, пайка, тени
-    x, y, w, h = r.uniform(0, W), r.uniform(0, H), r.uniform(1.5, 5) * K, r.uniform(1.2, 4) * K
-    c = [(150, 140, 116), (120, 112, 96), (92, 88, 78), (214, 208, 190), (70, 66, 60)][int(r.integers(5))]; d.rounded_rectangle((x, y, x + w, y + h), 4, fill=c)
-def B(x0, y0, x1, y1, c, q=6): d.rounded_rectangle((X(x0), Y(y0), X(x1), Y(y1)), q, fill=c)
-def C(x, y, dia, c, o=None): e = dia / 2; d.ellipse((X(x - e), Y(y - e), X(x + e), Y(y + e)), fill=c, outline=o, width=5)
-def cap(x, y, dia): C(x, y, dia, (34, 62, 52)); C(x, y, dia * .84, (206, 210, 208)); C(x - dia * .1, y - dia * .1, dia * .42, (236, 238, 236)); d.line((X(x - dia * .3), Y(y), X(x + dia * .3), Y(y)), fill=(150, 154, 152), width=4)
-for q in ((318, 278, 416, 372), (318, 380, 416, 430), (316, 452, 418, 585), (240, 60, 420, 125), (500, 60, 640, 128)): B(*q, (28, 28, 30))
-for q in ((336, 160, 400, 205), (520, 140, 580, 205), (655, 300, 735, 345), (690, 215, 740, 250), (745, 395, 775, 425), (460, 445, 640, 485), (640, 495, 670, 600), (440, 470, 482, 600), (450, 620, 640, 640)): B(*q, (46, 45, 46))
-B(505, 610, 598, 915, (26, 26, 28)); B(420, 640, 470, 690, (60, 58, 52)); B(690, 600, 810, 650, (150, 142, 118)); B(745, 640, 790, 760, (84, 78, 66))
-B(405, 385, 482, 470, (220, 222, 220), 18); B(440, 700, 492, 800, (222, 224, 222), 18); B(420, 205, 470, 330, (212, 206, 188), 14); B(590, 335, 625, 370, (224, 226, 224), 12)
-B(485, 280, 572, 372, (74, 116, 168)); B(505, 300, 552, 350, (24, 26, 34), 12)
-for x, y, q in ((383, 230, 32), (292, 445, 26), (375, 655, 44), (400, 750, 34), (345, 780, 28), (700, 512, 40), (708, 565, 40), (640, 412, 26), (487, 1028, 26)): C(x, y, q, (46, 92, 164))
-B(312, 672, 414, 703, (226, 178, 62)); B(330, 706, 430, 732, (132, 104, 58)); B(312, 796, 440, 830, (206, 208, 104)); B(330, 838, 412, 886, (52, 30, 26)); B(414, 855, 446, 886, (22, 22, 24)); B(325, 945, 432, 1008, (222, 182, 70)); B(330, 895, 440, 925, (74, 66, 56))
-for q in ((720, 798, 62), (662, 846, 80), (722, 886, 70), (662, 924, 80), (724, 972, 70), (566, 976, 66), (656, 990, 60), (545, 1098, 66), (630, 1084, 72)): cap(*q)
-B(610, 640, 640, 780, (170, 160, 132)); B(250, 600, 300, 640, (230, 226, 210)); B(296, 890, 320, 912, (214, 170, 130))
-im.filter(ImageFilter.GaussianBlur(1.6)).resize((W * 3 // 4, H * 3 // 4), Image.LANCZOS).save("Assets/ADM/Textures/T_PsuInside.png")
+OUT = "Assets/ADM/Textures"
+PX, PZ, DIA, X0, Y0 = 6.115, 5.083, 4.1, 6.19, 9.8     # мм; X0 — от левой кромки, Y0 — от заднего торца, ряд 0 чётный
+cx = lambda r, c: X0 + PX * (c + .5 * (r % 2)); cy = lambda r: Y0 + PZ * r
+PAL = dict(a=(29, 28, 22), b=(50, 49, 42), c=(61, 58, 47), d=(46, 88, 158), e=(79, 79, 71), f=(87, 81, 62), g=(103, 85, 49), h=(72, 88, 112), i=(124, 114, 84), j=(140, 112, 58), k=(140, 133, 108), l=(132, 131, 66),
+    m=(116, 119, 108), n=(160, 150, 120), o=(184, 175, 148), p=(176, 174, 158), q=(200, 189, 158), r=(222, 180, 62), s=(222, 184, 74), t=(214, 212, 100), u=(208, 207, 190), v=(224, 223, 208))
+ROWS = """................ .fieknkpp....... aekcnnbem....... .pkffifmm....... cmqdqqfbbcfbffk. .nabkqqnficcbffi fcbbnqmhmniicnn. .cbbbqkhhqlbiiin facbcoeppunbini.
+.nbabifqqncknfnn fcceuumqofmqqbq. .mbcbuefbknfkfiq feeebccccccfqiq. .nbeacctttfbmqcv fnaaacttttbekno. .nnbbfctttlbhkev fqmmacttttbfokb. .nnbbcaacaacknmu fqehkeeecccfqou.
+.nrrriiabaiinkmv fqgggukeacnnqob. .nqndnubeaqqqkeu fqhfckpbacqquqq. .ntttsqkeaoppunu kqfcbiqeacvvckq. .nqccbobebuubpku kqfikiqcbeuvveq. .noqoqqokppvpbou kqsssqqivmeevmq.
+.nqjjgoqmueemmou kqqooqdeekboe... .ooooopmbkuoe... kqoqkqomvovkm... ................""".split()   # от заднего торца, в ряду слева направо; первый столбец — на сгибе
+
+def lid(name, w, h, holes, base=(212, 211, 204), ppm=8):
+    """w — вдоль блока (0 — перед), h — поперёк; holes — центры в мм"""
+    rng = np.random.default_rng(7); W, H = int(w * ppm), int(h * ppm); a = np.zeros((H, W, 4), np.uint8); a[..., 3] = 255
+    a[..., :3] = np.clip(np.array(base) + rng.integers(-7, 8, (H, W, 1)), 0, 255); im = Image.fromarray(a, "RGBA"); d = ImageDraw.Draw(im); r = DIA * ppm / 2
+    for x, y in holes:
+        X, Y = x * ppm, y * ppm; e = lambda k, dx=0, dy=0: (X - r - k + dx, Y - r - k + dy, X + r + k + dx, Y + r + k + dy)
+        d.ellipse(e(2.4, -.6, .8), fill=(238, 238, 234, 255)); d.ellipse(e(.6), fill=(58, 56, 50, 255)); d.ellipse(e(-.6, -1.4, 1.2), fill=(10, 10, 11, 0))   # светлая кромка снизу слева, тень толщины листа справа сверху
+    im.paste((0, 0, 0, 0), (0, 0, 20 * ppm, H)); return im   # передние 20 мм — ниша клеммника, крышки там нет
+
+top = [(199 - cy(r), cx(r, c)) for r in range(-1, 33) for c in range(-1, 15 - r % 2)]
+lid("T_PsuTop", 199, 98, top).save(os.path.join(OUT, "T_PsuTop.png"))
+side = [(199 - cy(r), y) for r in range(-1, 33) for y in np.arange(4.2 + (PX / 2 if r % 2 else 0), 35, PX)]
+s = lid("T_PsuSide", 199, 38, side); s.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, "T_PsuSideB.png"))
+s2 = lid("T_PsuSide", 199, 38, side); s2.paste(tuple([200, 200, 196, 255]), (0, 0, 20 * 8, 38 * 8)); s2.save(os.path.join(OUT, "T_PsuSide.png"))   # справа до самого края — стенка основания
+
+# --- начинка: 97×178 мм, лежит на 12,5 мм ниже крышки, середина на 10 мм ближе к заду
+K = 8; W, H = 97 * K, 178 * K; rng = np.random.default_rng(12)
+im = Image.new("RGB", (W, H), PAL["q"]); d = ImageDraw.Draw(im)
+def at(r, c):   # точка платы, видная в отверстие с фото (плата глубже — сдвиг по лучу)
+    x, y = cx(r, c) * 8, cy(r) * 8; return (.12828 * x - 50.96 + 48.5) * K, (99 - (106.44 - .12829 * y)) * K
+fill = "qkcqnbqfqkcnq"
+for r in range(-1, 33):
+    for c in range(-1, 15 - r % 2):
+        ch = ROWS[r + 1][c + 1]
+        if ch == ".": ch = fill[int(rng.integers(len(fill)))]
+        X, Y = at(r, c); hw, hh = PX * K / 2, PZ * K / 2; col = np.array(PAL[ch], float)
+        hexa = [(X - hw, Y - hh * .62), (X, Y - hh * 1.34), (X + hw, Y - hh * .62), (X + hw, Y + hh * .62), (X, Y + hh * 1.34), (X - hw, Y + hh * .62)]
+        d.polygon(hexa, fill=tuple(int(v) for v in np.clip(col + rng.integers(-6, 7), 0, 255)))
+        m = col.mean()
+        if m < 95:      # тёмные детали: рёбра радиатора, выводы — тонкие светлые штрихи
+            x = X + rng.uniform(-9, 9); t = rng.uniform(-6, 6); d.line((x - t, Y - 13, x + t, Y + 13), fill=tuple(int(v * 1.9 + 18) for v in col), width=int(rng.integers(2, 5)))
+        elif m < 165 and rng.random() < .45:   # между деталями — тени
+            x = X + rng.uniform(-8, 8); d.rectangle((x - 5, Y - 14, x + 5, Y + 14), fill=tuple(int(v * .55) for v in col))
+PXf = lambda px: (px - 240) / 6.22 * K; PYf = lambda py: (py - 45) / 6.34 * K
+def C(x, y, dia, c): e = dia / 2; d.ellipse((PXf(x - e), PYf(y - e), PXf(x + e), PYf(y + e)), fill=c)
+for q in ((720, 798, 62), (662, 846, 80), (722, 886, 70), (662, 924, 80), (724, 972, 70), (566, 976, 66), (545, 1098, 66), (630, 1084, 72)):   # электролиты: зелёная рубашка, серебристый верх с насечкой
+    x, y, D = q; C(x, y, D, (30, 52, 44)); C(x, y, D * .82, (204, 208, 204)); C(x - D * .1, y - D * .1, D * .42, (232, 234, 230)); d.line((PXf(x - D * .3), PYf(y), PXf(x + D * .3), PYf(y)), fill=(140, 144, 140), width=4)
+im.filter(ImageFilter.GaussianBlur(1.6)).resize((W * 3 // 4, H * 3 // 4), Image.LANCZOS).save(os.path.join(OUT, "T_PsuInside.png"))
