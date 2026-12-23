@@ -1526,8 +1526,10 @@ namespace Adm.EditorTools
             // привинченная пластина в заднем торце паза (с отбортовкой и винтами)
             var conn = Group(head, "ConnectionPanel");
             float cpz = nzB - 0.0015f, cx = hw - nd / 2f;
-            Box(conn, "Plate", new Vector3(cx, y0 + 0.063f, cpz), new Vector3(nd - 0.002f, 0.122f, 0.003f), "Steel", true, 0.001f);
-            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + 0.063f, cpz + 0.004f), new Vector3(0.004f, 0.122f, 0.008f), "Steel", false, 0.001f);
+            // пластина — на всю высоту головы, до крышки: между её верхом и крышкой зазора нет (замечание заказчика 23.12 к сборке 110:
+            // при высоте 122 мм сверху оставалась щель 11 мм, через которую было видно внутрь головы)
+            Box(conn, "Plate", new Vector3(cx, y0 + 0.002f + (HeadH - 0.002f) / 2f, cpz), new Vector3(nd - 0.002f, HeadH - 0.002f, 0.003f), "Steel", true, 0.001f);
+            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + 0.002f + (HeadH - 0.002f) / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.002f, 0.008f), "Steel", false, 0.001f);
             foreach (float sy in new[] { 0.014f, 0.07f, HeadH - 0.014f })
                 Cyl(conn, "Screw", new Vector3(cx - 0.004f, y0 + sy, cpz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
             // круглое отверстие (выше) — провод к терминалу
