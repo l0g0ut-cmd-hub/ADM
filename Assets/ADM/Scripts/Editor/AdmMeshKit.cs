@@ -58,6 +58,22 @@ namespace Adm.EditorTools
             }
         }
 
+        // ------------------------------------------------------------------ готовый меш из AdmPanelData (мм)
+        public static Mesh Data(string key, float[] v, float[] n, int[] t)
+        {
+            key = "dt_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var b = new B();
+            for (int i = 0; i < v.Length; i += 3)
+            {
+                var p = new Vector3(v[i], v[i + 1], v[i + 2]) * 0.001f; var nn = new Vector3(n[i], n[i + 1], n[i + 2]);
+                float ax = Mathf.Abs(nn.x), ay = Mathf.Abs(nn.y), az = Mathf.Abs(nn.z);
+                b.Add(p, nn, (ax > ay && ax > az ? new Vector2(p.z, p.y) : ay > az ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y)) * UvPerMeter);
+            }
+            for (int i = 0; i < t.Length; i += 3) b.Tri(t[i], t[i + 1], t[i + 2], b.n[t[i]] + b.n[t[i + 1]] + b.n[t[i + 2]]);
+            return Save(key, b.Build());
+        }
+
         // ------------------------------------------------------------------ скруглённый параллелепипед
         public static Mesh RoundedBox(Vector3 size, float r, int seg = 3)
         {

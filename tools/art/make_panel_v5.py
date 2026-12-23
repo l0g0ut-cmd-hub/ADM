@@ -23,52 +23,86 @@ def ctext(d, x, y, s, font, fill):
 
 # ---------------------------------------------------------------- клавиатура: 89×60 мм, 7,19 px/мм
 def keypad():
-    mm = 640 / 89.0
-    W, H = 640, int(round(60 * mm))
+    # вставка 87×64 мм; клавиши 15,1×12,9 мм, шаг 20,8 мм, ряды 56 / 37,6 / 19,4 мм от низа панели (вставка — с 2,7 мм)
+    mm = 12.0
+    W, H = int(87 * mm), int(64 * mm)
     im = Image.new("RGB", (W, H), (112, 117, 127))
     d = ImageDraw.Draw(im)
-    keys = [("1", "QZ."), ("2", "ABC"), ("3", "DEF"), ("^", "F1"),
-            ("4", "GHI"), ("5", "JKL"), ("6", "MNO"), ("v", "F2"),
+    d.rounded_rectangle((0, 0, W - 1, H - 1), int(1.5 * mm), outline=(150, 155, 164), width=4)
+    keys = [("1", "QZ."), ("2", "ABC"), ("3", "DEF"), ("^", "F1"), ("4", "GHI"), ("5", "JKL"), ("6", "MNO"), ("v", "F2"),
             ("7", "PRS"), ("8", "TUV"), ("9", "WXY"), ("0", "F3")]
-    kw, kh = 18.5 * mm, 11.9 * mm
-    xs = [W / 2 + c * mm for c in (-32.4, -10.8, 10.8, 32.4)]
-    ys = [(60 - h) * mm for h in (52.0, 35.0, 19.5)]          # центры рядов: 52, 35 и 19,5 мм от низа пояса
-    for i, (k, s) in enumerate(keys):
+    kw, kh = 15.1 * mm, 12.9 * mm
+    xs = [W / 2 + c * mm for c in (-31.2, -10.4, 10.4, 31.2)]
+    ys = [H - (h - 2.7) * mm for h in (56.0, 37.6, 19.4)]
+    ink = (44, 46, 52)
+    for i, (k, t) in enumerate(keys):
         r, c = divmod(i, 4)
         x0, y0 = xs[c] - kw / 2, ys[r] - kh / 2
-        d.rounded_rectangle((x0 + 3, y0 + 5, x0 + kw + 3, y0 + kh + 5), 11, fill=(76, 80, 88))
-        d.rounded_rectangle((x0, y0, x0 + kw, y0 + kh), 11, fill=(214, 216, 220), outline=(182, 185, 191), width=2)
+        d.rounded_rectangle((x0 + 3, y0 + 6, x0 + kw + 3, y0 + kh + 6), 14, fill=(78, 82, 90))
+        d.rounded_rectangle((x0, y0, x0 + kw, y0 + kh), 14, fill=(208, 206, 200), outline=(184, 183, 178), width=2)
         if k in "^v":
-            cx, cy = x0 + kw / 2 - 4, y0 + kh / 2 + 4
-            s2 = 1 if k == "^" else -1
-            d.line([(cx - 17, cy + 9 * s2), (cx, cy - 9 * s2), (cx + 17, cy + 9 * s2)], fill=(58, 62, 70), width=6)
+            cx, cy = x0 + kw * 0.36, y0 + kh * 0.66
+            q = 1 if k == "^" else -1
+            d.line([(cx - 27, cy + 13 * q), (cx, cy - 13 * q), (cx + 27, cy + 13 * q)], fill=ink, width=9)
         else:
-            d.text((x0 + 12, y0 + kh - 66), k, font=F(56, False), fill=(52, 55, 63))
-        b = d.textbbox((0, 0), s, font=F(20, False))
-        d.text((x0 + kw - 8 - (b[2] - b[0]), y0 + 5), s, font=F(20, False), fill=(52, 55, 63))
+            f = F(82, False); b = d.textbbox((0, 0), k, font=f)
+            d.text((x0 + 22 - b[0], y0 + kh - 14 - b[3]), k, font=f, fill=ink)
+        f = F(34, False); b = d.textbbox((0, 0), t, font=f)
+        d.text((x0 + kw - 14 - b[2], y0 + 12 - b[1]), t, font=f, fill=ink)
     im.save(os.path.join(OUT, "T_KeypadV5.png"))
     return W, H
 
 
-# ---------------------------------------------------------------- грань дисплея: 95×80 мм (по склону), 6,74 px/мм
+# ---------------------------------------------------------------- накладка экрана 86×51 мм с окном 72×37,4 мм
 def screen_panel():
-    mm = 640 / 95.0
-    W, H = 640, int(round(80 * mm))
-    im = Image.new("RGB", (W, H), (152, 157, 166))
+    mm = 12.0
+    W, H = int(86 * mm), int(51 * mm)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    top = 84.0                                                    # верхний край текстуры — 84 мм по склону от его низа
-
-    def Y(t):
-        return (top - t) * mm
-    # рамка ЖК (чуть темнее пластика) 84×52 мм, окно 72×40 мм; центр — 54 мм по склону
-    d.rounded_rectangle((W / 2 - 42 * mm, Y(80), W / 2 + 42 * mm, Y(28)), 12, fill=(126, 131, 140))
-    d.rounded_rectangle((W / 2 - 37.5 * mm, Y(76.5), W / 2 + 37.5 * mm, Y(31.5)), 6, fill=(104, 110, 120))
-    # гнёзда четырёх клавиш (сами клавиши — отдельные 3D-объекты): центры 15 мм по склону, шаг 20,5 мм
-    for bx in (-30.75, -10.25, 10.25, 30.75):
-        x0, x1 = W / 2 + (bx - 9.6) * mm, W / 2 + (bx + 9.6) * mm
-        d.rounded_rectangle((x0, Y(21.6), x1, Y(8.4)), 12, fill=(118, 122, 130))
+    d.rounded_rectangle((0, 0, W - 1, H - 1), int(1.6 * mm), fill=(140, 145, 154, 255))
+    d.rounded_rectangle((4, 4, W - 5, H - 5), int(1.4 * mm), fill=(164, 169, 178, 255))
+    x0, y0 = (86 - 72.0) / 2 * mm, H / 2 + 0.7 * mm - 37.4 / 2 * mm
+    d.rectangle((x0, y0, x0 + 72 * mm, y0 + 37.4 * mm), fill=(0, 0, 0, 0))
     im.save(os.path.join(OUT, "T_ScreenPanel.png"))
     return W, H
+
+
+def printer_face():
+    # лицо принтера 82,8×88 мм: контур крышки, щель с зубчатой гребёнкой, ручка-защёлка с выемкой снизу (фото v5 спереди)
+    mm = 12.0
+    W, H = int(82.8 * mm), int(88 * mm)
+    X = lambda v: (v - 24.2) * mm
+    Y = lambda v: H - (v + 0.2) * mm
+    im = Image.new("RGB", (W, H), (22, 22, 24))
+    d = ImageDraw.Draw(im)
+    hi, lo = (112, 114, 118), (6, 6, 7)
+    d.line([(X(29.4), Y(71.8)), (X(29.4), Y(2.9))], fill=lo, width=6); d.line([(X(103.3), Y(71.8)), (X(103.3), Y(2.9))], fill=lo, width=6)
+    d.line([(X(29.2), Y(2.9)), (X(103.5), Y(2.9))], fill=hi, width=6)
+    d.line([(X(29), Y(71.8)), (X(37), Y(71.8))], fill=hi, width=6); d.line([(X(96), Y(71.8)), (X(103.5), Y(71.8))], fill=hi, width=6)
+    d.rectangle((X(36.3), Y(72.2), X(95.8), Y(67)), fill=(9, 9, 10))
+    v = 37.6
+    while v < 94.7:
+        d.polygon([(X(v), Y(72.6)), (X(v + 1.1), Y(72.6)), (X(v + 0.55), Y(71.5))], fill=(200, 202, 206)); v += 1.1
+    pts = [(45.9, 58.7), (86.5, 58.7), (86.5, 43)]
+    pts += [(80.5 + 6 * np.cos(a), 42 + 4.6 * np.sin(a)) for a in np.linspace(0, -np.pi / 2, 8)]
+    pts += [(66.2 + 14.5 * np.cos(a), 36.8 + 5.6 * np.sin(a)) for a in np.linspace(0, -np.pi, 20)]
+    pts += [(51.9 - 6 * np.sin(a), 42 - 4.6 * np.cos(a)) for a in np.linspace(0, np.pi / 2, 8)]
+    d.polygon([(X(a), Y(b)) for a, b in pts], fill=(16, 16, 18))
+    d.line([(X(a), Y(b)) for a, b in pts[1:]] + [(X(45.9), Y(58.7))], fill=(52, 53, 56), width=5)
+    d.line([(X(45.9), Y(58.7)), (X(86.5), Y(58.7))], fill=hi, width=6)
+    m = [(66.2 + 14.5 * np.cos(a), 36.8 + 5.6 * np.sin(a)) for a in np.linspace(0, -np.pi, 20)]
+    d.polygon([(X(a), Y(b)) for a, b in m], fill=(44, 45, 48))
+    im.save(os.path.join(OUT, "T_PrinterFace.png"))
+    return W, H
+
+
+def key30():
+    im = Image.new("RGBA", (256, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle((104, 62, 140, 200), fill=(4, 4, 5, 255), outline=(120, 122, 126, 255), width=5)
+    t = Image.new("RGBA", (90, 60), (0, 0, 0, 0)); ImageDraw.Draw(t).text((8, 4), "30", font=F(44, False), fill=(205, 207, 210, 255))
+    t = t.rotate(90, expand=True); im.paste(t, (166, 84), t)
+    im.save(os.path.join(OUT, "T_Key30.png"))
+    return im.size
 
 
 # ---------------------------------------------------------------- наклейка «Инструкция кассира» 203,5×66,5 мм
@@ -182,67 +216,49 @@ def sticker():
 
 
 def sticker_printer():
-    """Наклейка «Инструкция кассира» аппарата v5 со встроенным принтером (фронтальное фото v5 с принтером), 192×60 мм:
-    слева QR «Инструкция кассира», в середине «Замена чековой ленты» (2 пиктограммы + 3 пункта), справа «Устранение замятия»
-    (пиктограмма + 4 пункта). Нарисована заново векторно, пиктограммы схематичные, QR — условный узор."""
-    W = 2048
-    mm = W / 192.0
-    H = int(round(60 * mm))
-    ink, grey, txt = (28, 28, 32), (110, 110, 118), (52, 52, 58)
-    im = Image.new("RGB", (W, H), (226, 226, 230))
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, W - 1, H - 1), int(2.5 * mm), fill=255)
-    im = Image.composite(im, Image.new("RGB", (W, H), (152, 157, 166)), mask)
-    d = ImageDraw.Draw(im)
-    X = lambda v: v * mm
-    # раздел 1 — QR
-    d.rounded_rectangle((X(1.5), X(1.5), X(69), H - X(1.5)), int(2 * mm), fill=(240, 240, 242))
-    d.text((X(4), X(2.5)), "Инструкция кассира", font=F(int(3.0 * mm), False), fill=txt)
-    q, n = 36.0, 29
-    qx, qy, cell = X(6), X(9), X(q) / n
-    d.rectangle((qx - X(1.2), qy - X(1.2), qx + X(q) + X(1.2), qy + X(q) + X(1.2)), fill=(255, 255, 255))
-    rng = np.random.default_rng(7)
-    grid = rng.random((n, n)) < 0.48
+    """Наклейка аппарата v5 с принтером (v5_front_printer_receipt): 188,5×69 мм, Г-образная — слева внизу вырез 68×19,5 мм под
+    принтер. QR на белом поле, «Замена чековой ленты» (2 рисунка, 3 пункта), «Устранение замятия» (рисунок, 4 пункта).
+    Координаты полей сняты с фото; рисунки нарисованы заново, QR — условный узор."""
+    mm = 2048 / 188.5
+    W, H = 2048, int(round(69 * mm))
+    X = lambda v: (v - 44.0) * mm                       # мм от левой кромки панели
+    Y = lambda v: (86.8 - v) * mm                       # мм по склону от верха пояса
+    bg, ink, gr = (222, 210, 204), (74, 66, 66), (120, 110, 110)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = int(3 * mm)
+    d.rounded_rectangle((0, 0, W - 1, Y(37.5)), r, fill=bg); d.rounded_rectangle((X(112.5), 0, W - 1, H - 1), r, fill=bg)
+    it = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", int(2.55 * mm)) if os.path.exists("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf") else F(int(2.55 * mm), False)
+    bo = "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf"
+    tt = ImageFont.truetype(bo if os.path.exists(bo) else BOLD, int(2.7 * mm))
+    ctext(d, X(68.5), Y(85.2), "Инструкция кассира", tt, ink); ctext(d, X(143), Y(85.6), "Замена чековой ленты", tt, ink); ctext(d, X(207), Y(86.0), "Устранение замятия", tt, ink)
+    d.rectangle((X(46.8), Y(81.6), X(90), Y(40.4)), fill=(250, 250, 250))
+    n = 33; q = 33.2 * mm; qx, qy = X(51.6), Y(77.6); c = q / n
+    g = np.random.default_rng(7).random((n, n)) < 0.48
     for fx, fy in ((0, 0), (n - 7, 0), (0, n - 7)):
-        grid[fy:fy + 7, fx:fx + 7] = False
+        g[max(0, fy - 1):fy + 8, max(0, fx - 1):fx + 8] = False
         for k in range(7):
             for m in range(7):
-                if k in (0, 6) or m in (0, 6) or (2 <= k <= 4 and 2 <= m <= 4):
-                    grid[fy + k, fx + m] = True
+                g[fy + k, fx + m] = k in (0, 6) or m in (0, 6) or (2 <= k <= 4 and 2 <= m <= 4)
     for k in range(n):
         for m in range(n):
-            if grid[k, m]:
-                d.rectangle((qx + m * cell, qy + k * cell, qx + (m + 1) * cell, qy + (k + 1) * cell), fill=(18, 18, 20))
-
-    def frame(x0, y0, x1, y1, label):
-        d.rectangle((X(x0), X(y0), X(x1), X(y1)), fill=(246, 246, 248), outline=grey, width=3)
-        d.text((X(x0) + X(1.2), X(y0) + X(0.6)), label, font=F(int(2.8 * mm)), fill=ink)
-
-    def lines(x, y0, items, dy=3.4):
-        for k, t in enumerate(items):
-            d.text((X(x), X(y0 + k * dy)), t, font=F(int(2.35 * mm), False), fill=txt)
-
-    # раздел 2 — Замена чековой ленты
-    ctext(d, X(101), X(2.4), "Замена чековой ленты", F(int(3.0 * mm)), ink)
-    frame(75, 8, 96, 30, "1"); frame(100, 8, 121, 30, "2")
-    d.rectangle((X(80), X(16), X(92), X(27)), outline=ink, width=4)                    # принтер, крышка откинута
-    d.line([(X(80), X(16)), (X(84), X(11))], fill=ink, width=4); d.line([(X(84), X(11)), (X(92), X(11))], fill=ink, width=4)
-    d.line([(X(86), X(21)), (X(86), X(14))], fill=ink, width=5)
-    d.polygon([(X(84.6), X(15)), (X(87.4), X(15)), (X(86), X(12.6))], fill=ink)
-    d.rectangle((X(104), X(16), X(117), X(27)), outline=ink, width=4)                  # рулон в нише
-    d.ellipse((X(106.5), X(16.5), X(114.5), X(24.5)), outline=ink, width=4); d.ellipse((X(109.3), X(19.3), X(111.7), X(21.7)), fill=ink)
-    d.line([(X(114.5), X(20.5)), (X(116), X(13))], fill=ink, width=3)
-    lines(74, 33, ["1. Потяните защёлку вверх", "   и откройте крышку принтера", "2. Поместите рулон в нишу",
-                   "   концом рулона вверх", "3. Закройте крышку, прижав", "   конец рулона чековой ленты"])
-    # раздел 3 — Устранение замятия
-    ctext(d, X(161), X(2.4), "Устранение замятия", F(int(3.0 * mm)), ink)
-    frame(135, 8, 168, 31, "1  2")
-    d.line([(X(138), X(27)), (X(165), X(22))], fill=ink, width=4)                       # панель с выдвинутым блоком и крышкой
-    d.rectangle((X(144), X(19), X(158), X(25)), outline=ink, width=4)
-    d.line([(X(146), X(19)), (X(150), X(12))], fill=ink, width=4); d.line([(X(150), X(12)), (X(160), X(13))], fill=ink, width=4)
-    d.line([(X(140), X(29)), (X(140), X(24))], fill=ink, width=4)
-    lines(134, 33, ["1. Выдвиньте купюроприёмник", "   полностью на себя", "2. Поднимите крышку", "3. Извлеките банкноту",
-                    "4. Задвиньте купюроприёмник", "   обратно до упора"], dy=3.3)
+            if g[k, m]: d.rectangle((qx + m * c, qy + k * c, qx + (m + 1) * c, qy + (k + 1) * c), fill=(70, 70, 74))
+    L = lambda pts, w=5, col=ink: d.line([(X(a), Y(b)) for a, b in pts], fill=col, width=w, joint="curve")
+    P = lambda pts, f, w=4: (d.polygon([(X(a), Y(b)) for a, b in pts], fill=f), L(pts + pts[:1], w))
+    for x0, x1, a, b in ((120.9, 143.2, 52, 81), (144.6, 168, 52, 81), (184.2, 227.4, 51.2, 81)): d.rectangle((X(x0), Y(b), X(x1), Y(a)), outline=gr, width=5)
+    wh, dk = (248, 246, 244), (92, 86, 86)
+    L([(131, 79), (141.5, 72), (141.5, 52.8), (130, 60)]); P([(130.5, 68.5), (135, 71.5), (139, 67.5), (134.5, 64)], wh)       # крышка принтера с защёлкой
+    P([(121.6, 62), (127, 62.5), (133, 66.5), (134, 68.5), (131.5, 68.5), (127, 67), (121.6, 67.5)], wh); L([(134, 66), (134, 71)], 9); P([(132.8, 70.5), (135.2, 70.5), (134, 73)], ink)
+    P([(156, 66), (166.5, 72), (166.5, 54)], dk); P([(146, 62), (152, 67), (158, 63), (152.5, 57.5)], wh); L([(153, 78.5), (166, 73)])                 # рулон, ниша, крышка
+    P([(148.5, 73), (151, 76.5), (161.5, 72.5), (164.5, 68.5), (162.5, 64.5), (150, 69)], wh); d.ellipse((X(159.6), Y(72.6), X(164.6), Y(64.6)), fill=wh, outline=ink, width=4); d.ellipse((X(161.3), Y(70), X(163), Y(67.3)), outline=ink, width=4)
+    L([(155, 78), (155, 73.5)], 8); P([(153.8, 74), (156.2, 74), (155, 71.5)], ink)
+    P([(196, 60), (203, 67), (224, 60), (217, 52.2), (204, 52.2)], wh); P([(203, 57), (209, 61), (215, 58.5), (209.5, 54)], (210, 204, 202)); P([(198, 70), (203, 79), (215, 76), (211, 67)], wh); L([(211, 67), (226, 72)]); L([(203, 67), (199, 70)])   # приёмник выдвинут, крышка поднята
+    P([(185, 53), (190, 53.5), (197, 56), (198, 58.5), (194, 58.5), (185, 59)], wh); L([(203, 69), (203, 74)], 9); P([(201.7, 73.5), (204.3, 73.5), (203, 76)], ink); L([(198, 55), (194.5, 52.6)], 8)
+    for x, y, t in ((123.2, 79.6, "1"), (147, 79.8, "2"), (190, 64, "1"), (195.5, 71, "2")): d.text((X(x), Y(y)), t, font=tt, fill=ink)
+    y = 48.8
+    for t, dy in (("1. Потяните защёлку вверх", 4.0), ("и откройте крышку принтера", 5.0), ("2. Поместите рулон в нишу", 4.0), ("концом рулона вверх", 5.0), ("3. Закройте крышку, прижав", 4.0), ("конец рулона чековой ленты", 0)):
+        d.text((X(121.5), Y(y)), t, font=it, fill=ink); y -= dy
+    y = 49.0
+    for t, dy in (("1. Выдвиньте купюроприемник", 3.8), ("    полностью на себя", 5.2), ("2. Поднимите крышку", 5.2), ("3. Извлеките банкноту", 5.4), ("4. Задвиньте купюроприемник", 3.8), ("    обратно до упора", 0)):
+        d.text((X(182), Y(y)), t, font=it, fill=ink); y -= dy
     im.save(os.path.join(OUT, "T_CashierStickerPrn.png"))
     return W, H
 
@@ -251,4 +267,4 @@ if __name__ == "__main__":
     print("keypad", keypad())
     print("screen", screen_panel())
     print("sticker", sticker())
-    print("sticker_printer", sticker_printer())
+    print("sticker_printer", sticker_printer(), printer_face(), key30())

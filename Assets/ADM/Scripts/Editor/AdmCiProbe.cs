@@ -321,10 +321,10 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "04_back", 200, 20, 1.6f, log);
             Shot(cam, orbit, dir, "05_display_close", 5, 10, 0.32f, log, new Vector3(0.19f, 0.61f, -0.35f));
             // ракурс фото панели зоны валидатора (спереди сверху ≈40°) — сверка кармана, ручки, скосов и углов 1:1
-            {   // ракурс фронтального фото v5 (спереди сверху ≈35°, чуть слева): явная поза камеры, а не орбита
-                var pcp = new Vector3(-0.019f, 1.082f, -0.910f); var pcd = new Vector3(-0.031f, -0.462f, 0.590f);   // ≈0,75 м, 38° сверху, обе панели в кадре
-                ShotAt(cam, dir, "P1_valpanel_like_photo", pcp, pcd, Vector3.up, 22f, 1280, 720, log);
-                ShotAt(cam, dir, "P1b_valpocket_handle", pcp, pcd + new Vector3(0.12f, 0, 0), Vector3.up, 12f, 1280, 720, log);
+            {   // камеры самих фото v5 (решены вместе с размерами панелей по 4 снимкам): рендер накладывается на фото один в один
+                ShotAt(cam, dir, "F1_photo_pax", new Vector3(0.1759f, 1.2142f, -0.904f), new Vector3(-0.1282f, -0.6558f, 0.744f), new Vector3(-0.0285f, 0.7523f, 0.6582f), 73.32f, 1050, 1400, log);
+                ShotAt(cam, dir, "F2_photo_receipt", new Vector3(0.0324f, 0.8484f, -0.8529f), new Vector3(-0.0748f, -0.546f, 0.8344f), new Vector3(0.0046f, 0.8366f, 0.5478f), 59.77f, 1050, 1400, log);
+                ShotAt(cam, dir, "F3_photo_door", new Vector3(0.5088f, 1.002f, -0.7246f), new Vector3(-0.2689f, -0.8718f, 0.4094f), new Vector3(-0.2878f, 0.4784f, 0.8297f), 67.64f, 1050, 1400, log);
             }
             Shot(cam, orbit, dir, "11_head_close", 18, 18, 0.85f, log, new Vector3(0.0f, 0.60f, -0.36f));
             Shot(cam, orbit, dir, "13_head_front", 0, 0, 0.75f, log, new Vector3(0.0f, 0.61f, -0.36f));
@@ -464,6 +464,10 @@ namespace Adm.EditorTools
                 ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.27f, 0.93f, -0.62f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
                 C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
                 ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.13f, 1.0f, -0.5f), Vector3.down, Vector3.forward, 70f, 720, 1280, log);
+                C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
+                // камера фото сверху 21.12 (обе зоны выдвинуты до упора)
+                ShotAt(cam, dir, "F4_photo_top", new Vector3(-0.1076f, 1.1796f, -0.5197f), new Vector3(0.0202f, -0.9952f, 0.0953f), new Vector3(-0.0039f, 0.0952f, 0.9954f), 65.48f, 787, 1400, log);
+                Shot(cam, orbit, dir, "F5_ups_terminals", 180, 55, 0.24f, log, new Vector3(-0.17f, 0.62f, -0.47f));
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
                 ChainLog("задвинуты");
                 Shot(cam, orbit, dir, "51_chains_closed", 0, 72, 0.9f, log, new Vector3(0f, 0.68f, -0.03f));
