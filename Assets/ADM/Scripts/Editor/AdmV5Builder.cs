@@ -2088,7 +2088,7 @@ namespace Adm.EditorTools
                 Box(s, "UpsBracketEdge", new Vector3(ubx - 0.0010f, 0.0916f, ubz), new Vector3(0.0018f, 0.0006f, 0.0420f), "HammerLit", false, 0f);
                 Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0155f, 0.0795f, ubz), new Vector3(0.002f, 0.024f, 0.0437f), "HammerDark", false, 0.0006f);
                 // белый капроновый штырь проходит скобу насквозь: снаружи торчит на 7 мм, внутри заострён и стоит за вырезом ИБП (фото 1 и 2 крупно)
-                Cyl(s, "UpsBracketPin", new Vector3(ubx - 0.0200f, 0.0880f, ubz - 0.0040f), new Vector3(0.0068f, 0.0105f, 0.0068f), "White", Quaternion.Euler(0, 0, 90));
+                MeshObj(s, "UpsBracketPin", AdmMeshKit.Lathe("ups_pin172", new[] { new Vector2(0.0024f, 0f), new Vector2(0.0031f, -0.0007f), new Vector2(0.0033f, -0.0018f), new Vector2(0.0033f, -0.0068f), new Vector2(0.0030f, -0.0080f), new Vector2(0.0022f, -0.0088f), new Vector2(0.00001f, -0.0091f) }, 24), new Vector3(ubx - 0.0163f, 0.0880f, ubz - 0.0040f), Quaternion.Euler(0, 90, 0), "Capron", false);   // белый пластиковый штифт-заклёпка, оба края скруглены (фото 2 и видео 2 с крупно)
                 MeshObj(s, "UpsBracketPinTip", AdmMeshKit.Lathe("ups_pin_tip157", new[] { new Vector2(0.0024f, 0f), new Vector2(0.0022f, -0.0024f), new Vector2(0.0012f, -0.0042f), new Vector2(0.00001f, -0.0045f) }, 20), new Vector3(ubx - 0.0010f, 0.0880f, ubz - 0.0040f), Quaternion.Euler(0, -90, 0), "White", false);
             }
             {   // у левой кромки спереди — молотковая планка 21×60 мм с двумя прямоугольными окнами (фото сверху 21.12, 12:22; видео 2 с)
