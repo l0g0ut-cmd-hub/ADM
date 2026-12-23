@@ -150,16 +150,7 @@ def warning():
     im.save(os.path.join(OUT, "T_Warning.png"))
 warning()
 
-# --- паспортная табличка на внутренней стороне двери
-def plate_label():
-    W, H = 480, 640; im = Image.new("RGB", (W, H), (205, 222, 240)); d = ImageDraw.Draw(im)
-    d.rectangle((6, 6, W-7, H-7), outline=(60, 70, 90), width=4)
-    for i in range(11):
-        y = 40 + i*52; d.line([(20, y+40), (W-20, y+40)], fill=(90, 100, 120), width=2)
-        d.line([(30, y+18), (30 + 120 + (i*37) % 90, y+18)], fill=(40, 50, 70), width=8)
-        d.line([(250, y+18), (300 + (i*53) % 140, y+18)], fill=(40, 50, 70), width=6)
-    im.save(os.path.join(OUT, "T_InfoLabel.png"))
-plate_label()
+# T_InfoLabel и наклейки двери рисуются в make_door.py
 
 # --- верх терминала Ingenico: экран и клавиатура
 def terminal_top():

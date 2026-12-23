@@ -39,7 +39,7 @@ namespace Adm.EditorTools
         const float SafeFront = -SafeD / 2f, SafeBack = SafeD / 2f;
         // паз подключения на правом борту головы (изометрия руководства): глубина 49 мм, от 180 до 400 мм от передней кромки
         const float NicheD = 0.049f, NicheZ0 = -0.145f, NicheZ1 = 0.094f; // паз подключения: −145…+94 мм (фото сверху 21.12, видео 22.12, фото pax)
-        const float DoorT = 0.046f; // наружный лист 14 мм + короб с ригелями 32 мм; поверх — кожух 34 мм, борта заподлицо с коробом
+        const float DoorSlab = 0.009f, DoorT = 0.0236f; // наружный лист 9 мм + основание; кожух поднимается на 48,6 мм над листом (по safe_door_bolts и v5_safe_open_door_bolts вместе)
         const float UzoBoxX0 = 0.1726f; // левая стенка короба УЗО в голове (фото сверху 22.12)
         const float ValAxisU = 0.0835f; // ось валидатора и канала кармана — от левой кромки панели валидатора (видео 22.12)
         const float SvcW = 0.240f, ValW = 0.257f; // ширины панелей по фронтальному чертежу v5 (PNR_mestov5 008-037), зазор 7 мм
@@ -1264,8 +1264,9 @@ namespace Adm.EditorTools
         // Дверь и рамка по фронтальному чертежу PNR_mestov5 (008-037, ширина 492/484, высота 679):
         // рамка вокруг двери ≈29 мм по бокам, ≈26 мм сверху и снизу; дверь утоплена заподлицо с рамкой,
         // зазор ≈1.5 мм; петли слева — ось перед плоскостью двери; замок по центру ≈0.62 ширины, на высоте ≈271 мм.
-        const float InL = 0.02f, InR = 0.012f, InT = 0.028f, InB = 0.015f; // отступы короба двери от кромок наружного листа
-        static float KronaX(float x0) => x0 + InL + 0.045f;                 // канал лючка «Кроны» у петель
+        const float InL = 0.076f, InR = 0.018f, InT = 0.017f, InB = 0.016f; // отступы кожуха 334×453 мм от кромок наружного листа (два фото вместе, ±2 мм)
+        static readonly float[] RigelY = { 0.404f, 0.298f, 0.187f, 0.087f }, RigelTopX = { 0.152f, 0.278f };   // от низа двери / от её кромки у петель
+        const float RigelZ = 0.039f;                                         // ось ригелей от лицевой плоскости двери
         const float FrameSide = 0.024f, FrameTop = 0.038f, FrameBottom = 0.031f, DoorGap = 0.0045f, DoorGapT = 0.004f, DoorGapB = 0.002f;   // решено по двум фото v5 (receipt, pax)
         static float DoorW => SafeW - 2 * FrameSide - 2 * DoorGap;
         static float DoorH => SafeH - FrameTop - FrameBottom - DoorGapT - DoorGapB;
@@ -1294,7 +1295,7 @@ namespace Adm.EditorTools
             // заклёпок на рамке v5 нет (все фото v5; на условном чертеже они нарисованы)
             // ответные гнёзда ригелей в правой стойке и в верхней перекладине
             for (int i = 0; i < 4; i++)
-                Box(body, "RigelSocket", new Vector3(hw - FrameSide + 0.004f, DoorCY + DoorH / 2 - 0.09f - i * (DoorH - 0.18f) / 3f, SafeFront + 0.045f), new Vector3(0.008f, 0.03f, 0.03f), "Rubber", false, 0.001f);
+                Box(body, "RigelSocket", new Vector3(hw - FrameSide + 0.004f, DoorCY - DoorH / 2f + RigelY[i], SafeFront + RigelZ), new Vector3(0.008f, 0.03f, 0.03f), "Rubber", false, 0.001f);
             // неподвижные половины петель на корпусе
             foreach (float ht in HingeTops)
             {
@@ -1319,8 +1320,8 @@ namespace Adm.EditorTools
             a.localRotation = Quaternion.LookRotation(new Vector3(1f, -0.35f, -0.25f).normalized, Vector3.up);
             Cyl(body, "ConduitGrommet", a.localPosition + new Vector3(0.001f, 0, 0), new Vector3(0.024f, 0.003f, 0.024f), "Rubber", Quaternion.Euler(0, 0, 90));
             var bt = new GameObject("ConduitDoorEnd").transform; bt.SetParent(door, false);
-            bt.localPosition = new Vector3(0.051f - HingeX, 0.44f - 0.08f - DoorCY, HingeZ + 0.048f);
-            bt.localRotation = Quaternion.LookRotation(new Vector3(-0.6f, 0.1f, 0.8f).normalized, Vector3.up);
+            bt.localPosition = new Vector3(FrameSide + DoorGap - HingeX + 0.060f, 0.388f - DoorH / 2f, HingeZ + 0.066f);   // из втулки скобы на кромке кожуха
+            bt.localRotation = Quaternion.LookRotation(new Vector3(-0.94f, 0.05f, 0.34f).normalized, Vector3.up);
             var go = new GameObject("DoorConduit");
             go.transform.SetParent(body, false);
             go.AddComponent<MeshFilter>();
@@ -1341,14 +1342,10 @@ namespace Adm.EditorTools
             float zf = HingeZ;                          // лицевая плоскость двери = плоскость рамки
             float zb = zf + DoorT;                      // внутренняя плоскость
             float cx = x0 + w / 2f;
-            Box(t, "Outer", new Vector3(cx, 0, zf + 0.007f), new Vector3(w, h, 0.014f), "Steel", true, 0.0015f);
-            // Внутренний короб двери (фото safe_door_bolts, v5_safe_open_door_bolts): наружный лист выступает вокруг короба —
-            // сверху полка ≈28 мм (на ней два винта и наклейка с номером), со стороны замка ≈12 мм, у петель ≈20 мм, снизу ≈15 мм.
-            // Ригели выходят из боковой и верхней граней короба; кожух продолжает грани короба заподлицо.
+            Box(t, "Outer", new Vector3(cx, 0, zf + DoorSlab / 2f), new Vector3(w, h, DoorSlab), "Steel", true, 0.0015f);
+            // Основание под кожухом: кожух уже листа — у петель на 76 мм, у замка на 18, сверху 17, снизу 16 мм
             float ib0 = x0 + InL, ib1 = x0 + w - InR, iy0 = -h / 2f + InB, iy1 = h / 2f - InT;
-            Box(t, "Inner", new Vector3((ib0 + ib1) / 2f, (iy0 + iy1) / 2f, zf + 0.014f + (DoorT - 0.014f) / 2f), new Vector3(ib1 - ib0, iy1 - iy0, DoorT - 0.014f), "Steel", true, 0.003f);
-            foreach (float sx in new[] { x0 + 0.06f, x0 + 0.11f })
-                Cyl(t, "LedgeScrew", new Vector3(sx, h / 2f - InT / 2f, zf + 0.0148f), new Vector3(0.006f, 0.0016f, 0.006f), "Zinc", Quaternion.Euler(90, 0, 0));
+            Box(t, "Inner", new Vector3((ib0 + ib1) / 2f, (iy0 + iy1) / 2f, zf + DoorSlab + (DoorT - DoorSlab) / 2f), new Vector3(ib1 - ib0, iy1 - iy0, DoorT - DoorSlab), "SteelHammer", true, 0.002f);
             // подвижные половины петель: «ухо» на лицевой стороне двери + цилиндр на оси
             // клин: круглый нос на оси, сужается к двери (65 мм), у двери приварен к накладке
             var hz7 = new Vector2[15];
@@ -1371,20 +1368,19 @@ namespace Adm.EditorTools
             var rig = new System.Collections.Generic.List<Transform>();
             var ret = new System.Collections.Generic.List<Vector3>();
             var ext = new System.Collections.Generic.List<Vector3>();
-            float zr = zf + 0.03f;
+            float zr = zf + RigelZ;
             for (int i = 0; i < 4; i++)
             {
-                float y = h / 2f - 0.09f - i * (h - 0.18f) / 3f;
+                float y = RigelY[i] - h / 2f;
                 // ригель Ø22 × 30 мм: отперто — целиком в торце, заперто — выходит на 14 мм
-                // отперто — торец ригеля на линии кромки наружного листа (из грани короба выступает ≈12 мм, как на фото)
+                // отперто — торец ригеля на линии кромки наружного листа, из кожуха выступает ≈20 мм (оба фото)
                 // ригель 45 мм: торец как прежде, а хвост и выдвинутым остаётся в коробе (не «парит»)
                 var r = Cyl(t, "Rigel_Side" + i, new Vector3(x0 + w - 0.0225f, y, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome", Quaternion.Euler(0, 0, 90));
                 rig.Add(r.transform); ret.Add(new Vector3(x0 + w - 0.0225f, y, zr)); ext.Add(new Vector3(x0 + w - 0.0105f, y, zr));
             }
             for (int i = 0; i < 2; i++)
             {
-                // по фото — ближе к петлям: ≈22 % и ≈50 % ширины от кромки петель
-                float x = x0 + 0.095f + i * 0.12f;
+                float x = x0 + RigelTopX[i];
                 // верхние выходят на 10 мм: при открытой двери не задевают принтер (низ принтера ≈12 мм над дверью)
                 var r = Cyl(t, "Rigel_Top" + i, new Vector3(x, h / 2f - 0.0245f, zr), new Vector3(0.022f, 0.045f, 0.022f), "RigelChrome");
                 rig.Add(r.transform); ret.Add(new Vector3(x, h / 2f - 0.0245f, zr)); ext.Add(new Vector3(x, h / 2f - 0.0135f, zr));
@@ -1397,9 +1393,6 @@ namespace Adm.EditorTools
                 rig.Add(bar.transform); ret.Add(barPos); ext.Add(barPos + new Vector3(0, 0.0035f, 0));
             }
             drv.rigels = rig.ToArray(); drv.retracted = ret.ToArray(); drv.extended = ext.ToArray();
-            // жёлтые предупреждения на кромке двери (между ригелями)
-            for (int i = 0; i < 2; i++)
-                Decal(t, "EdgeWarning" + i, new Vector3(x0 + w - InR + 0.0006f, h / 2f - 0.14f - i * 0.2f, zf + 0.03f), new Vector2(0.06f, 0.026f), "T_Warning", Quaternion.Euler(0, -90, 90));
             // наклейки
             Decal(t, "QrSticker", new Vector3(0.1048f - HingeX, 0.4298f - DoorCY, zf - 0.0005f), new Vector2(0.0614f, 0.0992f), "T_QrVer5", null, true);
 
@@ -1463,9 +1456,8 @@ namespace Adm.EditorTools
             Box(lk.transform, "LockBody", Vector3.zero, new Vector3(0.14f, 0.075f, 0.022f), "Zinc", true, 0.003f);
             Box(lk.transform, "Rod_Top", new Vector3(-0.02f, 0.10f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
             Box(lk.transform, "Rod_Bottom", new Vector3(-0.02f, -0.12f, -0.005f), new Vector3(0.24f, 0.02f, 0.006f), "Beige");
-            // «Крона» — в отсеке замка у петель на середине высоты; доступ через лючок в кожухе с барашком (фото v5: чёрная
-            // пластина с ручкой и жёлтой наклейкой в утопленном канале), без снятия кожуха (Manual_lock_keyboard, п. 2–3)
-            var kr = Node("krona", t, new Vector3(KronaX(x0), ly, zb + 0.022f));
+            // «Крона» — в отсеке замка под лючком кожуха (пластина 46×109 мм на винте и барашке), без снятия кожуха (Manual_lock_keyboard, п. 2–3)
+            var kr = Node("krona", t, new Vector3(x0 + 0.166f, 0.262f - h / 2f, zb + 0.022f));
             kr.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0, 0.12f);
             Box(kr.transform, "Battery", Vector3.zero, new Vector3(0.026f, 0.048f, 0.017f), "Cyan", true, 0.002f);
             Box(kr.transform, "Snap", new Vector3(0, 0.027f, 0), new Vector3(0.018f, 0.006f, 0.01f), "Rubber");
@@ -1477,58 +1469,79 @@ namespace Adm.EditorTools
                 _sensLock.transform.localPosition = new Vector3(x0 + w - 0.045f, h / 2f - 0.06f + 0.006f + 0.0015f + 0.0072f, zb + 0.008f);
                 _sensLock.transform.localRotation = Quaternion.Euler(0, 0, 180f);
             }
-            var enc = Node("encryption_board", t, new Vector3(Mathf.Min(lx + 0.115f, x0 + w - 0.05f), ly + 0.06f, zb + 0.01f));
+            var enc = Node("encryption_board", t, new Vector3(x0 + 0.350f, 0.240f - h / 2f, zb + 0.01f));
             Box(enc.transform, "PCB", Vector3.zero, new Vector3(0.05f, 0.05f, 0.003f), "PcbBlack");
             Box(enc.transform, "Connectors", new Vector3(-0.018f, 0, 0.004f), new Vector3(0.012f, 0.04f, 0.006f), "White");
 
-            // Кожух двери (по фото v5): стальная «ванна» на внутренней стороне двери на винтах (не заклёпках — заказчик), под ней —
-            // замок PS310, тяги ригелей и плата шифрования. Батарейный бокс выходит через вырез вверху кожуха.
-            const float CovD = 0.034f;
-            float cbx0 = x0 + InL, cbx1 = x0 + w - InR, cby0 = -h / 2f + InB, cby1 = h / 2f - InT;
-            float cw = cbx1 - cbx0, ch = cby1 - cby0, ccx = (cbx0 + cbx1) / 2f, ccy = (cby0 + cby1) / 2f;
-            var cov = Node("door_cover", t, new Vector3(ccx, ccy, zb));
+            // Кожух двери — по двум фото вместе (safe_door_bolts, v5_safe_open_door_bolts; расхождение 1–3 мм). Координаты DP(x, y, z) в мм:
+            // x — от кромки листа у петель, y — от низа двери, z — от внутренней плоскости листа внутрь сейфа. Лицо кожуха z = 48,6.
+            const float FaceZ = 48.6f;
+            const float X0 = 76f, X1 = 410f, Y0 = 16f, Y1 = 469f, NX0 = 314f, NX1 = 341f, NY0 = 392f;   // кожух и ниша концевика вверху
+            var cov = Node("door_cover", t, new Vector3(x0 + (X0 + X1) / 2000f, (Y0 + Y1) / 2000f - h / 2f, zb));
             cov.GetComponent<AdmComponent>().removedOffset = new Vector3(0.0f, -0.05f, 0.32f);
             var ct = cov.transform;
-            // лицевой лист; у петель — утопленный вертикальный канал (≈30 мм) с лючком «Кроны» на середине высоты
-            float chX = KronaX(x0) - ccx, chW = 0.032f, hatchH = 0.075f, hy = ly - ccy, chDepth = 0.008f;
-            float lx0 = -cw / 2f, lx1 = chX - chW / 2f, rx0 = chX + chW / 2f, rx1 = cw / 2f;
-            Box(ct, "CoverFace_Main", new Vector3((rx0 + rx1) / 2f, 0, CovD), new Vector3(rx1 - rx0, ch, 0.0015f), "Steel", true, 0.001f);
-            Box(ct, "CoverFace_Hinge", new Vector3((lx0 + lx1) / 2f, 0, CovD), new Vector3(lx1 - lx0, ch, 0.0015f), "Steel", true, 0.001f);
-            Box(ct, "Channel_Floor_T", new Vector3(chX, (hy + hatchH / 2f + ch / 2f) / 2f, CovD - chDepth), new Vector3(chW, ch / 2f - hy - hatchH / 2f, 0.0015f), "Steel", false, 0.0005f);
-            Box(ct, "Channel_Floor_B", new Vector3(chX, (hy - hatchH / 2f - ch / 2f) / 2f, CovD - chDepth), new Vector3(chW, hy - hatchH / 2f + ch / 2f, 0.0015f), "Steel", false, 0.0005f);
-            foreach (float sxx in new[] { -1f, 1f })
-                Box(ct, "Channel_Wall", new Vector3(chX + sxx * chW / 2f, 0, CovD - chDepth / 2f), new Vector3(0.0015f, ch, chDepth), "Steel", false, 0.0005f);
-            // лючок: чёрная пластина, барашек, жёлтая наклейка
-            var hatch = Group(ct, "KronaHatch");
-            hatch.localPosition = new Vector3(chX, hy, CovD - chDepth);
-            Box(hatch, "Plate", Vector3.zero, new Vector3(chW - 0.004f, hatchH, 0.002f), "PlasticBlack", true, 0.001f);
-            Cyl(hatch, "Knob", new Vector3(0, hatchH / 2f - 0.012f, 0.006f), new Vector3(0.011f, 0.01f, 0.011f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
-            Decal(hatch, "HatchLabel", new Vector3(0, -0.008f, 0.0012f), new Vector2(0.022f, 0.045f), "T_Warning", Quaternion.Euler(0, 180, 90));
-            // борта кожуха — заподлицо с гранями короба двери
-            Box(ct, "CoverSide_L", new Vector3(-cw / 2f + 0.00075f, 0, CovD / 2f), new Vector3(0.0015f, ch, CovD), "Steel", false, 0.0005f);
-            Box(ct, "CoverSide_R", new Vector3(cw / 2f - 0.00075f, 0, CovD / 2f), new Vector3(0.0015f, ch, CovD), "Steel", false, 0.0005f);
-            Box(ct, "CoverSide_T", new Vector3(0, ch / 2f - 0.00075f, CovD / 2f), new Vector3(cw, 0.0015f, CovD), "Steel", false, 0.0005f);
-            Box(ct, "CoverSide_B", new Vector3(0, -ch / 2f + 0.00075f, CovD / 2f), new Vector3(cw, 0.0015f, CovD), "Steel", false, 0.0005f);
-            // винты крепления — рядами вдоль кромок (как на фото: по 5 вдоль каждой длинной стороны, по 2 сверху и снизу)
-            var screwPts = new System.Collections.Generic.List<Vector2>();
-            for (int k = 0; k < 5; k++)
+            Vector3 DP(float px, float py, float pz) => new Vector3((px - (X0 + X1) / 2f) * 0.001f, (py - (Y0 + Y1) / 2f) * 0.001f, pz * 0.001f + DoorSlab - DoorT);
+            void Sheet(string n, float xa, float xb, float ya, float yb, float za, float zb2, bool col) =>
+                Box(ct, n, DP((xa + xb) / 2f, (ya + yb) / 2f, (za + zb2) / 2f), new Vector3(xb - xa, yb - ya, zb2 - za) * 0.001f, "SteelHammer", col, 0f);
+            const float St = 1.5f, Zi = 14.6f;   // лист кожуха; борта — до основания
+            Sheet("CoverFace_Hinge", X0, NX0, Y0, Y1, FaceZ - St, FaceZ, true);
+            Sheet("CoverFace_Lock", NX1, X1, Y0, Y1, FaceZ - St, FaceZ, true);
+            Sheet("CoverFace_Under", NX0, NX1, Y0, NY0, FaceZ - St, FaceZ, true);
+            Sheet("CoverSide_L", X0, X0 + St, Y0, Y1, Zi, FaceZ, false);
+            Sheet("CoverSide_R", X1 - St, X1, Y0, Y1, Zi, FaceZ, false);
+            Sheet("CoverSide_B", X0, X1, Y0, Y0 + St, Zi, FaceZ, false);
+            Sheet("CoverSide_T1", X0, NX0, Y1 - St, Y1, Zi, FaceZ, false);
+            Sheet("CoverSide_T2", NX1, X1, Y1 - St, Y1, Zi, FaceZ, false);
+            // ниша вверху у кромки замка: в ней белый концевик толкателем внутрь сейфа, на верхней грани в прорези — два болта его скобы
+            const float NZ = 26f;
+            Sheet("NicheFloor", NX0, NX1, NY0, Y1, NZ - St, NZ, false);
+            Sheet("NicheWallL", NX0 - St, NX0, NY0, Y1, NZ, FaceZ, false);
+            Sheet("NicheWallR", NX1, NX1 + St, NY0, Y1, NZ, FaceZ, false);
+            Sheet("NicheWallB", NX0, NX1, NY0 - St, NY0, NZ, FaceZ, false);
+            Sheet("NicheTop", NX0, NX1, Y1 - St, Y1, Zi, NZ + 14f, false);
+            Box(ct, "NicheTopSlot", DP(328f, Y1 + 0.1f, 27f), new Vector3(0.0085f, 0.0003f, 0.0280f), "Void", false, 0f);
+            foreach (float bz in new[] { 19.5f, 34f })
+                Cyl(ct, "SensorBolt", DP(328f, Y1 + 2.4f, bz), new Vector3(0.0062f, 0.0050f, 0.0062f), "Zinc");
             {
-                float yy = -ch / 2f + 0.03f + k * (ch - 0.06f) / 4f;
-                screwPts.Add(new Vector2(cw / 2f - 0.01f, yy));
-                screwPts.Add(new Vector2(lx1 - 0.009f, yy));
+                Box(ct, "DoorSwitchPlate", DP(323f, 438.5f, FaceZ - 1.2f), new Vector3(0.0165f, 0.0430f, 0.0016f), "White", false, 0.0004f);
+                Box(ct, "DoorSwitchBody", DP(323f, 438.5f, FaceZ - 11f), new Vector3(0.0145f, 0.0340f, 0.0185f), "White", false, 0.0010f);
+                var pin = AdmMeshKit.Lathe("door_switch_pin119", new[] { new Vector2(0.0049f, 0f), new Vector2(0.0049f, -0.0040f), new Vector2(0.0036f, -0.0046f), new Vector2(0.0036f, -0.0150f), new Vector2(0.0030f, -0.0168f), new Vector2(0.0016f, -0.0179f), new Vector2(0.0001f, -0.0182f) }, 28);
+                MeshObj(ct, "DoorSwitchPin", pin, DP(323f, 443f, FaceZ - 0.4f), Quaternion.Euler(0, 180, 0), "White", false);
             }
-            foreach (float xx in new[] { -0.03f, 0.09f }) { screwPts.Add(new Vector2(xx, ch / 2f - 0.01f)); screwPts.Add(new Vector2(xx, -ch / 2f + 0.01f)); }
-            foreach (var rp in screwPts)
-            {
-                var sp = new Vector3(rp.x, rp.y, CovD + 0.0011f);
-                Cyl(ct, "Screw", sp, new Vector3(0.0075f, 0.0016f, 0.0075f), "Zinc", Quaternion.Euler(90, 0, 0));
-                Box(ct, "ScrewSlotH", sp + new Vector3(0, 0, 0.0017f), new Vector3(0.0048f, 0.0008f, 0.0006f), "Rubber", false, 0.0002f);
-                Box(ct, "ScrewSlotV", sp + new Vector3(0, 0, 0.0017f), new Vector3(0.0008f, 0.0048f, 0.0006f), "Rubber", false, 0.0002f);
-            }
-            // наклейки на кожухе (как на фото)
-            // шильдик — вверху правее канала; жёлтая наклейка — внизу ближе к кромке замка
-            Decal(ct, "InfoLabel", new Vector3(rx0 + 0.05f, ch / 2f - 0.07f, CovD + 0.0009f), new Vector2(0.06f, 0.08f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
-            Decal(ct, "StopScrewLabel", new Vector3(cw / 2f - 0.075f, -ch / 2f + 0.035f, CovD + 0.0009f), new Vector2(0.08f, 0.024f), "T_Warning", Quaternion.Euler(0, 180, 0));
+            // лючок батарейки 46×109 мм: пластина на винте внизу и накатанном барашке вверху, наклейка 38×69
+            Box(ct, "HatchPlate", DP(172f, 255.5f, FaceZ + 0.6f), new Vector3(0.0460f, 0.1090f, 0.0012f), "SteelHammer", false, 0.0004f);
+            Decal(ct, "HatchLabel", DP(170.5f, 255.5f, FaceZ + 1.4f), new Vector2(0.0380f, 0.0690f), "T_HatchLabel", Quaternion.Euler(0, 180, 0));
+            Cyl(ct, "HatchKnobNeck", DP(172f, 299f, FaceZ + 5.2f), new Vector3(0.0052f, 0.0080f, 0.0052f), "Zinc", Quaternion.Euler(90, 0, 0));
+            Cyl(ct, "HatchKnob", DP(172f, 299f, FaceZ + 12.2f), new Vector3(0.0092f, 0.0062f, 0.0092f), "SteelSatin", Quaternion.Euler(90, 0, 0));
+            Cyl(ct, "HatchScrew", DP(172.5f, 210f, FaceZ + 2.2f), new Vector3(0.0064f, 0.0022f, 0.0064f), "Zinc", Quaternion.Euler(90, 0, 0));
+            // четыре винта у петель и место хранения стопорного винта внизу у кромки замка
+            foreach (float vy in new[] { 418f, 296f, 178f, 56f })
+                Cyl(ct, "CoverScrew", DP(86f, vy, FaceZ + 1.1f), new Vector3(0.0072f, 0.0022f, 0.0072f), "Zinc", Quaternion.Euler(90, 0, 0));
+            Cyl(ct, "StopScrewStored", DP(388f, 29f, FaceZ + 2.2f), new Vector3(0.0088f, 0.0044f, 0.0088f), "Zinc", Quaternion.Euler(90, 0, 0));
+            Cyl(ct, "StopScrewSocket", DP(388f, 29f, FaceZ + 4.45f), new Vector3(0.0044f, 0.0002f, 0.0044f), "Void", Quaternion.Euler(90, 0, 0));
+            Decal(ct, "StopStoreLabel", DP(351f, 43f, FaceZ + 0.4f), new Vector2(0.0750f, 0.0130f), "T_StopStore", Quaternion.Euler(0, 180, 0));
+            // табличка сейфа 103×50 мм и зелёная метка ОТК на её углу
+            Decal(ct, "InfoLabel", DP(253.5f, 434f, FaceZ + 0.4f), new Vector2(0.1030f, 0.0500f), "T_InfoLabel", Quaternion.Euler(0, 180, 0));
+            Cyl(ct, "OtkMark", DP(202.5f, 411f, FaceZ + 0.6f), new Vector3(0.0100f, 0.0002f, 0.0100f), "Hologram", Quaternion.Euler(90, 0, 0));
+            // торец со стороны замка: отверстия ригелей, два винта, гнездо стопорного винта и наклейка к нему
+            foreach (float ry in RigelY)
+                Cyl(ct, "RigelHole", DP(X1 + 0.1f, ry * 1000f, 30f), new Vector3(0.0250f, 0.0003f, 0.0250f), "Void", Quaternion.Euler(0, 0, 90));
+            foreach (float rx in RigelTopX)
+                Cyl(ct, "RigelHole", DP(rx * 1000f, Y1 + 0.1f, 30f), new Vector3(0.0250f, 0.0003f, 0.0250f), "Void");
+            foreach (float vy in new[] { 361f, 120.5f })
+                Cyl(ct, "SideBolt", DP(X1 + 1.2f, vy, 30f), new Vector3(0.0070f, 0.0026f, 0.0070f), "Zinc", Quaternion.Euler(0, 0, 90));
+            Cyl(ct, "StopHole", DP(X1 + 0.15f, 243f, 37f), new Vector3(0.0110f, 0.0004f, 0.0110f), "Void", Quaternion.Euler(0, 0, 90));
+            Cyl(ct, "StopHoleThread", DP(X1 + 0.2f, 243f, 37f), new Vector3(0.0062f, 0.0005f, 0.0062f), "Zinc", Quaternion.Euler(0, 0, 90));
+            Cyl(ct, "StopHoleBore", DP(X1 + 0.25f, 243f, 37f), new Vector3(0.0044f, 0.0006f, 0.0044f), "Void", Quaternion.Euler(0, 0, 90));
+            Decal(ct, "StopEdgeLabel", DP(X1 + 0.4f, 236.5f, 16.4f), new Vector2(0.0670f, 0.0175f), "T_StopEdge", Quaternion.LookRotation(Vector3.left, Vector3.back));
+            Cyl(ct, "TopEndScrew", DP(81.5f, Y1 + 0.8f, 18f), new Vector3(0.0050f, 0.0016f, 0.0050f), "Zinc");
+            // скоба с втулкой на кромке кожуха у петель: из неё выходит гофра с кабелем к стенке сейфа (v5_safe_bag_box)
+            Box(t, "ConduitPost", new Vector3(x0 + 0.0820f, 0.388f - h / 2f, zf + DoorSlab + 0.0310f), new Vector3(0.0080f, 0.0300f, 0.0325f), "SteelHammer", false, 0f);
+            var clip = Group(t, "ConduitClip"); clip.localPosition = new Vector3(x0 + 0.0840f, 0.388f - h / 2f, zf + DoorSlab + 0.0502f); clip.localRotation = Quaternion.Euler(0, 0, 20f);
+            Box(clip, "ClipPlate", Vector3.zero, new Vector3(0.0230f, 0.0440f, 0.0030f), "PlasticBlack", false, 0.0010f);
+            foreach (float cy in new[] { -0.0160f, 0.0160f })
+                Cyl(clip, "ClipScrew", new Vector3(0, cy, 0.0024f), new Vector3(0.0062f, 0.0020f, 0.0062f), "Zinc", Quaternion.Euler(90, 0, 0));
+            Cyl(clip, "ClipBush", new Vector3(-0.0080f, 0, 0.0070f), new Vector3(0.0175f, 0.0300f, 0.0175f), "PlasticBlack", Quaternion.Euler(0, 0, 90));
         }
 
         // Профиль лицевых панелей v5 — по эталонному аппарату (видео 22.12 и фото сверху 22.12: дисплейная часть и сервисная

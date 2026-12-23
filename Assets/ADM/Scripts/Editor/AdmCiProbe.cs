@@ -457,6 +457,11 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "08_safe_open", 20, 15, 1.4f, log);
             Shot(cam, orbit, dir, "09_safe_inside", 10, 5, 0.9f, log, new Vector3(0.0f, 0.3f, -0.1f));
             Shot(cam, orbit, dir, "28_door_inside", -90, 12, 0.75f, log, new Vector3(-0.26f, 0.27f, -0.44f));
+            {   // ракурсы фото v5_safe_open_door_bolts и safe_door_bolts: камеры решены относительно двери
+                var dt = C("safe_door").transform;
+                ShotAt(cam, dir, "S1_like_safe_open", dt.TransformPoint(new Vector3(0.8049f, 0.4498f, 0.4642f)), dt.TransformDirection(new Vector3(-0.8401f, -0.4192f, -0.3442f)), dt.TransformDirection(new Vector3(-0.3873f, 0.9079f, -0.1603f)), 76.05f, 1050, 1400, log);
+                ShotAt(cam, dir, "S2_like_door_bolts", dt.TransformPoint(new Vector3(0.6105f, 0.3695f, 0.2364f)), dt.TransformDirection(new Vector3(-0.5931f, -0.7149f, -0.3703f)), dt.TransformDirection(new Vector3(-0.6270f, 0.6986f, -0.3446f)), 66.42f, 1050, 1400, log);
+            }
             Shot(cam, orbit, dir, "29_bag_rails", 20, 8, 0.75f, log, new Vector3(0.03f, 0.3f, -0.05f));
             C("bag").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
