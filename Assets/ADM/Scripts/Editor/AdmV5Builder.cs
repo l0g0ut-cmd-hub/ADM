@@ -140,6 +140,7 @@ namespace Adm.EditorTools
                         desc = "Кнопки SW2 «+», SW3 «–», SW4 «SET». Светодиод D2 — работа" },
                 new D { id = "cr2032", name = "Батарейка CR2032 (XP8)", zone = AdmZone.ServiceDrawer, repl = true, meas = true, pOn = true, reqOpen = new[] { SD, "psu" },
                         desc = "Менять ТОЛЬКО на включённой плате" },
+                new D { id = "usb_ext", name = "Удлинитель USB-B 0,3 м (порт для ноутбука)", pn = "T-07212", zone = AdmZone.ServiceDrawer, repl = true, reqOpen = new[] { SD }, desc = "Идёт от гнезда USB главной платы (XP13) к скобе у ИБП. Сюда подключают ноутбук с MAI. Порт притянут к скобе белой стяжкой." },
                 new D { id = "main_cable", name = "Кабельная сборка сервисной зоны DF-PI-23", pn = "T-07187", zone = AdmZone.ServiceDrawer, repl = true, pOff = true, reqOpen = new[] { SD } },
                 new D { id = "ups_cable", name = "Кабельная сборка ИБП (J1)", pn = "T-07209", zone = AdmZone.ServiceDrawer, repl = true, pOff = true, reqOpen = new[] { SD } },
                 new D { id = "df_pi_06", name = "Кабель питания MagicBox DF-PI-06V3 (XP11)", pn = "T-06291", zone = AdmZone.ServiceDrawer, repl = true, pOff = true, reqOpen = new[] { SD } },
@@ -2088,18 +2089,32 @@ namespace Adm.EditorTools
                 Box(s, "UpsBracketEdge", new Vector3(ubx - 0.0010f, 0.0916f, ubz), new Vector3(0.0018f, 0.0006f, 0.0420f), "HammerLit", false, 0f);
                 Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0155f, 0.0795f, ubz), new Vector3(0.002f, 0.024f, 0.0437f), "HammerDark", false, 0.0006f);
                 // белая стяжка держит на скобе провода (уточнение заказчика 24.12: не штырь): лента проходит скобу насквозь через прорезь у внутреннего края
-                // и охватывает провода внутри, замок остаётся снаружи слева (фото 1 и 2, видео 2 и 4,5 с)
+                // и охватывает порт USB-удлинителя внутри, замок остаётся снаружи слева (фото 1 и 2, видео 2 и 4,5 с)
                 {
-                    float tz = ubz - 0.0040f; const float xa = -0.0174f, xb = 0.0034f, ya = 0.0800f, yb = 0.0892f, br = 0.0022f, bt = 0.0011f;
+                    float tz = ubz - 0.0040f; const float px = -0.0084f, ph = 0.0828f, xa = -0.0174f, xb = 0.0034f, ya = 0.0761f, yb = 0.0892f, br = 0.0022f, bt = 0.0011f;
                     var lo = new List<Vector2>(); var li = new List<Vector2>();
                     void Cor(float cx, float cy, float a0) { for (int k = 0; k <= 5; k++) { float a = (a0 - 18f * k) * Mathf.Deg2Rad; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); var c = new Vector2(cx, cy); lo.Add(c + d * br); li.Add(c + d * (br - bt)); } }
                     lo.Add(new Vector2(xa, (ya + yb) / 2f + 0.0004f)); li.Add(new Vector2(xa + bt, (ya + yb) / 2f + 0.0004f));
                     Cor(xa + br, yb - br, 180f); Cor(xb - br, yb - br, 90f); Cor(xb - br, ya + br, 0f); Cor(xa + br, ya + br, -90f);
                     lo.Add(new Vector2(xa, (ya + yb) / 2f - 0.0004f)); li.Add(new Vector2(xa + bt, (ya + yb) / 2f - 0.0004f)); li.Reverse(); lo.AddRange(li);
-                    MeshObj(s, "UpsBracketTie", AdmMeshKit.Plate("ups_tie173", lo.ToArray(), 0.0044f, 'z'), new Vector3(ubx, 0, tz), Quaternion.identity, "Capron", false);
+                    MeshObj(s, "UpsBracketTie", AdmMeshKit.Plate("ups_tie174", lo.ToArray(), 0.0044f, 'z'), new Vector3(ubx, 0, tz), Quaternion.identity, "Capron", false);
                     Box(s, "UpsBracketTieHead", new Vector3(ubx - 0.0206f, 0.0860f, tz), new Vector3(0.0076f, 0.0054f, 0.0066f), "Capron", false, 0.0013f);
                     Box(s, "UpsBracketTieEnd", new Vector3(ubx - 0.0252f, 0.0868f, tz), new Vector3(0.0022f, 0.0011f, 0.0042f), "Capron", false, 0.0003f);
                     Box(s, "UpsBracketTieSlot", new Vector3(ubx - 0.0014f, 0.0917f, tz), new Vector3(0.0030f, 0.0009f, 0.0056f), "Void", false, 0f);
+                    // удлинитель USB-B, каталог ЗИП T-07212: гнездо лежит внутри скобы лицом к двери и притянуто стяжкой, кабель идёт назад между гофрой и бортом к угловой вилке в XP13 платы
+                    var up = new Vector3(ubx + px, ph, tz); var ue = Node("usb_ext", s, up).transform;
+                    Box(ue, "PortBody", new Vector3(0, 0, -0.0015f), new Vector3(0.0114f, 0.0114f, 0.0230f), "PlasticBlack", true, 0.0012f);
+                    Box(ue, "PortFrame", new Vector3(0, 0, -0.0132f), new Vector3(0.0100f, 0.0098f, 0.0012f), "Zinc", false, 0.0003f);
+                    Box(ue, "PortHole", new Vector3(0, 0, -0.0139f), new Vector3(0.0082f, 0.0078f, 0.0003f), "Void", false, 0f);
+                    Box(ue, "PortTongue", new Vector3(0, 0.0002f, -0.0141f), new Vector3(0.0056f, 0.0032f, 0.0004f), "White", false, 0f);
+                    Cyl(ue, "PortNeck", new Vector3(0, 0, 0.0128f), new Vector3(0.0064f, 0.0064f, 0.0064f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+                    Vector3 Q(float x, float y, float z) => new Vector3(x, y, z) - up;
+                    var pl = Q(-0.0396f - 0.0115f, 0.0184f, 0.0919f + 0.0555f);
+                    Box(ue, "PlugBody", pl, new Vector3(0.0150f, 0.0112f, 0.0135f), "PlasticBlack", false, 0.0020f);
+                    Box(ue, "PlugNeck", pl + new Vector3(-0.0020f, 0, -0.0100f), new Vector3(0.0085f, 0.0085f, 0.0080f), "PlasticBlack", false, 0.0020f);
+                    for (int k = 0; k < 3; k++) Cyl(ue, "PlugRib", pl + new Vector3(-0.0020f, 0, -0.0152f - k * 0.0026f), new Vector3(0.0066f - k * 0.0007f, 0.0016f, 0.0066f - k * 0.0007f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+                    MeshObj(ue, "Cable", AdmMeshKit.Tube("usb_ext_cable174", new[] { pl + new Vector3(-0.0020f, 0, -0.0135f), Q(-0.0545f, 0.0190f, 0.1100f), Q(-0.0610f, 0.0240f, 0.0800f), Q(-0.0710f, 0.0350f, 0.0520f), Q(-0.0800f, 0.0510f, 0.0300f), Q(-0.0885f, 0.0640f, 0.0120f), Q(-0.0893f, 0.0760f, -0.0060f),
+                        Q(-0.0880f, 0.0825f, -0.0230f), Q(-0.0845f, 0.0835f, -0.0400f), Q(-0.0820f, 0.0825f, -0.0580f), Q(-0.0820f, 0.0820f, -0.0740f), Q(-0.0842f, 0.0815f, -0.0890f), Q(-0.0881f, 0.0815f, -0.1040f), new Vector3(0, 0, 0.0150f), new Vector3(0, 0, 0.0100f) }, 0.0019f, 8, 6), Vector3.zero, Quaternion.identity, "CableBlack", true);
                 }
             }
             {   // у левой кромки спереди — молотковая планка 21×60 мм с двумя прямоугольными окнами (фото сверху 21.12, 12:22; видео 2 с)
@@ -2248,34 +2263,42 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Decal(mb.transform, "PcbTop", new Vector3(0, 0.0017f, 0), new Vector2(0.20f, 0.10f), "T_Mainboard", Quaternion.Euler(90, 0, 0));
             // (u от левой кромки, v от заднего торца, мм) → координаты платы
             Vector3 MbP(float u, float v, float up) => new Vector3((100f - v) * 0.001f, up, (50f - u) * 0.001f);
-            Box(mb.transform, "MCU", MbP(54, 102, 0.0026f), new Vector3(0.017f, 0.0016f, 0.017f), "PcbBlack", false, 0.0003f);
-            foreach (var (mu, mv, along) in new[] { (12f, 15f, false), (32f, 9f, true), (56f, 9f, true), (78f, 9f, true), (12f, 34f, false), (12f, 56f, false), (12f, 69.5f, false), (12f, 83f, false), (12f, 97f, false), (12f, 111f, false), (67f, 77f, false), (67f, 136f, false) })
+            Box(mb.transform, "MCU", MbP(60, 109, 0.0026f), new Vector3(0.017f, 0.0016f, 0.017f), "PcbBlack", false, 0.0003f);
+            // все места — по фото чистой платы 1.4 (mainboard_revisions.jpg): слева направо XP9, XP21, USB XP13, XP2, XP3, XP1, XP5, XP4; по заднему торцу XP20, XP19, XP7
+            foreach (var (mu, mv, along, ml) in new[] { (5.5f, 19f, false, 18f), (11.5f, 30.7f, false, 12.5f), (5.2f, 60f, false, 12.5f), (5.2f, 74.6f, false, 12.5f), (5.2f, 88f, false, 12.5f), (5.2f, 107f, false, 12.5f), (5.2f, 122f, false, 12.5f),
+                (22.5f, 5.5f, true, 10.5f), (51f, 5f, true, 12.5f), (76f, 4.6f, true, 19f), (92f, 79f, false, 12.5f), (78f, 82.7f, false, 11f), (71.5f, 77f, false, 12.5f), (70f, 145f, false, 12.5f) })
             {   // разъёмы JST: белый корпус, тёмная щель контактов
-                Box(mb.transform, "Header", MbP(mu, mv, 0.0047f), along ? new Vector3(0.0058f, 0.0064f, 0.0125f) : new Vector3(0.0125f, 0.0064f, 0.0058f), "White", false, 0.0004f);
-                Box(mb.transform, "HeaderSlot", MbP(mu, mv, 0.0080f), along ? new Vector3(0.0026f, 0.0003f, 0.0100f) : new Vector3(0.0100f, 0.0003f, 0.0026f), "PlasticDark", false, 0f);
+                Box(mb.transform, "Header", MbP(mu, mv, 0.0047f), along ? new Vector3(0.0058f, 0.0064f, ml * 0.001f) : new Vector3(ml * 0.001f, 0.0064f, 0.0058f), "White", false, 0.0004f);
+                Box(mb.transform, "HeaderSlot", MbP(mu, mv, 0.0080f), along ? new Vector3(0.0026f, 0.0003f, (ml - 2.5f) * 0.001f) : new Vector3((ml - 2.5f) * 0.001f, 0.0003f, 0.0026f), "PlasticDark", false, 0f);
             }
             int swn = 2;
-            foreach (var (mu, mv) in new[] { (11f, 127f), (10f, 144f), (37f, 122f) })
+            foreach (var (mu, mv) in new[] { (9.3f, 139.4f), (9.3f, 148.6f), (9.3f, 157.8f), (38.6f, 131.6f) })
             {
                 Box(mb.transform, "SW" + swn, MbP(mu, mv, 0.0033f), new Vector3(0.0062f, 0.0032f, 0.0062f), "Zinc", false, 0.0003f);
                 Cyl(mb.transform, "SW" + swn++ + "Cap", MbP(mu, mv, 0.0054f), new Vector3(0.0034f, 0.0014f, 0.0034f), "Red");
             }
-            Box(mb.transform, "RJ45", MbP(12, 190, 0.0082f), new Vector3(0.021f, 0.0135f, 0.016f), "Zinc", false, 0.0005f);
-            foreach (float du in new[] { 40f, 74f }) Box(mb.transform, "DB9", MbP(du, 193, 0.0078f), new Vector3(0.017f, 0.0125f, 0.031f), "Zinc", false, 0.001f);
-            var cr = Node("cr2032", mb.transform, MbP(84, 100, 0.004f));
+            Box(mb.transform, "RJ45", MbP(13, 188, 0.0082f), new Vector3(0.021f, 0.0135f, 0.016f), "Zinc", false, 0.0005f);
+            foreach (float du in new[] { 40f, 75f }) Box(mb.transform, "DB9", MbP(du, 193, 0.0078f), new Vector3(0.017f, 0.0125f, 0.031f), "Zinc", false, 0.001f);
+            var cr = Node("cr2032", mb.transform, MbP(89, 137, 0.004f));
+            Box(mb.transform, "UsbXP13", MbP(4.5f, 44.5f, 0.0073f), new Vector3(0.0165f, 0.0115f, 0.0170f), "Zinc", false, 0.0006f);   // гнездо USB-B для ноутбука, смотрит за левую кромку
+            foreach (var (cu, cv2, cd, chh, cm) in new[] { (91f, 12.8f, 10f, 12f, "WireYellow"), (76f, 13.2f, 7f, 11f, "PcbBlack") })
+            {
+                Cyl(mb.transform, "Capacitor", MbP(cu, cv2, 0.0015f + chh * 0.0005f), new Vector3(cd * 0.001f, chh * 0.001f, cd * 0.001f), cm);
+                Cyl(mb.transform, "CapacitorTop", MbP(cu, cv2, 0.0016f + chh * 0.001f), new Vector3(cd * 0.00088f, 0.0002f, cd * 0.00088f), "Zinc");
+            }
+            Box(mb.transform, "Choke", MbP(92, 48.6f, 0.0032f), new Vector3(0.0072f, 0.0035f, 0.0072f), "PcbBlack", false, 0.0008f);
             Cyl(cr.transform, "Cell", Vector3.zero, new Vector3(0.02f, 0.0016f, 0.02f), "Chrome");
             var mc = Node("main_cable", s, new Vector3(-0.0005f, 0.031f, 0.2045f));
             {   // кабельная сборка T-07187 (фото mainboard_1_4_installed, каталог ЗИП): ствол лежит на дне слева от платы и спереди уходит в гофру цепи, от него к каждому
-                // занятому разъёму — чёрный отвод, у вилки из него выходят цветные жилы. Разъёмы на 56 и 69,5 мм от заднего торца свободны, как на фото
+                // занятому разъёму — чёрный отвод, у вилки из него выходят цветные жилы. XP2, XP3 и средние XP11, XP14 свободны, как на фото
                 var o = mc.transform.localPosition;
                 Vector3 C(float u, float v, float h) => new Vector3(-0.0396f + u * 0.001f, h * 0.001f, mbz + (100f - v) * 0.001f) - o;   // u — от левой кромки платы, v — от заднего торца, h — от дна, мм
                 void Tb(string key, float r, string mat, int seg, params Vector3[] p) => MeshObj(mc.transform, key, AdmMeshKit.Tube("t07187_" + key, p, r, seg, 6), Vector3.zero, Quaternion.identity, mat, false);
-                Tb("Trunk", 0.0052f, "Cloth", 12, C(-12f, 30f, 8f), C(-12.5f, 60f, 8f), C(-13f, 110f, 8.4f), C(-13.5f, 160f, 9f), C(-14.5f, 195f, 13f), C(-17f, 222f, 24f), C(-20f, 243f, 38f), C(-24f, 256f, 50f));
+                Tb("Trunk", 0.0050f, "Cloth", 12, C(-12f, 34f, 7f), C(-12.5f, 60f, 7f), C(-13f, 110f, 8f), C(-13.5f, 160f, 9f), C(-14.5f, 195f, 13f), C(-17f, 222f, 24f), C(-20f, 243f, 38f), C(-24f, 256f, 50f));
                 // отвод: вилка в разъёме (u, v), жилы сверху влево, оболочка до ствола
-                void Branch(string n, float u, float v, float eu, float ev, float eh, float r, string[] wires, params Vector3[] sleeve)
+                void Branch(string n, float u, float v, float eu, float ev, float eh, float r, string[] wires, float len, params Vector3[] sleeve)
                 {
-                    bool side = u > 30f;
-                    Box(mc.transform, n + "_Plug", C(u, v, 21.6f), new Vector3(0.0046f, 0.0050f, 0.0112f), "White", false, 0.0004f);
+                    Box(mc.transform, n + "_Plug", C(u, v, 21.6f), new Vector3(0.0046f, 0.0050f, (len - 1.3f) * 0.001f), "White", false, 0.0004f);
                     for (int k = 0; k < wires.Length; k++)
                     {
                         float w = k - (wires.Length - 1) / 2f;
@@ -2284,21 +2307,21 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     Tb(n + "_Sleeve", r, "CableBlack", 10, sleeve);
                 }
                 string[] w4 = { "White", "WirePink", "WireGrey", "WireMaroon" }, wg = { "Green", "WirePink", "Green", "White" }, w5 = { "Red", "Green", "WireOrange", "WireGrey", "Green" };
-                Branch("XP20", 12f, 15f, 1f, 17f, 24f, 0.0020f, new[] { "Red", "WireOrange", "White" }, C(1f, 17f, 24f), C(-4f, 20f, 21.5f), C(-9f, 28f, 15f), C(-12f, 40f, 9f));
-                Branch("XP21", 12f, 34f, 1f, 33f, 24f, 0.0024f, wg, C(1f, 33f, 24f), C(-4f, 34.5f, 21.5f), C(-9f, 42f, 14.5f), C(-12.3f, 55f, 9f));
-                Branch("XP4", 12f, 83f, 0.5f, 82f, 24f, 0.0021f, w4, C(0.5f, 82f, 24f), C(-4.5f, 83.5f, 21f), C(-9.5f, 91f, 14f), C(-12.7f, 104f, 9f));
-                Branch("XP5", 12f, 97f, 1.5f, 91.5f, 24f, 0.0021f, new[] { "White", "WirePink" }, C(1.5f, 91.5f, 24f), C(-4f, 92f, 21f), C(-9.5f, 100f, 14f), C(-13f, 114f, 9f));
-                Branch("XP1", 12f, 111f, 0.5f, 105f, 24f, 0.0021f, w4, C(0.5f, 105f, 24f), C(-4.5f, 106f, 21f), C(-9.5f, 114f, 14f), C(-13f, 128f, 9f));
-                Branch("XP15", 67f, 77f, 57f, 74f, 25f, 0.0024f, w5, C(57f, 74f, 25f), C(40f, 69f, 26.5f), C(22f, 68f, 26.5f), C(6f, 74f, 24.5f), C(-5f, 86f, 18f), C(-13f, 104f, 9.5f));
-                Branch("XP12", 67f, 136f, 57f, 131f, 25f, 0.0024f, w5, C(57f, 131f, 25f), C(40f, 126.5f, 26f), C(20f, 121f, 26f), C(5f, 121f, 24f), C(-6f, 130f, 17f), C(-13.3f, 146f, 9.5f));
+                Branch("XP9", 5.5f, 19f, -4f, 20f, 24f, 0.0020f, new[] { "Red", "WireOrange", "White", "WirePink" }, 18f, C(-4f, 20f, 24f), C(-8f, 21f, 21.5f), C(-11.5f, 25f, 15f), C(-12f, 35f, 8f));
+                Branch("XP21", 11.5f, 30.7f, 1f, 30f, 24f, 0.0022f, wg, 12.5f, C(1f, 30f, 24f), C(-4f, 30.5f, 21f), C(-9f, 33.5f, 13f), C(-12.3f, 44f, 7.5f));
+                Branch("XP1", 5.2f, 88f, -4f, 86f, 23f, 0.0021f, w4, 12.5f, C(-4f, 86f, 23f), C(-8f, 87f, 20f), C(-11.5f, 93f, 14f), C(-12.8f, 104f, 8.5f));
+                Branch("XP5", 5.2f, 107f, -3.5f, 101f, 23f, 0.0021f, new[] { "White", "WirePink" }, 12.5f, C(-3.5f, 101f, 23f), C(-8f, 101.5f, 20f), C(-11.5f, 108f, 14f), C(-13f, 120f, 8.5f));
+                Branch("XP4", 5.2f, 122f, -4f, 116f, 23f, 0.0021f, w4, 12.5f, C(-4f, 116f, 23f), C(-8f, 117f, 20f), C(-11.5f, 124f, 14f), C(-13f, 136f, 9f));
+                Branch("XP15", 71.5f, 77f, 61f, 74f, 25f, 0.0024f, w5, 12.5f, C(61f, 74f, 25f), C(42f, 68.5f, 26.5f), C(20f, 67.5f, 26.5f), C(1f, 73f, 24.5f), C(-8f, 83f, 17f), C(-13f, 100f, 9f));
+                Branch("XP12", 70f, 145f, 59f, 139f, 25f, 0.0024f, w5, 12.5f, C(59f, 139f, 25f), C(40f, 134f, 26f), C(18f, 129.5f, 26f), C(1f, 130f, 24f), C(-8f, 139f, 16.5f), C(-13.3f, 154f, 9.5f));
                 // задний ряд: короткие жилы к жгуту у задней стенки
-                foreach (var (ru, rn) in new[] { (32f, 3), (56f, 2) })
+                foreach (var (ru, rn) in new[] { (22.5f, 3), (51f, 2) })
                 {
-                    Box(mc.transform, "RearPlug", C(ru, 9f, 21.6f), new Vector3(0.0112f, 0.0050f, 0.0046f), "White", false, 0.0004f);
-                    for (int k = 0; k < rn; k++) { float w = (k - (rn - 1) / 2f) * 2.2f; Tb("Rear" + (int)ru + "_" + k, 0.00055f, k == 1 ? "White" : "WirePink", 5, C(ru + w, 9f, 23.6f), C(ru + w, 8.2f, 26.4f), C(ru + w * 0.8f, 4.5f, 26f), C(ru + w * 0.6f, 2f, 21.5f)); }
+                    Box(mc.transform, "RearPlug", C(ru, 5.4f, 21.6f), new Vector3(0.0092f, 0.0050f, 0.0046f), "White", false, 0.0004f);
+                    for (int k = 0; k < rn; k++) { float w = (k - (rn - 1) / 2f) * 2.2f; Tb("Rear" + (int)ru + "_" + k, 0.00055f, k == 1 ? "White" : "WirePink", 5, C(ru + w, 5.4f, 23.6f), C(ru + w, 4.6f, 26.4f), C(ru + w * 0.8f, 0f, 26.2f), C(ru + w * 0.6f, -4f, 21.5f)); }
                 }
             }
-            Box(mc.transform, "Harness", new Vector3(0, -0.012f, -0.0140f), new Vector3(0.09f, 0.007f, 0.010f), "Cloth", true, 0.003f);
+            Box(mc.transform, "Harness", new Vector3(0.0060f, -0.012f, -0.0055f), new Vector3(0.0770f, 0.007f, 0.010f), "Cloth", true, 0.003f);
             {
                 // кабельная сборка ИБП — каталог ЗИП T-07209: плата-переходник 28×24 мм с розеткой DB9 (на J1 главной платы), белый разъём, кабель в чёрной
                 // оплётке с белой биркой; второй конец — белый штекер на задней стенке ИБП, у него цветные жилы (фото 21.12, 12:22)
@@ -2888,7 +2911,6 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 {   // снаружи от цепи — высокий лист до 90 мм от дна зоны, передний край на −71,6 (четыре ракурса сошлись до пикселя); к нему притянута гофра; закрывает рельс сверху
                     MeshObj(sd, "ChainShelfWall", AdmMeshKit.Plate("chain_shelf157", new[] { new Vector2(-0.0716f, 0.0445f), new Vector2(-0.0716f, 0.0886f), new Vector2(-0.0706f, 0.0896f), new Vector2(0.1500f, 0.0896f), new Vector2(0.1500f, 0.0445f) }, 0.0015f, 'x'), new Vector3(-0.0935f, 0, 0), Quaternion.identity, "HeadInside", false);
                     Box(sd, "ChainShelfFoot", new Vector3(-0.0885f, 0.0452f, 0.0392f), new Vector3(0.0115f, 0.0015f, 0.2216f), "HeadInside", false, 0f);
-                    MeshObj(sd, "ShelfCable", AdmMeshKit.Tube("shelf_cable163", new[] { new Vector3(-0.0800f, 0.0780f, -0.0250f), new Vector3(-0.0822f, 0.0815f, -0.0430f), new Vector3(-0.0818f, 0.0820f, -0.0600f), new Vector3(-0.0820f, 0.0820f, -0.0740f), new Vector3(-0.0842f, 0.0815f, -0.0890f), new Vector3(-0.0881f, 0.0809f, -0.1049f), new Vector3(-0.0900f, 0.0790f, -0.1200f) }, 0.0013f, 8, 6), Vector3.zero, Quaternion.identity, "CableBlack", false);
                     Cyl(sd, "WallStud", new Vector3(-0.0772f, 0.0651f, -0.0926f), new Vector3(0.0033f, 0.0062f, 0.0033f), "Zinc", Quaternion.Euler(0, 0, 90));
                 }
                 if (sgn < 0)
