@@ -2243,10 +2243,11 @@ namespace Adm.EditorTools
                     Pl(x0, wd, zp, ze1); Pl(wd, x1, zp, ze1, "ShelfBlack");
                 }
                 Box(s, "SideBracketFrontWall", new Vector3(bxc + 0.0110f, 0.0710f, bzc - 0.0056f), new Vector3(0.0036f, 0.008f, 0.0807f), "HammerDark", false, 0.0004f);
-                Cyl(s, "CableClipRing", new Vector3(-0.0020f, 0.0096f, -0.1041f), new Vector3(0.0150f, 0.0040f, 0.0150f), "PlasticBlack");
-                Box(s, "CableClipTail", new Vector3(-0.0089f, 0.0096f, -0.1071f), new Vector3(0.0120f, 0.0040f, 0.0080f), "PlasticBlack", false, 0.0010f);
-                Cyl(s, "CableClipWasher", new Vector3(-0.0020f, 0.0121f, -0.1041f), new Vector3(0.0098f, 0.0010f, 0.0098f), "Zinc");
-                Cyl(s, "CableClipScrew", new Vector3(-0.0020f, 0.0135f, -0.1041f), new Vector3(0.0058f, 0.0020f, 0.0058f), "Zinc");
+                // хомутик под винтом — полупрозрачный серый нейлон: круг Ø16 и две полоски к ИБП (фото 1 и 2, видео 6,5 и 14,5 с)
+                Cyl(s, "CableClipRing", new Vector3(-0.0024f, 0.0084f, -0.1046f), new Vector3(0.0165f, 0.0020f, 0.0170f), "NylonGrey");
+                foreach (float clx in new[] { -0.0093f, 0.0023f }) Box(s, "CableClipStrap", new Vector3(clx, 0.0078f, -0.1139f), new Vector3(0.0072f, 0.0012f, 0.0165f), "NylonGrey", false, 0.0004f);
+                Cyl(s, "CableClipWasher", new Vector3(-0.0024f, 0.0098f, -0.1046f), new Vector3(0.0098f, 0.0010f, 0.0098f), "Zinc");
+                Cyl(s, "CableClipScrew", new Vector3(-0.0024f, 0.0113f, -0.1046f), new Vector3(0.0058f, 0.0020f, 0.0058f), "Zinc");
                 // узкая молотковая полоса вдоль левого борта ИБП за кронштейном со штырём
 MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(0f, 0f), new Vector2(0f, -0.0493f), new Vector2(-0.0085f, -0.0493f), new Vector2(-0.0099f, -0.0486f), new Vector2(-0.0106f, -0.0472f), new Vector2(-0.0104f, -0.0458f), new Vector2(-0.0094f, -0.0450f),
                     new Vector2(-0.0080f, -0.0447f), new Vector2(-0.0078f, -0.0400f), new Vector2(-0.0084f, -0.0392f), new Vector2(-0.0100f, -0.0390f), new Vector2(-0.0103f, -0.0380f), new Vector2(-0.0101f, 0f) }, 0.002f, 'y'),
@@ -2360,18 +2361,19 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 {   // вводные провода: от пяти зажимов вверх и веером к узлу под передним краем БП, на каждом жёлтая трубка (фото 2 крупно; координаты — от оси головы, мм)
                     Vector3 I(float x, float h, float z) => new Vector3((x + 130f) * 0.001f, h * 0.001f, z * 0.001f);
                     var lines = new (string mat, float s0, float s1, Vector3[] p)[] {
-                        ("Blue", 0.42f, 0.90f, new[] { I(-189.0f, 23f, -127f), I(-189.0f, 28f, -122f), I(-185.8f, 32f, -115.6f), I(-183.7f, 35f, -111.8f), I(-179.1f, 41f, -101.9f), I(-174.7f, 46f, -94.4f), I(-173.5f, 38f, -83.0f) }),
-                        ("WireBrown", 0.42f, 0.90f, new[] { I(-178.4f, 23f, -127f), I(-178.6f, 28f, -122f), I(-178.7f, 31f, -116.7f), I(-179.3f, 35.5f, -111.8f), I(-176.4f, 42f, -101.9f), I(-172.9f, 47.5f, -94.4f), I(-171.5f, 39f, -83.0f) }),
-                        ("WireYG", 0.44f, 0.90f, new[] { I(-168.0f, 23f, -127f), I(-168.6f, 28f, -122f), I(-168.5f, 32f, -115.6f), I(-170.9f, 36f, -111.2f), I(-172.3f, 42f, -103.0f), I(-171.4f, 48f, -95.0f), I(-169.5f, 40f, -83.0f) }),
-                        ("Blue", 0.36f, 0.74f, new[] { I(-157.5f, 23f, -127f), I(-156.8f, 28f, -122f), I(-155.7f, 31f, -116.7f), I(-157.2f, 34.5f, -112.8f), I(-163.8f, 41f, -105.2f), I(-168.0f, 45f, -100.4f), I(-168.8f, 48f, -95.6f), I(-167.5f, 40f, -83.0f) }),
-                        ("WireBrown", 0.30f, 0.72f, new[] { I(-147.0f, 23f, -127f), I(-148.8f, 28.5f, -120.5f), I(-151.2f, 32f, -115.6f), I(-157.0f, 37.5f, -108.4f), I(-161.6f, 43f, -103.1f), I(-165.4f, 48f, -96.6f), I(-165.5f, 40f, -83.0f) }) };
+                        ("Blue", 0.52f, 0.90f, new[] { I(-189.0f, 18f, -126f), I(-189.0f, 21f, -121.6f), I(-185.8f, 32f, -115.6f), I(-183.7f, 35f, -111.8f), I(-179.1f, 41f, -101.9f), I(-174.7f, 46f, -94.4f), I(-173.5f, 38f, -83.0f) }),
+                        ("WireBrown", 0.52f, 0.90f, new[] { I(-178.4f, 18f, -126f), I(-178.6f, 21f, -121.6f), I(-178.7f, 31f, -116.7f), I(-179.3f, 35.5f, -111.8f), I(-176.4f, 42f, -101.9f), I(-172.9f, 47.5f, -94.4f), I(-171.5f, 39f, -83.0f) }),
+                        ("WireYG", 0.50f, 0.90f, new[] { I(-168.0f, 18f, -126f), I(-168.3f, 21f, -121.6f), I(-168.5f, 32f, -115.6f), I(-170.9f, 36f, -111.2f), I(-172.3f, 42f, -103.0f), I(-171.4f, 48f, -95.0f), I(-169.5f, 40f, -83.0f) }),
+                        ("Blue", 0.43f, 0.74f, new[] { I(-157.5f, 18f, -126f), I(-157.0f, 21f, -121.6f), I(-155.7f, 31f, -116.7f), I(-157.2f, 34.5f, -112.8f), I(-163.8f, 41f, -105.2f), I(-168.0f, 45f, -100.4f), I(-168.8f, 48f, -95.6f), I(-167.5f, 40f, -83.0f) }),
+                        ("WireBrown", 0.36f, 0.72f, new[] { I(-147.0f, 18f, -126f), I(-147.6f, 21f, -121.6f), I(-151.2f, 32f, -115.6f), I(-157.0f, 37.5f, -108.4f), I(-161.6f, 43f, -103.1f), I(-165.4f, 48f, -96.6f), I(-165.5f, 40f, -83.0f) }) };
                     for (int c = 0; c < lines.Length; c++)
                     {
-                        MeshObj(s, "AcWireIn" + c, AdmMeshKit.Tube("ups_in161_" + c, lines[c].p, 0.0015f, 8, 6), Vector3.zero, Quaternion.identity, lines[c].mat, false);
+                        MeshObj(s, "AcWireIn" + c, AdmMeshKit.Tube("ups_in205_" + c, lines[c].p, 0.0015f, 8, 6), Vector3.zero, Quaternion.identity, lines[c].mat, false);
                         var dn = Smooth(lines[c].p, 12); int n0 = Mathf.RoundToInt(lines[c].s0 * (dn.Length - 1)), n1 = Mathf.RoundToInt(lines[c].s1 * (dn.Length - 1)); var sub = new Vector3[n1 - n0 + 1]; System.Array.Copy(dn, n0, sub, 0, sub.Length);
-                        MeshObj(s, "AcSleeveIn" + c, AdmMeshKit.Tube("ups_sl161_" + c, sub, 0.0024f, 8, 1), Vector3.zero, Quaternion.identity, "WireYellow", false);
+                        if (c != 2) { int nf = Mathf.RoundToInt((c < 3 ? 0.235f : 0.20f) * (dn.Length - 1)); var fe = new Vector3[nf + 1]; System.Array.Copy(dn, 0, fe, 0, fe.Length); MeshObj(s, "AcFerrule" + c, AdmMeshKit.Tube("ups_fer205_" + c, fe, 0.0019f, 8, 1), Vector3.zero, Quaternion.identity, "NylonGrey", false); }   // серый обжатый конец входит в зажим сзади, винт зажима открыт (фото 2 крупно)
+                        MeshObj(s, "AcSleeveIn" + c, AdmMeshKit.Tube("ups_sl205_" + c, sub, 0.0024f, 8, 1), Vector3.zero, Quaternion.identity, "WireYellow", false);
                     }
-                    MeshObj(s, "AcShrink", AdmMeshKit.Tube("ups_shrink161", new[] { I(-168.0f, 23.5f, -126.5f), I(-168.6f, 28f, -122f), I(-168.5f, 32f, -115.8f) }, 0.0042f, 8, 5), Vector3.zero, Quaternion.identity, "PlasticBlack", false);   // чёрная термоусадка на земле
+                    MeshObj(s, "AcShrink", AdmMeshKit.Tube("ups_shrink205", new[] { I(-168.0f, 19f, -123.1f), I(-168.3f, 22.5f, -120.6f), I(-168.5f, 28f, -117.6f), I(-168.6f, 33f, -114.4f) }, 0.0045f, 8, 5), Vector3.zero, Quaternion.identity, "PlasticBlack", false);   // чёрная термоусадка на земле
                 }
             }
 
@@ -4307,6 +4309,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "TermGrey": c = new Color(0.42f, 0.44f, 0.46f); smooth = 0.35f; break;
                 case "Concrete": c = new Color(0.60f, 0.57f, 0.52f); smooth = 0.05f; break;   // пол под сейфом в отверстиях анкеров
                 case "Void": c = new Color(0.004f, 0.004f, 0.005f); smooth = 0.05f; break;   // тёмные проёмы (окно рамки, щели каретки)
+                case "NylonGrey": c = new Color(0.36f, 0.375f, 0.40f); smooth = 0.45f; break;   // полупрозрачный нейлон на чёрном
                 case "Beige": c = new Color(0.62f, 0.57f, 0.46f); break;
                 case "Rail": c = new Color(0.72f, 0.73f, 0.74f); metal = 0.9f; smooth = 0.7f; break;
                 case "Rubber": c = new Color(0.04f, 0.04f, 0.04f); smooth = 0.1f; break;
