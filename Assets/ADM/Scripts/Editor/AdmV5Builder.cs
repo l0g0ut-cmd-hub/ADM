@@ -2472,7 +2472,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     hb + new Vector3(-0.0040f, -0.0090f, 0.0080f), hb, hb + new Vector3(0.0045f, 0.0040f, -0.0078f), hb + new Vector3(0.0117f, 0.0100f, -0.0136f), hb + new Vector3(0.0224f, 0.0160f, -0.0154f), sEnd }, 0.0031f, 10, 8), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
                 MeshObj(uc, "Tag", AdmMeshKit.Tube("ups_cable_tag119", new[] { new Vector3(-0.0100f, 0.0032f, -0.0424f), new Vector3(-0.0195f, 0.0000f, -0.0528f) }, 0.0034f, 10, 4), Vector3.zero, Quaternion.identity, "White", false);
                 int wi = 0;
-                foreach (var wm in new[] { "WireOrange", "WireTeal", "Blue" })
+                foreach (var wm in new[] { "WireOrange", "WirePurple", "Blue" })
                 {
                     float o = (wi - 1) * 0.0022f;
                     MeshObj(uc, "PlugWire" + wi, AdmMeshKit.Tube("ups_plug_wire157_" + wi, new[] { sEnd + new Vector3(-0.0020f, 0, 0), sEnd + new Vector3(0.0045f, 0.0022f, 0.0012f + o * 0.3f), pg + new Vector3(o, 0.0008f, 0.0050f), pg + new Vector3(o, 0, 0.0010f) }, 0.0007f, 6, 6), Vector3.zero, Quaternion.identity, wm, false);
@@ -3370,7 +3370,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             MeshObj(val, "RearClip", AdmMeshKit.Plate("val_rear_clip179", new[] { new Vector2(-0.0036f, 0.0058f), new Vector2(-0.0026f, 0.0071f), new Vector2(-0.0010f, 0.0076f), new Vector2(0.0024f, 0.0076f), new Vector2(0.0038f, 0.0070f), new Vector2(0.0046f, 0.0056f), new Vector2(0.0045f, 0.0030f), new Vector2(0.0032f, -0.0022f), new Vector2(0.0028f, -0.0095f), new Vector2(0.0018f, -0.0109f), new Vector2(-0.0012f, -0.0111f), new Vector2(-0.0024f, -0.0100f), new Vector2(-0.0024f, -0.0022f), new Vector2(-0.0037f, 0.0030f) }, 0.0024f, 'y'), new Vector3(0.0379f, hp + 0.0033f, 0.1578f), Quaternion.identity, "Capron", false);
             Box(val, "RearClip", new Vector3(0.0384f, hp + 0.0050f, 0.1622f), new Vector3(0.0066f, 0.0030f, 0.0062f), "Capron", false, 0.0012f);
             MeshObj(val, "RearCableThin", AdmMeshKit.Tube("val_rear_thin169", new[] { new Vector3(0.0385f, hp + 0.0030f, 0.1590f), new Vector3(0.0450f, hp + 0.0036f, 0.1585f), new Vector3(0.0530f, hp + 0.0036f, 0.1618f), new Vector3(0.0605f, hp + 0.0020f, 0.1660f), new Vector3(0.0690f, hy - 0.0080f, 0.1700f) }, 0.0016f, 8, 5), Vector3.zero, Quaternion.identity, "Cloth", false);   // тонкий провод от стяжки плиты к концевику цепи (видео 2; 11 и 14,5 с)
-            MeshObj(val, "RearHarness", AdmMeshKit.Tube("val_rear_harness169", new[] { new Vector3(0.0690f, hy - 0.0125f, 0.1640f), new Vector3(0.0672f, hy - 0.0110f, 0.1520f), new Vector3(0.0688f, hy - 0.0095f, 0.1390f), new Vector3(0.0706f, hp - 0.0030f, 0.1250f), new Vector3(0.0714f, hp - 0.0015f, 0.1110f), new Vector3(0.0692f, hp - 0.0008f, 0.0975f), new Vector3(0.0620f, hp, 0.0896f), new Vector3(0.0510f, hp - 0.0002f, 0.0866f), new Vector3(0.0400f, hp - 0.0005f, 0.0862f), new Vector3(0.0322f, hp - 0.0012f, 0.0878f), new Vector3(0.0275f, hp - 0.0050f, 0.0887f), new Vector3(0.0262f, hp - 0.0140f, 0.0889f), new Vector3(0.0262f, hp - 0.0235f, 0.0889f) }, 0.0038f), Vector3.zero, Quaternion.identity, "Cloth", false);
+            // жгут из концевика цепи к проёму за валидатором: ось снята по четырём ракурсам вместе (24.12, до 1,5 мм), прежде шёл на 5–6 мм левее
+            MeshObj(val, "RearHarness", AdmMeshKit.Tube("val_rear_harness206", new[] { new Vector3(0.0749f, 0.0285f, 0.1543f), new Vector3(0.0741f, 0.0260f, 0.1416f), new Vector3(0.0752f, 0.0220f, 0.1278f), new Vector3(0.0762f, 0.0180f, 0.1135f), new Vector3(0.0756f, 0.0173f, 0.1045f), new Vector3(0.0724f, 0.0187f, 0.0959f), new Vector3(0.0681f, 0.0221f, 0.0891f), new Vector3(0.0590f, 0.0271f, 0.0853f), new Vector3(0.0458f, 0.0315f, 0.0841f), new Vector3(0.0350f, 0.0345f, 0.0865f), new Vector3(0.0322f, hp - 0.0012f, 0.0878f), new Vector3(0.0275f, hp - 0.0050f, 0.0887f), new Vector3(0.0262f, hp - 0.0140f, 0.0889f), new Vector3(0.0262f, hp - 0.0235f, 0.0889f) }, 0.0038f), Vector3.zero, Quaternion.identity, "Braid", false);
             // белая стяжка на конце жгута: обмотка с замком, от неё вперёд петля и хвост над жёлобом (точки сняты с фото 1 и видео 6,5 и 14,5 с)
             MeshObj(val, "RearTieLabel", AdmMeshKit.Tube("val_tie_label169", new[] { new Vector3(0.0352f, hp - 0.0006f, 0.0874f), new Vector3(0.0318f, hp - 0.0012f, 0.0879f), new Vector3(0.0284f, hp - 0.0040f, 0.0886f) }, 0.0048f, 14, 5), Vector3.zero, Quaternion.identity, "Capron", false);
             MeshObj(val, "RearTie", AdmMeshKit.Tube("val_rear_tie169", new[] { new Vector3(0.0300f, hp + 0.0040f, 0.0897f), new Vector3(0.0252f, hp + 0.0040f, 0.0879f), new Vector3(0.0212f, hp + 0.0036f, 0.0839f), new Vector3(0.0204f, hp + 0.0030f, 0.0803f), new Vector3(0.0222f, hp + 0.0024f, 0.0798f) }, 0.0012f, 8, 6), Vector3.zero, Quaternion.identity, "White", false);
@@ -3394,7 +3395,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 MeshObj(lt, "LidTop", AdmMeshKit.Plate("val_lid_top192", new[] { new Vector2(-lx1, lz0), new Vector2(lx1, lz0), new Vector2(lx1, lz1), new Vector2(lx2, lz1), new Vector2(lx2, lz2), new Vector2(-lx2, lz2), new Vector2(-lx2, lz1), new Vector2(-lx1, lz1) }, 0.0030f, 'y'), new Vector3(0, -0.0015f, 0), Quaternion.identity, "ValidatorBlack", true);
             }
             Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -(TS + TL) / 2f), new Vector3(TW, 0.024f, TL - TS), "ValidatorBlack", false, 0.0012f);
-            Box(lt, "LidTongueRear", new Vector3(0, -0.0145f, -TS + 0.0003f), new Vector3(TW - 0.0006f, 0.0215f, 0.0008f), "PcbBlack", false, 0f);   // торец язычка в щели тёмный (видео 14,5 с)
+            Box(lt, "LidTongueRear", new Vector3(0, -0.0145f, -TS + 0.0003f), new Vector3(TW - 0.0006f, 0.0215f, 0.0008f), "ShelfBlack", false, 0f);   // торец язычка в щели тёмный (видео 14,5 с)
             {   // за язычком крышки — жёлоб: задняя стенка, от неё три треугольных косынки, ровное дно в 28 мм от верха крышки, перед ним тёмная щель с гребёнкой. Глубины —
                 // по шести ракурсам вместе (фото 1, видео 2; 4,5; 6,5; 11 и 14,5 с)
                 Vector3 V(float x, float y, float z) => new Vector3(x, hy + y, hz - RB - 0.0015f + z);
@@ -3426,6 +3427,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     var rib = AdmMeshKit.Data("val_chute_rib194", rv.ToArray(), rn.ToArray(), rti.ToArray());
                     for (int k = -1; k <= 1; k++) MeshObj(val, "ChuteRib", rib, V(0.0002f + k * 0.0207f, 0, 0), Quaternion.identity, "PcbBlack", false);
                 }
+                Box(val, "ChuteDark", V(0, -0.0236f, -0.0359f), new Vector3(TW, 0.0006f, 0.0092f), "Void", false, 0f);   // щель перед язычком крышки — сплошная чернота (фото 1, видео 14,5 с)
                 Box(val, "ChuteFloor", V(0, -0.0540f, -0.0340f), new Vector3(TW, 0.0010f, 0.0240f), "Void", false, 0f);
                 Box(val, "ChuteFront", V(0, -0.0390f, -TS - 0.0008f), new Vector3(TW, 0.0300f, 0.0010f), "PcbBlack", false, 0f);
                 foreach (var (ca, cb) in new[] { (-0.0372f, -0.0202f), (-0.0185f, -0.0112f), (-0.0098f, -0.0025f), (-0.0010f, 0.0070f), (0.0080f, 0.0154f), (0.0163f, 0.0258f) })
@@ -3558,6 +3560,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Box(drawer, name + "_BoxLeftEdge", B(145.9f, 97.6f, -46.0f), new Vector3(0.0007f, 0.0005f, 0.0076f), "FoldGlint", false, 0f);
                 // второй чёрный жгут: из концевика вперёд внутрь короба и вниз (видео 2 и 11 с), первый огибает плиту датчиков
                 MeshObj(drawer, name + "_Harness2", AdmMeshKit.Tube("chain_val_h177", new[] { B(153.5f, 88f, 8f), B(155.0f, 87f, -9f), B(156.8f, 82f, -23f), B(157.0f, 76f, -34f), B(156.8f, 72.5f, -42f), B(156.6f, 71.5f, -49.6f) }, 0.0027f, 10, 6), Vector3.zero, Quaternion.identity, "Cloth", false);
+                Box(drawer, name + "_BoxBottom", B(155.4f, 66.9f, -22.0f), new Vector3(0.0190f, 0.0010f, 0.0550f), "HammerDark", false, 0f);   // дно короба (фото 1 крупно: пола сквозь него не видно)
             }
             else
             {
@@ -3565,6 +3568,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Box(drawer, name + "_Post", new Vector3(dx + sx * (Wp / 2f - 0.002f), (0.0065f + yl - Tc / 2f) / 2f, dz - Le / 2f), new Vector3(0.002f, yl - Tc / 2f - 0.0065f, 0.022f), "HeadInside", false, 0.0005f);
                 Box(drawer, name + "_PostTab", new Vector3(dx, yl - Tc / 2f - 0.001f, dz - Le / 2f), new Vector3(Wp, 0.002f, 0.022f), "HeadInside", false, 0.0005f);
             }
+            if (moveOnWall) { ec.Refresh(); return; }   // у цепи валидатора жгутов два: RearHarness и Harness2, третьего ни на одном кадре нет
             // жгут выходит из самого концевика (начинается внутри звена, между пластинами), загибается вниз и заканчивается
             // разъёмом: у сервисной зоны — на левой кромке главной платы (ряд разъёмов XP), у валидатора — в правом боку валидатора
             float ho = moveOnWall ? 0.008f : -sx * 0.016f, ez = dz - Le;
@@ -4254,7 +4258,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "ValidatorBlack": c = new Color(0.285f, 0.291f, 0.307f); smooth = 0.3f; bump = "T_PowderCoat_N"; bumpScale = 0.45f; tiling = new Vector2(2, 2); break;   // видео 22.12: корпус валидатора светлее молотковых стенок; фото 1 — мелкая зернистая фактура
                 case "TapeLime": c = new Color(0.80f, 0.83f, 0.42f); smooth = 0.35f; break;
                 case "PlasticSlateDark": c = new Color(0.075f, 0.080f, 0.082f); smooth = 0.6f; break;
-                case "PlasticSlate": c = new Color(0.17f, 0.18f, 0.20f); smooth = 0.72f; break;   // глянцевая вставка языка крышки
+                case "PlasticSlate": c = new Color(0.150f, 0.158f, 0.178f); smooth = 0.45f; break;   // глянцевая вставка языка крышки
                 case "GreenDark": c = new Color(0.05f, 0.42f, 0.22f); smooth = 0.3f; break;
                 case "BagFabric": c = new Color(0.05f, 0.05f, 0.055f); smooth = 0.1f; break;
                 case "GreyLip": c = new Color(0.56f, 0.57f, 0.6f); smooth = 0.3f; break;
