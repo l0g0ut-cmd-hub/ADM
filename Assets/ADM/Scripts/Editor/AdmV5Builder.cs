@@ -2200,9 +2200,9 @@ namespace Adm.EditorTools
                 // ≈16×34 мм сверху, из него наружу (влево) выходит белая стяжка
                 float ubz = F + PanelD + 0.1574f, ubx = UpsX - UpsW / 2f - 0.0030f;
                 Box(s, "UpsBracketWall", new Vector3(ubx - 0.001f, (0.0066f + 0.0915f) / 2f, ubz), new Vector3(0.002f, 0.0849f, 0.0437f), "ShelfBlack", false, 0.0006f);
-                Box(s, "UpsBracketTop", new Vector3(ubx - 0.0082f, 0.0905f, ubz), new Vector3(0.0165f, 0.002f, 0.0437f), "HammerDark", false, 0.0006f);
-                Box(s, "UpsBracketEdge", new Vector3(ubx - 0.0010f, 0.0916f, ubz), new Vector3(0.0018f, 0.0006f, 0.0420f), "HammerLit", false, 0f);
-                Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0155f, 0.0795f, ubz), new Vector3(0.002f, 0.024f, 0.0437f), "HammerDark", false, 0.0006f);
+                Box(s, "UpsBracketTop", new Vector3(ubx - 0.0091f, 0.0905f, -0.1268f), new Vector3(0.0177f, 0.002f, 0.0399f), "HammerDark", false, 0.0006f);
+                Box(s, "UpsBracketEdge", new Vector3(ubx - 0.0010f, 0.0916f, -0.1268f), new Vector3(0.0018f, 0.0006f, 0.0385f), "HammerLit", false, 0f);
+                Box(s, "UpsBracketOuter", new Vector3(ubx - 0.0170f, 0.0795f, -0.1268f), new Vector3(0.002f, 0.024f, 0.0399f), "HammerDark", false, 0.0006f);
                 // белая стяжка держит на скобе провода (уточнение заказчика 24.12: не штырь): лента проходит скобу насквозь через прорезь у внутреннего края
                 // и охватывает порт USB-удлинителя внутри, замок остаётся снаружи слева (фото 1 и 2, видео 2 и 4,5 с)
                 {
@@ -2215,7 +2215,7 @@ namespace Adm.EditorTools
                     MeshObj(s, "UpsBracketTie", AdmMeshKit.Plate("ups_tie174", lo.ToArray(), 0.0044f, 'z'), new Vector3(ubx, 0, tz), Quaternion.identity, "Capron", false);
                     Box(s, "UpsBracketTieHead", new Vector3(ubx - 0.0206f, 0.0860f, tz), new Vector3(0.0076f, 0.0054f, 0.0066f), "Capron", false, 0.0013f);
                     Box(s, "UpsBracketTieEnd", new Vector3(ubx - 0.0252f, 0.0868f, tz), new Vector3(0.0022f, 0.0011f, 0.0042f), "Capron", false, 0.0003f);
-                    Box(s, "UpsBracketTieSlot", new Vector3(ubx - 0.0014f, 0.0917f, tz), new Vector3(0.0030f, 0.0009f, 0.0056f), "Void", false, 0f);
+                    Box(s, "UpsBracketTieSlot", new Vector3(ubx - 0.0012f, 0.0917f, tz), new Vector3(0.0024f, 0.0009f, 0.0042f), "Capron", false, 0f);
                     // удлинитель USB-B, каталог ЗИП T-07212: гнездо лежит внутри скобы лицом к двери и притянуто стяжкой, кабель идёт назад между гофрой и бортом к угловой вилке в XP13 платы
                     var up = new Vector3(ubx + px, ph, tz); var ue = Node("usb_ext", s, up).transform;
                     Box(ue, "PortBody", new Vector3(0, 0, -0.0015f), new Vector3(0.0114f, 0.0114f, 0.0230f), "PlasticBlack", true, 0.0012f);
@@ -3592,11 +3592,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     {   // разомкнутое кольцо вокруг нуля от угла a0 до a1 (по часовой), lead — прямые концы влево
                         var oa = new List<Vector2>(); var ia = new List<Vector2>();
                         for (int k = 0; k <= 20; k++) { float a = Mathf.Lerp(a0, a1, k / 20f) * Mathf.Deg2Rad; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); oa.Add(d * (hr + bt)); ia.Add(d * (hr - 0.0003f)); }
-                        if (lead > 0f) { oa.Insert(0, new Vector2(-lead, oa[0].y - 0.0010f)); ia.Insert(0, new Vector2(-lead, oa[0].y - bt)); oa.Add(new Vector2(-lead, oa[oa.Count - 1].y + 0.0010f)); ia.Add(new Vector2(-lead, oa[oa.Count - 1].y + bt)); }
+                        if (lead > 0f) { oa.Insert(0, new Vector2(-lead, oa[0].y - 0.0010f)); ia.Insert(0, new Vector2(-lead, oa[0].y - bt)); }   // нижний возврат ленты на фото 2 не виден — он спрятан за гофрой
                         ia.Reverse(); oa.AddRange(ia); return oa.ToArray();
                     }
                     var tc = H(-208.1f, 80.0f, -0.4f);
-                    MeshObj(drawer, name + "_TieBand", AdmMeshKit.Plate("tie_band177", Band(118f, -118f, 0.0156f), 0.0046f, 'z'), tc, Quaternion.identity, "Capron", false);
+                    MeshObj(drawer, name + "_TieBand", AdmMeshKit.Plate("tie_band207", Band(118f, -118f, 0.0156f), 0.0046f, 'z'), tc, Quaternion.identity, "Capron", false);
                     Box(drawer, name + "_TieOuter", tc + new Vector3(-0.0166f, 0, 0), new Vector3(0.0011f, 0.0142f, 0.0046f), "Capron", false, 0.0003f);
                     var tilt = Quaternion.Euler(0, 0, -20f);   // замок лежит по касательной к гофре
                     Box(drawer, name + "_TieHead", tc + tilt * new Vector3(0, hr + 0.0021f, 0), new Vector3(0.0072f, 0.0042f, 0.0076f), "Capron", false, 0.0009f).transform.localRotation = tilt;
