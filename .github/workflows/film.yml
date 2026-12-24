@@ -13,6 +13,7 @@ on:
       fps: { description: "кадров в секунду", default: "60" }
       ss: { description: "запас чёткости", default: "2" }
       size: { description: "ширина высота", default: "1920 1080" }
+      parts: { description: "какие части (JSON), пусто — все", default: "" }
       out: { description: "имя файла", default: "tour_master" }
 
 permissions:
@@ -54,7 +55,7 @@ jobs:
           set -o pipefail
           game-ci build . --engine unity --engine-version "$UNITY_VERSION" --target-platform StandaloneLinux64 --build-name ADMFilm \
             --versioning-strategy None --build-method "Adm.EditorTools.AdmCiBuild.BuildFilm" > "$RUNNER_TEMP/ci.log" 2>&1 || R=$?
-          grep -E "error CS|ADM |Exception|Build succeeded|rror building" "$RUNNER_TEMP/ci.log" | sort -u | head -40 || true
+          grep -E "error CS|ADM |ADM Film|Exception|Build succeeded|rror building" "$RUNNER_TEMP/ci.log" | sort -u | head -70 || true
           test -f build/Film/ADMFilm.x86_64
       - name: Publish player
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -71,7 +72,7 @@ jobs:
     outputs: { parts: "${{ steps.p.outputs.parts }}" }
     steps:
       - id: p
-        run: echo "parts=$(python3 -c "print(list(range(18)))")" >> "$GITHUB_OUTPUT"
+        run: echo "parts=${{ inputs.parts || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]' }}" >> "$GITHUB_OUTPUT"
 
   render:
     needs: plan
@@ -89,12 +90,10 @@ jobs:
           gh release download film -p ADMFilm.tar.zst -R "$GITHUB_REPOSITORY"; mkdir player; tar --zstd -xf ADMFilm.tar.zst -C player
       - name: Render
         run: |
-          N=${{ inputs.frames }}; K=18; I=${{ matrix.part }}; A=$((N*I/K)); B=$((N*(I+1)/K)); F=$(printf 'part_%02d.mp4' $I)
+          N=${{ inputs.frames }}; K=20; I=${{ matrix.part }}; A=$((N*I/K)); B=$((N*(I+1)/K)); F=$(printf 'part_%02d.mp4' $I)
           FX="exp=1.08" LOG=film.log tools/film/render.sh player "${{ inputs.script }}" "tmp_$F" ${{ inputs.size }} ${{ inputs.fps }} ${{ inputs.ss }} $A $B 1
           C=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "tmp_$F"); echo "кадров $C из $((B-A))"; test "$C" = "$((B-A))"
-          mv "tmp_$F" "$F"
-      - uses: actions/upload-artifact@v4
-        with: { name: "part-${{ matrix.part }}", path: "part_*.mp4", retention-days: 1 }
+          mv "tmp_$F" "${{ inputs.out }}_$F"; gh release upload film "${{ inputs.out }}_$F" --clobber -R "$GITHUB_REPOSITORY"
 
   join:
     needs: render
@@ -102,11 +101,10 @@ jobs:
     runs-on: ubuntu-latest
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: "part-*", merge-multiple: true }
       - run: |
           sudo apt-get install -yq ffmpeg >/dev/null
-          for f in $(ls part_*.mp4 | sort); do echo "file '$f'"; done > list.txt
+          gh release download film -p "${{ inputs.out }}_part_*.mp4" -R "$GITHUB_REPOSITORY"
+          for f in $(ls ${{ inputs.out }}_part_*.mp4 | sort); do echo "file '$f'"; done > list.txt; cat list.txt
           ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart ${{ inputs.out }}.mp4
           ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 ${{ inputs.out }}.mp4
           gh release upload film ${{ inputs.out }}.mp4 --clobber -R "$GITHUB_REPOSITORY"

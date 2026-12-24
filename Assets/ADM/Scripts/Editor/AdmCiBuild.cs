@@ -139,7 +139,16 @@ namespace Adm.EditorTools
                 PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080;
                 PlayerSettings.resizableWindow = false; PlayerSettings.runInBackground = true;
                 AdmV5Builder.Film = true;
+                // без сжатия текстур: программный рендер распаковывает BC7 на каждую выборку — это 80 % времени кадра
+                EditorUserBuildSettings.overrideTextureCompression = OverrideTextureCompression.ForceUncompressed;
+                EditorUserBuildSettings.overrideMaxTextureSize = 4096;
+                AssetDatabase.Refresh();
                 AdmV5Builder.Build(probe);
+                var formats = new System.Collections.Generic.Dictionary<string, int>();
+                foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/ADM" }))
+                    foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)))
+                        if (o is Texture2D tx) { string k = tx.format.ToString(); formats.TryGetValue(k, out int c); formats[k] = c + 1; if (k.StartsWith("BC") || k.StartsWith("DXT")) Debug.Log($"ADM Film: сжата {k} {tx.width} {AssetDatabase.GetAssetPath(tx)} {tx.name}"); }
+                foreach (var kv in formats) Debug.Log($"ADM Film: текстур {kv.Key}: {kv.Value}");
                 AdmCiProbe.ReloadScene();
                 File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
                 BuildSummary sum = BuildPipeline.BuildPlayer(new BuildPlayerOptions
