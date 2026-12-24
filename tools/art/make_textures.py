@@ -106,13 +106,16 @@ keypad_v5()
 
 # --- стрелка «вставьте купюру» на лотке
 def arrow():
-    # рельефный знак на дне кармана: 26,5×18,6 мм, контур шириной ≈0,8 мм — чуть светлее пластика (фото v5 спереди)
-    W, H = 530, 372; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    hi, lo = (206, 210, 218, 150), (90, 95, 104, 140)   # на видео и фото знак еле заметен
-    for o, col in ((4, lo), (0, hi)):
-        d.line([(265, 12 + o), (12, 208 + o), (518, 208 + o), (265, 12 + o)], fill=col, width=13, joint="curve")
-        d.rectangle((10, 282 + o, 519, 360 + o), outline=col, width=12)
-    im.save(os.path.join(OUT, "T_Arrow.png"))
+    # знак ⏏ вдавлен в дно кармана: 26,5×18,6 мм. Верхние кромки ловят свет, снаружи и снизу — тонкая тень, внутри чуть темнее (v5_front_printer_receipt, pax крупно)
+    Q = 3; W, H = 530, 372; im = Image.new("RGBA", (W * Q, H * Q), (120, 125, 134, 0)); d = ImageDraw.Draw(im)
+    L = lambda pts, col, w: d.line([(x * Q, y * Q) for x, y in pts], fill=col, width=w * Q, joint="curve")
+    dark, hi, fill = (52, 55, 62, 150), (236, 240, 246, 215), (70, 74, 82, 70)
+    A, Bl, Br = (265, 24), (22, 206), (508, 206)
+    d.polygon([(x * Q, y * Q) for x, y in (A, Br, Bl)], fill=fill); L([(14, 206), (265, 14), (516, 206)], dark, 8); L([Bl, Br], dark, 9)
+    L([(34, 200), (265, 28), (496, 200)], hi, 13)
+    d.rectangle([14 * Q, 282 * Q, 516 * Q, 360 * Q], fill=fill); L([(14, 278), (14, 360), (516, 360), (516, 278)], dark, 8); L([(14, 280), (516, 280)], dark, 7)
+    L([(20, 292), (510, 292)], hi, 15)
+    im.resize((W, H), Image.LANCZOS).save(os.path.join(OUT, "T_Arrow.png"))
 arrow()
 
 # --- круглая клавиатура электронного замка сейфа (вид по фото: 1–9, On, 0, Enter)

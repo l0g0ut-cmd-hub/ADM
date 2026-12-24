@@ -2090,8 +2090,8 @@ namespace Adm.EditorTools
                 var pf = Group(prn, "PrinterFront");
                 pf.localPosition = new Vector3(pl + 0.06855f, 0.0450f, F - 0.0114f);
                 pf.localRotation = Quaternion.Euler(Mathf.Atan2(0.0136f, 0.0842f) * Mathf.Rad2Deg, 0, 0);
-                Box(pf, "Face", Vector3.zero, new Vector3(0.0825f, 0.0824f, 0.0012f), "PlasticBlack", true, 0.0005f);
-                Decal(pf, "FaceDetails", new Vector3(0, 0, -0.0008f), new Vector2(0.0823f, 0.0822f), "T_PrinterFace");
+                Box(pf, "Face", Vector3.zero, new Vector3(0.0812f, 0.0808f, 0.0012f), "PlasticBlack", true, 0.0005f);
+                Decal(pf, "FaceDetails", new Vector3(0, 0, -0.0008f), new Vector2(0.0810f, 0.0806f), "T_PrinterFace");
                 Cyl(pf, "LedRing", new Vector3(0.0346f, 0.0341f, -0.0010f), new Vector3(0.0074f, 0.0012f, 0.0074f), "Rubber", Quaternion.Euler(90, 0, 0));
                 Cyl(pf, "Led", new Vector3(0.0346f, 0.0341f, -0.0014f), new Vector3(0.0048f, 0.0014f, 0.0048f), "LedGreen", Quaternion.Euler(90, 0, 0));
                 foreach (float ex in new[] { -0.0462f, 0.0462f })
@@ -2469,6 +2469,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 float[] V3(params Vector3[] q) { var o3 = new List<float>(); foreach (var e in q) { o3.Add(e.x); o3.Add(e.y); o3.Add(e.z); } return o3.ToArray(); }
                 var up = new Vector3(0, ny, nz); var dn = Vector3.down * 0.8f;
                 MeshObj(fpr.transform, "PocketRise", AdmMeshKit.Data("pocket_rise180", V3(A, Bw, Cw, Dw, A, A + dn, Dw, Bw, Bw + dn, Cw), V3(up, up, up, up, Vector3.left, Vector3.left, Vector3.left, Vector3.right, Vector3.right, Vector3.right), new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 7, 8, 9 }), new Vector3(0.0824f, 0, 0), Quaternion.identity, "Panel", false);
+                foreach (float ls in new[] { -1f, 1f }) Box(fpr.transform, "PocketLine", new Vector3(0.0824f + ls * 0.0374f, (wyr - 13.5f * wk) * 0.001f + 0.00005f, (wzr - 13.5f) * 0.001f), new Vector3(0.00045f, 0.0003f, 0.0318f), "PanelDark", false, 0f).transform.localRotation = Quaternion.Euler(-Mathf.Atan(wk) * Mathf.Rad2Deg, 0, 0);
             }
             float ValXi = pcx + 0.0024f;   // начинка сжата по x от оси зоны — ось валидатора и пьедестала попадает на ось кармана
             float ValX = pcx;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
@@ -3408,8 +3409,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             {
                 Vector3 H(float x, float h, float z) => new Vector3((x + 130f) * 0.001f, h * 0.001f, z * 0.001f);   // гофра: из цепи вниз вдоль стенки, под БП и вправо (фото 2 и видео 2 с)
                 hm = new[] { new Vector3(dx + 0.0010f, yl - 0.0010f, 0.0640f), new Vector3(-0.0680f, yl - 0.0030f, 0.0400f), H(-206.0f, 80f, 15f), H(-208.1f, 80f, 0f), H(-209.4f, 77f, -14f), H(-208.8f, 71f, -29f), H(-206.0f, 63f, -45f), H(-200.5f, 53f, -58f), H(-192.5f, 41f, -69f), H(-180.0f, 28f, -79f),
-                    H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f), H(-93f, 11.5f, -88.5f), H(-87f, 4f, -91f), H(-85f, -6f, -92.5f) };
-                MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm180", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Braid", false);   // плетёная оплётка (фото 1 крупно)
+                    H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f), H(-93f, 12.0f, -88.3f), H(-87f, 7f, -90.5f), H(-85.5f, 0.5f, -91.5f) };
+                MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm185", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Braid", false);   // плетёная оплётка (фото 1 крупно)
                 // белая стяжка притягивает гофру к высокому листу: лента 4,5 мм и замок 8×8 мм сверху
                 {   // лента обхватывает гофру целиком: от листа поверх неё, вниз по другому боку и под ней обратно к листу; замок сидит на ленте сверху справа (фото 1 и 2)
                     const float hr = 0.0078f, bt = 0.0011f;
