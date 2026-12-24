@@ -3505,16 +3505,21 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // обе цепи на фото сверху 21.12 и видео 2 с — по 14 звеньев, шаг 36,9 (в масштабе начинки; настоящий ≈35 мм)
             const int n = 14; const float P = 0.0369f, Wp = 0.023f, Tc = 0.0355f, Le = 0.035f, L = n * P;
             var g = Group(_root, name);
-            // одно звено собираем и сливаем по материалам, остальные — копии (меньше объектов на кадр)
-            var proto = Group(g, "Link0");
-            BuildChainLink(proto, P, Wp, Tc, 0);
-            CombineByMaterial(proto, name + "_link");
-            for (int k = proto.childCount - 1; k >= 0; k--)
+            // звенья собираем и сливаем по материалам, одинаковые — копии. Какие жилы видны в проёме у каждого шарнира — по фото 1 и видео 11 и 14,5 с, в остальных проёмах темно
+            int[] cores = moveOnWall ? new[] { 0, 0, 0, 0, 6, 5, 5, 0, 0, 0, 0, 0, 0, 0 } : new[] { 0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0 };
+            var made = new Dictionary<int, GameObject>();
+            for (int i = 0; i < n; i++)
             {
-                var c = proto.GetChild(k);
-                if (!c.name.StartsWith("Combined_")) UnityEngine.Object.DestroyImmediate(c.gameObject);
+                if (made.TryGetValue(cores[i], out var same)) { UnityEngine.Object.Instantiate(same, g).name = "Link" + i; continue; }
+                var proto = Group(g, "Link" + i); made[cores[i]] = proto.gameObject;
+                BuildChainLink(proto, P, Wp, Tc, cores[i]);
+                CombineByMaterial(proto, name + "_link" + cores[i]);
+                for (int k = proto.childCount - 1; k >= 0; k--)
+                {
+                    var c = proto.GetChild(k);
+                    if (!c.name.StartsWith("Combined_")) UnityEngine.Object.DestroyImmediate(c.gameObject);
+                }
             }
-            for (int i = 1; i < n; i++) { var l = UnityEngine.Object.Instantiate(proto.gameObject, g); l.name = "Link" + i; }
             var ec = g.gameObject.AddComponent<EnergyChain>();
             ec.drawer = drawer; ec.x1 = x1; ec.x2 = x2; ec.zA = zA; ec.attachZ = zB - drawer.localPosition.z; ec.y = y;
             ec.length = L; ec.pitch = P; ec.loopR = loopR; ec.flip = moveOnWall;
@@ -3650,11 +3655,18 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // (v5_validator_pos_sensor_chains, v5_validator_sensor_latch_pedestal, фото 1)
             Box(l, "BarIn", new Vector3(-Wp / 2f + 0.0012f, -pt / 2f, -0.0009f), new Vector3(0.0024f, Tc - pt - 0.0002f, 0.0161f), "White", false, 0.0003f);
             Decal(l, "BarLabel", new Vector3(-Wp / 2f - 0.0001f, -0.0030f, -0.0018f), new Vector2(0.0074f, 0.0166f), "T_ChainLink", Quaternion.Euler(0, 90f, 0), true);
-            int wi = 0;
-            foreach (var (wx, wy, wr, wcol) in new[] { (-2.2f, 9.4f, 0.90f, 4), (-3.2f, 7.4f, 0.75f, 5), (-4.0f, 5.4f, 0.70f, 7), (-4.6f, 3.4f, 0.70f, 6), (-5.4f, 1.5f, 0.75f, 5), (-6.0f, -0.6f, 0.70f, 8), (-6.4f, -2.7f, 0.70f, 9), (-6.8f, -4.8f, 0.90f, 4), (-3.4f, -6.4f, 0.90f, 4) })
+            // жилы лежат в проёме у шарнира: от своей перемычки до следующей. kind — какие из них видны (0 — только тёмные кабели)
+            var cs = new List<(float x, float y, float r, int col)> { (-2.0f, 7.6f, 1.7f, 1), (-1.6f, 3.8f, 1.7f, 0), (-2.2f, -0.2f, 1.7f, 1), (-2.6f, -4.4f, 1.7f, 0), (-4.6f, -7.4f, 1.5f, 1) };
+            if (kind == 1) cs.AddRange(new[] { (-4.4f, 8.6f, 0.9f, 5), (-4.2f, 5.8f, 0.8f, 4), (-5.2f, 1.4f, 0.8f, 4) });                                             // белая
+            if (kind == 2) cs.AddRange(new[] { (-4.2f, 8.4f, 0.7f, 7), (-4.9f, 6.6f, 0.7f, 7), (-4.0f, 5.0f, 0.7f, 5), (-5.6f, 3.2f, 0.7f, 7), (-5.0f, 0.4f, 0.8f, 4) });   // жёлто-зелёные
+            if (kind == 3) cs.AddRange(new[] { (-4.2f, 8.2f, 0.7f, 6), (-5.0f, 6.2f, 0.7f, 6), (-5.6f, 3.6f, 0.7f, 6), (-5.8f, 0.6f, 0.7f, 6) });                       // красные
+            if (kind == 4) cs.AddRange(new[] { (-4.2f, 8.4f, 0.7f, 5), (-4.8f, 6.6f, 0.7f, 6), (-5.2f, 4.6f, 0.7f, 5), (-5.8f, 2.4f, 0.7f, 6), (-5.6f, -0.2f, 0.8f, 4) });   // красные с белыми
+            if (kind == 5) cs.AddRange(new[] { (-4.2f, 8.4f, 0.7f, 8), (-4.8f, 6.8f, 0.7f, 8), (-5.2f, 5.0f, 0.7f, 7), (-5.8f, 3.0f, 0.7f, 9), (-6.0f, 0.8f, 0.7f, 7), (-5.4f, -1.6f, 0.7f, 5) });   // сиреневые, зелёная, оранжевая
+            if (kind == 6) cs.AddRange(new[] { (-4.2f, 8.2f, 0.7f, 7), (-5.0f, 6.4f, 0.8f, 5), (-5.6f, 4.2f, 0.7f, 5), (-5.8f, 1.8f, 0.7f, 7) });                       // зелёные с белыми
+            for (int wi = 0; wi < cs.Count; wi++)
             {
-                float wj = (wi % 2 == 0 ? 1f : -1f) * 0.0007f;
-                MeshObj(l, "Core" + wcol, AdmMeshKit.Tube("chain_core198_" + wi++, new[] { new Vector3(wx * 0.001f, wy * 0.001f, -h2 - 0.0012f), new Vector3(wx * 0.001f + wj, wy * 0.001f + wj * 0.6f, -h2 * 0.35f), new Vector3(wx * 0.001f - wj * 0.6f, wy * 0.001f - wj, h2 * 0.35f), new Vector3(wx * 0.001f, wy * 0.001f, h2 + 0.0012f) }, wr * 0.001f, 6, 2), Vector3.zero, Quaternion.identity, "White", false);
+                var (wx, wy, wr, wcol) = cs[wi]; float wj = (wi % 2 == 0 ? 1f : -1f) * (wi < 5 ? 0.0002f : 0.0006f), za = -0.0060f, zb2 = h2 + 0.0125f;
+                MeshObj(l, "Core" + wcol, AdmMeshKit.Tube("chain_core207_" + kind + "_" + wi, new[] { new Vector3(wx * 0.001f, wy * 0.001f, za), new Vector3(wx * 0.001f + wj, wy * 0.001f + wj * 0.8f, Mathf.Lerp(za, zb2, 0.35f)), new Vector3(wx * 0.001f - wj, wy * 0.001f - wj, Mathf.Lerp(za, zb2, 0.70f)), new Vector3(wx * 0.001f, wy * 0.001f, zb2) }, wr * 0.001f, 6, 2), Vector3.zero, Quaternion.identity, "White", false);
             }
             float bl = len - 0.0140f; float yA = Tc / 2f - 0.0115f, yB = -Tc / 2f + 0.0105f, y1 = Tc / 2f - 0.004f, y2 = -Tc / 2f + 0.002f;   // окно в боку — у шарнира, 9,5 мм на 13,5 мм (видео 6,5 и 11 с)
             foreach (float sx in new[] { 1f })   // наружная сторона петли
