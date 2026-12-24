@@ -2300,6 +2300,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     if (side > 0) dp.AddRange(new[] { new Vector2(xe, 0.0599f), new Vector2(0.0150f, 0.0599f), new Vector2(0.0136f, 0.0592f), new Vector2(0.0130f, 0.0578f), new Vector2(0.0130f, 0.0049f), new Vector2(0.0136f, 0.0035f), new Vector2(0.0150f, 0.0028f), new Vector2(xe, 0.0028f) });   // прорезь 57 мм у нижней кромки, рядом с рельсом (T4, видео 4,5 и 6,5 с)
                     MeshObj(dt, "DeckR", AdmMeshKit.Plate("deck_r198" + (side < 0 ? "a" : "b"), dp.ToArray(), 0.0016f, 'y'), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
                 }
+                Box(s, "DeckFlange", new Vector3(0.0583f, 0.0508f, (dz0 + dz1) / 2f), new Vector3(0.0064f, 0.0010f, dz1 - dz0), "ShelfBlack", false, 0f);   // верхний отгиб под лоток БП: щели между ними нет, платы сбоку не видно (видео 14,5 с)
                 Box(dt, "DeckEdge", new Vector3(dx0 + 0.0003f, 0.0009f, (dz0 + dz1) / 2f), new Vector3(0.0007f, 0.0003f, dz1 - dz0), "EdgeGlintDark", false, 0f);   // светлая верхняя кромка
                 foreach (float hz in dhz)
                 {
