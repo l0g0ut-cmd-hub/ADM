@@ -582,6 +582,13 @@ namespace Adm.EditorTools
             ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0526f, 1.3147f, -0.1969f), new Vector3(-0.0766f, -0.9712f, 0.2254f), new Vector3(0.0088f, 0.2254f, 0.9742f), 76.55f, 787, 1400, log);   // камера фото 21.12
             // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
             Shot(cam, orbit, dir, "P3_pedestal_open", 0, 78, 0.34f, log, new Vector3(0.075f, 0.58f, -0.02f));
+            {   // винты пьедестала в пазах: сверху и косо спереди (без верхней плиты валидатора над ними)
+                var pt = C("pedestal").transform; var hidV = C("validator_drawer").gameObject; hidV.SetActive(false);
+                Vector3 PP(float x, float y, float z) => M.transform.InverseTransformPoint(pt.TransformPoint(new Vector3(x, y, z))); Vector3 PD(float x, float y, float z) => new Vector3(x, y, z).normalized;
+                ShotAt(cam, dir, "P7_pedestal_bolts_front", PP(0.0f, 0.13f, -0.150f), PD(0f, -0.88f, 0.47f), PD(0f, 0.47f, 0.88f), 50f, 1200, 900, log);
+                ShotAt(cam, dir, "P8_pedestal_bolts_top", PP(0.0f, 0.30f, 0.0f), PD(0f, -1f, 0f), PD(0f, 0f, 1f), 46f, 900, 1200, log);
+                hidV.SetActive(true);
+            }
             // вырез у каретки и зелёная шестерня: вид слева-сверху; затем пьедестал снят, валидатор на месте
             Shot(cam, orbit, dir, "P4_gears_left", 62, 48, 0.24f, log, new Vector3(0.03f, 0.58f, -0.06f));
             Shot(cam, orbit, dir, "P6_magicbox_right", -55, 38, 0.30f, log, new Vector3(0.085f, 0.61f, 0.14f));
