@@ -1589,7 +1589,7 @@ namespace Adm.EditorTools
         {
             float hw = SafeW / 2f;
             // рамка — один лист без швов в углах, наружные углы скруглены (v5_front_printer_receipt, нижний левый угол крупно)
-            MeshObj(body, "Frame", AdmMeshKit.FrameRing("safe_frame186", SafeW + 0.0002f, SafeH, 0.0050f, FrameSide + 0.0001f, FrameBottom, SafeW - FrameSide + 0.0001f, SafeH - FrameTop, 0.0010f, 0.0012f, 0.0145f), new Vector3(-hw - 0.0001f, 0, SafeFront), Quaternion.identity, "Steel", true);
+            MeshObj(body, "Frame", AdmMeshKit.FrameRing("safe_frame193", SafeW + 0.0002f, SafeH, 0.0050f, FrameSide + 0.0001f, FrameBottom, SafeW - FrameSide + 0.0001f, SafeH - FrameTop, 0.0010f, 0.0007f, 0.0145f), new Vector3(-hw - 0.0001f, 0, SafeFront), Quaternion.identity, "Steel", true);
             foreach (var (nx, fxc, fyc, fw, fh) in new[] { ("L", -hw + FrameSide / 2f, SafeH / 2f, FrameSide, SafeH), ("R", hw - FrameSide / 2f, SafeH / 2f, FrameSide, SafeH), ("Top", 0f, SafeH - FrameTop / 2f, SafeW - 2 * FrameSide + 0.004f, FrameTop), ("Bottom", 0f, FrameBottom / 2f, SafeW - 2 * FrameSide + 0.004f, FrameBottom) })
                 Box(body, "FrameBack_" + nx, new Vector3(fxc, fyc, SafeFront + 0.0218f), new Vector3(fw - 0.0004f, fh - 0.0004f, 0.0164f), "Steel", true, 0f);   // тело рамки за листом: сзади она закрыта
             // тёмный зазор вокруг двери (дно щели)
@@ -1864,8 +1864,8 @@ namespace Adm.EditorTools
             // лючок батарейки 46×109 мм: пластина на винте внизу и накатанном барашке вверху, наклейка 38×69
             Box(ct, "HatchPlate", DP(172f, 255.5f, FaceZ + 0.6f), new Vector3(0.0460f, 0.1090f, 0.0012f), "SteelHammer", false, 0.0004f);
             Decal(ct, "HatchLabel", DP(170.5f, 255.5f, FaceZ + 1.4f), new Vector2(0.0380f, 0.0690f), "T_HatchLabel", Quaternion.Euler(0, 180, 0));
-            Cyl(ct, "HatchKnobNeck", DP(172f, 299f, FaceZ + 5.2f), new Vector3(0.0052f, 0.0080f, 0.0052f), "Zinc", Quaternion.Euler(90, 0, 0));
-            Cyl(ct, "HatchKnob", DP(172f, 299f, FaceZ + 12.2f), new Vector3(0.0092f, 0.0062f, 0.0092f), "SteelSatin", Quaternion.Euler(90, 0, 0));
+            Cyl(ct, "HatchKnobNeck", DP(172f, 299f, FaceZ + 5.2f), new Vector3(0.0062f, 0.0080f, 0.0062f), "ChromeDark", Quaternion.Euler(90, 0, 0));
+            Cyl(ct, "HatchKnob", DP(172f, 299f, FaceZ + 12.2f), new Vector3(0.0096f, 0.0070f, 0.0096f), "ChromeDark", Quaternion.Euler(90, 0, 0));   // накатная головка тёмная, как и ножка (safe_door_bolts крупно)
             Cyl(ct, "HatchScrew", DP(172.5f, 210f, FaceZ + 2.2f), new Vector3(0.0064f, 0.0022f, 0.0064f), "Zinc", Quaternion.Euler(90, 0, 0));
             // четыре винта у петель и место хранения стопорного винта внизу у кромки замка
             foreach (float vy in new[] { 418f, 293f, 171f, 48f })
@@ -2131,7 +2131,7 @@ namespace Adm.EditorTools
             // замок сервисной зоны: лицо Ø19 мм — зеркальный хром, как и кольцо Ø21 мм вокруг него; прорезь с латунью и номер «30»
             float kx = pl + 0.1605f, ky = 0.0350f;
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.0008f), new Vector3(0.0212f, 0.0022f, 0.0212f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0018f), new Vector3(0.0188f, 0.0006f, 0.0188f), "Chrome", Quaternion.Euler(90, 0, 0));
+            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0018f), new Vector3(0.0188f, 0.0006f, 0.0188f), "LockFaceChrome", Quaternion.Euler(90, 0, 0));
             Decal(s, "KeyNumber", new Vector3(kx, ky, F - 0.0023f), new Vector2(0.0212f, 0.0212f), "T_Key30", null, true);
 
             // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261). По фото сверху 22.12 задний торец БП при
@@ -4154,6 +4154,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "DoorCoat": c = new Color(0.022f, 0.022f, 0.025f); metal = 0.5f; smooth = 0.66f; bump = "T_Hammer_N"; bumpScale = 0.20f; tiling = new Vector2(1.9f, 1.9f); break;   // кожух двери: глянцевая, шагрень мелкая и слабая (safe_door_bolts)
                 case "RigelChrome": c = Color.white; albedo = "T_ChromeBand"; metal = 0.95f; smooth = 0.88f; break;   // хром: полосы отражений по окружности
                 case "ChromeDark": c = new Color(0.27f, 0.28f, 0.29f); metal = 1f; smooth = 0.86f; break;
+                case "LockFaceChrome": c = new Color(0.58f, 0.59f, 0.585f); metal = 1f; smooth = 0.88f; break;   // лицо замка сервисной зоны
                 case "LockChrome": c = new Color(0.72f, 0.69f, 0.64f); metal = 1f; smooth = 0.72f; break;   // сатинированный никель, тёплый (фото v5)
                 case "Zinc": c = new Color(0.60f, 0.61f, 0.63f); metal = 0.9f; smooth = 0.6f; break;
                 case "BoltBright": c = new Color(0.86f, 0.87f, 0.88f); metal = 0.1f; smooth = 0.5f; break;   // заклёпки и головки под светом — почти белые на всех кадрах
