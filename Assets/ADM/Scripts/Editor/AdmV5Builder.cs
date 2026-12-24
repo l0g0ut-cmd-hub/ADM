@@ -1577,7 +1577,7 @@ namespace Adm.EditorTools
                 Box(body, "DoorRecess_L", new Vector3(-rx + 0.0054f, (ry0 + ry1) / 2f, rz), new Vector3(0.0108f, ry1 - ry0, 0.012f), "SteelInSafe", false, 0.0012f);
                 Box(body, "DoorRecess_R", new Vector3(rx - 0.0054f, (ry0 + ry1) / 2f, rz), new Vector3(0.0108f, ry1 - ry0, 0.012f), "SteelInSafe", false, 0.0012f);
             }
-            foreach (float gs in new[] { -1f, 1f }) Box(body, "FrameInner", new Vector3(gs * (hw - FrameSide - 0.0002f), (FrameBottom + SafeH - FrameTop) / 2f, SafeFront + 0.0080f), new Vector3(0.0004f, SafeH - FrameTop - FrameBottom - 0.001f, 0.0110f), "SteelInSafe", false, 0f);
+            foreach (float gs in new[] { -1f, 1f }) Box(body, "FrameInner", new Vector3(gs * (hw - FrameSide - 0.0002f), (FrameBottom + SafeH - FrameTop) / 2f, SafeFront + 0.0080f), new Vector3(0.0004f, SafeH - FrameTop - FrameBottom - 0.001f, 0.0110f), "ShelfBlack", false, 0f);
             // заклёпок на рамке v5 нет (все фото v5; на условном чертеже они нарисованы)
             // ответные гнёзда ригелей в правой стойке и в верхней перекладине
             for (int i = 0; i < 4; i++)
@@ -1901,11 +1901,11 @@ namespace Adm.EditorTools
             var head = Group(_root, "Head");
             float y0 = SafeH, hw = HeadW / 2f, F = HeadFront;
             float hz0 = F + PanelD + 0.003f;      // между бортом и панелью видна тёмная щель ≈3 мм (v5_top_view)
-            float depth = SafeBack - hz0, zc = (SafeBack + hz0) / 2f;
+            float depth = SafeBack - hz0, zc = (SafeBack + hz0) / 2f, hzS = -0.2858f;   // борта доходят до панелей: щель 2,7 мм (v5_top_view)
             // стальной корпус головы за пластиковыми панелями
             PlateWithHole(head, "Floor", -HeadW / 2f + 0.0012f, HeadW / 2f - 0.0012f, hz0, SafeBack - 0.0012f, PedHoleX0, PedHoleX1, PedHoleZ0, PedHoleZ1, y0 - 0.0046f, 0.01f, "HeadFloor");   // дно головы — верх сейфа, без ступеньки (7 ракурсов решены вместе, 23.12)
             const float RcL = 0.0030f, RcR = 0.0055f; float shw = HeadH - 0.008f;
-            Box(head, "SideL", new Vector3(-hw + 0.0015f, y0 + shw / 2f, (hz0 + SafeBack - RcL) / 2f), new Vector3(0.003f, shw, SafeBack - RcL - hz0), "SteelHammer", true, 0f);
+            Box(head, "SideL", new Vector3(-hw + 0.0015f, y0 + shw / 2f, (hzS + SafeBack - RcL) / 2f), new Vector3(0.003f, shw, SafeBack - RcL - hzS), "SteelHammer", true, 0f);
             Box(head, "SideLiner", new Vector3(-hw + 0.0033f, y0 + shw / 2f - 0.0005f, (hz0 + SafeBack) / 2f), new Vector3(0.0006f, shw - 0.001f, SafeBack - hz0 - 0.008f), "HeadInside", false, 0f);
             foreach (var (sg, rc, key) in new[] { (-1f, RcL, "l"), (1f, RcR, "r") })
             {
@@ -1932,11 +1932,11 @@ namespace Adm.EditorTools
             // щель борт — панель: внутри темно (полая панель), сквозь неё ничего не просвечивает
             foreach (float sgn in new[] { -1f, 1f })
             {
-                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0055f), y0 + 0.0895f, F + PanelD + 0.0018f), new Vector3(0.007f, 0.042f, 0.0026f), "Void", false, 0f);
+                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0049f), y0 + 0.0893f, -0.2875f), new Vector3(0.0094f, 0.0432f, 0.0014f), "Void", false, 0f);
                 Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0055f), y0 + 0.0225f, F + 0.0715f), new Vector3(0.007f, 0.043f, 0.0040f), "Void", false, 0f);
             }
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
-            Box(head, "SideR_Front", new Vector3(hw - 0.0015f, y0 + sh / 2, (hz0 + nzA) / 2f), new Vector3(0.003f, sh, nzA - hz0), "SteelHammer", true, 0f);   // тонкий лист, а не брусок (замечание заказчика 23.12)
+            Box(head, "SideR_Front", new Vector3(hw - 0.0015f, y0 + sh / 2, (hzS + nzA) / 2f), new Vector3(0.003f, sh, nzA - hzS), "SteelHammer", true, 0f);   // тонкий лист, а не брусок (замечание заказчика 23.12)
             Box(head, "SideLiner", new Vector3(hw - 0.0033f, y0 + sh / 2 - 0.0005f, (hz0 + nzA) / 2f), new Vector3(0.0006f, sh - 0.001f, nzA - hz0 - 0.004f), "HeadInside", false, 0f);
             Box(head, "SideR_Rear", new Vector3(hw - 0.0015f, y0 + sh / 2, (nzB + SafeBack - RcR) / 2f), new Vector3(0.003f, sh, SafeBack - RcR - nzB), "SteelHammer", true, 0f);
             Box(head, "SideLiner", new Vector3(hw - 0.0033f, y0 + sh / 2 - 0.0005f, (nzB + SafeBack) / 2f), new Vector3(0.0006f, sh - 0.001f, SafeBack - nzB - 0.012f), "HeadInside", false, 0f);
