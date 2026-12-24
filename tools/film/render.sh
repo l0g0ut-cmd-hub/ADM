@@ -6,7 +6,7 @@ D=$(dirname "$(realpath "$0")"); P=$(realpath "$1"); S=$(realpath "$2"); O=$3; W
 T=$(mktemp -d); mkfifo "$T/v" "$T/x"; trap 'rm -rf "$T"' EXIT
 gcc -O3 -march=native -ffast-math -fopenmp -o "$T/fx" "$D/fx.c" -lm || exit 9
 case "$O" in
-  *.mp4) ENC="-c:v libx264 -preset slow -crf 14 -aq-mode 3 -pix_fmt yuv420p -g $FPS -bf 2 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -video_track_timescale 60000"; VF="scale=out_color_matrix=bt709:out_range=tv" ;;
+  *.mp4) ENC="-c:v libx264 -preset slow -crf 12 -aq-mode 3 -pix_fmt yuv420p -g $FPS -bf 2 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -video_track_timescale 60000"; VF="scale=out_color_matrix=bt709:out_range=tv" ;;
   *) ENC="-q:v 2"; VF="null" ;;
 esac
 ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 -s ${W}x${H} -r $FPS -i "$T/x" -vf "$VF" $ENC "$O" & FF=$!

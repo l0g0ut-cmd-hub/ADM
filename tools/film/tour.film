@@ -8,10 +8,10 @@
 0      spot Rim  1.10 2.70  1.10  0.00 0.60 0.45  5  80 0.90  0.80 0.90 1.0  0
 
 # --- 1. кассир входит, камера плывёт к АДМ
-0      pace cashier 0.80 0.86 160
-0      warp cashier 2.95 -1.42 262
-0      route cashier safe 3.0 -1.42 2.5 -1.48 1.95 -1.22 1.50 -0.62 1.16 -0.06
-0      walk cashier come
+-1.2   pace cashier 0.80 0.86 160
+-1.2   warp cashier 3.35 -1.36 262
+-1.2   route cashier safe 3.4 -1.36 3.0 -1.42 2.5 -1.48 2.0 -1.22 1.62 -0.60 1.36 0.02
+-1.2   walk cashier come
 0      cam -1.95 1.42 -2.45   1.00 0.94 -0.42  40
 2.4    cam -1.50 1.32 -2.05   0.88 0.86 -0.18  40
 4.6    cam -0.42 1.08 -0.85   0.22 0.66  0.36  39
@@ -57,64 +57,68 @@
 # --- 5. ноутбук и MAI
 25.8   usb 1
 29.0   mai
-0      cursor 470 300
+-1     cursor 470 300
 30.3   cam -0.30 1.10 -0.30  -0.62 0.86  0.75  40
 32.0   cam -0.925 0.985 0.790  -0.879 0.876 1.088  35
-31.8   cursor 470 300
-32.4   cursor 46 296
-32.5   click
-33.2   cursor 46 296
-33.8   cursor 38 32
-33.9   click
-34.4   cursor 60 92
-34.5   click
-35.0   cursor 60 192
-35.1   click
-36.4   cursor 420 330
+31.7   cursor 470 300
+32.3   cursor 46 296
+32.35  click
+32.6   cursor 46 296
+33.2   maiset _running true
+33.5   cursor 38 32
+33.6   click
+34.0   cursor 60 92
+34.15  click
+34.8   cursor 55 146
+35.0   click
+35.2   cursor 55 146
+36.2   cursor 420 330
 38.4   cam -0.932 0.970 0.812  -0.879 0.876 1.088  35
 # --- 6. акт
 37.0   act
-39.2   type req 0.3 6-018452
-39.4   type reqDate 0.3 24.12.26
-39.6   type customer 0.6 ООО «Торговый дом»
-39.9   type object 0.5 Магазин № 12
-40.2   type city 0.3 Москва
-40.4   type address 0.6 ул. Садовая, д. 5
-40.7   type arrTime 0.3 10:15
-40.8   type arrDate 0.3 24.12.2026
-41.0   type doneTime 0.3 11:40
-41.1   type doneDate 0.3 24.12.2026
-41.4   type sn 0.4 2600000XXXXXX
-41.5   kind 2
-41.6   pick vyezd 1
-41.7   pick anchor 0
-41.8   pick door 0
-41.9   pick bag 0
-42.0   pick twisted 0
-42.15  pick link 0
-42.3   pick cards 0
-42.45  pick auth 0
-42.6   pick deposit 0
-42.75  pick ready 0
-41.7   type works 1.9 Обновлено ПО главной платы.\nЗаменены входные датчики валидатора.\nКалибровка и сервисное внесение — успешно.
+39.75   type req 0.3 6-018452
+39.95   type reqDate 0.3 24.12.26
+40.15   type customer 0.6 ООО «Торговый дом»
+40.45   type object 0.5 Магазин № 12
+40.75   type city 0.3 Москва
+40.95   type address 0.6 ул. Садовая, д. 5
+41.25   type arrTime 0.3 10:15
+41.35   type arrDate 0.3 24.12.2026
+41.55   type doneTime 0.3 11:40
+41.65   type doneDate 0.3 24.12.2026
+41.95   type sn 0.4 2600000XXXXXX
+41.85   kind 2
+41.95   pick vyezd 1
+42.05   pick anchor 0
+42.15   pick door 0
+42.25   pick bag 0
+42.35   pick twisted 0
+42.50  pick link 0
+42.65   pick cards 0
+42.80  pick auth 0
+42.95   pick deposit 0
+43.10  pick ready 0
+42.0   type works 1.5 Обновлено ПО главной платы.\nЗаменены входные датчики валидатора.\nКалибровка и сервисное внесение — успешно.
 40.2   cam -1.392 0.985 0.900  -1.388 0.752 1.008  33
 41.3   cam -1.388 0.985 0.885  -1.386 0.752 0.992  33
 42.5   cam -1.384 1.000 0.810  -1.384 0.752 0.925  34
-43.6   cam -1.378 1.010 0.790  -1.382 0.752 0.910  34
-44.5   cam -1.320 1.180 0.610  -1.330 0.752 0.880  38
+43.3   cam -1.378 1.010 0.790  -1.382 0.752 0.910  34
+44.1   cam -1.330 1.150 0.640  -1.310 0.752 0.880  37
+45.2   cam -1.260 1.300 0.340  -0.600 0.800 0.180  41
 # пока камера у стола — АДМ закрывается
 39.0   force service_drawer close 1.0
 39.0   force validator_drawer close 1.0
+40.2   usb 0
 40.5   show top_cover
 40.5   force top_cover install 0.8
 # --- 7. инкассатор, замок, дверь сейфа
 42.0   pace collector 0.80 0.92 160
 42.0   warp collector 3.10 -1.45 265
-42.0   route collector safe 3.1 -1.45 2.5 -1.55 1.5 -1.75 0.5 -1.78 -0.4 -1.55 -0.90 -1.00 -1.00 -0.42
+42.0   route collector safe 3.1 -1.45 2.5 -1.55 1.5 -1.75 0.5 -1.78 -0.4 -1.60 -0.95 -1.05 -0.90 -0.10
 42.0   walk collector come
-46.0   cam -1.16 1.36 0.00   1.10 0.95 -1.35  42
-47.3   cam -0.55 1.18 -0.62  0.10 0.62 -0.10  42
-48.7   cam  0.085 0.415 -0.010  0.058 0.280 0.330  33
+46.3   cam -1.10 1.35 -0.06   1.10 0.95 -1.38  42
+47.5   cam -0.52 1.15 -0.62  0.08 0.60 -0.05  42
+48.9   cam  0.090 0.385 -0.075  0.058 0.270 0.252  32
 48.6   lockkey On
 48.85  lockkey 2
 49.1   lockkey 5
@@ -125,19 +129,19 @@
 50.0   bail open 0.5
 50.4   do safe_door Unlock
 50.45  ring open 1.0
-50.7   cam  0.135 0.400 -0.030  0.058 0.277 0.330  33
+50.7   cam  0.150 0.365 -0.070  0.058 0.268 0.252  32
 51.5   bail close 0.5
 51.5   move safe_door Open 2.4
-47.6   route cashier safe 2.95 -1.42 2.5 -1.48 1.95 -1.22 1.45 -0.62 1.00 0.10
+47.6   route cashier safe 2.95 -1.42 2.5 -1.48 2.0 -1.22 1.50 -0.50 1.05 0.32
 47.6   warp cashier 2.95 -1.42 262
 47.6   walk cashier come
-52.3   face cashier 0.25 -2.4
 53.0   cam  0.52 0.80 -0.75  0.00 0.42  0.40  40
 52.2   offset top_cover 0 0.33 0.02
 52.2   force top_cover remove 2.2
 52.6   force validator_drawer open 2.2
 52.9   force service_drawer open 2.2
-53.2   face collector -0.15 -2.4
-55.6   cam  0.10 1.15 -2.30  -0.02 0.72  0.30  41
-60.0   cam  0.03 1.20 -2.62  -0.02 0.74  0.30  39
+52.3   face cashier 0.40 -2.6
+53.2   face collector 0.20 -2.6
+55.6   cam  0.44 1.40 -2.35   0.04 0.84  0.25  41
+60.0   cam  0.34 1.48 -2.66   0.04 0.86  0.25  39
 60.0   end
