@@ -2046,7 +2046,9 @@ namespace Adm.EditorTools
             var s = sd.transform;
 // лоток уходит под лицевую панель и прикручен к ней: просвета между ними нет (v5_top_zones_full_out, фото 21.12)
             Box(s, "Tray", new Vector3(0.0045f, 0.0045f, (F + 0.005f + SafeBack - 0.012f) / 2f), new Vector3(0.1750f, 0.004f, SafeBack - F - 0.017f), "SteelHammer");
-            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Data("svc_panel162", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT), new Vector3(-SvcW / 2f, 0, F), Quaternion.identity, "Panel", true);
+            // сзади панель — полая оболочка: в тени, почти чёрная (видео и фото 2: за кромкой панели тёмная полоса)
+            var fpl = MeshObj(s, "FrontPanelLeft", AdmMeshKit.Data("svc_panel180", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT, -1), new Vector3(-SvcW / 2f, 0, F), Quaternion.identity, "Panel", true);
+            MeshObj(fpl.transform, "FrontPanelBack", AdmMeshKit.Data("svc_panel180b", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
             float pl = -SvcW / 2f; // левая кромка панели
             
             // наклейка аппарата с принтером: 188,5×69 мм, Г-образная (левый нижний угол вырезан под принтер); 44…232,5 мм от левой
@@ -2432,7 +2434,15 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // рукояткой, окно экрана; снято с v5_front_printer_pax, v5_front_printer_receipt, v5_door_bolts_display. Без швов и срезов углов.
             float L = -ValW / 2f, pcx = L + ValAxisU, xk = L + 0.2023f;   // ось кармана; ось клавиатуры, экрана и клавиш
             const float ShInL = 0.0425f, ShInR = 0.1175f;
-            MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel162", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
+            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel180", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, -1), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
+            MeshObj(fpr.transform, "FrontPanelBack", AdmMeshKit.Data("val_panel180b", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+            {   // дно кармана между стенками канала у задней кромки чуть выше (0,4 мм) и сходит на нет за 30 мм: на всех трёх фото v5 видны две тонкие черты
+                float wx = 37.3f, wh = 0.40f, wl = 30f, wzr = 45.6f, wyr = 72.6f, wk = (72.6f - 43.7f) / 45.6f; float ny = Mathf.Cos(Mathf.Atan(wk)), nz = -Mathf.Sin(Mathf.Atan(wk));
+                Vector3 A = new Vector3(-wx, wyr + wh, wzr), Bw = new Vector3(wx, wyr + wh, wzr), Cw = new Vector3(wx, wyr - wl * wk + 0.03f, wzr - wl), Dw = new Vector3(-wx, wyr - wl * wk + 0.03f, wzr - wl);
+                float[] V3(params Vector3[] q) { var o3 = new List<float>(); foreach (var e in q) { o3.Add(e.x); o3.Add(e.y); o3.Add(e.z); } return o3.ToArray(); }
+                var up = new Vector3(0, ny, nz); var dn = Vector3.down * 0.8f;
+                MeshObj(fpr.transform, "PocketRise", AdmMeshKit.Data("pocket_rise180", V3(A, Bw, Cw, Dw, A, A + dn, Dw, Bw, Bw + dn, Cw), V3(up, up, up, up, Vector3.left, Vector3.left, Vector3.left, Vector3.right, Vector3.right, Vector3.right), new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 7, 8, 9 }), new Vector3(0.0824f, 0, 0), Quaternion.identity, "Panel", false);
+            }
             float ValXi = pcx + 0.0024f;   // начинка сжата по x от оси зоны — ось валидатора и пьедестала попадает на ось кармана
             float ValX = pcx;                                       // валидатор стоит по центру кармана приёма: щель кармана, вход валидатора и рукоятка — на одной оси
             // Салазки правые (валидатор), каталог ЗИП T-07028 + видео 22.12 (14,5 с): выдвижная часть — две молотковые боковины
@@ -2497,7 +2507,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Box(v, "BanknoteSlot", new Vector3(L + (ShInL + ShInR) / 2f, 0.0755f, F + PanelD - 0.001f), new Vector3(ShInR - ShInL, 0.0055f, 0.002f), "Void", false, 0.0003f);
             {   // рельефный знак ⏏ на дне кармана: по оси, 26,5×18,6 мм, центр 30,8 мм от губы вдоль дна
                 float fa = Mathf.Atan2(0.0726f - 0.0437f, 0.0456f), ft = 0.0308f;
-                Decal(v, "InsertArrow", new Vector3(L + 0.080f, 0.0437f + ft * Mathf.Sin(fa) + 0.0003f * Mathf.Cos(fa), F + ft * Mathf.Cos(fa) - 0.0003f * Mathf.Sin(fa)), new Vector2(0.0265f, 0.0186f), "T_Arrow", Quaternion.Euler(90f - fa * Mathf.Rad2Deg, 0, 0), true);
+                Decal(v, "InsertArrow", new Vector3(L + 0.0824f, 0.0437f + ft * Mathf.Sin(fa) + 0.0003f * Mathf.Cos(fa), F + ft * Mathf.Cos(fa) - 0.0003f * Mathf.Sin(fa)), new Vector2(0.0265f, 0.0186f), "T_Arrow", Quaternion.Euler(90f - fa * Mathf.Rad2Deg, 0, 0), true);
             }
             // шильдики со штрихкодом внизу наружных боков обеих панелей: 42×10 мм, 11…53 мм от лица, 10…20 мм от низа (номера условные)
             Decal(v, "SideBarcode", new Vector3(ValW / 2f + 0.0003f, 0.039f, F + 0.0355f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, -90, 0));
@@ -2558,7 +2568,10 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // верха головы (тот же профиль, что раньше стоял на панели). Профиль задан в координатах зоны v — переводим в крышку.
                 var o = val.transform.localPosition + vlid.localPosition;
                 // цельная рукоятка: верх и скос вровень с панелью, под нижней кромкой скоса грань уходит назад вниз к щели приёма
-                MeshObj(vlid, "Handle", AdmMeshKit.Data("val_handle162", AdmPanelData.HandleV, AdmPanelData.HandleN, AdmPanelData.HandleT), new Vector3(0.080f - ValAxisU - (ValXi - ValX), -o.y, F - o.z), Quaternion.identity, "Panel", true);
+                var hgo = MeshObj(vlid, "Handle", AdmMeshKit.Data("val_handle180", AdmPanelData.HandleV, AdmPanelData.HandleN, AdmPanelData.HandleT, -1), new Vector3(0.0824f - ValAxisU - (ValXi - ValX), -o.y, F - o.z), Quaternion.identity, "Panel", true);
+                MeshObj(hgo.transform, "HandleBack", AdmMeshKit.Data("val_handle180b", AdmPanelData.HandleV, AdmPanelData.HandleN, AdmPanelData.HandleT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+                // шов между рукояткой и плечами — тонкая чёрная черта (фото 1 и 2, видео)
+                foreach (float hs in new[] { -1f, 1f }) MeshObj(hgo.transform, "HandleSeam", AdmMeshKit.Plate("handle_seam180", new[] { new Vector2(0.1065f, 0.1184f), new Vector2(0.0782f, 0.1184f), new Vector2(0.0660f, 0.1106f), new Vector2(0.1065f, 0.1106f) }, 0.0004f, 'x'), new Vector3(hs * 0.04845f, 0, 0), Quaternion.identity, "Void", false);
             }
 
             // пьедестал — НЕПОДВИЖЕН в голове (видео 22.12, 13,5–14,5 с; фото v5_validator_sensor_latch_pedestal): чёрный пластиковый
@@ -3320,8 +3333,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         new Vector3(xm + 0.0080f + hrt * 0.45f, hyy, ze + hb + 0.0026f), new Vector3(xr + hrt - 0.0012f, hyy, ze + 0.0080f), new Vector3(xr + hrt, hyy, zA - 0.0120f), new Vector3(xr + hrt * 0.45f, y - 0.004f, zA + 0.0060f) }, hr, 10, 7), Vector3.zero, Quaternion.identity, "Cloth", false);
                 }
                 // в петле между жгутами видны жёлтый и белый провода (видео 4,5; 6,5; 11 и 14,5 с — четыре ракурса)
-                foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", 0.0008f, -0.0006f, 0.0005f), ("b", "White", 0.0014f, 0f, 0.0008f) })
-                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop176w" + wn, new[] { new Vector3(-0.0452f, y0 + 0.0690f + wh, -0.1085f + wz), new Vector3(-0.0420f, y0 + 0.0687f + wh, -0.1118f + wz), new Vector3(-0.0375f, y0 + 0.0685f + wh, -0.1142f + wz), new Vector3(-0.0330f, y0 + 0.0685f + wh, -0.1149f + wz), new Vector3(-0.0290f, y0 + 0.0690f + wh, -0.1141f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
+                foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", 0.0008f, -0.0007f, 0.0003f), ("b", "White", 0.0014f, 0f, 0.0008f) })
+                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop180w" + wn, new[] { new Vector3(-0.0452f, y0 + 0.0690f + wh, -0.1085f + wz), new Vector3(-0.0420f, y0 + 0.0687f + wh, -0.1118f + wz), new Vector3(-0.0375f, y0 + 0.0685f + wh, -0.1142f + wz), new Vector3(-0.0330f, y0 + 0.0685f + wh, -0.1149f + wz), new Vector3(-0.0290f, y0 + 0.0690f + wh, -0.1141f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
             }
             // подвижный концевик — на зоне: продолжает ветвь вперёд; под ним кронштейн, жгут в оплётке — вниз в зону
             float dx = x2 - drawer.localPosition.x, dz = zB - drawer.localPosition.z, yl = y - y0;

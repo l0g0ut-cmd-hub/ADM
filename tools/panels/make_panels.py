@@ -101,8 +101,11 @@ def parts():
     tv, ts = thin(G.WV), thin(0)
     rv0 = rv; rv = lambda a, b, r: .5 if tv(a, b) else rv0(a, b, r)
     rs = lambda a, b, r: .5 if ts(a, b) else r
+    # шов между рукояткой и плечами узкий, около 1 мм: кромки у него острее остальных
+    def seam(c): return lambda a, b: abs(abs(a[0]-c) - G.HH) < .6 and abs(abs(b[0]-c) - G.HH) < .6 and (a[0]-c)*(b[0]-c) > 0 and min(a[2], b[2]) > 60
+    sv, sh = seam(G.CU), seam(0); rv1 = rv; rv = lambda a, b, r: .5 if sv(a, b) else rv1(a, b, r); rh = lambda a, b, r: .5 if sh(a, b) else r
     h = G.handle(); h = [[(x-G.CU, y, z) for x, y, z in f] for f in h]
-    return dict(Validator=build(G.validator(), 1.3, rv), Handle=build(h, 1.2), Service=build(G.service(), 1.6, rs), Printer=build(G.printer(), 1.8))
+    return dict(Validator=build(G.validator(), 1.3, rv), Handle=build(h, 1.2, rh), Service=build(G.service(), 1.6, rs), Printer=build(G.printer(), 1.8))
 
 if __name__ == "__main__":
     P = {**parts(), **K.meshes()}; fm = lambda a: ",".join(("%.2f" % v).rstrip("0").rstrip(".") for v in np.asarray(a).ravel())

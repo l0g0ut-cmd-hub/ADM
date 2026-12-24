@@ -59,7 +59,7 @@ namespace Adm.EditorTools
         }
 
         // ------------------------------------------------------------------ готовый меш из AdmPanelData (мм)
-        public static Mesh Data(string key, float[] v, float[] n, int[] t)
+        public static Mesh Data(string key, float[] v, float[] n, int[] t, int back = 0)   // back: −1 — без тыльных граней, 1 — только они
         {
             key = "dt_" + key;
             if (Cache.TryGetValue(key, out var cached)) return cached;
@@ -70,7 +70,12 @@ namespace Adm.EditorTools
                 float ax = Mathf.Abs(nn.x), ay = Mathf.Abs(nn.y), az = Mathf.Abs(nn.z);
                 b.Add(p, nn, (ax > ay && ax > az ? new Vector2(p.z, p.y) : ay > az ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y)) * UvPerMeter);
             }
-            for (int i = 0; i < t.Length; i += 3) b.Tri(t[i], t[i + 1], t[i + 2], b.n[t[i]] + b.n[t[i + 1]] + b.n[t[i + 2]]);
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                var nv = b.n[t[i]] + b.n[t[i + 1]] + b.n[t[i + 2]];
+                if (back != 0 && back > 0 != (nv.z > 1.9f && v[t[i] * 3 + 2] > 100f && v[t[i + 1] * 3 + 2] > 100f && v[t[i + 2] * 3 + 2] > 100f)) continue;
+                b.Tri(t[i], t[i + 1], t[i + 2], nv);
+            }
             return Save(key, b.Build());
         }
 
