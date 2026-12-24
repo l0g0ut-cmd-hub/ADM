@@ -1,0 +1,206 @@
+PROBE|kb|skip ups_beeping/uzo_off: состояние Off не поддерживается
+PROBE|kb|skip ups_beeping/plug_out: узел power_cord не смоделирован
+PROBE|kb|skip ups_beeping/wiring: линия DF-PI-03 не смоделирована
+PROBE|kb|skip fault ups_beeping: нет поддерживаемых причин
+PROBE|kb|skip lock_no_power/contacts: узел battery_box не смоделирован
+PROBE|kb|skip buttons_swapped/cables_swapped: линия XP2=swapped_with_XP3 не поддерживается
+PROBE|kb|skip buttons_swapped/display_side: линия display.XP8=swapped_with_XP9 не поддерживается
+PROBE|kb|skip validator_misalignment/not_pushed: состояние NotLatched не поддерживается
+PROBE|kb|импорт: неисправностей 21, причин 60, пропущено причин 7
+PROBE|scene|модель woman: масштаб 0.889
+PROBE|woman|клипы: Running(mecanim), Walking(mecanim), Walking_Woman(mecanim); Animation=True
+PROBE|woman|низ сетки до посадки 0.081 м
+PROBE|scene|модель collector: масштаб 0.774
+PROBE|collector|клипы: Armature|walking_man|baselayer(mecanim); Animation=True
+PROBE|collector|низ сетки до посадки 0.170 м
+PROBE|poke|итог: торчит деталей 0
+PROBE|perf|аппарат: отрисовок было 2020, стало 683; треугольников 474562; во всей сцене теперь 852
+PROBE|scene|отражения: кубокарта комнаты
+PROBE|scene|АДМ v5: узлов 40, неисправностей в каталоге 21
+PROBE|logic|каталог: 21, пустых ссылок 0
+PROBE|screen|исправна: EM / ГОТОВ К РАБОТЕ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ » | маска 0670 флаги 0
+PROBE|screen|после карты инженера: А 1 И000 0000 0 0 / В 4 00 / Т 0 F 0 / 0000 0110 0111 0000 / 4 00 0 3 0 VB=3.05 / M1: -7, 5, 0, 174, 64 / M2: 1,5,0,0,3,0,90992 / ОТКРОЙТЕ ЗОНУ СЕРВИСА
+PROBE|screen|сервисный режим: А 4 И000 0670 0 0 | В 4 00 | Т 0 F 0 | 0000 0110 0011 0000 | 4 00 0 3 0 VB=3.05 | M1: -7, 5, 0, 174, 64 | M2: 1,5,0,0,3,40,90992 | В2: 159, 161, 224, 86
+PROBE|screen|после выхода: EM / ГОТОВ К РАБОТЕ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ »
+PROBE|fault|OK   bag_sensor/switch_dead | симптом: EM / ДАТЧИК! И020
+PROBE|fault|OK   bag_sensor/bracket | симптом: EM / ДАТЧИК! И020
+PROBE|fault|OK   bag_sensor/cable | симптом: EM / ДАТЧИК! И020
+PROBE|fault|OK   validator_no_link/cable_unplugged | симптом: EM / -5 ПОТЕРЯ СВЯЗИ / С В-ОМ
+PROBE|fault|OK   validator_no_link/switches | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 0
+PROBE|fault|OK   validator_no_link/validator_dead | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 0
+PROBE|fault|OK   validator_misalignment/latch_position | симптом: EM / ЗАБЛОКИРОВАНО: 17 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   validator_loader/glitch | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 6
+PROBE|fault|OK   validator_loader/validator_dead | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ 6
+PROBE|fault|OK   ups_not_ready/com_cable | симптом: EM / ИБП НЕ ГОТОВ
+PROBE|fault|OK   ups_not_ready/board | симптом: EM / ИБП НЕ ГОТОВ
+PROBE|fault|OK   ups_not_ready/ups_dead | симптом: EM / ИБП НЕ ГОТОВ
+PROBE|fault|OK   terminal_no_8v/cable_df_pi_06 | симптом: EM / ТЕРМИНАЛ НЕ ГОТОВ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ »
+PROBE|fault|OK   terminal_no_8v/converter | симптом: EM / ТЕРМИНАЛ НЕ ГОТОВ / СТАРТ ▶ / ДЛЯ ВЫБОРА: « ИЛИ »
+PROBE|fault|OK   service_zone_unauthorized/key_left | симптом: EM / ЗАБЛОКИРОВАНО: 6 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   service_zone_unauthorized/latch_sensor | симптом: EM / ЗАБЛОКИРОВАНО: 6 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   safe_door_sensor/switch_dead | симптом: EM / ДАТЧИК! И010
+PROBE|fault|OK   safe_door_sensor/bracket | симптом: EM / ДАТЧИК! И010
+PROBE|fault|OK   safe_door_sensor/cable | симптом: EM / ДАТЧИК! И010
+PROBE|fault|OK   safe_door_sensor/board_input | симптом: EM / ДАТЧИК! И010
+PROBE|fault|OK   psu_out_of_range/psu_5v_low | симптом: НЕТ (машина готова)
+PROBE|fault|OK   psu_out_of_range/psu_24v_high | симптом: НЕТ (машина готова)
+PROBE|fault|OK   validator_selftest/switches | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   validator_selftest/contact | симптом: EM / -5 ПОТЕРЯ СВЯЗИ / С В-ОМ
+PROBE|fault|OK   validator_selftest/st2_weak | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   validator_selftest/needs_calibration | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   validator_selftest/cis_dead | симптом: EM / ВАЛИДАТОР НЕ ГОТОВ -1
+PROBE|fault|OK   lock_sensor/switch_dead | симптом: EM / ОТК. ЗАМОК СЕЙФА
+PROBE|fault|OK   lock_sensor/bracket | симптом: EM / ОТК. ЗАМОК СЕЙФА
+PROBE|fault|OK   lock_sensor/cable | симптом: EM / ОТК. ЗАМОК СЕЙФА
+PROBE|fault|OK   lock_no_power/krona_dead | симптом: НЕТ (машина готова)
+PROBE|fault|OK   jam_validator/foreign_object | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/rear_cover_cracked | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/rollers_off | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/uv_glass_cracked | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_validator/dirty_rollers | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/bag_problem | симптом: EM / ЗАМЯТИЕ В МЕШКЕ / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   jam_pedestal/pedestal_tooth | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/carriage_latch | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/carriage_deformed | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/rollers_springs | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/overrunning_clutch | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   jam_pedestal/misalignment | симптом: EM / ЗАМЯТИЕ БАНКНОТЫ: -2
+PROBE|fault|OK   flash_degraded/flash_ok | симптом: EM / ЗАБЛОКИРОВАНО: 3 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   flash_degraded/flash_bad | симптом: EM / ЗАБЛОКИРОВАНО: 3 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/sensor_dead | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/sensor_sensitive | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/sensor_short | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   end_plate_sensor/cable_xs20 | симптом: EM / ЗАБЛОКИРОВАНО: 9 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   cr2032_low/battery | симптом: EM / ЗАБЛОКИРОВАНО: 10 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|fault|OK   buttons_swapped/display_dead | симптом: экран погас, код 1
+PROBE|fault|OK   bag_stuck/shutter_half | симптом: EM / МЕШОК ОТКРЫТ / НЕ ДО КОНЦА
+PROBE|fault|OK   bag_stuck/emergency_new | симптом: НЕТ (машина готова)
+PROBE|fault|OK   lock_not_fixing/lock_mechanism | симптом: НЕТ (машина готова)
+PROBE|fault|OK   lock_not_fixing/encryption_board | симптом: НЕТ (машина готова)
+PROBE|fault|OK   lock_not_fixing/rigel_obstacle | симптом: НЕТ (машина готова)
+PROBE|fault|OK   validator_zone_open/bracket | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|fault|OK   validator_zone_open/switch_dead | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|fault|OK   validator_zone_open/cable | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|fault|OK   validator_zone_open/board_input | симптом: EM / ОТК. ЗОНА ВАЛИДАТОРА
+PROBE|safety|OK   замена платы под напряжением: «Главная плата ADM MAIN 1.4 (GD32F450)»: работы только при выключенной АДМ
+PROBE|safety|OK   CR2032 на обесточенной плате: Заменено НА ОБЕСТОЧЕННОЙ плате — запрещено: потеря резервной памяти
+PROBE|safety|OK   зона без карты → EM / ЗАБЛОКИРОВАНО: 6 / ОБРАТИТЕСЬ В СЕРВИС
+PROBE|safety|OK   сейф без инкассатора: Замок сейфа открывает инкассатор кодом. Вызовите инкассатора
+PROBE|walk|OK   вызваны оба: кассир AtSafe, инкассатор AtSafe, мин. расстояние 1.31 м, между местами 1.62 м
+PROBE|walk|OK   уходят оба: кассир Office, инкассатор Office, мин. расстояние 0.79 м
+PROBE|logic|итог: причин 60, провалов 0, без видимого симптома 7
+PROBE|shots|01_front
+PROBE|shots|02_three_quarter
+PROBE|shots|03_side
+PROBE|shots|04_back
+PROBE|shots|05_display_close
+PROBE|shots|F1_photo_pax
+PROBE|shots|F2_photo_receipt
+PROBE|shots|F6_photo_above
+PROBE|shots|F3_photo_door
+PROBE|shots|T1_closed_like_video
+PROBE|shots|P2_val_rear_closed
+PROBE|shots|V045_like_video_4_5s
+PROBE|shots|V065_like_video_6_5s
+PROBE|shots|V11_like_video_11s
+PROBE|shots|V145_like_video_14_5s
+PROBE|shots|J1_like_jam
+PROBE|shots|T2_like_photo_top
+PROBE|shots|P3_pedestal_open
+PROBE|shots|P4_gears_left
+PROBE|shots|P6_magicbox_right
+PROBE|shots|P5_pedestal_removed
+PROBE|shots|T3_like_photo_uzo
+PROBE|shots|T4_like_photo_service
+PROBE|shots|F4_photo_top
+PROBE|shots|F7_psu_terminals_front
+PROBE|shots|F8_psu_terminals_top
+PROBE|shots|F5_ups_terminals
+PROBE|shots|F9_pawl_lifted
+PROBE|shots|F9_pawl_down
+PROBE|shots|11_head_close
+PROBE|shots|13_head_front
+PROBE|shots|15_room
+PROBE|shots|33_picture
+PROBE|shots|46_xmas_tree
+PROBE|shots|47_xmas_gifts
+PROBE|shots|16_top_terminal_card
+PROBE|shots|17_menu_deposit
+PROBE|shots|18_menu_depositing
+PROBE|shots|19_menu_ident_qr
+PROBE|shots|20_menu_collection
+PROBE|shots|12_lock_close
+PROBE|shots|K1_lock_front
+PROBE|shots|K2_lock_bail_up
+PROBE|shots|K3_lock_turned
+PROBE|shots|21_hinge_top
+PROBE|shots|22_hinge_bottom
+PROBE|shots|23_niche
+PROBE|shots|24_woman_at_safe
+PROBE|shots|25_woman_at_safe_b
+PROBE|shots|48_collector_at_safe
+PROBE|shots|49_collector_close
+PROBE|shots|26_office
+PROBE|shots|27_rooms
+PROBE|shots|06_drawers_open
+PROBE|shots|07_service_zone_top
+PROBE|shots|N01_board_user
+PROBE|shots|N02_board_top
+PROBE|shots|N03_board_left
+PROBE|shots|N04_board_front
+PROBE|shots|N07_uzo_right
+PROBE|shots|N08_uzo_front
+PROBE|shots|N09_valbox_left
+PROBE|shots|N10_valbox_right
+PROBE|shots|30_service_psu_open
+PROBE|shots|N05_usb_left
+PROBE|shots|N06_usb_front
+PROBE|shots|N11_gofra_tie
+PROBE|shots|N12_gofra_tie_side
+PROBE|shots|N13_service_left
+PROBE|shots|31_service_psu_closed
+PROBE|scene|провод терминала: цельный шнур, точек 733, пружина 35 витков; ближайшая вершина модели к вводу 0.1 мм
+PROBE|shots|36_term_cable
+PROBE|shots|36_term_cord_top
+PROBE|shots|36_term_cord_rear
+PROBE|shots|37_laptop_mai
+PROBE|shots|38_desk_near_adm
+PROBE|shots|34_ups_close
+PROBE|shots|35_psu_close
+PROBE|shots|40_head_nocover_open
+PROBE|shots|39_head_nocover_closed
+PROBE|shots|41_cover_lifted
+PROBE|chain|CableChain_Service задвинуты: звеньев 14/14, шаг 36.9 мм, петля до z=0.208, передний край z=-0.051
+PROBE|chain|CableChain_Validator задвинуты: звеньев 14/14, шаг 36.9 мм, петля до z=0.198, передний край z=-0.050
+PROBE|shots|51_chains_closed
+PROBE|chain|CableChain_Service сервисная выдвинута: звеньев 14/14, шаг 36.9 мм, петля до z=-0.008, передний край z=-0.374
+PROBE|chain|CableChain_Validator сервисная выдвинута: звеньев 14/14, шаг 36.9 мм, петля до z=0.198, передний край z=-0.050
+PROBE|shots|52_chains_service_open
+PROBE|chain|CableChain_Service валидатор выдвинут: звеньев 14/14, шаг 36.9 мм, петля до z=0.208, передний край z=-0.051
+PROBE|chain|CableChain_Validator валидатор выдвинут: звеньев 14/14, шаг 36.9 мм, петля до z=0.030, передний край z=-0.293
+PROBE|shots|53_chains_validator_open
+PROBE|shots|54_chains_both_open
+PROBE|shots|56_uzo_box
+PROBE|shots|57_head_rear
+PROBE|shots|58_service_rear
+PROBE|shots|08_safe_open
+PROBE|shots|09_safe_inside
+PROBE|shots|28_door_inside
+PROBE|shots|S1_like_safe_open
+PROBE|shots|S2_like_door_bolts
+PROBE|shots|S3_like_safe_open_bag
+PROBE|shots|S4_like_bag_front
+PROBE|shots|S7_like_bag_box
+PROBE|shots|S6_spare_bag
+PROBE|shots|29_bag_rails
+PROBE|shots|S5_like_safe_no_bag
+PROBE|shots|32_rails_no_bag
+PROBE|shots|10_parts_out
+PROBE|shots|50_bag_top
+PROBE|shots|59_bag_removed_side
+PROBE|shots|59_bag_removed_low
+PROBE|shots|42_validator_closed
+PROBE|shots|43_validator_open
+PROBE|shots|44_validator_rear
+PROBE|shots|45_lid_in_place
+PROBE|shots|14_right_side
