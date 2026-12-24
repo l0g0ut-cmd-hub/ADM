@@ -4,7 +4,7 @@ v5_front_printer_pax, v5_front_printer_receipt, v5_door_bolts_display и вид 
 Координаты, мм: x — вправо от левой кромки панели, y — вверх от низа панели, z — назад от лица пояса."""
 import numpy as np
 H, B, SZ, D = 119.3, 69.4, 77.8, 108.1          # высота, пояс, глубина скоса, глубина панели (скос на 3,8 мм длиннее: низ скоса на видео 2 и 4,5 с и на фото 2, 23.12)
-WV, WS = 257.0, 241.5                             # ширина панели валидатора и сервисной
+WV, WS = 257.0, 243.5                             # ширина панели валидатора и сервисной
 SL = float(np.hypot(SZ, H - B))
 def S(x, v):                                      # точка на скосе: v — мм по склону от верха пояса
     return (x, B + v * (H - B) / SL, v * SZ / SL)
@@ -91,10 +91,11 @@ def service():
     return [[(t,0,0),(0,0,0),(0,B,0),(W,B,0),(W,0,0)], [(0,B,0),(0,H,SZ),(W,H,SZ),(W,B,0)],
         [(0,H,SZ),(0,H,D),(W-NX,H,D),(W-NX,H,D-NZ),(W,H,D-NZ),(W,H,SZ)]] + shell(W, 0, [], NX=NX, ZC=D - NZ, yc=N1[0] + (D - NZ - N1[1]) * (N2[0] - N1[0]) / (N2[1] - N1[1]))
 
-PX0, PX1, PY0, PY1, PZ, PZT = 23.7, 109.8, 2.9, 87.1, -18.2, -4.6   # корпус принтера: лицо наклонено (низ впереди на 18 мм, верх на 4,6);
-# углы лица сходятся на обоих фото v5 (receipt и pax) с ошибкой не больше 1,1 px
+PX0, PX1, PY0, PY1, PZ, PZT = 25.7, 111.4, 2.9, 87.1, -18.2, -4.6   # корпус принтера: лицо наклонено (низ впереди на 18 мм, верх на 4,6);
+PDR, PYR, PZR = 0.081, 90.2, 36.0                 # корпус литой: к панели расширяется на 3 мм с каждой стороны, верх к ней поднимается (receipt и pax, 24.12)
 def printer():
-    zt = (PY1 - B) * SZ / (H - B) + 3
-    c = lambda x,y,z: (x,y,z); a,b,p,q = PX0,PX1,PY0,PY1
-    return [[c(a,p,PZ),c(a,q,PZT),c(b,q,PZT),c(b,p,PZ)],[c(a,q,PZT),c(a,q,zt),c(b,q,zt),c(b,q,PZT)],[c(a,p,PZ),c(b,p,PZ),c(b,p,zt),c(a,p,zt)],
-        [c(a,p,PZ),c(a,p,zt),c(a,q,zt),c(a,q,PZT)],[c(b,p,PZ),c(b,q,PZT),c(b,q,zt),c(b,p,zt)],[c(a,p,zt),c(b,p,zt),c(b,q,zt),c(a,q,zt)]]
+    a, b = PX0, PX1; L = np.hypot(PY1 - PY0, PZT - PZ); ny, nz = -(PZT - PZ) / L, (PY1 - PY0) / L
+    def c(s, y, z): d = PDR * (ny * (y - PY0) + nz * (z - PZ)); return (a - d if s < 0 else b + d, y, z)
+    p, q, r, t = (PY0, PZ), (PY1, PZT), (PYR, PZR), (PY0, PZR)
+    return [[c(-1,*p),c(-1,*q),c(1,*q),c(1,*p)], [c(-1,*q),c(-1,*r),c(1,*r),c(1,*q)], [c(-1,*p),c(1,*p),c(1,*t),c(-1,*t)],
+        [c(-1,*p),c(-1,*t),c(-1,*r),c(-1,*q)], [c(1,*p),c(1,*q),c(1,*r),c(1,*t)], [c(-1,*t),c(1,*t),c(1,*r),c(-1,*r)]]

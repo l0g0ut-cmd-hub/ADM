@@ -2047,31 +2047,31 @@ namespace Adm.EditorTools
 // лоток уходит под лицевую панель и прикручен к ней: просвета между ними нет (v5_top_zones_full_out, фото 21.12)
             Box(s, "Tray", new Vector3(0.0045f, 0.0045f, (F + 0.005f + SafeBack - 0.012f) / 2f), new Vector3(0.1750f, 0.004f, SafeBack - F - 0.017f), "SteelHammer");
             // сзади панель — полая оболочка: в тени, почти чёрная (видео и фото 2: за кромкой панели тёмная полоса)
-            var fpl = MeshObj(s, "FrontPanelLeft", AdmMeshKit.Data("svc_panel180", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT, -1), new Vector3(-SvcW / 2f, 0, F), Quaternion.identity, "Panel", true);
-            MeshObj(fpl.transform, "FrontPanelBack", AdmMeshKit.Data("svc_panel180b", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
-            float pl = -SvcW / 2f; // левая кромка панели
+            var fpl = MeshObj(s, "FrontPanelLeft", AdmMeshKit.Data("svc_panel181", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT, -1), new Vector3(-SvcW / 2f - 0.0005f, 0, F), Quaternion.identity, "Panel", true);
+            MeshObj(fpl.transform, "FrontPanelBack", AdmMeshKit.Data("svc_panel181b", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+            float pl = -SvcW / 2f - 0.0005f; // левая кромка панели; её ширина 243,5 мм, зазор до панели валидатора 2,5 мм
             
             // наклейка аппарата с принтером: 188,5×69 мм, Г-образная (левый нижний угол вырезан под принтер); 44…232,5 мм от левой
             // кромки, 18…87 мм по склону (v5_front_printer_receipt)
-            Decal(s, "CashierSticker", SlopeAt(pl + 0.13825f, 0.0544f, 0.0004f), new Vector2(0.1885f, 0.069f), "T_CashierStickerPrn", Quaternion.Euler(SlopeDeg, 0, 0), true);
+            Decal(s, "CashierSticker", SlopeAt(pl + 0.1416f, 0.0535f, 0.0004f), new Vector2(0.1885f, 0.0722f), "T_CashierStickerPrn", Quaternion.Euler(SlopeDeg, 0, 0), true);
             // чековый принтер: корпус 87×91 мм, 22…109 мм от левой кромки, выступает вперёд на ≈11 мм, верх уходит назад до скоса;
             // чёрное лицо, зелёный светодиод, по серому ушку с каждого бока
             {
                 var prn = Group(s, "ReceiptPrinter");
-                MeshObj(prn, "Bezel", AdmMeshKit.Data("printer8", AdmPanelData.PrinterV, AdmPanelData.PrinterN, AdmPanelData.PrinterT), new Vector3(pl, 0, F), Quaternion.identity, "Panel", true);
+                MeshObj(prn, "Bezel", AdmMeshKit.Data("printer181", AdmPanelData.PrinterV, AdmPanelData.PrinterN, AdmPanelData.PrinterT), new Vector3(pl, 0, F), Quaternion.identity, "Panel", true);
                 // лицо наклонено: низ впереди (18,2 мм от панели), верх почти у панели (4,6 мм)
                 var pf = Group(prn, "PrinterFront");
-                pf.localPosition = new Vector3(pl + 0.06675f, 0.0450f, F - 0.0114f);
+                pf.localPosition = new Vector3(pl + 0.06855f, 0.0450f, F - 0.0114f);
                 pf.localRotation = Quaternion.Euler(Mathf.Atan2(0.0136f, 0.0842f) * Mathf.Rad2Deg, 0, 0);
                 Box(pf, "Face", Vector3.zero, new Vector3(0.0825f, 0.0824f, 0.0012f), "PlasticBlack", true, 0.0005f);
                 Decal(pf, "FaceDetails", new Vector3(0, 0, -0.0008f), new Vector2(0.0821f, 0.0820f), "T_PrinterFace");
                 Cyl(pf, "LedRing", new Vector3(0.0356f, 0.0352f, -0.0010f), new Vector3(0.0068f, 0.0012f, 0.0068f), "Rubber", Quaternion.Euler(90, 0, 0));
                 Cyl(pf, "Led", new Vector3(0.0356f, 0.0352f, -0.0014f), new Vector3(0.0046f, 0.0014f, 0.0046f), "LedGreen", Quaternion.Euler(90, 0, 0));
-                foreach (float ex in new[] { -0.0458f, 0.0458f })
+                foreach (float ex in new[] { -0.0462f, 0.0462f })
                     Box(pf, "Ear", new Vector3(ex, -0.0060f, 0.0085f), new Vector3(0.0056f, 0.037f, 0.011f), "Panel", false, 0.002f);
             }
             // замок сервисной зоны: чёрное лицо Ø19 мм в тонком хромированном кольце Ø21 мм, прорезь и номер «30»
-            float kx = pl + 0.1566f, ky = 0.0362f;
+            float kx = pl + 0.1605f, ky = 0.0350f;
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.0008f), new Vector3(0.0212f, 0.0022f, 0.0212f), "Chrome", Quaternion.Euler(90, 0, 0));
             Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0018f), new Vector3(0.0188f, 0.0006f, 0.0188f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
             Decal(s, "KeyNumber", new Vector3(kx, ky, F - 0.0023f), new Vector2(0.0212f, 0.0212f), "T_Key30", null, true);
@@ -2511,7 +2511,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             }
             // шильдики со штрихкодом внизу наружных боков обеих панелей: 42×10 мм, 11…53 мм от лица, 10…20 мм от низа (номера условные)
             Decal(v, "SideBarcode", new Vector3(ValW / 2f + 0.0003f, 0.039f, F + 0.0355f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, -90, 0));
-            Decal(s, "SideBarcode", new Vector3(-SvcW / 2f - 0.0003f, 0.039f, F + 0.0355f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, 90, 0));
+            Decal(s, "SideBarcode", new Vector3(pl - 0.0003f, 0.039f, F + 0.0355f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, 90, 0));
             // надпись MONIRON на корпусе убрана по просьбе заказчика
             // клавиатура — тёмная вставка 87×64 мм на поясе; клавиши 15×13 мм, шаг 20,8 мм, ряды 56 / 37,6 / 19,4 мм от низа
             Decal(v, "Keypad", new Vector3(xk, 0.0347f, F - 0.0004f), new Vector2(0.087f, 0.064f), "T_KeypadV5");
