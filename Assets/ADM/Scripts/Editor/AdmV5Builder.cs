@@ -2055,10 +2055,10 @@ namespace Adm.EditorTools
                     pf3.Add(new Vector2(zb3, yt3 - tt2));
                     MeshObj(top.transform, "LidTab", AdmMeshKit.Plate("lid_tab184" + k, pf3.ToArray(), tx1 - tx0, 'x'), new Vector3((tx0 + tx1) / 2f, 0, 0), Quaternion.identity, "LidCoat", false);
                     // винт с полукруглой головкой под крест
-                    var ax3 = Quaternion.Euler(90, 0, 0); var pc = new Vector3(sx3, yt3 - sy3, zo);
-                    Cyl(top.transform, "LidScrewWasher", pc + new Vector3(0, 0, -0.0003f), new Vector3(0.0082f, 0.0008f, 0.0082f), "Zinc", ax3);
-                    MeshObj(top.transform, "LidScrew", AdmMeshKit.Lathe("lid_screw184", new[] { new Vector2(0.0033f, 0f), new Vector2(0.0033f, -0.0008f), new Vector2(0.0028f, -0.0017f), new Vector2(0.0016f, -0.0022f), new Vector2(0.00001f, -0.0024f) }, 24), pc + new Vector3(0, 0, -0.0006f), Quaternion.identity, "Zinc", false);
-                    foreach (float qa in new[] { 20f, 110f }) Box(top.transform, "LidScrewSlot", pc + new Vector3(0, 0, -0.0029f), new Vector3(0.0036f, 0.0008f, 0.0005f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, 0, qa);
+                    var ax3 = Quaternion.Euler(90, 0, 0); var pSc = new Vector3(sx3, yt3 - sy3, zo);
+                    Cyl(top.transform, "LidScrewWasher", pSc + new Vector3(0, 0, -0.0003f), new Vector3(0.0082f, 0.0008f, 0.0082f), "Zinc", ax3);
+                    MeshObj(top.transform, "LidScrew", AdmMeshKit.Lathe("lid_screw184", new[] { new Vector2(0.0033f, 0f), new Vector2(0.0033f, -0.0008f), new Vector2(0.0028f, -0.0017f), new Vector2(0.0016f, -0.0022f), new Vector2(0.00001f, -0.0024f) }, 24), pSc + new Vector3(0, 0, -0.0006f), Quaternion.identity, "Zinc", false);
+                    foreach (float qa in new[] { 20f, 110f }) Box(top.transform, "LidScrewSlot", pSc + new Vector3(0, 0, -0.0029f), new Vector3(0.0036f, 0.0008f, 0.0005f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, 0, qa);
                 }
             }
             // оранжевая наклейка 49×21 мм на левом борту головы у заднего края (v5_top_view); текст на фото не читается — строки условные
