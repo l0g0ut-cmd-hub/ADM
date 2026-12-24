@@ -4,7 +4,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Adm
 {
@@ -93,7 +96,7 @@ namespace Adm
 
         // ------------------------------------------------------------------ состояние
         AdmMachine _m; Camera _c; DisplayScreen _lcd; RigelDriver _rd; MaiApp _mai; ActForm _act;
-        RenderTexture _rt, _small, _maiRt, _actRt; Texture2D _px; FileStream _out; byte[] _buf;
+        RenderTexture _rt, _small, _maiRt, _actRt, _depth; Texture2D _px, _pz; FileStream _out; byte[] _buf, _bufz;
         int _w, _h, _fps, _from, _to, _step, _f = -Warm; const int Warm = 40; float _end, _now; bool _bad;
         readonly List<Key> _cur = new List<Key>(); Vector2 _curPos; int _click; Texture2D _arrow; Font _font;
         const int ActW = 1488, ActH = 2105;
@@ -122,7 +125,7 @@ namespace Adm
             var ord = new List<Cue>(_cues); _cues.Clear(); foreach (var q in System.Linq.Enumerable.OrderBy(ord, x => x.t)) _cues.Add(q);
             if (_end <= 0f) _end = _cam[_cam.Count - 1].t;
             var pf = Arg("-film") + ".path";      // готовая траектория по кадрам: x y z курс наклон угол
-            if (File.Exists(pf)) { var l = new List<float[]>(); foreach (var q in File.ReadAllLines(pf)) { var a = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (a.Length == 6) l.Add(Array.ConvertAll(a, F)); } _path = l.ToArray(); }
+            if (File.Exists(pf)) { var l = new List<float[]>(); foreach (var q in File.ReadAllLines(pf)) { var a = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (a.Length >= 6) l.Add(Array.ConvertAll(a, F)); } _path = l.ToArray(); }
             else BuildPath();
             _from = ArgI("-from", 0); _to = Mathf.Min(ArgI("-to", 1 << 30), Mathf.RoundToInt(_end * _fps));
 
@@ -136,6 +139,14 @@ namespace Adm
 
             _rt = new RenderTexture(Mathf.RoundToInt(_w * ss), Mathf.RoundToInt(_h * ss), 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = ArgI("-msaa", 2), filterMode = FilterMode.Bilinear };
             _small = new RenderTexture(_w, _h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            // глубина кадра — для обработки tools/film/fx.c (тени в углах, глубина резкости)
+            if (ArgI("-depth", 0) == 1)
+            {
+                _depth = new RenderTexture(_w, _h, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear) { filterMode = FilterMode.Point }; _pz = new Texture2D(_w, _h, TextureFormat.RFloat, false, true);
+                _c.depthTextureMode = DepthTextureMode.Depth; _c.farClipPlane = 60f;
+                var cb = new CommandBuffer { name = "FilmDepth" }; cb.Blit(BuiltinRenderTextureType.Depth, _depth); cb.SetRenderTarget(BuiltinRenderTextureType.CameraTarget);
+                _c.AddCommandBuffer(CameraEvent.AfterForwardAlpha, cb);
+            }
             _c.targetTexture = _rt; _c.aspect = (float)_w / _h; _c.allowMSAA = true;
             _px = new Texture2D(_w, _h, TextureFormat.RGB24, false); _buf = new byte[_w * _h * 3];
             _out = new FileStream(Arg("-out"), FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 16);
@@ -185,6 +196,7 @@ namespace Adm
             }
             foreach (var y in _typing) if (_act != null) _act.FilmSet(y.key, y.text.Substring(0, Mathf.Clamp(Mathf.FloorToInt((_now - y.at) / y.dur * y.text.Length), 0, y.text.Length)));
             if (_cur.Count > 0) _curPos = CursorAt(_now);
+            if (_mai != null) Pointer();
         }
 
         Vector2 CursorAt(float t)
@@ -268,11 +280,30 @@ namespace Adm
                 case "menu": _m.Menu.Tick(F(a[2])); break;     // ускорить ожидание (печать чека и т. п.)
                 case "mai": _mai = MaiApp.FilmOpen(_m); MakeMai(); break;
                 case "usb": MaiCables.SetUsb((int)F(a[2])); break;
-                case "click": _click = 1; break;
+                case "click": _click = 2; break;   // указатель уже на месте — нажатие следующим кадром
                 case "act": _act = ActForm.FilmOpen(); MakeAct(); break;
                 case "type": { int sp = q.rest.IndexOf(' '), sp2 = q.rest.IndexOf(' ', sp + 1); _typing.Add(new Typing { at = _now, key = q.rest.Substring(0, sp), dur = F(q.rest.Substring(sp + 1, sp2 - sp - 1)), text = q.rest.Substring(sp2 + 1).Trim().Replace("\\n", "\n") }); break; }
                 case "pick": _act.FilmPick(a[2], (int)F(a[3])); break;
                 case "kind": _act.FilmKind((int)F(a[2])); break;
+                case "maiset":            // maiset поле значение
+                {
+                    var fi = typeof(MaiApp).GetField(a[2], BindingFlags.NonPublic | BindingFlags.Instance); var ty = fi.FieldType;
+                    fi.SetValue(_mai, ty.IsEnum ? Enum.Parse(ty, a[3]) : ty == typeof(string) ? (object)q.rest.Substring(a[2].Length).Trim() : Convert.ChangeType(a[3], ty, CultureInfo.InvariantCulture)); break;
+                }
+                case "maicall": typeof(MaiApp).GetMethod(a[2], BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null).Invoke(_mai, null); break;
+                case "ambient": RenderSettings.ambientSkyColor *= F(a[2]); RenderSettings.ambientEquatorColor *= F(a[2]); RenderSettings.ambientGroundColor *= F(a[2]); break;
+                case "reflect": RenderSettings.reflectionIntensity = F(a[2]); break;
+                case "shadow": QualitySettings.shadowDistance = F(a[2]); QualitySettings.shadowCascades = (int)F(a[3]); break;
+                case "spot":              // spot имя x y z цель x y z дальность угол яркость r g b тень
+                {
+                    var g = new GameObject(a[2]); var l = g.AddComponent<Light>(); var p = new Vector3(F(a[3]), F(a[4]), F(a[5]));
+                    g.transform.SetPositionAndRotation(p, Quaternion.LookRotation(new Vector3(F(a[6]), F(a[7]), F(a[8])) - p)); l.type = LightType.Spot;
+                    l.range = F(a[9]); l.spotAngle = F(a[10]); l.innerSpotAngle = l.spotAngle * 0.5f; l.intensity = F(a[11]); l.color = new Color(F(a[12]), F(a[13]), F(a[14])); l.renderMode = LightRenderMode.ForcePixel;
+                    float sh = F(a[15]); l.shadows = sh > 0f ? LightShadows.Soft : LightShadows.None; l.shadowStrength = sh; l.shadowResolution = LightShadowResolution.VeryHigh; l.shadowBias = 0.01f; l.shadowNormalBias = 0.15f; l.shadowNearPlane = 0.2f;
+                    break;
+                }
+                case "bias": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) { l.shadowBias = F(a[3]); l.shadowNormalBias = F(a[4]); } break;
+                case "off": foreach (var t in Resources.FindObjectsOfTypeAll<Transform>()) if (t.name == a[2] && t.gameObject.scene.IsValid()) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = true; break;
                 case "light": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) l.intensity = F(a[3]); break;
                 default: throw new Exception("неизвестная команда");
             }
@@ -301,24 +332,34 @@ namespace Adm
             try { draw(); } finally { GL.PopMatrix(); RenderTexture.active = prev; }
         }
 
+        [DllImport("libX11.so.6")] static extern IntPtr XOpenDisplay(IntPtr name);
+        [DllImport("libX11.so.6")] static extern IntPtr XDefaultRootWindow(IntPtr d);
+        [DllImport("libX11.so.6")] static extern int XWarpPointer(IntPtr d, IntPtr src, IntPtr dst, int sx, int sy, uint sw, uint sh, int dx, int dy);
+        [DllImport("libX11.so.6")] static extern int XSync(IntPtr d, int discard);
+        [DllImport("libXtst.so.6")] static extern int XTestFakeButtonEvent(IntPtr d, uint button, int press, UIntPtr delay);
+        IntPtr _xd; bool _down;
+        float GuiScale => Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
+        void Pointer()
+        {
+            if (_xd == IntPtr.Zero) _xd = XOpenDisplay(IntPtr.Zero);
+            var c = _curPos * GuiScale; XWarpPointer(_xd, IntPtr.Zero, XDefaultRootWindow(_xd), 0, 0, 0, 0, Mathf.RoundToInt(c.x), Mathf.RoundToInt(c.y));
+            if (_down) { XTestFakeButtonEvent(_xd, 1, 0, UIntPtr.Zero); _down = false; }
+            else if (_click > 0 && --_click == 0) { XTestFakeButtonEvent(_xd, 1, 1, UIntPtr.Zero); _down = true; }
+            XSync(_xd, 0);
+        }
+
         void DrawMai() { _mai.Draw(); GUI.matrix = Matrix4x4.identity; GUI.color = Color.white; }
 
         void OnGUI()
         {
-            var e = Event.current; if (_f < 0 || e.type != EventType.Layout && e.type != EventType.Repaint) return;
+            var e = Event.current; if (_f < 0 || e.type == EventType.Used || e.isKey) return;
             if (_font != null) GUI.skin.font = _font;
             if (_mai != null)
             {
-                var cur = _curPos * Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
-                if (e.type == EventType.Layout) { e.mousePosition = cur; DrawMai(); }
-                else if (_click > 0)        // нажатие и отпускание — два соседних кадра, картинка на экране при этом прежняя
-                {
-                    var ev = new Event(e) { type = _click == 1 ? EventType.MouseDown : EventType.MouseUp, button = 0, clickCount = 1, mousePosition = cur };
-                    Event.current = ev; DrawMai(); Event.current = e; _click = _click == 1 ? 2 : 0;
-                }
-                else { e.mousePosition = cur; Into(_maiRt, Screen.width, Screen.height, () => { DrawMai(); GUI.DrawTexture(new Rect(cur.x, cur.y, 25f, 25f * 1.5f), _arrow); }); }
+                if (e.type != EventType.Repaint) { if (e.type == EventType.MouseDown || e.type == EventType.MouseUp) Debug.Log($"FILM {_now:0.00} мышь {e.type} {e.mousePosition / GuiScale}"); DrawMai(); }
+                else { var cur = _curPos * GuiScale; Into(_maiRt, Screen.width, Screen.height, () => { DrawMai(); GUI.DrawTexture(new Rect(cur.x, cur.y, 25f, 25f * 1.5f), _arrow); }); }
             }
-            if (_act != null) { if (e.type == EventType.Layout) _act.FilmDraw(ActW / 595.25f); else Into(_actRt, ActW, ActH, () => _act.FilmDraw(ActW / 595.25f)); }
+            if (_act != null && (e.type == EventType.Layout || e.type == EventType.Repaint)) { if (e.type == EventType.Layout) _act.FilmDraw(ActW / 595.25f); else Into(_actRt, ActW, ActH, () => _act.FilmDraw(ActW / 595.25f)); }
         }
 
         /// <summary>Обычная белая стрелка мыши с чёрным контуром.</summary>
@@ -355,8 +396,14 @@ namespace Adm
                 if (_f % _fps == 0) foreach (var w in FindObjectsByType<WomanWalker>(FindObjectsSortMode.None)) Debug.Log(FormattableString.Invariant($"FILM {_now:0} {w.GetType().Name} {w.State} {w.transform.position.x:0.00} {w.transform.position.z:0.00} {w.transform.eulerAngles.y:0}"));
                 if (_f < _from || (_f - _from) % _step != 0) continue;
                 _c.Render(); Graphics.Blit(_rt, _small);
-                RenderTexture.active = _small; _px.ReadPixels(new Rect(0, 0, _w, _h), 0, 0, false); RenderTexture.active = null;
-                _px.GetRawTextureData<byte>().CopyTo(_buf); _out.Write(_buf, 0, _buf.Length); done++;
+                RenderTexture.active = _small; _px.ReadPixels(new Rect(0, 0, _w, _h), 0, 0, false);
+                _px.GetRawTextureData<byte>().CopyTo(_buf); _out.Write(_buf, 0, _buf.Length);
+                if (_depth != null)
+                {
+                    RenderTexture.active = _depth; _pz.ReadPixels(new Rect(0, 0, _w, _h), 0, 0, false); if (_bufz == null) _bufz = new byte[_w * _h * 4];
+                    _pz.GetRawTextureData<byte>().CopyTo(_bufz); _out.Write(_bufz, 0, _bufz.Length);
+                }
+                RenderTexture.active = null; done++;
                 if (done % 20 == 1) Debug.Log($"FILM кадр {_f}, готово {done}, {(Time.realtimeSinceStartup - t0) / done:0.00} с на кадр");
             }
             _out.Flush(); _out.Close(); Debug.Log($"FILM готово {done} кадров за {Time.realtimeSinceStartup - t0:0} с" + (_bad ? ", БЫЛИ ОШИБКИ" : ""));
