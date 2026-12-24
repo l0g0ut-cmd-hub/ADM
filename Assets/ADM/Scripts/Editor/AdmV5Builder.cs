@@ -556,6 +556,12 @@ namespace Adm.EditorTools
         static void MergeMachine(Transform root, StringBuilder report)
         {
             CheckPokes(root, report);
+            // список деталей с местом и размером в осях аппарата, мм — по нему сводятся камеры фото
+            foreach (var pr in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var pb = pr.localBounds; var pc = root.InverseTransformPoint(pr.transform.TransformPoint(pb.center)); var ps = Vector3.Scale(pb.size, pr.transform.lossyScale); var pw = pr.transform; while (pw.parent != null && pw.parent != root) pw = pw.parent;
+                report.Append(System.FormattableString.Invariant($"PART|{pw.name}|{pr.name}|{pc.x * 1000f:F1}|{pc.y * 1000f:F1}|{pc.z * 1000f:F1}|{ps.x * 1000f:F1}|{ps.y * 1000f:F1}|{ps.z * 1000f:F1}\n"));
+            }
             var bounds = new HashSet<Transform> { root };
             foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
