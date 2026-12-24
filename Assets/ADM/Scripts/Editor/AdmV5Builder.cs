@@ -3013,8 +3013,12 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     foreach (float sy in new[] { -1f, 1f })
                     {
                         Box(p, n + m + "Lip", new Vector3(px + dir * (l0 + l1) / 2f, py + sy * (hh - th / 2f), zc + dz), new Vector3(l1 - l0, th, len - dl), n == "RailL_" && m == "Inner" ? "RailWeb" : svcR && m == "Outer" && sy < 0f ? "RailWeb" : "RailChrome", false, 0.0004f);
-                        foreach (var (lk, lw) in n == "ValRailL_" && m == "Inner" ? new[] { (0.33f, 0.14f) } : n == "ValRailL_" ? new[] { (-0.275f, 0.45f), (0.36f, 0.28f) } : svcR && m == "Outer" ? new[] { (0.10f, 0.165f), (0.47f, 0.06f) } : new[] { (-0.27f, 0.27f), (0.16f, 0.27f) })   // у левого рельса валидатора на видео видна одна светлая линия, у остальных две тёмные канавки вдоль полки: на фото 1 и 2 хром рельса идёт чередой светлых и тёмных полос
-                            Box(p, n + m + "Race", new Vector3(px + dir * ((l0 + l1) / 2f + lk * (l1 - l0)), py + sy * (hh + 0.00015f), zc + dz), new Vector3((l1 - l0) * lw, 0.0003f, len - dl - 0.002f), "RailGroove", false, 0f);
+                        // верх полки — полосы отражений хрома, снятые поперёк рельсов с фото 21.12 (светлое 180–230, между полосами 10–60); у левого сервисного выдвижная часть в тени
+                        if (sy > 0f && !(n == "RailL_" && m == "Inner"))
+                        {
+                            string lt = m == "Inner" ? "T_RailLipB" : "T_RailLipA"; TexMat(lt, false, 0.55f);
+                            Decal(p, n + m + "Shine", new Vector3(px + dir * (l0 + l1) / 2f, py + hh + 0.0002f, zc + dz), new Vector2(l1 - l0, len - dl), lt, Quaternion.Euler(90f, dir > 0f ? 0f : 180f, 0f));
+                        }
                     }
                 }
                 Member(g, "Outer", wall, y, 0.0113f, 0.0125f, 0.0034f, 0.0125f, 0.0210f, 0.0011f, 0f);
@@ -3025,6 +3029,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 }
                 else foreach (float sy in new[] { -1f, 1f })
                     Box(g, n + "OuterStop", new Vector3(wall + dir * 0.0078f, y + sy * 0.0184f, z1 - 0.0166f), new Vector3(0.0062f, 0.0032f, 0.0080f), "Zinc", false, 0.0006f);
+                // стенка наружной части со стороны зоны: блик посередине высоты (фото 1, левый рельс)
+                TexMat("T_RailWall", false, 0.55f); Decal(g, n + "OuterWall", new Vector3(wall + dir * 0.0111f, y, zc), new Vector2(len - 0.002f, 0.0390f), "T_RailWall", Quaternion.Euler(0f, dir > 0f ? 90f : -90f, 0f));
                 var mid = Group(g, n + "Middle");
                 Member(mid, "Mid", wall, y, 0.0060f, 0.0070f, 0.0020f, 0.0103f, 0.01675f, 0.0011f, 0.034f);
                 var sm = mid.gameObject.AddComponent<SlideMiddle>(); sm.drawer = drawer; sm.drawerScale = 1f / InKz;
@@ -3144,8 +3150,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Decal(gm, "NetBoxFace", new Vector3(bx, by + 0.0137f, bz - 0.0030f), new Vector2(0.0515f, 0.0310f), "T_MagicBox", Quaternion.Euler(90, 0, 0));
             // винт с шайбой и хвостик замочного отверстия
             Cyl(gm, "MagicWasher", new Vector3(bx - 0.0005f, by + 0.0141f, MT(33f)), new Vector3(0.0092f, 0.0008f, 0.0092f), "Zinc");
-            Cyl(gm, "MagicHead", new Vector3(bx - 0.0005f, by + 0.0150f, MT(33f)), new Vector3(0.0066f, 0.0014f, 0.0066f), "SteelSatin");
-            foreach (float qa in new[] { 38f, 128f }) Box(gm, "MagicCross", new Vector3(bx - 0.0005f, by + 0.0158f, MT(33f)), new Vector3(0.0044f, 0.0003f, 0.0011f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
+            Cyl(gm, "MagicHead", new Vector3(bx - 0.0005f, by + 0.0150f, MT(33f)), new Vector3(0.0066f, 0.0014f, 0.0066f), "BoltBright");
+            foreach (float qa in new[] { 38f, 128f }) Box(gm, "MagicCross", new Vector3(bx - 0.0005f, by + 0.0158f, MT(33f)), new Vector3(0.0044f, 0.0003f, 0.0011f), "SteelSatin", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
             Box(gm, "MagicKeyhole", new Vector3(bx - 0.0005f, by + 0.0139f, MT(39.2f)), new Vector3(0.0031f, 0.0002f, 0.0036f), "Void", false, 0f);
             foreach (var (ta, tb) in new[] { (8.5f, 23f), (25.5f, 40f) })
             {   // гнёзда RJ в металлических экранах
@@ -4255,7 +4261,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
                 case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
                 case "RailGroove": c = new Color(0.055f, 0.065f, 0.080f); smooth = 0.5f; break;
-                case "RailChrome": c = new Color(0.70f, 0.71f, 0.71f); metal = 0.88f; smooth = 0.74f; break;   // салазки: цинк, под лампой почти белые (видео 14,5 с, v5_top_zones_full_out)
+                case "RailChrome": c = new Color(0.74f, 0.76f, 0.77f); metal = 0.55f; smooth = 0.74f; break;   // салазки: цинк, под лампой почти белые (видео 14,5 с, v5_top_zones_full_out)
                 case "KeySilver": c = new Color(0.78f, 0.79f, 0.81f); metal = 0.35f; smooth = 0.45f; break;
                 // хром ригелей: тёмное альбедо металла, иначе кубокарта светлой комнаты делает их белыми
                 case "RigelFace": c = new Color(0.80f, 0.81f, 0.83f); metal = 0.45f; smooth = 0.80f; break;
