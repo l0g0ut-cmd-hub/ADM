@@ -3200,9 +3200,19 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 float o = (k - 3.5f) * 0.0011f;
                 float xe = 0.0385f + k / 7f * 0.0145f;   // жилы расходятся веером из жгута к колодке (фото 1 крупно)
                 Cable("Ribbon162" + k, new[] { new Vector3(0.0385f + o * 0.35f, y0 + 0.0100f, 0.1256f - o * 0.3f), new Vector3((0.0388f + xe) / 2f, y0 + 0.0120f, 0.1196f), new Vector3(xe, y0 + 0.0100f, 0.1130f) }, 0.0006f, rc[k]);
-                Cable("RibbonB143" + k, new[] { new Vector3(0.0470f + o * 1.3f, y0 + 0.0085f, 0.0850f), new Vector3(0.0482f + o * 1.2f, y0 + 0.0035f, 0.0663f), new Vector3(0.0504f + o, y0 + 0.0017f, 0.0284f) }, 0.0006f, rc[(k + 3) % rc.Length]);
             }
-            Box(g, "RibbonPlug", new Vector3(0.0484f, y0 + 0.0080f, 0.0985f), new Vector3(0.0262f, 0.0130f, 0.0290f), "Cloth", false, 0.0055f).transform.localRotation = Quaternion.Euler(0, 6f, 0);
+            // в дне отверстие Ø29 мм, в него наклонно уходит чёрный разъём жгута 24 мм шириной с защёлкой; из-под него в отверстии видны два белых провода (фото 1, видео 11 с; само отверстие
+            // крупно — v5_validator_pos_sensor_chains)
+            Cyl(g, "RibbonBHoleRim", new Vector3(0.0469f, yF + 0.0001f, 0.0986f), new Vector3(0.0318f, 0.0003f, 0.0326f), "EdgeGlintDark");
+            Cyl(g, "RibbonBHole", new Vector3(0.0469f, yF + 0.0002f, 0.0986f), new Vector3(0.0299f, 0.0004f, 0.0307f), "Void");
+            {
+                var plug = Group(g, "RibbonBPlug"); plug.localPosition = new Vector3(0.0474f, yF + 0.0028f, 0.1056f); plug.localRotation = Quaternion.LookRotation(new Vector3(0, 0.0125f, 0.0240f), Vector3.up);
+                Box(plug, "RibbonBPlugBody", Vector3.zero, new Vector3(0.0247f, 0.0100f, 0.0300f), "PlasticBlack", false, 0.0012f);
+                Box(plug, "RibbonBPlugLatch", new Vector3(0.0006f, 0.0054f, 0.0070f), new Vector3(0.0054f, 0.0014f, 0.0150f), "PlasticBlack", false, 0.0004f);
+                foreach (float gx in new[] { -0.0074f, 0.0080f }) Box(plug, "RibbonBPlugRib", new Vector3(gx, 0.0052f, 0.0060f), new Vector3(0.0012f, 0.0008f, 0.0170f), "PlasticBlack", false, 0f);
+            }
+            foreach (var (wa, wb, wr, wm) in new[] { (new Vector2(0.0560f, 0.0922f), new Vector2(0.0470f, 0.0846f), 0.0009f, "White"), (new Vector2(0.0535f, 0.0926f), new Vector2(0.0446f, 0.0850f), 0.0008f, "White"), (new Vector2(0.0505f, 0.0924f), new Vector2(0.0428f, 0.0860f), 0.0006f, "WirePurple") })
+                Cable("RibbonBWire" + wr * 10000f + wa.x, new[] { new Vector3(wa.x, yF + 0.0012f, wa.y), new Vector3((wa.x + wb.x) / 2f, yF + 0.0012f, (wa.y + wb.y) / 2f), new Vector3(wb.x, yF + 0.0006f, wb.y) }, wr, wm);
             foreach (var c in g.GetComponentsInChildren<Collider>(true)) if (c.gameObject.name != "NetBox") UnityEngine.Object.DestroyImmediate(c);
         }
 
@@ -4205,6 +4215,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "ShelfBlack": c = new Color(0.030f, 0.030f, 0.032f); metal = 0f; smooth = 0.06f; break;   // гладкие чёрные листы: на всех кадрах сплошная чернота
                 case "ChainMid": c = new Color(0.020f, 0.0203f, 0.0212f); smooth = 0.10f; break;   // нижняя пластина звена в щели у соседа
                 case "ChainDark": c = new Color(0.030f, 0.030f, 0.032f); smooth = 0.05f; break;   // бока и низ звеньев в тени
+                case "EdgeGlintDark": c = new Color(0.13f, 0.132f, 0.137f); metal = 0.2f; smooth = 0.45f; break;   // кромка отверстия в дне
                 case "EdgeGlint": c = new Color(0.40f, 0.41f, 0.43f); metal = 0.2f; smooth = 0.55f; break;   // блик на сгибе листа
                 case "FoldGlint": c = new Color(0.52f, 0.53f, 0.55f); metal = 0.2f; smooth = 0.6f; bump = "T_Hammer_N"; bumpScale = 0.9f; break;   // блик на молотковом сгибе
                 case "HeadFloor": c = new Color(0.058f, 0.058f, 0.060f); metal = 0.3f; smooth = 0.68f; bump = "T_Hammer_N"; bumpScale = 0.34f; break;

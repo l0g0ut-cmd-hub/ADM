@@ -586,6 +586,8 @@ namespace Adm.EditorTools
                 var pt = C("pedestal").transform; var hidV = C("validator_drawer").gameObject; hidV.SetActive(false);
                 Vector3 PP(float x, float y, float z) => M.transform.InverseTransformPoint(pt.TransformPoint(new Vector3(x, y, z))); Vector3 PD(float x, float y, float z) => new Vector3(x, y, z).normalized;
                 ShotAt(cam, dir, "P7_pedestal_bolts_front", PP(0.0f, 0.13f, -0.150f), PD(0f, -0.88f, 0.47f), PD(0f, 0.47f, 0.88f), 50f, 1200, 900, log);
+                // двойник фото v5_validator_pos_sensor_chains (камера решена по 16 точкам, ошибка до 1 мм; фото обрезано — оно занимает левый верхний квадрат 1400×1400)
+                ShotAt(cam, dir, "V5S_like_sensor_chains", new Vector3(0.0590f, 0.7670f, -0.1145f), new Vector3(-0.0083f, -0.9316f, 0.3634f), new Vector3(-0.0081f, 0.3635f, 0.9316f), 74.24f, 1454, 1640, log);
                 ShotAt(cam, dir, "P8_pedestal_bolts_top", PP(0.0f, 0.30f, 0.0f), PD(0f, -1f, 0f), PD(0f, 0f, 1f), 46f, 900, 1200, log);
                 hidV.SetActive(true);
             }
