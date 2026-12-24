@@ -2385,10 +2385,10 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var mb = Node("mainboard", s, new Vector3(0.0104f, 0.0110f, mbz));
             mb.transform.localRotation = Quaternion.Euler(0, -90, 0);   // +x платы — назад, +z — влево
             Box(mb.transform, "Standoffs", new Vector3(0, -0.0015f, 0), new Vector3(0.19f, 0.003f, 0.09f), "PlasticBlack", false, 0.001f);
-            Box(mb.transform, "PCB", Vector3.zero, new Vector3(0.20f, 0.003f, 0.10f), "PcbPurple", true, 0.001f);
-            Decal(mb.transform, "PcbTop", new Vector3(0, 0.0017f, 0), new Vector2(0.20f, 0.10f), "T_Mainboard", Quaternion.Euler(90, 0, 0));
+            Box(mb.transform, "PCB", new Vector3(0f, 0f, -0.0018f), new Vector3(0.20f, 0.003f, 0.1036f), "PcbPurple", true, 0.001f);
+            Decal(mb.transform, "PcbTop", new Vector3(0, 0.0017f, -0.0018f), new Vector2(0.20f, 0.1036f), "T_Mainboard", Quaternion.Euler(90, 0, 0));
             // (u от левой кромки, v от заднего торца, мм) → координаты платы
-            Vector3 MbP(float u, float v, float up) => new Vector3((100f - v) * 0.001f, up, (50f - u) * 0.001f);
+            Vector3 MbP(float u, float v, float up) => new Vector3((100f - v) * 0.001f, up, (50f - u * 1.036f) * 0.001f);
             Box(mb.transform, "MCU", MbP(60, 109, 0.0026f), new Vector3(0.017f, 0.0016f, 0.017f), "PcbBlack", false, 0.0003f);
             // все места — по фото чистой платы 1.4 (mainboard_revisions.jpg): слева направо XP9, XP21, USB XP13, XP2, XP3, XP1, XP5, XP4; по заднему торцу XP20, XP19, XP7
             foreach (var (mu, mv, along, ml) in new[] { (5.5f, 20.6f, false, 18f), (11.5f, 33.7f, false, 12.5f), (5.2f, 61.4f, false, 12.5f), (5.2f, 75.6f, false, 12.5f), (5.2f, 90f, false, 12.5f), (5.2f, 109f, false, 12.5f), (5.2f, 123.3f, false, 12.5f),
@@ -2425,7 +2425,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             {   // кабельная сборка T-07187 (фото mainboard_1_4_installed, каталог ЗИП): ствол лежит на дне слева от платы и спереди уходит в гофру цепи, от него к каждому
                 // занятому разъёму — чёрный отвод, у вилки из него выходят цветные жилы. XP2, XP3 и средние XP11, XP14 свободны, как на фото
                 var o = mc.transform.localPosition;
-                Vector3 C(float u, float v, float h) => new Vector3(-0.0396f + u * 0.001f, h * 0.001f, mbz + (100f - v) * 0.001f) - o;   // u — от левой кромки платы, v — от заднего торца, h — от дна, мм
+                Vector3 C(float u, float v, float h) => new Vector3(-0.0396f + u * 0.001036f, h * 0.001f, mbz + (100f - v) * 0.001f) - o;   // u — от левой кромки платы, v — от заднего торца, h — от дна, мм
                 void Tb(string key, float r, string mat, int seg, params Vector3[] p) => MeshObj(mc.transform, key, AdmMeshKit.Tube("t07187_" + key, p, r, seg, 6), Vector3.zero, Quaternion.identity, mat, false);
                 Tb("Trunk", 0.0050f, "Cloth", 12, C(-12f, 34f, 7f), C(-12.5f, 60f, 7f), C(-13f, 110f, 8f), C(-13.5f, 160f, 9f), C(-14.5f, 195f, 13f), C(-17f, 222f, 24f), C(-20f, 243f, 38f), C(-24f, 256f, 50f));
                 // отвод: вилка в разъёме (u, v), жилы сверху влево, оболочка до ствола
@@ -3020,7 +3020,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         // верх полки — полосы отражений хрома, снятые поперёк рельсов с фото 21.12 (светлое 180–230, между полосами 10–60); у левого сервисного выдвижная часть в тени
                         if (sy > 0f && !(n == "RailL_" && m == "Inner"))
                         {
-                            string lt = m == "Inner" ? "T_RailLipB" : "T_RailLipA"; TexMat(lt, false, 0.55f);
+                            string lt = m == "Inner" ? "T_RailLipB" : n == "RailL_" ? "T_RailLipC" : "T_RailLipA"; TexMat(lt, false, 0.55f);
                             Decal(p, n + m + "Shine", new Vector3(px + dir * (l0 + l1) / 2f, py + hh + 0.0002f, zc + dz), new Vector2(l1 - l0, len - dl), lt, Quaternion.Euler(90f, dir > 0f ? 0f : 180f, 0f));
                         }
                     }
@@ -3038,13 +3038,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 var mid = Group(g, n + "Middle");
                 Member(mid, "Mid", wall, y, 0.0060f, 0.0070f, 0.0020f, 0.0103f, 0.01675f, 0.0011f, 0.034f);
                 var sm = mid.gameObject.AddComponent<SlideMiddle>(); sm.drawer = drawer; sm.drawerScale = 1f / InKz;
-                Member(drawer, "Inner", wall - ox, y - y0, n == "ValRailL_" ? -0.0022f : 0f, 0.0012f, 0f, 0.0062f, 0.01075f, 0.0011f, 0f, -innerFwd * 0.001f / InKz);   // выдвижная часть стоит впереди неподвижной: конец на фото 2 на 10 мм (валидатор) и 5 мм (сервис) дальше
+                Member(drawer, "Inner", wall - ox, y - y0, n == "ValRailL_" ? -0.0022f : n == "RailR_" ? -0.0034f : 0f, 0.0012f, 0f, 0.0062f, 0.01075f, 0.0011f, 0f, -innerFwd * 0.001f / InKz);   // выдвижная часть стоит впереди неподвижной: конец на фото 2 на 10 мм (валидатор) и 5 мм (сервис) дальше
                 // отгиб-упор на переднем конце внутренней части
                 Box(drawer, n + "InnerStop", new Vector3(wall - ox + dir * 0.0038f, y - y0, z0 - 0.0006f - innerFwd * 0.001f / InKz), new Vector3(0.0076f, 0.0215f, 0.0012f), "RailChrome", false, 0.0003f);
             }
             float sdx = sd.localPosition.x;
             Slide("RailL_", sd, sdx - 0.0840f, -1f, y0 + 0.0214f, 333.3f, 450f, 5f);
-            Slide("RailR_", sd, sdx + 0.0930f, 1f, y0 + 0.0214f, 333.3f, 450f, 5f);
+            Slide("RailR_", sd, sdx + 0.0964f, 1f, y0 + 0.0214f, 333.3f, 450f, 5f);
             Slide("ValRailL_", vd, 0.0066f, -1f, y0 + 0.0214f, 282.6f, 350f, 10f);
             Slide("ValRailR_", vd, 0.1493f, 1f, y0 + 0.0214f, 282.6f, 350f, 10f);
             // опоры наружных частей: левый рельс — на борту, остальные — на стойках от дна
@@ -3545,8 +3545,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         new Vector3(xm + 0.0080f + hrt * 0.45f, hyy, ze + hb + 0.0026f), new Vector3(xr + hrt - 0.0012f, hyy, ze + 0.0080f), new Vector3(xr + hrt, hyy, zA - 0.0120f), new Vector3(xr + hrt * 0.45f, y - 0.004f, zA + 0.0060f) }, hr, 10, 7), Vector3.zero, Quaternion.identity, "Cloth", false);
                 }
                 // в петле между жгутами видны жёлтый и белый провода (видео 4,5; 6,5; 11 и 14,5 с — четыре ракурса)
-                foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", 0.0008f, -0.0007f, 0.0003f), ("b", "White", 0.0014f, 0f, 0.0008f) })
-                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop180w" + wn, new[] { new Vector3(-0.0452f, y0 + 0.0690f + wh, -0.1085f + wz), new Vector3(-0.0420f, y0 + 0.0687f + wh, -0.1118f + wz), new Vector3(-0.0375f, y0 + 0.0685f + wh, -0.1142f + wz), new Vector3(-0.0330f, y0 + 0.0685f + wh, -0.1149f + wz), new Vector3(-0.0290f, y0 + 0.0690f + wh, -0.1141f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
+                foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", -0.0010f, 0f, 0.0011f), ("b", "White", 0.0012f, 0.0006f, 0.0010f) })
+                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop209w" + wn, new[] { new Vector3(-0.0459f, y0 + 0.0700f + wh, -0.1059f + wz), new Vector3(-0.0412f, y0 + 0.0665f + wh, -0.1085f + wz), new Vector3(-0.0351f, y0 + 0.0642f + wh, -0.1100f + wz), new Vector3(-0.0294f, y0 + 0.0645f + wh, -0.1094f + wz), new Vector3(-0.0253f, y0 + 0.0655f + wh, -0.1076f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
             }
             // подвижный концевик — на зоне: продолжает ветвь вперёд; под ним кронштейн, жгут в оплётке — вниз в зону
             float dx = x2 - drawer.localPosition.x, dz = zB - drawer.localPosition.z, yl = y - y0;
