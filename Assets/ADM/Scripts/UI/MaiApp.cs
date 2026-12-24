@@ -192,24 +192,36 @@ namespace Adm
             if (_usbTo != 0)
             {
                 var a = LapPort(-0.03f);
-                Vector3 b; Transform t = _usbTo == 1 ? Find("mainboard") : Find("validator");
+                Transform t = _usbTo == 1 ? Find("usb_ext") : Find("validator");
                 if (t == null) return;
-                b = _usbTo == 1 ? t.TransformPoint(new Vector3(-0.07f, 0.012f, 0.05f)) : t.TransformPoint(new Vector3(-0.06f, 0.03f, 0.05f));
-                // по столу до правого края, оттуда с небольшим провисом через левый борт головы — внутрь к разъёму
-                // (прежде провод уходил сквозь столешницу)
-                const float edgeX = -0.485f, topY = 0.7545f, wallX = -0.245f, wallY = 0.700f;
-                float dz = b.z - a.z;
-                var on1 = new Vector3(Mathf.Lerp(a.x, edgeX, 0.45f), topY, a.z + 0.02f);
-                var on2 = new Vector3(edgeX - 0.02f, topY, a.z + dz * 0.12f);
-                var sag = new Vector3((edgeX + wallX) / 2f, 0.690f, a.z + dz * 0.38f);
-                var over = new Vector3(wallX, wallY, a.z + dz * 0.68f);
-                var mid3 = b + new Vector3(0, 0.06f, -0.05f);
-                _usbLine = new GameObject("USB_Line");
                 var lr = Laptop().right;                       // порт на правом боку ноутбука: штекер A входит по −right
                 var aEnd = a + lr * 0.05f;                     // провод выходит из корпуса штекера
-                var bDir = (b - mid3).normalized;
-                var bEnd = b - bDir * 0.05f;
-                var path = Spline(new[] { aEnd, aEnd + lr * 0.03f, on1, on2, sag, over, mid3, bEnd }, 12);
+                const float edgeX = -0.485f, topY = 0.7545f;   // правый край стола и столешница (провод лежит на ней, а не проходит сквозь)
+                Vector3 b, bDir, bEnd; var ctrl = new List<Vector3> { aEnd, aEnd + lr * 0.03f };
+                if (_usbTo == 1)
+                {
+                    // гнездо удлинителя USB главной платы: в скобе у левой рельсы, лицом к двери (заказчик, 24.12)
+                    b = t.TransformPoint(new Vector3(0, 0, -0.0142f)); bDir = t.forward; bEnd = b - bDir * 0.0352f;
+                    float dz = b.z - a.z;
+                    ctrl.Add(new Vector3(Mathf.Lerp(a.x, edgeX, 0.45f), topY, a.z - 0.02f));
+                    ctrl.Add(new Vector3(edgeX - 0.02f, topY, a.z + dz * 0.14f));
+                    ctrl.Add(new Vector3(-0.400f, 0.690f, a.z + dz * 0.42f));
+                    ctrl.Add(new Vector3(b.x - 0.098f, b.y + 0.030f, a.z + dz * 0.80f));
+                    // петля перед разъёмом: сбоку зоны, разворот и прямо в гнездо
+                    ctrl.Add(b + new Vector3(-0.066f, 0.034f, -0.062f)); ctrl.Add(b + new Vector3(-0.034f, 0.024f, -0.104f)); ctrl.Add(b + new Vector3(-0.004f, 0.005f, -0.078f));
+                }
+                else
+                {
+                    b = t.TransformPoint(new Vector3(-0.06f, 0.03f, 0.05f)); float dz = b.z - a.z;
+                    var mid3 = b + new Vector3(0, 0.06f, -0.05f); bDir = (b - mid3).normalized; bEnd = b - bDir * 0.05f;
+                    ctrl.Add(new Vector3(Mathf.Lerp(a.x, edgeX, 0.45f), topY, a.z + 0.02f));
+                    ctrl.Add(new Vector3(edgeX - 0.02f, topY, a.z + dz * 0.12f));
+                    ctrl.Add(new Vector3(-0.365f, 0.690f, a.z + dz * 0.38f));
+                    ctrl.Add(new Vector3(-0.245f, 0.700f, a.z + dz * 0.68f)); ctrl.Add(mid3);
+                }
+                ctrl.Add(bEnd);
+                _usbLine = new GameObject("USB_Line");
+                var path = Spline(ctrl.ToArray(), 12);
                 Tube(_usbLine, path, 0.0022f, CableMat());
                 UsbPlug(_usbLine.transform, aEnd, -lr, Vector3.up, false);
                 UsbPlug(_usbLine.transform, bEnd, bDir, Vector3.up, true);
@@ -629,10 +641,10 @@ namespace Adm
             if (to == Usb.Board)
             {
                 var sd = machine.Get(AdmMachine.ServiceDrawerId);
-                if (sd != null && !sd.IsOpen) return "Сначала откройте сервисную зону (карта инженера или ключ) — разъём USB XP13 на главной плате";
+                if (sd != null && !sd.IsOpen) return "Сначала откройте сервисную зону (карта инженера или ключ) — удлинитель USB главной платы у левой рельсы";
                 var mb = machine.Get(AdmMachine.BoardId);
                 if (mb != null && !mb.Installed) return "Главная плата снята — подключаться некуда";
-                _usb = Usb.Board; return "Кабель USB (A-B) подключён к главной плате АДМ";
+                _usb = Usb.Board; return "Кабель USB (A-B) подключён к удлинителю USB главной платы (у левой рельсы)";
             }
             var vd = machine.Get(AdmMachine.ValidatorDrawerId);
             if (vd != null && !vd.IsOpen) return "Сначала выдвиньте зону валидатора — разъём USB на валидаторе";
