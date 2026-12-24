@@ -2575,8 +2575,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Decal(v, "InsertArrow", new Vector3(L + 0.0824f, 0.0437f + ft * Mathf.Sin(fa) + 0.0003f * Mathf.Cos(fa), F + ft * Mathf.Cos(fa) - 0.0003f * Mathf.Sin(fa)), new Vector2(0.0265f, 0.0186f), "T_Arrow", Quaternion.Euler(90f - fa * Mathf.Rad2Deg, 0, 0), true);
             }
             // шильдики со штрихкодом внизу наружных боков обеих панелей: 42×10 мм, 11…53 мм от лица, 10…20 мм от низа (номера условные)
-            Decal(v, "SideBarcode", new Vector3(ValW / 2f + 0.0003f, 0.039f, F + 0.0355f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, -90, 0));
-            Decal(s, "SideBarcode", new Vector3(pl - 0.0003f, 0.039f, F + 0.0355f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, 90, 0));
+            Decal(v, "SideBarcode", new Vector3(ValW / 2f + 0.0003f, 0.0100f, F + 0.0385f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, -90, 0));   // справа наклейка у самого низа боковины (v5_door_bolts_display)
+            Decal(s, "SideBarcode", new Vector3(pl - 0.0003f, 0.0155f, F + 0.0330f), new Vector2(0.043f, 0.020f), "T_SideBarcode", Quaternion.Euler(0, 90, 0));   // слева тоже у низа (v5_top_view крупно)
             // надпись MONIRON на корпусе убрана по просьбе заказчика
             // клавиатура — тёмная вставка 87×64 мм на поясе; клавиши 15×13 мм, шаг 20,8 мм, ряды 56 / 37,6 / 19,4 мм от низа
             Decal(v, "Keypad", new Vector3(xk, 0.0347f, F - 0.0004f), new Vector2(0.087f, 0.064f), "T_KeypadV5");
