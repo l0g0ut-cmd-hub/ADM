@@ -718,7 +718,7 @@ namespace Adm
                     break;
                 case Cmd.Controller:
                     if (!BoardLink(out err)) { Fail(err); return; }
-                    Progress("Загрузка ПО главной платы АДМ " + Files(_cmd)[_sel], 6);
+                    Progress("Загрузка " + Files(_cmd)[_sel], 6);
                     Done(0.6f, "Code 7. Успешная загрузка ПО главной платы АДМ");
                     break;
                 case Cmd.Validator:
