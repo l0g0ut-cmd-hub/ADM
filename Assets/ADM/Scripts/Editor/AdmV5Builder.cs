@@ -2565,7 +2565,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 float sz0 = F + 0.046f, sz1 = F + PanelD + 0.354f, szc = (sz0 + sz1) / 2f;
                 foreach (var (sxp, inw) in new[] { (ValX - 0.06865f, 1f), (ValX + 0.0715f, -1f) })
                 {
-                    Box(v, "ValSide", new Vector3(sxp, 0.0345f, szc), new Vector3(0.0025f, 0.0630f, sz1 - sz0), inw > 0f ? "HammerLit" : "HeadInside", true, 0f);
+                    float szA = inw > 0f ? -0.2950f : sz0, szB = (szA + sz1) / 2f;
+                    Box(v, "ValSide", new Vector3(sxp, 0.0345f, szB), new Vector3(0.0025f, 0.0630f, sz1 - szA), inw > 0f ? "HammerLit" : "HeadInside", true, 0f);
+                    if (inw > 0f)
+                    {   // фото 2 крупно: крашеная боковина кончается сразу за рельсом, верх загнут внутрь до корпуса валидатора и кончается там же; дальше под панелью чернота
+                        Box(v, "ValSideFrontBlack", new Vector3(sxp + 0.0004f, 0.0345f, (sz0 + szA) / 2f), new Vector3(0.0017f, 0.0630f, szA - sz0), "Void", false, 0f);
+                        Box(v, "ValSideTopIn", new Vector3(sxp + 0.0020f, 0.0655f, (szA - 0.0490f) / 2f), new Vector3(0.0062f, 0.0020f, -0.0490f - szA), "HeadInside", false, 0.0006f);
+                    }
                     Box(v, "ValSideFlange", new Vector3(sxp + inw * 0.005f, 0.0043f, szc), new Vector3(0.01f, 0.0025f, sz1 - sz0), "HeadInside", false, 0.0006f);
                 }
                 // правая боковина загнута наружу по верху: молотковая полоса 16,5 мм от −47,5 до −291,5 (видео 11 и 14,5 с), в ней два окошка, поперёк неё белая стяжка (пять ракурсов сошлись)
@@ -2580,10 +2586,10 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // левая боковина снаружи: четыре винта с полукруглой головкой через 70 мм (фото 2 крупно)
                 foreach (float hz5 in new[] { -0.0710f, -0.1381f, -0.2072f, -0.2765f }) Cyl(v, "ValSideScrew", new Vector3(ValX - 0.0707f, 0.0520f, hz5), new Vector3(0.0074f, 0.0022f, 0.0074f), "Zinc", Quaternion.Euler(0, 0, 90));
                 // спереди левая боковина отогнута наружу за концом рельса и спускается под панель — чёрный уголок (фото 2 крупно)
-                MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab180", Mm(2.6f, -291.4f, 13.3f, -291.4f, 13.3f, -305.5f, 10.4f, -307.6f, 2.6f, -300.8f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0400f, 0), Quaternion.identity, "ShelfBlack", false);
-                MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint180", new[] { new Vector3(-0.1189f, 0.0409f, -0.2914f), new Vector3(-0.1189f, 0.0409f, -0.3008f), new Vector3(-0.1111f, 0.0409f, -0.3076f), new Vector3(-0.1082f, 0.0409f, -0.3055f) }, 0.0004f, 5, 2), Vector3.zero, Quaternion.identity, "EdgeGlint", false);
-                Box(v, "ValSideTabDrop", new Vector3(-0.1150f, 0.0338f, -0.3042f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
-                Box(v, "ValSideTabFill", new Vector3(-0.1073f, 0.0600f, -0.3080f), new Vector3(0.0120f, 0.0012f, 0.0400f), "ShelfBlack", false, 0f);   // под вырезом панели виден чёрный лист, а не пол
+                MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab180", Mm(2.6f, -291.4f, 13.3f, -291.4f, 13.3f, -305.5f, 10.4f, -307.6f, 2.6f, -300.8f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0400f, -0.0036f), Quaternion.identity, "ShelfBlack", false);
+                MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint180", new[] { new Vector3(-0.1189f, 0.0409f, -0.2914f), new Vector3(-0.1189f, 0.0409f, -0.3008f), new Vector3(-0.1111f, 0.0409f, -0.3076f), new Vector3(-0.1082f, 0.0409f, -0.3055f) }, 0.0004f, 5, 2), new Vector3(0, 0, -0.0036f), Quaternion.identity, "EdgeGlint", false);
+                Box(v, "ValSideTabDrop", new Vector3(-0.1150f, 0.0338f, -0.3078f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
+                Box(v, "ValSideTabFill", new Vector3(-0.1073f, 0.0600f, -0.3110f), new Vector3(0.0120f, 0.0012f, 0.0320f), "Void", false, 0f);   // под вырезом панели виден чёрный лист, а не пол
                 MeshObj(v, "ValSideTabLow", AdmMeshKit.Plate("val_side_tabl180", Mm(9.6f, -305f, 15.6f, -305f, 15.6f, -321.8f, 9.6f, -314.5f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0360f, 0), Quaternion.identity, "ShelfBlack", false);
                 // левая боковина рядом с плитой валидатора отогнута наружу над рельсом: полоса 11×98 мм с двумя вырезами слева (пять ракурсов сошлись: высота 65, от −47,5 до +50)
                 MeshObj(v, "ValSideFlangeL", AdmMeshKit.Plate("val_side_flange162", Mm(-1.7f, -48.2f, 8.8f, -48.2f, 8.8f, 50.2f, -2.0f, 50.2f, -1.9f, 27.5f, 2.3f, 24.0f, 2.3f, 10.5f, -1.7f, 7.0f, -1.5f, -23.5f, 2.4f, -28.0f, 2.4f, -36.0f, -1.6f, -39.5f), 0.0020f, 'y'), new Vector3(-0.1215f, 0.0652f, 0), Quaternion.identity, "HammerDark", false);
@@ -2988,18 +2994,18 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // половину хода (v5_top_zones_full_out, фото сверху 21.12). Профиль — каталог ЗИП T-06949/T-06950 с рулеткой: наружная 42 мм, средняя
             // 33,5, внутренняя 21,5; у заднего торца наружной — два упора в 16 мм от края. Длина: валидатор 350 мм (каталог), сервисная зона — по
             // двум фото 21.12 444 мм с поправкой по рельсу валидатора → 450. u — от стенки зоны к борту.
-            void Slide(string n, Transform drawer, float wall, float dir, float y, float faceMid, float lenMm)
+            void Slide(string n, Transform drawer, float wall, float dir, float y, float faceMid, float lenMm, float innerFwd)
             {
                 bool svcR = n == "RailL_" || n == "RailR_";
                 float zc = (faceMid * 0.001f + HeadFront - InCz) / InKz, len = lenMm * 0.001f / InKz, z0 = zc - len / 2f, z1 = zc + len / 2f; float ox = drawer.localPosition.x;
-                void Member(Transform p, string m, float px, float py, float w0, float w1, float l0, float l1, float hh, float th, float dl)
+                void Member(Transform p, string m, float px, float py, float w0, float w1, float l0, float l1, float hh, float th, float dl, float dz = 0f)
                 {
-                    Box(p, n + m + "Web", new Vector3(px + dir * (w0 + w1) / 2f, py, zc), new Vector3(w1 - w0, hh * 2f, len - dl), "RailWeb", false, 0f);
+                    Box(p, n + m + "Web", new Vector3(px + dir * (w0 + w1) / 2f, py, zc + dz), new Vector3(w1 - w0, hh * 2f, len - dl), "RailWeb", false, 0f);
                     foreach (float sy in new[] { -1f, 1f })
                     {
-                        Box(p, n + m + "Lip", new Vector3(px + dir * (l0 + l1) / 2f, py + sy * (hh - th / 2f), zc), new Vector3(l1 - l0, th, len - dl), n == "RailL_" && m == "Inner" ? "RailWeb" : svcR && m == "Outer" && sy < 0f ? "RailWeb" : "RailChrome", false, 0.0004f);
-                        foreach (var (lk, lw) in n == "ValRailL_" ? new[] { (-0.275f, 0.45f), (0.36f, 0.28f) } : svcR && m == "Outer" ? new[] { (0.10f, 0.165f), (0.47f, 0.06f) } : new[] { (-0.27f, 0.27f), (0.16f, 0.27f) })   // у левого рельса валидатора на видео видна одна светлая линия, у остальных две тёмные канавки вдоль полки: на фото 1 и 2 хром рельса идёт чередой светлых и тёмных полос
-                            Box(p, n + m + "Race", new Vector3(px + dir * ((l0 + l1) / 2f + lk * (l1 - l0)), py + sy * (hh + 0.00015f), zc), new Vector3((l1 - l0) * lw, 0.0003f, len - dl - 0.002f), "RailGroove", false, 0f);
+                        Box(p, n + m + "Lip", new Vector3(px + dir * (l0 + l1) / 2f, py + sy * (hh - th / 2f), zc + dz), new Vector3(l1 - l0, th, len - dl), n == "RailL_" && m == "Inner" ? "RailWeb" : svcR && m == "Outer" && sy < 0f ? "RailWeb" : "RailChrome", false, 0.0004f);
+                        foreach (var (lk, lw) in n == "ValRailL_" && m == "Inner" ? new[] { (-0.425f, 0.15f), (0.33f, 0.14f) } : n == "ValRailL_" ? new[] { (-0.275f, 0.45f), (0.36f, 0.28f) } : svcR && m == "Outer" ? new[] { (0.10f, 0.165f), (0.47f, 0.06f) } : new[] { (-0.27f, 0.27f), (0.16f, 0.27f) })   // у левого рельса валидатора на видео видна одна светлая линия, у остальных две тёмные канавки вдоль полки: на фото 1 и 2 хром рельса идёт чередой светлых и тёмных полос
+                            Box(p, n + m + "Race", new Vector3(px + dir * ((l0 + l1) / 2f + lk * (l1 - l0)), py + sy * (hh + 0.00015f), zc + dz), new Vector3((l1 - l0) * lw, 0.0003f, len - dl - 0.002f), "RailGroove", false, 0f);
                     }
                 }
                 Member(g, "Outer", wall, y, 0.0113f, 0.0125f, 0.0034f, 0.0125f, 0.0210f, 0.0011f, 0f);
@@ -3013,15 +3019,15 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 var mid = Group(g, n + "Middle");
                 Member(mid, "Mid", wall, y, 0.0060f, 0.0070f, 0.0020f, 0.0103f, 0.01675f, 0.0011f, 0.034f);
                 var sm = mid.gameObject.AddComponent<SlideMiddle>(); sm.drawer = drawer; sm.drawerScale = 1f / InKz;
-                Member(drawer, "Inner", wall - ox, y - y0, 0f, 0.0012f, 0f, 0.0062f, 0.01075f, 0.0011f, 0f);
+                Member(drawer, "Inner", wall - ox, y - y0, 0f, 0.0012f, 0f, 0.0062f, 0.01075f, 0.0011f, 0f, -innerFwd * 0.001f / InKz);   // выдвижная часть стоит впереди неподвижной: конец на фото 2 на 7 мм (валидатор) и 5 мм (сервис) дальше
                 // отгиб-упор на переднем конце внутренней части
-                Box(drawer, n + "InnerStop", new Vector3(wall - ox + dir * 0.0038f, y - y0, z0 - 0.0006f), new Vector3(0.0076f, 0.0215f, 0.0012f), "RailChrome", false, 0.0003f);
+                Box(drawer, n + "InnerStop", new Vector3(wall - ox + dir * 0.0038f, y - y0, z0 - 0.0006f - innerFwd * 0.001f / InKz), new Vector3(0.0076f, 0.0215f, 0.0012f), "RailChrome", false, 0.0003f);
             }
             float sdx = sd.localPosition.x;
-            Slide("RailL_", sd, sdx - 0.0840f, -1f, y0 + 0.0214f, 333.3f, 450f);
-            Slide("RailR_", sd, sdx + 0.0930f, 1f, y0 + 0.0214f, 333.3f, 450f);
-            Slide("ValRailL_", vd, 0.0066f, -1f, y0 + 0.0214f, 282.6f, 350f);
-            Slide("ValRailR_", vd, 0.1493f, 1f, y0 + 0.0214f, 282.6f, 350f);
+            Slide("RailL_", sd, sdx - 0.0840f, -1f, y0 + 0.0214f, 333.3f, 450f, 5f);
+            Slide("RailR_", sd, sdx + 0.0930f, 1f, y0 + 0.0214f, 333.3f, 450f, 5f);
+            Slide("ValRailL_", vd, 0.0066f, -1f, y0 + 0.0214f, 282.6f, 350f, 7f);
+            Slide("ValRailR_", vd, 0.1493f, 1f, y0 + 0.0214f, 282.6f, 350f, 7f);
             // опоры наружных частей: левый рельс — на борту, остальные — на стойках от дна
             foreach (float pz in new[] { -0.255f, -0.10f, 0.070f })
                 Box(g, "ValRailPost", new Vector3(0.1493f + 0.0145f, y0 + 0.0205f, pz), new Vector3(0.0035f, 0.040f, 0.016f), "SteelHammer", false, 0.0005f);
