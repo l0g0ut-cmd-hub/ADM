@@ -1924,16 +1924,16 @@ namespace Adm.EditorTools
             foreach (float sgn in new[] { -1f, 1f })
             {
                 float zS = MZ(hz0), tx = sgn * (BodyW / 2f - 0.0010f);
-                MeshObj(edge, "HeadSideTab", AdmMeshKit.Plate("head_side_tab156", new[] { new Vector2(F + 0.0735f, 0.0005f), new Vector2(F + 0.0735f, 0.0456f), new Vector2(F + 0.1075f, 0.0686f), new Vector2(zS, 0.0686f), new Vector2(zS, 0.0005f) }, 0.0020f, 'x'), new Vector3(tx, y0, 0), Quaternion.identity, "SteelHammer", false);
+                MeshObj(edge, "HeadSideTab", AdmMeshKit.Plate("head_side_tab188", new[] { new Vector2(F + 0.0710f, 0.0005f), new Vector2(F + 0.0710f, 0.0456f), new Vector2(F + 0.1050f, 0.0686f), new Vector2(zS, 0.0686f), new Vector2(zS, 0.0005f) }, 0.0020f, 'x'), new Vector3(tx, y0, 0), Quaternion.identity, "SteelHammer", false);
                 // передняя часть листа уходит под боковину панели: видна, только когда зона выдвинута (контур — фото 2 и видео 6,5 и 14,5 с: кромка на −335, скос 46→70 мм)
-                var ext = MeshObj(edge, "HeadSideTabFront", AdmMeshKit.Plate("head_side_tabf156", new[] { new Vector2(-0.3351f, 0.0005f), new Vector2(-0.3351f, 0.0462f), new Vector2(-0.2956f, 0.0700f), new Vector2(F + 0.1075f, 0.0700f), new Vector2(F + 0.1075f, 0.0686f), new Vector2(F + 0.0735f, 0.0456f), new Vector2(F + 0.0735f, 0.0005f) }, 0.0020f, 'x'), new Vector3(tx, y0, 0), Quaternion.identity, "SteelHammer", false);
+                var ext = MeshObj(edge, "HeadSideTabFront", AdmMeshKit.Plate("head_side_tabf188", new[] { new Vector2(-0.3351f, 0.0005f), new Vector2(-0.3351f, 0.0462f), new Vector2(-0.2956f, 0.0700f), new Vector2(F + 0.1050f, 0.0700f), new Vector2(F + 0.1050f, 0.0686f), new Vector2(F + 0.0710f, 0.0456f), new Vector2(F + 0.0710f, 0.0005f) }, 0.0020f, 'x'), new Vector3(tx, y0, 0), Quaternion.identity, "SteelHammer", false);
                 MeshObj(edge, "HeadSideTabFrontLiner", AdmMeshKit.Plate("head_side_tabl160", new[] { new Vector2(-0.3345f, 0.0010f), new Vector2(-0.3345f, 0.0460f), new Vector2(-0.2952f, 0.0696f), new Vector2(zS, 0.0696f), new Vector2(zS, 0.0010f) }, 0.0004f, 'x'), new Vector3(tx - sgn * 0.0013f, y0, 0), Quaternion.identity, "ShelfBlack", false);   // изнутри лист гладко-чёрный (фото 2)
             }
             // щель борт — панель: внутри темно (полая панель), сквозь неё ничего не просвечивает
             foreach (float sgn in new[] { -1f, 1f })
             {
-                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0049f), y0 + 0.0893f, -0.2875f), new Vector3(0.0094f, 0.0432f, 0.0014f), "Void", false, 0f);
-                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0055f), y0 + 0.0225f, F + 0.0715f), new Vector3(0.007f, 0.043f, 0.0040f), "Void", false, 0f);
+                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0024f), y0 + 0.0893f, -0.2875f), new Vector3(0.0142f, 0.0432f, 0.0014f), "Void", false, 0f);
+                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0024f), y0 + 0.0225f, -0.32135f), new Vector3(0.0142f, 0.043f, 0.0046f), "Void", false, 0f);
             }
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
             Box(head, "SideR_Front", new Vector3(hw - 0.0015f, y0 + sh / 2, (hzS + nzA) / 2f), new Vector3(0.003f, sh, nzA - hzS), "SteelHammer", true, 0f);   // тонкий лист, а не брусок (замечание заказчика 23.12)
@@ -3409,8 +3409,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             {
                 Vector3 H(float x, float h, float z) => new Vector3((x + 130f) * 0.001f, h * 0.001f, z * 0.001f);   // гофра: из цепи вниз вдоль стенки, под БП и вправо (фото 2 и видео 2 с)
                 hm = new[] { new Vector3(dx + 0.0010f, yl - 0.0010f, 0.0640f), new Vector3(-0.0680f, yl - 0.0030f, 0.0400f), H(-206.0f, 80f, 15f), H(-208.1f, 80f, 0f), H(-209.4f, 77f, -14f), H(-208.8f, 71f, -29f), H(-206.0f, 63f, -45f), H(-200.5f, 53f, -58f), H(-192.5f, 41f, -69f), H(-180.0f, 28f, -79f),
-                    H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f), H(-93f, 12.0f, -88.3f), H(-87f, 7f, -90.5f), H(-85.5f, 0.5f, -91.5f) };
-                MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm185", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Braid", false);   // плетёная оплётка (фото 1 крупно)
+                    H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f), H(-93f, 12.0f, -88.3f), H(-87f, 7f, -90.5f), H(-85.5f, 1.6f, -91.5f) };
+                MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm188", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Braid", false);   // плетёная оплётка (фото 1 крупно)
                 // белая стяжка притягивает гофру к высокому листу: лента 4,5 мм и замок 8×8 мм сверху
                 {   // лента обхватывает гофру целиком: от листа поверх неё, вниз по другому боку и под ней обратно к листу; замок сидит на ленте сверху справа (фото 1 и 2)
                     const float hr = 0.0078f, bt = 0.0011f;
