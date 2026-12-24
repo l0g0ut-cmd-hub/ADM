@@ -3209,7 +3209,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 var plug = Group(g, "RibbonBPlug"); plug.localPosition = new Vector3(0.0474f, yF + 0.0028f, 0.1056f); plug.localRotation = Quaternion.LookRotation(new Vector3(0, 0.0125f, 0.0240f), Vector3.up);
                 Box(plug, "RibbonBPlugBody", Vector3.zero, new Vector3(0.0247f, 0.0100f, 0.0300f), "PlasticBlack", false, 0.0012f);
                 Box(plug, "RibbonBPlugLatch", new Vector3(0.0006f, 0.0054f, 0.0070f), new Vector3(0.0054f, 0.0014f, 0.0150f), "PlasticBlack", false, 0.0004f);
-                foreach (float gx in new[] { -0.0074f, 0.0080f }) Box(plug, "RibbonBPlugRib", new Vector3(gx, 0.0052f, 0.0060f), new Vector3(0.0012f, 0.0008f, 0.0170f), "PlasticBlack", false, 0f);
+                foreach (float pgx in new[] { -0.0074f, 0.0080f }) Box(plug, "RibbonBPlugRib", new Vector3(pgx, 0.0052f, 0.0060f), new Vector3(0.0012f, 0.0008f, 0.0170f), "PlasticBlack", false, 0f);
             }
             foreach (var (wa, wb, wr, wm) in new[] { (new Vector2(0.0560f, 0.0922f), new Vector2(0.0470f, 0.0846f), 0.0009f, "White"), (new Vector2(0.0535f, 0.0926f), new Vector2(0.0446f, 0.0850f), 0.0008f, "White"), (new Vector2(0.0505f, 0.0924f), new Vector2(0.0428f, 0.0860f), 0.0006f, "WirePurple") })
                 Cable("RibbonBWire" + wr * 10000f + wa.x, new[] { new Vector3(wa.x, yF + 0.0012f, wa.y), new Vector3((wa.x + wb.x) / 2f, yF + 0.0012f, (wa.y + wb.y) / 2f), new Vector3(wb.x, yF + 0.0006f, wb.y) }, wr, wm);
