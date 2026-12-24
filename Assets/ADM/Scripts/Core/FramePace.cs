@@ -15,7 +15,7 @@ namespace Adm
     {
         const float Slow = 1f / 25f, VerySlow = 1f / 12f; const int Last = 4, IdleInterval = 6;
         static FramePace _me;
-        int _level, _n; float _sum, _awake, _measureFrom; bool _wasFull;
+        int _level, _n, _stalls; float _sum, _awake, _measureFrom; bool _wasFull;
         Vector3 _mouse, _camPos; Quaternion _camRot; Transform _cam; Transform[] _walkers; Vector3[] _was;
 
         /// <summary>Что-то движется: ближайшую секунду рисовать все кадры.</summary>
@@ -49,7 +49,10 @@ namespace Adm
 
             bool full = now < _awake; OnDemandRendering.renderFrameInterval = full ? 1 : IdleInterval;
             // время кадра считаем, только когда рисуется каждый кадр; разовые задержки (вкладка была в фоне, загрузка) не в счёт
-            if (full && _wasFull && now > _measureFrom && dt < 0.7f && Application.isFocused) { _sum += dt; _n++; } else if (!full) { _sum = 0f; _n = 0; }
+            bool count = full && _wasFull && now > _measureFrom && Application.isFocused;
+            if (count && dt < 0.7f) { _sum += dt; _n++; _stalls = 0; } else if (!full) { _sum = 0f; _n = 0; }
+            // два таких долгих кадра подряд — уже не разовая задержка, а машина без видеокарты: сразу последняя ступень
+            if (count && dt >= 0.7f && ++_stalls >= 2) { _stalls = 0; _sum = 0f; _n = 0; if (_level < Last) Set(Last, dt); }
             _wasFull = full;
             if (_sum < 2.2f || _n < 8) return;
             float avg = _sum / _n; _sum = 0f; _n = 0;
