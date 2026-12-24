@@ -2015,6 +2015,7 @@ namespace Adm.EditorTools
             {
                 Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0024f), y0 + 0.0893f, -0.2875f), new Vector3(0.0142f, 0.0432f, 0.0014f), "Void", false, 0f);
                 Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0024f), y0 + 0.0225f, -0.32135f), new Vector3(0.0142f, 0.043f, 0.0046f), "Void", false, 0f);
+                Box(edge, "HeadGapDark", new Vector3(sgn * (BodyW / 2f - 0.0024f), y0 + 0.0557f, F + 0.0902f), new Vector3(0.0142f, 0.0014f, 0.0425f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(-36.3f, 0, 0);
             }
             float sh = HeadH - 0.008f, nd = NicheD, nzA = NicheZ0, nzB = NicheZ1, xi = hw - nd;
             Box(head, "SideR_Front", new Vector3(hw - 0.0015f, y0 + sh / 2, (hzS + nzA) / 2f), new Vector3(0.003f, sh, nzA - hzS), "SteelHammer", true, 0f);   // тонкий лист, а не брусок (замечание заказчика 23.12)
@@ -2561,8 +2562,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // рукояткой, окно экрана; снято с v5_front_printer_pax, v5_front_printer_receipt, v5_door_bolts_display. Без швов и срезов углов.
             float L = -ValW / 2f, pcx = L + ValAxisU, xk = L + 0.2023f;   // ось кармана; ось клавиатуры, экрана и клавиш
             const float ShInL = 0.0425f, ShInR = 0.1175f;
-            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel192", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, -1), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
-            MeshObj(fpr.transform, "FrontPanelBack", AdmMeshKit.Data("val_panel192b", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel211", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
             {   // дно кармана между стенками канала у задней кромки чуть выше (0,4 мм) и сходит на нет за 30 мм: на всех трёх фото v5 видны две тонкие черты
                 float wx = 37.3f, wh = 0.40f, wl = 30f, wzr = 45.6f, wyr = 72.6f, wk = (72.6f - 43.7f) / 45.6f; float ny = Mathf.Cos(Mathf.Atan(wk)), nz = -Mathf.Sin(Mathf.Atan(wk));
                 Vector3 A = new Vector3(-wx, wyr + wh, wzr), Bw = new Vector3(wx, wyr + wh, wzr), Cw = new Vector3(wx, wyr - wl * wk + 0.03f, wzr - wl), Dw = new Vector3(-wx, wyr - wl * wk + 0.03f, wzr - wl);
@@ -2708,6 +2708,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // цельная рукоятка: верх и скос вровень с панелью, под нижней кромкой скоса грань уходит назад вниз к щели приёма
                 var hgo = MeshObj(vlid, "Handle", AdmMeshKit.Data("val_handle180", AdmPanelData.HandleV, AdmPanelData.HandleN, AdmPanelData.HandleT, -1), new Vector3(0.0824f - ValAxisU - (ValXi - ValX), -o.y, F - o.z), Quaternion.identity, "Panel", true);
                 MeshObj(hgo.transform, "HandleBack", AdmMeshKit.Data("val_handle180b", AdmPanelData.HandleV, AdmPanelData.HandleN, AdmPanelData.HandleT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+                Box(hgo.transform, "HandleBackDark", new Vector3(0, 0.1080f, 0.1050f), new Vector3(0.0964f, 0.0130f, 0.0004f), "ShelfBlack", false, 0f);   // под нижней кромкой рукоятки сзади темно, а не просвет на пол
                 // шов между рукояткой и плечами — тонкая чёрная черта (фото 1 и 2, видео)
                 foreach (float hs in new[] { -1f, 1f }) MeshObj(hgo.transform, "HandleSeam", AdmMeshKit.Plate("handle_seam180", new[] { new Vector2(0.1065f, 0.1184f), new Vector2(0.0782f, 0.1184f), new Vector2(0.0660f, 0.1106f), new Vector2(0.1065f, 0.1106f) }, 0.0004f, 'x'), new Vector3(hs * 0.04845f, 0, 0), Quaternion.identity, "Void", false);
             }
