@@ -195,15 +195,21 @@ namespace Adm
                 Vector3 b; Transform t = _usbTo == 1 ? Find("mainboard") : Find("validator");
                 if (t == null) return;
                 b = _usbTo == 1 ? t.TransformPoint(new Vector3(-0.07f, 0.012f, 0.05f)) : t.TransformPoint(new Vector3(-0.06f, 0.03f, 0.05f));
-                var mid1 = new Vector3(a.x + 0.12f, a.y - 0.05f, a.z - 0.12f);
-                var mid2 = new Vector3(Mathf.Lerp(a.x, b.x, 0.6f), Mathf.Min(a.y, b.y) - 0.12f, Mathf.Lerp(a.z, b.z, 0.6f) - 0.1f);
+                // по столу до правого края, оттуда с небольшим провисом через левый борт головы — внутрь к разъёму
+                // (прежде провод уходил сквозь столешницу)
+                const float edgeX = -0.485f, topY = 0.7545f, wallX = -0.245f, wallY = 0.700f;
+                float dz = b.z - a.z;
+                var on1 = new Vector3(Mathf.Lerp(a.x, edgeX, 0.45f), topY, a.z + 0.02f);
+                var on2 = new Vector3(edgeX - 0.02f, topY, a.z + dz * 0.12f);
+                var sag = new Vector3((edgeX + wallX) / 2f, 0.690f, a.z + dz * 0.38f);
+                var over = new Vector3(wallX, wallY, a.z + dz * 0.68f);
                 var mid3 = b + new Vector3(0, 0.06f, -0.05f);
                 _usbLine = new GameObject("USB_Line");
                 var lr = Laptop().right;                       // порт на правом боку ноутбука: штекер A входит по −right
                 var aEnd = a + lr * 0.05f;                     // провод выходит из корпуса штекера
                 var bDir = (b - mid3).normalized;
                 var bEnd = b - bDir * 0.05f;
-                var path = Spline(new[] { aEnd, aEnd + lr * 0.03f, mid1, mid2, mid3, bEnd }, 12);
+                var path = Spline(new[] { aEnd, aEnd + lr * 0.03f, on1, on2, sag, over, mid3, bEnd }, 12);
                 Tube(_usbLine, path, 0.0022f, CableMat());
                 UsbPlug(_usbLine.transform, aEnd, -lr, Vector3.up, false);
                 UsbPlug(_usbLine.transform, bEnd, bDir, Vector3.up, true);

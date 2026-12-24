@@ -267,7 +267,7 @@ namespace Adm
             if (_page == null) _page = Resources.Load<Texture2D>("ActPage");
             if (_ul == null) _ul = Px(new Color(0.1f, 0.2f, 0.65f));
             GUI.matrix = Matrix4x4.identity; GUI.color = Color.white;
-            Styles(k); Page(k);
+            Styles(k); _in.fontStyle = _inArea.fontStyle = FontStyle.Bold; Page(k);   // издалека тонкие буквы не читаются
         }
     }
 }

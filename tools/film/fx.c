@@ -86,7 +86,7 @@ int main(int c,char**v){
     }
     // ---- свечение ярких мест
     #pragma omp parallel for
-    for(int y=0;y<h4;y++)for(int x=0;x<w4;x++){F s[3]={0};for(int j=0;j<4;j++)for(int k=0;k<4;k++)for(int q=0;q<3;q++)s[q]+=L[((y*4+j)*W+x*4+k)*3+q];F m=fmaxf(s[0],fmaxf(s[1],s[2]))/16.f;F g=cl((m-.55f)/.45f,0,1);g=g*g/16.f;for(int q=0;q<3;q++)B[(y*w4+x)*3+q]=s[q]*g;}
+    for(int y=0;y<h4;y++)for(int x=0;x<w4;x++){F s[3]={0};for(int j=0;j<4;j++)for(int k=0;k<4;k++)for(int q=0;q<3;q++)s[q]+=L[((y*4+j)*W+x*4+k)*3+q];F m=fmaxf(s[0],fmaxf(s[1],s[2]))/16.f;F g=cl((m-.80f)/.20f,0,1);g=g*g/16.f;for(int q=0;q<3;q++)B[(y*w4+x)*3+q]=s[q]*g;}
     memcpy(B2,B,w4*h4*12);blur1(B,T,w4,h4,3,3.5f*W/1920);blur1(B2,T,w4,h4,3,16.f*W/1920);
     #pragma omp parallel for
     for(int y=0;y<H;y++){unsigned sd=y*7919u+f*104729u+1;for(int x=0;x<W;x++){int i=(y*W+x)*3;

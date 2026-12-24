@@ -1,11 +1,12 @@
-# проверка траектории камеры: скорость, повороты, расстояния до предметов
+# Траектория камеры: path.py сценарий.film [show] → сценарий.film.path (x y z курс наклон угол фокус на каждый кадр);
+# show — ещё и таблица: скорость, повороты, расстояния до предметов
 import numpy as np,sys
 def load(p):
     K=[];C=[]
     for l in open(p,encoding='utf-8'):
         a=l.split('#')[0].split()
         if len(a)<2: continue
-        if a[1] in('cam','stop'): K.append((float(a[0]),[float(x) for x in a[2:9]],a[1]=='stop'))
+        if a[1]=='cam': K.append((float(a[0]),[float(x) for x in a[2:9]],float(a[9]) if len(a)>9 else 0))
         else: C.append((float(a[0]),a[1:]))
     K.sort(key=lambda k:k[0]); return K,C
 def slopes(t,y):
@@ -18,18 +19,20 @@ def path(K,fps=60,end=None,sig=0.32):
     from scipy.interpolate import CubicHermiteSpline as CH
     t=np.array([k[0] for k in K]);v=np.array([k[1] for k in K]);d=v[:,3:6]-v[:,:3]
     yaw=np.degrees(np.unwrap(np.arctan2(d[:,0],d[:,2])));pit=-np.degrees(np.arctan2(d[:,1],np.hypot(d[:,0],d[:,2])))
-    Y=np.c_[v[:,:3],yaw,pit,v[:,6]];end=end or t[-1];N=int(np.ceil(end*fps))+1;T=np.arange(N)/fps;q=np.clip(T,t[0],t[-1])
-    R=np.stack([CH(t,Y[:,c],slopes(t,Y[:,c]))(q) for c in range(6)],1)
+    foc=np.array([k[2] or np.linalg.norm(q) for k,q in zip(K,d)]);Y=np.c_[v[:,:3],yaw,pit,v[:,6],foc];end=end or t[-1];N=int(np.ceil(end*fps))+1;T=np.arange(N)/fps;q=np.clip(T,t[0],t[-1])
+    R=np.stack([CH(t,Y[:,c],slopes(t,Y[:,c]))(q) for c in range(7)],1)
     r=int(np.ceil(sig*4*fps));w=np.exp(-(np.arange(-r,r+1)/fps/sig)**2/2);w/=w.sum()
-    P=np.pad(R,((r,r),(0,0)),'edge');return T,np.stack([np.convolve(P[:,c],w,'valid') for c in range(6)],1)
+    P=np.pad(R,((r,r),(0,0)),'edge');return T,np.stack([np.convolve(P[:,c],w,'valid') for c in range(7)],1)
 if __name__=='__main__':
-    K,C=load(sys.argv[1]);T,R=path(K)
+    K,C=load(sys.argv[1]);g=lambda n,d:next((float(c[1][1]) if len(c[1])>1 else c[0] for c in C if c[1][0]==n),d);T,R=path(K,end=g('end',None),sig=g('smooth',.32))
+    open(sys.argv[1]+'.path','w').write('\n'.join(' '.join(f'{x:.5f}' for x in r) for r in R)+'\n')
+    if len(sys.argv)<3: sys.exit()
     p=R[:,:3];a,b=np.radians(R[:,3]),np.radians(R[:,4]);d=np.c_[np.sin(a)*np.cos(b),-np.sin(b),np.cos(a)*np.cos(b)]
     v=np.linalg.norm(np.diff(p,axis=0),axis=1)*60
     w=np.degrees(np.arccos(np.clip((d[1:]*d[:-1]).sum(1),-1,1)))*60
     yaw=R[:,3];pit=R[:,4]
     def box(p,a,b): q=np.maximum(np.maximum(np.array(a)-p,0),p-np.array(b));return np.linalg.norm(q,axis=1)
-    B={'adm':((-.245,0,-.43),(.245,.675,.24)),'desk':((-1.69,.70,.70),(-.49,.752,1.30)),'laptop':((-1.09,.75,.82),(-.72,.98,1.17)),'chair':((-1.27,0,.18),(-.75,.96,.68)),'wall':((-9,0,1.35),(9,3,2)),'part':((2.45,0,-.7),(2.55,3,1.4)),'coll':((-1.1,0,-1.3),(-.5,1.75,-.7))}
+    B={'adm':((-.245,0,.19),(.245,.675,.84)),'desk':((-1.69,.70,.70),(-.49,.752,1.30)),'laptop':((-1.09,.75,.82),(-.72,.98,1.17)),'chair':((-1.27,0,.18),(-.75,.96,.68)),'wall':((-9,0,1.35),(9,3,2)),'cash':((.65,0,-.35),(1.1,1.6,.15)),'part':((2.45,0,-.7),(2.55,3,1.4)),'coll':((-1.2,0,-1.0),(-.7,1.6,-.55))}
     D={k:box(p,*b) for k,b in B.items()}
     print('  t    x     y     z    yaw  pitch fov  м/с  °/с  ближайшее')
     for i in range(0,len(T)-1,30):

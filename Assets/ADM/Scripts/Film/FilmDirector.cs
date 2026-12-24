@@ -97,7 +97,7 @@ namespace Adm
         // ------------------------------------------------------------------ состояние
         AdmMachine _m; Camera _c; DisplayScreen _lcd; RigelDriver _rd; MaiApp _mai; ActForm _act;
         RenderTexture _rt, _small, _maiRt, _actRt, _depth; Texture2D _px, _pz; FileStream _out; byte[] _buf, _bufz;
-        int _w, _h, _fps, _from, _to, _step, _f = -Warm; const int Warm = 40; float _end, _now; bool _bad;
+        int _w, _h, _fps, _from, _to, _step, _f, _pre; const int Warm = 40; float _end, _now; bool _bad;
         readonly List<Key> _cur = new List<Key>(); Vector2 _curPos; int _click; Texture2D _arrow; Font _font;
         const int ActW = 1488, ActH = 2105;
 
@@ -123,6 +123,7 @@ namespace Adm
             }
             _cam.Sort((x, y) => x.t.CompareTo(y.t)); _cur.Sort((x, y) => x.t.CompareTo(y.t));
             var ord = new List<Cue>(_cues); _cues.Clear(); foreach (var q in System.Linq.Enumerable.OrderBy(ord, x => x.t)) _cues.Add(q);
+            _pre = _cues.Count > 0 && _cues[0].t < 0f ? Mathf.CeilToInt(-_cues[0].t * _fps) : 0; _f = -Warm - _pre;
             if (_end <= 0f) _end = _cam[_cam.Count - 1].t;
             var pf = Arg("-film") + ".path";      // готовая траектория по кадрам: x y z курс наклон угол
             if (File.Exists(pf)) { var l = new List<float[]>(); foreach (var q in File.ReadAllLines(pf)) { var a = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (a.Length >= 6) l.Add(Array.ConvertAll(a, F)); } _path = l.ToArray(); }
@@ -174,8 +175,8 @@ namespace Adm
 
         void Update()
         {
-            _f++; _now = Mathf.Max(0f, _f / (float)_fps); AdmClock.FilmNow = _now;
-            if (_f < 0) return;
+            _f++; _now = _f / (float)_fps; AdmClock.FilmNow = _now + 100f;   // до нуля — разгон: люди уже идут к первому кадру
+            if (_f < -_pre) return;
             while (_next < _cues.Count && _cues[_next].t <= _now + 1e-4f)
             {
                 var q = _cues[_next++];
@@ -291,6 +292,9 @@ namespace Adm
                     fi.SetValue(_mai, ty.IsEnum ? Enum.Parse(ty, a[3]) : ty == typeof(string) ? (object)q.rest.Substring(a[2].Length).Trim() : Convert.ChangeType(a[3], ty, CultureInfo.InvariantCulture)); break;
                 }
                 case "maicall": typeof(MaiApp).GetMethod(a[2], BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null).Invoke(_mai, null); break;
+                case "glow":              // glow объект яркость — яркость собственного свечения экрана
+                    foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.name == a[2] && r.material.HasProperty("_EmissionColor")) r.material.SetColor("_EmissionColor", new Color(F(a[3]), F(a[3]), F(a[3])));
+                    break;
                 case "ambient": RenderSettings.ambientSkyColor *= F(a[2]); RenderSettings.ambientEquatorColor *= F(a[2]); RenderSettings.ambientGroundColor *= F(a[2]); break;
                 case "reflect": RenderSettings.reflectionIntensity = F(a[2]); break;
                 case "shadow": QualitySettings.shadowDistance = F(a[2]); QualitySettings.shadowCascades = (int)F(a[3]); break;
@@ -318,7 +322,7 @@ namespace Adm
         {
             _maiRt = Rt(Screen.width, Screen.height);
             foreach (var r in FindAnyObjectByType<LaptopTarget>().GetComponentsInChildren<Renderer>(true))
-                if (r.name == "Screen") { var m = r.material; m.mainTexture = _maiRt; m.color = new Color(0.03f, 0.03f, 0.03f); m.SetTexture("_EmissionMap", _maiRt); m.SetColor("_EmissionColor", Color.white); m.SetFloat("_Glossiness", 0.35f); }
+                if (r.name == "Screen") { var m = r.material; m.mainTexture = _maiRt; m.color = new Color(0.03f, 0.03f, 0.03f); m.SetTexture("_EmissionMap", _maiRt); m.SetColor("_EmissionColor", new Color(0.84f, 0.84f, 0.84f)); m.SetFloat("_Glossiness", 0.3f); }
         }
         void MakeAct()
         {
