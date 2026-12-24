@@ -1871,7 +1871,7 @@ namespace Adm.EditorTools
             foreach (float rx in RigelTopX)
                 Cyl(ct, "RigelHole", DP(rx * 1000f, Y1 + 0.1f, 30f), new Vector3(0.0250f, 0.0003f, 0.0250f), "Void");
             foreach (float vy in new[] { 361f, 120.5f })
-                Cyl(ct, "SideBolt", DP(X1 + 1.2f, vy, 30f), new Vector3(0.0070f, 0.0026f, 0.0070f), "Zinc", Quaternion.Euler(0, 0, 90));
+                PanScrew(ct, "SideBolt", DP(X1 + 0.1f, vy, 30f), 0.0076f, vy, Quaternion.Euler(0, 0, -90));   // винты под крест (safe_door_bolts крупно)
             Cyl(ct, "StopHole", DP(X1 + 0.15f, 243f, 37f), new Vector3(0.0110f, 0.0004f, 0.0110f), "Void", Quaternion.Euler(0, 0, 90));
             Cyl(ct, "StopHoleThread", DP(X1 + 0.2f, 243f, 37f), new Vector3(0.0062f, 0.0005f, 0.0062f), "Zinc", Quaternion.Euler(0, 0, 90));
             Cyl(ct, "StopHoleBore", DP(X1 + 0.25f, 243f, 37f), new Vector3(0.0044f, 0.0006f, 0.0044f), "Void", Quaternion.Euler(0, 0, 90));
@@ -2117,10 +2117,10 @@ namespace Adm.EditorTools
                 foreach (float ex in new[] { -0.0462f, 0.0462f })
                     Box(pf, "Ear", new Vector3(ex, -0.0040f, 0.0085f), new Vector3(0.0056f, 0.0335f, 0.011f), "Panel", false, 0.002f);
             }
-            // замок сервисной зоны: чёрное лицо Ø19 мм в тонком хромированном кольце Ø21 мм, прорезь и номер «30»
+            // замок сервисной зоны: лицо Ø19 мм — зеркальный хром, как и кольцо Ø21 мм вокруг него; прорезь с латунью и номер «30»
             float kx = pl + 0.1605f, ky = 0.0350f;
             Cyl(s, "KeyCylinder", new Vector3(kx, ky, F - 0.0008f), new Vector3(0.0212f, 0.0022f, 0.0212f), "Chrome", Quaternion.Euler(90, 0, 0));
-            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0018f), new Vector3(0.0188f, 0.0006f, 0.0188f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+            Cyl(s, "KeyFace", new Vector3(kx, ky, F - 0.0018f), new Vector3(0.0188f, 0.0006f, 0.0188f), "Chrome", Quaternion.Euler(90, 0, 0));
             Decal(s, "KeyNumber", new Vector3(kx, ky, F - 0.0023f), new Vector2(0.0212f, 0.0212f), "T_Key30", null, true);
 
             // ИБП — вплотную за лицевой панелью (её тыл на F + PanelD = −0,261). По фото сверху 22.12 задний торец БП при
@@ -2552,7 +2552,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     Box(_root, "UzoBoxSideFoot", new Vector3(0.1842f, y0 + lh + 0.0006f, (lz0 - 0.1460f) / 2f), new Vector3(0.0010f, 0.0014f, -0.1465f - lz0), "Void", false, 0f);
                     Box(_root, "UzoBoxSideEdge", new Vector3(0.1852f, y0 + 0.0971f, (lz0 - 0.1460f) / 2f), new Vector3(0.0009f, 0.0003f, -0.1465f - lz0), "EdgeGlint", false, 0f);
                     foreach (float lsz in new[] { -0.1714f, -0.2574f })
-                        Cyl(_root, "UzoLedgeScrew", new Vector3(0.1756f, y0 + lh + 0.0006f, lsz), new Vector3(0.0066f, 0.0014f, 0.0066f), "Zinc");
+                        PanScrew(_root, "UzoLedgeScrew", new Vector3(0.1756f, y0 + lh, lsz), 0.0068f, lsz * 900f);
                 }
             }
             // тёмная щель под рукояткой (в глубине — вход валидатора)

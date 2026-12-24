@@ -199,15 +199,16 @@ def pocket_shade():
 
 
 def key30():
-    # лицо замка сервисной зоны Ø21,2 мм (v5_front_printer_receipt крупно): тонкая чёрная кромка, стальное кольцо, чёрное поле, прорезь 2,3×7,5 мм
-    # в светлой рамке со шторкой внизу, справа номер «30», повёрнутый снизу вверх
+    # лицо замка сервисной зоны Ø21,2 мм: зеркальный хром (safe_open_bag и v5_printer_key крупно; на v5_front_printer_receipt оно чёрное только потому, что отражает
+    # тёмное). На картинке — лишь то, что поверх хрома: чёрная щель по кромке, канавка кольца, прорезь с латунными пластинами, гравировка «30» снизу вверх
     q = 28; S = int(21.2 * q); c = S / 2; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    disc = lambda r, f: d.ellipse((c - r * q, c - r * q, c + r * q, c + r * q), fill=f)
-    disc(10.45, (10, 10, 11, 255)); disc(10.0, (150, 152, 156, 255)); disc(9.55, (222, 224, 228, 255)); disc(9.25, (26, 27, 28, 255))
+    def ring(r1, r0, f): d.ellipse((c - r1 * q, c - r1 * q, c + r1 * q, c + r1 * q), outline=f, width=max(1, int((r1 - r0) * q)))
+    ring(10.5, 9.9, (12, 12, 13, 255)); ring(9.3, 9.12, (70, 72, 74, 255))
     R = lambda x0, y0, x1, y1: (c + x0 * q, c + y0 * q, c + x1 * q, c + y1 * q)
-    d.rounded_rectangle(R(-1.75, -4.3, 1.75, 4.6), int(.7 * q), fill=(112, 116, 118, 255)); d.rounded_rectangle(R(-1.15, -3.75, 1.15, 3.2), int(.4 * q), fill=(4, 4, 5, 255)); d.rectangle(R(-1.2, 3.35, 1.2, 4.2), fill=(196, 198, 196, 255))
-    f = F(int(4.5 * q), False); b = f.getbbox("30"); t = Image.new("L", (b[2] - b[0] + 4, b[3] - b[1] + 4), 0); ImageDraw.Draw(t).text((2 - b[0], 2 - b[1]), "30", font=f, fill=255); t = t.rotate(90, expand=True)
-    im.paste((206, 210, 208, 255), (int(c + 3.0 * q), int(c - t.height / 2)), t)
+    d.rounded_rectangle(R(-1.45, -4.1, 1.45, 4.1), int(.45 * q), fill=(8, 7, 6, 255))
+    for k in range(6): y = -3.6 + k * 1.22; d.rectangle(R(.15, y, 1.25, y + 1.0), fill=(150 - 9 * (k % 2), 108 - 8 * (k % 2), 52, 255)); d.rectangle(R(-1.2, y + .25, -.1, y + .8), fill=(64, 44, 22, 255))
+    f = F(int(3.6 * q), False); b = f.getbbox("30"); t = Image.new("L", (b[2] - b[0] + 4, b[3] - b[1] + 4), 0); ImageDraw.Draw(t).text((2 - b[0], 2 - b[1]), "30", font=f, fill=255); t = t.rotate(90, expand=True)
+    im.paste((96, 98, 96, 255), (int(c + 3.0 * q) + 5, int(c - t.height / 2) + 5), t); im.paste((236, 238, 234, 255), (int(c + 3.0 * q), int(c - t.height / 2)), t)
     im = im.resize((512, 512), Image.LANCZOS); im.save(os.path.join(OUT, "T_Key30.png"))
     return im.size
 
