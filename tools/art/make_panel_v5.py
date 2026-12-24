@@ -68,34 +68,42 @@ def screen_panel():
 
 
 def printer_face():
-    # лицо принтера 82,8×88 мм: контур крышки, щель с зубчатой гребёнкой, ручка-защёлка с выемкой снизу (фото v5 спереди)
-    mm = 12.0
-    W, H = int(82.8 * mm), int(88 * mm)
-    X = lambda v: (v - 24.2) * mm
-    Y = lambda v: H - (v + 0.2) * mm
-    im = Image.new("RGB", (W, H), (22, 22, 24))
-    d = ImageDraw.Draw(im)
-    hi, lo = (112, 114, 118), (6, 6, 7)
-    d.line([(X(29.4), Y(71.8)), (X(29.4), Y(2.9))], fill=lo, width=6); d.line([(X(103.3), Y(71.8)), (X(103.3), Y(2.9))], fill=lo, width=6)
-    d.line([(X(29.2), Y(3.5)), (X(103.5), Y(3.5))], fill=lo, width=7); d.line([(X(29.2), Y(2.9)), (X(103.5), Y(2.9))], fill=(150, 152, 156), width=4)
-    d.line([(X(29), Y(71.8)), (X(37), Y(71.8))], fill=hi, width=6); d.line([(X(96), Y(71.8)), (X(103.5), Y(71.8))], fill=hi, width=6)
-    # щель: сверху тёмная ниша, под гребёнкой — глянцевый скос, к низу темнеет (v5_printer_key крупно)
-    for k in range(int(3.4 * mm)): t = k / (3.4 * mm); d.line([(X(36.3), Y(76.0) + k), (X(95.8), Y(76.0) + k)], fill=tuple(int(22 - 14 * t) for _ in range(3)))
-    for k in range(int(5.2 * mm)):
-        t = k / (5.2 * mm); g = int(66 - 34 * t); d.line([(X(36.3), Y(72.4) + k), (X(95.8), Y(72.4) + k)], fill=(g, g, g + 2))
-    d.line([(X(36.3), Y(76)), (X(36.3), Y(67.2))], fill=(8, 8, 9), width=5); d.line([(X(95.8), Y(76)), (X(95.8), Y(67.2))], fill=(74, 75, 78), width=4)
-    z = [(X(37.4 + .28 * k), Y(72.5 + (.28 if k % 2 else -.28))) for k in range(206)]; d.line([(x, y + 5) for x, y in z], fill=(8, 8, 9), width=7); d.line(z, fill=(186, 188, 192), width=4)
-    # ручка-защёлка: клапан со скруглённым низом, под ним серповидная выемка, светлее к нижней кромке
-    body = [(45.9, 58.7), (86.5, 58.7), (86.5, 44)] + [(79.0 + 7.5 * np.cos(a), 44 + 6.6 * np.sin(a)) for a in np.linspace(0, -np.pi / 2, 14)] + [(53.4 - 7.5 * np.sin(a), 44 - 6.6 * np.cos(a)) for a in np.linspace(0, np.pi / 2, 14)]
-    cres = Image.new("L", im.size, 0); e = ImageDraw.Draw(cres); e.polygon([(X(a), Y(b)) for a, b in [(66.2 + 13.6 * np.cos(a), 37.4 + 5.4 * np.sin(a)) for a in np.linspace(0, -np.pi, 40)]], fill=255)
-    gr = Image.new("RGB", im.size); ge = ImageDraw.Draw(gr); y0, y1 = int(Y(37.4)), int(Y(32.0))
-    for y in range(y0, y1 + 1): t = (y - y0) / (y1 - y0); v = int(12 + 74 * t ** 1.5); ge.line([(0, y), (W, y)], fill=(v, v, v + 3))
-    im.paste(gr, (0, 0), cres)
-    d.polygon([(X(a), Y(b)) for a, b in body], fill=(20, 20, 22))
-    out = [(X(a), Y(b)) for a, b in body]; d.line(out[1:] + out[:1], fill=(5, 5, 6), width=6); d.line([(x - 3, y - 3) for x, y in out[2:]] + [(X(45.9) + 5, Y(58.0))], fill=(46, 47, 50), width=3)
-    d.line([(X(45.9), Y(58.5)), (X(86.5), Y(58.5))], fill=(96, 98, 102), width=6)
-    im.save(os.path.join(OUT, "T_PrinterFace.png"))
-    return W, H
+    # лицо принтера 82,5×82,4 мм: контур крышки, щель с зубчатой гребёнкой, клапан-защёлка с выемкой под палец. Размеры — receipt_printer_panel (крупно,
+    # выпрямлено по углам лица) и v5_front_printer_receipt; единица — 1/990 стороны лица
+    from PIL import ImageFilter, ImageChops
+    Q = 2; W = H = 990 * Q
+    U = lambda u: (u - 10) * 990 / 975 * Q; V = lambda v: (v - 4) * 990 / 976 * Q
+    im = Image.new("RGB", (W, H), (22, 22, 24)); d = ImageDraw.Draw(im)
+    P = lambda pts: [(U(a), V(b)) for a, b in pts]
+    line = lambda pts, c, w: d.line(P(pts), fill=c, width=int(w * Q), joint="curve")
+    hi, lo = (120, 122, 126), (6, 6, 7)
+    # крышка: паз по контуру; верхняя и нижняя кромки ловят свет
+    line([(47, 190), (47, 948), (929, 948), (929, 190)], lo, 6); line([(47, 954), (931, 954)], (150, 152, 156), 5)
+    line([(45, 189), (133, 189)], hi, 5); line([(840, 189), (930, 189)], hi, 5)
+    # щель: сверху ниша, в ней гребёнка, ниже гребёнки глянцевый скос
+    for k in range(int(V(190) - V(147))): t = k / (V(190) - V(147)); g = int(8 + 20 * (1 - abs(2 * t - 1))); d.line([(U(135), V(147) + k), (U(838), V(147) + k)], fill=(g + 3, g, g))
+    for k in range(int(V(246) - V(190))): t = k / (V(246) - V(190)); g = int(56 - 24 * t); d.line([(U(135), V(190) + k), (U(838), V(190) + k)], fill=(g, g, g + 2))
+    d.polygon(P([(133, 145), (168, 163), (150, 190), (133, 190)]), fill=(5, 5, 6)); line([(135, 147), (135, 246)], (9, 9, 10), 4); line([(838, 147), (838, 246)], (62, 63, 66), 3)
+    d.polygon(P([(816, 178), (838, 186), (838, 200), (816, 200)]), fill=(6, 6, 7))
+    z = [(152 + 3.3 * k, 184 + (3.2 if k % 2 else -3.2)) for k in range(201)]
+    line([(a, b + 6) for a, b in z], (7, 7, 8), 7); line(z, (190, 192, 196), 4)
+    # клапан: прямые бока, круглые нижние углы, низ плавно переходит в выемку под палец
+    xl, xr, yt, yc, yb = 243., 733., 333., 497., 580.
+    cl = [(xl + 88 * (1 - np.cos(a)), yc + (yb - yc) * np.sin(a)) for a in np.linspace(0, np.pi / 2, 20)]; cr = [(xl + xr - a, b) for a, b in cl]
+    x0, x1 = cl[-1][0] + 14, cr[-1][0] - 14
+    dip = [(x0 + (x1 - x0) * t, yb + 5 + 72 * np.sin(np.pi * t) ** .62) for t in np.linspace(0, 1, 60)]
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).polygon(P(dip), fill=255); m = m.filter(ImageFilter.GaussianBlur(3 * Q))
+    gr = Image.new("RGB", im.size, (22, 22, 24)); e = ImageDraw.Draw(gr); ya, yz = int(V(yb - 4)), int(V(yb + 80))
+    for y in range(ya, yz): t = (y - ya) / (yz - ya); v = int(14 + 70 * t ** 1.7); e.line([(0, y), (W, y)], fill=(v, v, v + 2))
+    im.paste(gr, (0, 0), m); d = ImageDraw.Draw(im); line = lambda pts, c, w: d.line(P(pts), fill=c, width=int(w * Q), joint="curve")
+    line([(xl, yt), (xl, yc)] + cl[1:], (6, 6, 7), 5); line([(xr, yt), (xr, yc)] + cr[1:], (6, 6, 7), 5)
+    g = Image.new("L", im.size, 0); e = ImageDraw.Draw(g)
+    e.line(P([(a - 3, b + 5) for a, b in cl[7:]] + [(x0, yb + 7)]), fill=150, width=6 * Q, joint="curve"); e.line(P([(a + 1, b + 5) for a, b in cr[9:]] + [(x1, yb + 7)]), fill=80, width=4 * Q, joint="curve")
+    e.line(P([(a, b + 1) for a, b in dip[14:46]]), fill=45, width=5 * Q, joint="curve")
+    im.paste((150, 152, 156), (0, 0), g.filter(ImageFilter.GaussianBlur(1.6 * Q)))
+    d = ImageDraw.Draw(im); d.line(P([(xl + 2, yt), (xr - 2, yt)]), fill=(100, 102, 106), width=5 * Q); d.line(P([(xl + 2, yt - 5), (xr - 2, yt - 5)]), fill=(8, 8, 9), width=3 * Q)
+    im = im.resize((990, 990), Image.LANCZOS); im.save(os.path.join(OUT, "T_PrinterFace.png"))
+    return im.size
 
 
 def qr_ver5():
@@ -185,7 +193,8 @@ def side_orange():
 
 def pocket_shade():
     # верх картинки — задний край (щель): темно; к переднему краю тень сходит на нет
-    y = np.linspace(1, 0, 256)[:, None]; x = np.linspace(-1, 1, 256)[None]; a = np.clip(y * 1.12 - .08, 0, 1) ** 1.25 * .90 + .10 * np.abs(x) ** 6 * y
+    # пол канала сразу за дном кармана на треть темнее дна, под рукояткой уходит в черноту (яркость по трём фото v5: 0,66–0,74 до середины, 0,05–0,2 у щели)
+    y = np.linspace(1, 0, 256)[:, None]; x = np.linspace(-1, 1, 256)[None]; t = np.clip((y - .42) / .52, 0, 1); a = .31 + .65 * t * t * (3 - 2 * t) + 0 * x
     im = np.zeros((256, 256, 4), np.uint8); im[..., 3] = (np.clip(a, 0, 1) * 255).astype(np.uint8); Image.fromarray(im).save(os.path.join(OUT, "T_PocketShade.png"))
 
 

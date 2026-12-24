@@ -2064,9 +2064,9 @@ namespace Adm.EditorTools
                 pf.localPosition = new Vector3(pl + 0.06855f, 0.0450f, F - 0.0114f);
                 pf.localRotation = Quaternion.Euler(Mathf.Atan2(0.0136f, 0.0842f) * Mathf.Rad2Deg, 0, 0);
                 Box(pf, "Face", Vector3.zero, new Vector3(0.0825f, 0.0824f, 0.0012f), "PlasticBlack", true, 0.0005f);
-                Decal(pf, "FaceDetails", new Vector3(0, 0, -0.0008f), new Vector2(0.0821f, 0.0820f), "T_PrinterFace");
-                Cyl(pf, "LedRing", new Vector3(0.0356f, 0.0352f, -0.0010f), new Vector3(0.0068f, 0.0012f, 0.0068f), "Rubber", Quaternion.Euler(90, 0, 0));
-                Cyl(pf, "Led", new Vector3(0.0356f, 0.0352f, -0.0014f), new Vector3(0.0046f, 0.0014f, 0.0046f), "LedGreen", Quaternion.Euler(90, 0, 0));
+                Decal(pf, "FaceDetails", new Vector3(0, 0, -0.0008f), new Vector2(0.0823f, 0.0822f), "T_PrinterFace");
+                Cyl(pf, "LedRing", new Vector3(0.0346f, 0.0341f, -0.0010f), new Vector3(0.0074f, 0.0012f, 0.0074f), "Rubber", Quaternion.Euler(90, 0, 0));
+                Cyl(pf, "Led", new Vector3(0.0346f, 0.0341f, -0.0014f), new Vector3(0.0048f, 0.0014f, 0.0048f), "LedGreen", Quaternion.Euler(90, 0, 0));
                 foreach (float ex in new[] { -0.0462f, 0.0462f })
                     Box(pf, "Ear", new Vector3(ex, -0.0060f, 0.0085f), new Vector3(0.0056f, 0.037f, 0.011f), "Panel", false, 0.002f);
             }
@@ -2551,7 +2551,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     var kb = kgo.AddComponent<PanelButton>(); kb.machine = mach; kb.key = keys[r, c];
                 }
             // под рукояткой пол кармана уходит назад до щели приёма (5 мм) и темнеет к ней (v5_front_printer_receipt крупно)
-            Decal(v, "PocketShade", new Vector3(pcx, 0.0728f, F + 0.0769f), new Vector2(0.0985f, 0.0590f), "T_PocketShade", Quaternion.Euler(90, 0, 0)).GetComponent<Renderer>().sharedMaterial = Mat("PocketShade");
+            Decal(v, "PocketShade", new Vector3(L + 0.0824f, 0.0731f, F + 0.0762f), new Vector2(0.0985f, 0.0602f), "T_PocketShade", Quaternion.Euler(90, 0, 0)).GetComponent<Renderer>().sharedMaterial = Mat("PocketShade");
             // приёмник купюр: тап по карману при внесении — банкнота
             var noteGo = new GameObject("BanknoteEntry");
             noteGo.transform.SetParent(v, false);
