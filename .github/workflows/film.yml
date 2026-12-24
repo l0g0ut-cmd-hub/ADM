@@ -89,6 +89,7 @@ jobs:
           gh release download film -p ADMFilm.tar.zst -R "$GITHUB_REPOSITORY"; mkdir player; tar --zstd -xf ADMFilm.tar.zst -C player
       - name: Render
         run: |
+          if grep -q '^#noshadow' "${{ inputs.script }}"; then python3 tools/film/noshadow.py player; fi
           I=${{ matrix.part }}; read -ra CUTS < "$(echo '${{ inputs.script }}' | sed 's/film$/cuts/')"; A=${CUTS[$I]}; B=${CUTS[$((I+1))]}; F=$(printf 'part_%02d.mp4' $I)
           FX="exp=1.08 dof=6" MSAA=4 LOG=film.log tools/film/render.sh player "${{ inputs.script }}" "tmp_$F" ${{ inputs.size }} ${{ inputs.fps }} ${{ inputs.ss }} $A $B 1
           C=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "tmp_$F"); echo "кадров $C из $((B-A))"; test "$C" = "$((B-A))"
