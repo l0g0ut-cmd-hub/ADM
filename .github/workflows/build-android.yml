@@ -142,9 +142,20 @@ jobs:
           # APK > 100 МБ (лимит git) — в релиз «android-latest» (Releases), в ветке — только отчёт и кадры
           if ls "$GITHUB_WORKSPACE"/build/Android/*.apk >/dev/null 2>&1; then
             sudo cp "$GITHUB_WORKSPACE"/build/Android/*.apk "$RUNNER_TEMP/ADMTrainer.apk"; sudo chown "$(id -u)" "$RUNNER_TEMP/ADMTrainer.apk"
-            gh release delete android-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-            gh release create android-latest "$RUNNER_TEMP/ADMTrainer.apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_REF_NAME" --prerelease \
-              --title "ADM Trainer — Android (сборка ${GITHUB_RUN_NUMBER})" --notes "APK для Android. Коммит ${GITHUB_SHA}."
+            # ссылка на APK не должна пропадать: новый файл заливается рядом под временным именем, потом старый удаляется, а новый сразу получает его имя
+            R="$GITHUB_REPOSITORY"; TITLE="ADM Trainer — Android (сборка ${GITHUB_RUN_NUMBER})"; NOTES="APK для Android. Коммит ${GITHUB_SHA}."
+            asset() { gh api "repos/$R/releases/tags/android-latest" -q ".assets[]|select(.name==\"$1\")|.id"; }
+            if gh release view android-latest -R "$R" >/dev/null 2>&1; then
+              cp "$RUNNER_TEMP/ADMTrainer.apk" "$RUNNER_TEMP/ADMTrainer-new.apk"
+              gh release upload android-latest "$RUNNER_TEMP/ADMTrainer-new.apk" --clobber -R "$R"
+              OLD=$(asset ADMTrainer.apk || true); NEW=$(asset ADMTrainer-new.apk)
+              if [ -n "$OLD" ]; then gh api -X DELETE "repos/$R/releases/assets/$OLD"; fi
+              gh api -X PATCH "repos/$R/releases/assets/$NEW" -f name=ADMTrainer.apk -q .name
+              gh api -X PATCH "repos/$R/git/refs/tags/android-latest" -f sha="$GITHUB_SHA" -F force=true -q .ref || true
+              gh release edit android-latest -R "$R" --title "$TITLE" --notes "$NOTES"
+            else
+              gh release create android-latest "$RUNNER_TEMP/ADMTrainer.apk" -R "$R" --target "$GITHUB_REF_NAME" --prerelease --title "$TITLE" --notes "$NOTES"
+            fi
             echo "APK: https://github.com/${GITHUB_REPOSITORY}/releases/tag/android-latest" > APK_LINK.txt
           fi
           if [ -f "$GITHUB_WORKSPACE/build/probe.txt" ]; then sudo cp "$GITHUB_WORKSPACE/build/probe.txt" ./probe.txt; fi
