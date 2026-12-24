@@ -3195,11 +3195,17 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Cable("TailL162b", new[] { new Vector3(0.0620f, y0 + 0.0100f, 0.1765f), new Vector3(0.0465f, y0 + 0.0080f, 0.1700f), new Vector3(0.0340f, y0 + 0.0050f, 0.1672f), new Vector3(0.0205f, y0 + 0.0030f, 0.1625f), new Vector3(0.0110f, y0 + 0.0020f, 0.1580f) }, 0.0014f, "CableGrey");
             // шпилька заземления и знак
             float gx = 0.1019f, gz = 0.1198f;   // фото 1 (21.12) крупно
-            Cyl(g, "GroundStud", new Vector3(gx, yF + 0.007f, gz), new Vector3(0.005f, 0.014f, 0.005f), "Zinc");
-            { var hx = new Vector2[6]; for (int k = 0; k < 6; k++) hx[k] = new Vector2(Mathf.Cos(k * Mathf.PI / 3f), Mathf.Sin(k * Mathf.PI / 3f)) * 0.0062f; MeshObj(g, "GroundNut", AdmMeshKit.Plate("ground_nut162", hx, 0.0042f, 'y'), new Vector3(gx, yF + 0.0095f, gz), Quaternion.Euler(0, 12f, 0), "Zinc", false); }
-            Cyl(g, "GroundWasher", new Vector3(gx, yF + 0.0065f, gz), new Vector3(0.0136f, 0.001f, 0.0136f), "Zinc");
-            Cyl(g, "LugYellow", new Vector3(gx + 0.0088f, yF + 0.0075f, gz + 0.0052f), new Vector3(0.0060f, 0.0090f, 0.0060f), "Red", Quaternion.Euler(0, -35, 90));
-            Cyl(g, "LugYG", new Vector3(gx + 0.0100f, yF + 0.0045f, gz - 0.0005f), new Vector3(0.0060f, 0.0095f, 0.0060f), "Red", Quaternion.Euler(0, 0, 90));
+            // шпилька «земли» (фото 1 и v5_validator_pos_sensor_chains крупно): гайка с юбкой-шайбой, в середине торец шпильки; два кольцевых наконечника — у кольца виден металл, дальше красная гильза
+            Cyl(g, "GroundStud", new Vector3(gx, yF + 0.0060f, gz), new Vector3(0.0050f, 0.0120f, 0.0050f), "Brass");
+            { var hx = new Vector2[6]; for (int k = 0; k < 6; k++) hx[k] = new Vector2(Mathf.Cos(k * Mathf.PI / 3f), Mathf.Sin(k * Mathf.PI / 3f)) * 0.0056f; MeshObj(g, "GroundNut", AdmMeshKit.Plate("ground_nut200", hx, 0.0062f, 'y'), new Vector3(gx, yF + 0.0093f, gz), Quaternion.Euler(0, 12f, 0), "BoltBright", false); }
+            Cyl(g, "GroundNutBore", new Vector3(gx, yF + 0.0125f, gz), new Vector3(0.0066f, 0.0003f, 0.0066f), "Void"); Cyl(g, "GroundStudEnd", new Vector3(gx, yF + 0.0127f, gz), new Vector3(0.0052f, 0.0003f, 0.0052f), "Brass");
+            Cyl(g, "GroundSkirt", new Vector3(gx, yF + 0.0062f, gz), new Vector3(0.0122f, 0.0012f, 0.0122f), "BoltBright"); Cyl(g, "GroundWasher", new Vector3(gx, yF + 0.0051f, gz), new Vector3(0.0136f, 0.0010f, 0.0136f), "Zinc");
+            foreach (var (ln, la, ly) in new[] { ("LugYellow", 35f, 0.0062f), ("LugYG", 6f, 0.0042f) })
+            {
+                var ld = new Vector3(Mathf.Cos(la * Mathf.Deg2Rad), 0f, Mathf.Sin(la * Mathf.Deg2Rad)); var lq = Quaternion.LookRotation(ld, Vector3.up); var lo = new Vector3(gx, yF + ly, gz);
+                Box(g, ln + "Tongue", lo + ld * 0.0062f, new Vector3(0.0056f, 0.0009f, 0.0060f), "BoltBright", false, 0f).transform.localRotation = lq;
+                Cyl(g, ln, lo + ld * 0.0113f, new Vector3(0.0054f, 0.0068f, 0.0054f), "LugRed", lq * Quaternion.Euler(90f, 0f, 0f));
+            }
             Cable("WireYellow162", new[] { new Vector3(0.1169f, yF + 0.0075f, 0.1315f), new Vector3(0.1245f, y0 + 0.0065f, 0.1425f), new Vector3(0.1323f, y0 + 0.0050f, 0.1543f), new Vector3(0.1394f, y0 + 0.0040f, 0.1750f), new Vector3(0.1380f, y0 + 0.0040f, 0.1875f), new Vector3(0.1300f, y0 + 0.0040f, 0.1960f), new Vector3(0.1120f, y0 + 0.0045f, 0.2030f), new Vector3(0.0900f, y0 + 0.0060f, 0.2050f), new Vector3(0.0650f, y0 + 0.0080f, 0.2050f), new Vector3(0.0420f, y0 + 0.0140f, 0.2020f), new Vector3(0.0220f, y0 + 0.0240f, 0.1940f), new Vector3(0.0040f, y0 + 0.0320f, 0.1840f), new Vector3(-0.0110f, y0 + 0.0340f, 0.1770f) }, 0.0015f, "WireYellow");   // под MagicBox, а не в него (заказчик, 23.12)
             Cable("WireYG162", new[] { new Vector3(0.1204f, yF + 0.0045f, 0.1222f), new Vector3(0.1455f, y0 + 0.0090f, 0.1233f), new Vector3(0.1583f, y0 + 0.0100f, 0.1210f), new Vector3(0.1697f, y0 + 0.0090f, 0.1135f), new Vector3(0.1803f, y0 + 0.0060f, 0.1002f), new Vector3(0.1843f, y0 + 0.0060f, 0.0822f) }, 0.0015f, "WireYG");
             Cyl(g, "WireYGSleeve", new Vector3(0.1222f, yF + 0.0046f, 0.1223f), new Vector3(0.0042f, 0.0058f, 0.0042f), "LugRed", Quaternion.Euler(0, 0, 90)); Cyl(g, "WireYellowSleeve", new Vector3(0.1176f, yF + 0.0074f, 0.1326f), new Vector3(0.0036f, 0.0034f, 0.0036f), "LugRed", Quaternion.Euler(90, 35, 0));
@@ -3222,9 +3228,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Cyl(g, "RibbonBHole", new Vector3(0.0469f, yF + 0.0002f, 0.0986f), new Vector3(0.0299f, 0.0004f, 0.0307f), "Void");
             {
                 var plug = Group(g, "RibbonBPlug"); plug.localPosition = new Vector3(0.0474f, yF + 0.0028f, 0.1056f); plug.localRotation = Quaternion.LookRotation(new Vector3(0, 0.0125f, 0.0240f), Vector3.up);
-                Box(plug, "RibbonBPlugBody", Vector3.zero, new Vector3(0.0247f, 0.0100f, 0.0300f), "PlasticBlack", false, 0.0012f);
-                Box(plug, "RibbonBPlugLatch", new Vector3(0.0006f, 0.0054f, 0.0070f), new Vector3(0.0054f, 0.0014f, 0.0150f), "PlasticBlack", false, 0.0004f);
-                foreach (float pgx in new[] { -0.0074f, 0.0080f }) Box(plug, "RibbonBPlugRib", new Vector3(pgx, 0.0052f, 0.0060f), new Vector3(0.0012f, 0.0008f, 0.0170f), "PlasticBlack", false, 0f);
+                Box(plug, "RibbonBPlugBody", Vector3.zero, new Vector3(0.0247f, 0.0100f, 0.0300f), "ShelfBlack", false, 0.0012f);
+                Box(plug, "RibbonBPlugLatch", new Vector3(0.0006f, 0.0054f, 0.0070f), new Vector3(0.0054f, 0.0014f, 0.0150f), "ShelfBlack", false, 0.0004f);
+                foreach (float pgx in new[] { -0.0074f, 0.0080f }) Box(plug, "RibbonBPlugRib", new Vector3(pgx, 0.0052f, 0.0060f), new Vector3(0.0012f, 0.0008f, 0.0170f), "ShelfBlack", false, 0f);
             }
             foreach (var (wa, wb, wr, wm) in new[] { (new Vector2(0.0560f, 0.0922f), new Vector2(0.0470f, 0.0846f), 0.0009f, "White"), (new Vector2(0.0535f, 0.0926f), new Vector2(0.0446f, 0.0850f), 0.0008f, "White"), (new Vector2(0.0505f, 0.0924f), new Vector2(0.0428f, 0.0860f), 0.0006f, "WirePurple") })
                 Cable("RibbonBWire" + wr * 10000f + wa.x, new[] { new Vector3(wa.x, yF + 0.0012f, wa.y), new Vector3((wa.x + wb.x) / 2f, yF + 0.0012f, (wa.y + wb.y) / 2f), new Vector3(wb.x, yF + 0.0006f, wb.y) }, wr, wm);
