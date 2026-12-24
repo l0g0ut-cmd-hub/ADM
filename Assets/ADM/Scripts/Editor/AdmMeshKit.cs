@@ -428,6 +428,37 @@ namespace Adm.EditorTools
             return Save(key, b.Build());
         }
 
+        /// <summary>Рамка из одного листа лицом в −Z: снаружи w×h со скруглёнными углами ro, проём от (x0,y0) до (x1,y1) со скруглениями ri, кромки снаружи и в проёме
+        /// завалены по радиусу b, глубина d. Начало — в нижнем левом углу наружного контура.</summary>
+        public static Mesh FrameRing(string key, float w, float h, float ro, float x0, float y0, float x1, float y1, float ri, float b, float d)
+        {
+            key = "fr_" + key;
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var m = new B(); const int cs = 6, bs = 4; int n = 4 * (cs + 1);
+            int[] Loop(bool outer, float inset, float z, float sn, float cn)   // sn — доля нормали вбок, cn — вперёд
+            {
+                float ax = outer ? 0f : x0, ay = outer ? 0f : y0, bx = outer ? w : x1, by = outer ? h : y1, r = outer ? ro : ri; var ids = new int[n];
+                for (int c = 0; c < 4; c++)
+                {
+                    var cen = new Vector2(c == 0 || c == 3 ? bx - r : ax + r, c < 2 ? by - r : ay + r);
+                    for (int k = 0; k <= cs; k++)
+                    {
+                        float a = (c + k / (float)cs) * Mathf.PI / 2f; var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                        var p = cen + dir * (outer ? r - inset : r + inset); var nn = new Vector3(dir.x, dir.y, 0) * (outer ? sn : -sn) + Vector3.back * cn;
+                        ids[c * (cs + 1) + k] = m.Add(new Vector3(p.x, p.y, z), nn.normalized, (cn > 0.5f ? p : Mathf.Abs(dir.x) > Mathf.Abs(dir.y) ? new Vector2(z, p.y) : new Vector2(p.x, z)) * UvPerMeter);
+                    }
+                }
+                return ids;
+            }
+            var loops = new List<int[]> { Loop(true, 0f, d, 1f, 0f) };
+            for (int k = 0; k <= bs; k++) { float f = Mathf.PI / 2f * k / bs; loops.Add(Loop(true, b * (1f - Mathf.Cos(f)), b * (1f - Mathf.Sin(f)), Mathf.Cos(f), Mathf.Sin(f))); }
+            for (int k = bs; k >= 0; k--) { float f = Mathf.PI / 2f * k / bs; loops.Add(Loop(false, b * (1f - Mathf.Cos(f)), b * (1f - Mathf.Sin(f)), Mathf.Cos(f), Mathf.Sin(f))); }
+            loops.Add(Loop(false, 0f, d, 1f, 0f));
+            for (int l = 0; l + 1 < loops.Count; l++)
+                for (int i = 0; i < n; i++) { int j = (i + 1) % n; int[] p = loops[l], q = loops[l + 1]; m.Quad(p[i], p[j], q[j], q[i], m.n[p[i]] + m.n[p[j]] + m.n[q[i]] + m.n[q[j]]); }
+            return Save(key, m.Build());
+        }
+
         /// <summary>Клетка листа (полуразмер h) с круглым отверстием r: верх на y = 0 и стенка отверстия вниз на depth.</summary>
         public static Mesh HolePlate(string key, float h, float r, float depth, int seg = 48)
         {

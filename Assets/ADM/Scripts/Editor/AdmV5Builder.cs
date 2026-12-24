@@ -1563,11 +1563,9 @@ namespace Adm.EditorTools
 
         static void BuildFrame(Transform body)
         {
-            float hw = SafeW / 2f, d = 0.03f, zc = SafeFront + d / 2f;
-            Box(body, "Frame_L", new Vector3(-hw + FrameSide / 2f, SafeH / 2f, zc), new Vector3(FrameSide, SafeH, d), "Steel", true, 0.003f);
-            Box(body, "Frame_R", new Vector3(hw - FrameSide / 2f, SafeH / 2f, zc), new Vector3(FrameSide, SafeH, d), "Steel", true, 0.003f);
-            Box(body, "Frame_Top", new Vector3(0, SafeH - FrameTop / 2f, zc), new Vector3(SafeW - 2 * FrameSide + 0.004f, FrameTop, d), "Steel", true, 0.003f);
-            Box(body, "Frame_Bottom", new Vector3(0, FrameBottom / 2f, zc), new Vector3(SafeW - 2 * FrameSide + 0.004f, FrameBottom, d), "Steel", true, 0.003f);
+            float hw = SafeW / 2f;
+            // рамка — один лист без швов в углах, наружные углы скруглены (v5_front_printer_receipt, нижний левый угол крупно)
+            MeshObj(body, "Frame", AdmMeshKit.FrameRing("safe_frame186", SafeW + 0.0002f, SafeH, 0.0050f, FrameSide + 0.0001f, FrameBottom, SafeW - FrameSide + 0.0001f, SafeH - FrameTop, 0.0010f, 0.0012f, 0.0145f), new Vector3(-hw - 0.0001f, 0, SafeFront), Quaternion.identity, "Steel", true);
             // тёмный зазор вокруг двери (дно щели)
             // только узкая полоса по контуру проёма: сплошная пластина закрывала проём и при открытой двери не было видно сейфа
             {
