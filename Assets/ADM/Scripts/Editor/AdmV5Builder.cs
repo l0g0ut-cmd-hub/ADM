@@ -2454,11 +2454,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // левая боковина снаружи: четыре винта с полукруглой головкой через 70 мм (фото 2 крупно)
                 foreach (float hz5 in new[] { -0.0710f, -0.1381f, -0.2072f, -0.2765f }) Cyl(v, "ValSideScrew", new Vector3(ValX - 0.0707f, 0.0520f, hz5), new Vector3(0.0074f, 0.0022f, 0.0074f), "Zinc", Quaternion.Euler(0, 0, 90));
                 // спереди левая боковина отогнута наружу за концом рельса и спускается под панель — чёрный уголок (фото 2 крупно)
-                MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab159", Mm(-3f, -289f, 7.2f, -289f, 7.2f, -302.5f, 4.5f, -304.5f, -3f, -298f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0652f, 0), Quaternion.identity, "ShelfBlack", false);
-                MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint162", new[] { new Vector3(-0.1245f, 0.0661f, -0.2890f), new Vector3(-0.1245f, 0.0661f, -0.2980f), new Vector3(-0.1170f, 0.0661f, -0.3045f), new Vector3(-0.1143f, 0.0661f, -0.3025f) }, 0.0004f, 5, 2), Vector3.zero, Quaternion.identity, "EdgeGlint", false);
-                Box(v, "ValSideTabDrop", new Vector3(-0.12075f, 0.0590f, -0.3013f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
+                MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab180", Mm(2.6f, -291.4f, 13.3f, -291.4f, 13.3f, -305.5f, 10.4f, -307.6f, 2.6f, -300.8f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0400f, 0), Quaternion.identity, "ShelfBlack", false);
+                MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint180", new[] { new Vector3(-0.1189f, 0.0409f, -0.2914f), new Vector3(-0.1189f, 0.0409f, -0.3008f), new Vector3(-0.1111f, 0.0409f, -0.3076f), new Vector3(-0.1082f, 0.0409f, -0.3055f) }, 0.0004f, 5, 2), Vector3.zero, Quaternion.identity, "EdgeGlint", false);
+                Box(v, "ValSideTabDrop", new Vector3(-0.1150f, 0.0338f, -0.3042f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
                 Box(v, "ValSideTabFill", new Vector3(-0.1073f, 0.0600f, -0.3080f), new Vector3(0.0120f, 0.0012f, 0.0400f), "ShelfBlack", false, 0f);   // под вырезом панели виден чёрный лист, а не пол
-                MeshObj(v, "ValSideTabLow", AdmMeshKit.Plate("val_side_tabl159", Mm(3.5f, -302f, 9.2f, -302f, 9.2f, -318f, 3.5f, -311f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0610f, 0), Quaternion.identity, "ShelfBlack", false);
+                MeshObj(v, "ValSideTabLow", AdmMeshKit.Plate("val_side_tabl180", Mm(9.6f, -305f, 15.6f, -305f, 15.6f, -321.8f, 9.6f, -314.5f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0360f, 0), Quaternion.identity, "ShelfBlack", false);
                 // левая боковина рядом с плитой валидатора отогнута наружу над рельсом: полоса 11×98 мм с двумя вырезами слева (пять ракурсов сошлись: высота 65, от −47,5 до +50)
                 MeshObj(v, "ValSideFlangeL", AdmMeshKit.Plate("val_side_flange162", Mm(-1.7f, -48.2f, 8.8f, -48.2f, 8.8f, 50.2f, -2.0f, 50.2f, -1.9f, 27.5f, 2.3f, 24.0f, 2.3f, 10.5f, -1.7f, 7.0f, -1.5f, -23.5f, 2.4f, -28.0f, 2.4f, -36.0f, -1.6f, -39.5f), 0.0020f, 'y'), new Vector3(-0.1215f, 0.0652f, 0), Quaternion.identity, "HammerDark", false);
                 // неподвижная стенка головы за дисплейной частью панели — утоплена на 2,5 см (разметка заказчика 22.12); УЗО на ней
@@ -3364,8 +3364,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             {
                 Vector3 H(float x, float h, float z) => new Vector3((x + 130f) * 0.001f, h * 0.001f, z * 0.001f);   // гофра: из цепи вниз вдоль стенки, под БП и вправо (фото 2 и видео 2 с)
                 hm = new[] { new Vector3(dx + 0.0010f, yl - 0.0010f, 0.0640f), new Vector3(-0.0680f, yl - 0.0030f, 0.0400f), H(-206.0f, 80f, 15f), H(-208.1f, 80f, 0f), H(-209.4f, 77f, -14f), H(-208.8f, 71f, -29f), H(-206.0f, 63f, -45f), H(-200.5f, 53f, -58f), H(-192.5f, 41f, -69f), H(-180.0f, 28f, -79f),
-                    H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f) };
-                MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm157", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Braid", false);   // плетёная оплётка (фото 1 крупно)
+                    H(-156.0f, 18f, -86f), H(-133.0f, 15f, -87.8f), H(-105.0f, 14.5f, -87.4f), H(-84.0f, 14.5f, -86f), H(-74.0f, 14.5f, -78f), H(-93f, 11.5f, -88.5f), H(-87f, 4f, -91f), H(-85f, -6f, -92.5f) };
+                MeshObj(drawer, name + "_HarnessMove", AdmMeshKit.Tube(name + "_hm180", hm, 0.0078f, 14, 6), Vector3.zero, Quaternion.identity, "Braid", false);   // плетёная оплётка (фото 1 крупно)
                 // белая стяжка притягивает гофру к высокому листу: лента 4,5 мм и замок 8×8 мм сверху
                 {   // лента обхватывает гофру целиком: от листа поверх неё, вниз по другому боку и под ней обратно к листу; замок сидит на ленте сверху справа (фото 1 и 2)
                     const float hr = 0.0078f, bt = 0.0011f;
@@ -4102,7 +4102,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "WirePurple": c = new Color(0.42f, 0.25f, 0.55f); smooth = 0.4f; break;
                 case "WireGrey": c = new Color(0.55f, 0.56f, 0.58f); smooth = 0.4f; break;
                 case "UpsButton": c = new Color(0.215f, 0.218f, 0.232f); smooth = 0.62f; break;
-                case "UpsSide": c = new Color(0.085f, 0.087f, 0.092f); smooth = 0.12f; break;   // бока ИБП в тени — почти чёрные (видео 2 с, фото v5)
+                case "UpsSide": c = new Color(0.058f, 0.060f, 0.064f); smooth = 0.12f; break;   // бока ИБП в тени — почти чёрные (видео 2 с, фото v5)
                 case "UpsBlack": c = new Color(0.440f, 0.447f, 0.472f); smooth = 0.30f; break;
                 case "Mesh": c = new Color(0.70f, 0.71f, 0.72f); metal = 0.7f; smooth = 0.45f; break;
                 case "PcbPurple": c = new Color(0.30f, 0.13f, 0.42f); smooth = 0.6f; break;
