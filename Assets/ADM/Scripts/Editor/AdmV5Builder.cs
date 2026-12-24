@@ -990,13 +990,18 @@ namespace Adm.EditorTools
                 var uzo = Node("uzo", _root, new Vector3(ux, uy, -0.2515f));
                 Box(uzo.transform, "UZO", new Vector3(0.0007f, 0f, -0.0003f), new Vector3(0.0346f, 0.085f, 0.0460f), "White", true, 0.002f);
                 foreach (float sz4 in new[] { -0.0190f, -0.0030f, 0.0120f }) Box(uzo.transform, "UZO_SideSlot", new Vector3(-0.0168f, 0.0375f, sz4), new Vector3(0.0004f, 0.0050f, 0.0030f), "TermGrey", false, 0f);
-                Box(uzo.transform, "UZO_SideWall", new Vector3(-0.0182f, -0.0153f, 0.0010f), new Vector3(0.0014f, 0.0545f, 0.0500f), "ShelfBlack", false, 0f);   // белый бок виден сверху на 30 мм, ниже к нему примыкает чёрный лист (видео 2 с, фото 1)
+                Box(uzo.transform, "UZO_SideWall", new Vector3(-0.0200f, -0.0153f, -0.0088f), new Vector3(0.0014f, 0.0545f, 0.0696f), "ShelfBlack", false, 0f);   // белый бок виден сверху на 30 мм, ниже к нему примыкает чёрный лист (видео 2 с, фото 1)
                 Decal(uzo.transform, "UZO_Top", new Vector3(0.0007f, 0.0427f, -0.0003f), new Vector2(0.0340f, 0.0452f), "T_UzoTop", Quaternion.Euler(90, 0, 0));
                 // лицо (видео 14,5 с, крупно; вылет рычага — по фото 1): белый скос вперёд-вниз и один сплошной синий рычаг почти на всю ширину
-                MeshObj(uzo.transform, "UZO_Front", AdmMeshKit.Plate("uzo_front175", new[] { new Vector2(-0.0215f, 0.0225f), new Vector2(-0.0510f, 0.0225f), new Vector2(-0.0522f, 0.0214f), new Vector2(-0.0530f, 0f), new Vector2(-0.0522f, -0.0214f), new Vector2(-0.0510f, -0.0225f), new Vector2(-0.0215f, -0.0225f) }, 0.0344f, 'x'), new Vector3(-0.0019f, 0, 0), Quaternion.identity, "White", true);   // справа до борта остаётся 1–2 мм (фото v5_top_zones_full_out)
-                Decal(uzo.transform, "UZO_Face", new Vector3(-0.0019f, 0f, -0.0533f), new Vector2(0.0340f, 0.0430f), "T_UzoFace", Quaternion.identity);
-                Box(uzo.transform, "UZO_Lever", new Vector3(-0.0005f, -0.0045f, -0.0550f), new Vector3(0.0294f, 0.0105f, 0.0090f), "UzoBlue", false, 0.0018f);
-                foreach (float lx in new[] { -0.0052f, 0.0052f }) Box(uzo.transform, "UZO_LeverSlot", new Vector3(-0.0005f + lx, -0.0065f, -0.0595f), new Vector3(0.0046f, 0.0016f, 0.0003f), "Void", false, 0f);
+                // вылет 5–6 мм от стенки: по фото 1, видео 11 и 14,5 с и фото с выдвинутыми зонами (24.12 было 7–9 — сверху белая полоса выходила втрое толще настоящей)
+                MeshObj(uzo.transform, "UZO_Front", AdmMeshKit.Plate("uzo_front192", new[] { new Vector2(-0.0215f, 0.0225f), new Vector2(-0.0477f, 0.0225f), new Vector2(-0.0488f, 0.0214f), new Vector2(-0.0496f, 0f), new Vector2(-0.0488f, -0.0214f), new Vector2(-0.0477f, -0.0225f), new Vector2(-0.0215f, -0.0225f) }, 0.0344f, 'x'), new Vector3(-0.0019f, 0, 0), Quaternion.identity, "White", true);
+                Decal(uzo.transform, "UZO_Face", new Vector3(-0.0019f, 0f, -0.0499f), new Vector2(0.0340f, 0.0430f), "T_UzoFace", Quaternion.identity);
+                {   // рычаг: спереди скруглён, 32 мм из 34; два прямоугольных гнезда на скруглении
+                    var ul = new List<Vector2> { new Vector2(-0.0484f, 0.0056f), new Vector2(-0.0530f, 0.0056f) }; for (int i = 1; i < 12; i++) { float ua = i / 12f * Mathf.PI; ul.Add(new Vector2(-0.0530f - 0.0054f * Mathf.Sin(ua), 0.0056f * Mathf.Cos(ua))); }
+                    ul.Add(new Vector2(-0.0530f, -0.0056f)); ul.Add(new Vector2(-0.0484f, -0.0056f));
+                    MeshObj(uzo.transform, "UZO_Lever", AdmMeshKit.Plate("uzo_lever192", ul.ToArray(), 0.0318f, 'x'), new Vector3(-0.0010f, -0.0045f, 0), Quaternion.identity, "UzoBlue", true);
+                }
+                foreach (float lx in new[] { -0.0055f, 0.0055f }) Box(uzo.transform, "UZO_LeverSlot", new Vector3(-0.0010f + lx, -0.0045f + 0.0056f * 0.42f, -0.0530f - 0.0054f * 0.9075f), new Vector3(0.0042f, 0.0026f, 0.0005f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(25f, 0, 0);
                 // дно головы выходит вперёд, под панель: чёрная полка до 64 мм от лица панелей, на ней головка заклёпки (фото 1 и видео 14,5 с)
                 Box(_root, "HeadFloorLip", new Vector3(0.2053f, SafeH + 0.0010f, -0.3122f), new Vector3(0.0846f, 0.0022f, 0.0596f), "SteelHammer", false, 0f);
                 Cyl(_root, "HeadFloorRivet", new Vector3(0.2232f, SafeH + 0.0028f, -0.3203f), new Vector3(0.0078f, 0.0016f, 0.0078f), "PlasticDark");
@@ -3250,7 +3255,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             MeshObj(val, "RearTieLabel", AdmMeshKit.Tube("val_tie_label169", new[] { new Vector3(0.0352f, hp - 0.0006f, 0.0874f), new Vector3(0.0318f, hp - 0.0012f, 0.0879f), new Vector3(0.0284f, hp - 0.0040f, 0.0886f) }, 0.0048f, 14, 5), Vector3.zero, Quaternion.identity, "Capron", false);
             MeshObj(val, "RearTie", AdmMeshKit.Tube("val_rear_tie169", new[] { new Vector3(0.0300f, hp + 0.0040f, 0.0897f), new Vector3(0.0252f, hp + 0.0040f, 0.0879f), new Vector3(0.0212f, hp + 0.0036f, 0.0839f), new Vector3(0.0204f, hp + 0.0030f, 0.0803f), new Vector3(0.0222f, hp + 0.0024f, 0.0798f) }, 0.0012f, 8, 6), Vector3.zero, Quaternion.identity, "White", false);
             Box(val, "RearTieHead", new Vector3(0.0300f, hp + 0.0044f, 0.0901f), new Vector3(0.0062f, 0.0042f, 0.0060f), "White", false, 0.0008f);
-            Box(val, "RearTieTail", new Vector3(0.0291f, hp + 0.0026f, 0.0813f), new Vector3(0.0036f, 0.0011f, 0.0160f), "White", false, 0.0003f).transform.localRotation = Quaternion.LookRotation(new Vector3(-0.0013f, -0.0025f, -0.0140f), Vector3.up);
+            Box(val, "RearTieTail", new Vector3(0.0305f, hp + 0.0057f, 0.0803f), new Vector3(0.0048f, 0.0011f, 0.0163f), "White", false, 0.0003f).transform.localRotation = Quaternion.LookRotation(new Vector3(-0.0027f, -0.0008f, -0.0163f), Vector3.up);   // хвост лежит поверх кромки за жёлобом и заходит за неё на 4 мм
             // ---- откидная крышка тракта: шарнир сверху у заднего блока
             var lid = Node("validator_lid", val, new Vector3(0, hy, hz - RB - 0.0015f));
             var lc = lid.GetComponent<AdmComponent>();
@@ -3262,28 +3267,49 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // корпуса между плечами), вдоль ≈63 мм: передние ≈31 мм — заподлицо с верхом крышки, задние ≈32 мм у шарнира — углубление
             // ≈6 мм, разделённое тремя тонкими рёбрами на 4 ячейки; плечи по бокам — на всю длину языка. Ступени и прорезей на основной
             // части крышки нет (на рендере сборки 110 были 4 прорези посередине — убраны).
-            const float TW = 0.0766f, TL = 0.0688f, TR = 0.0205f, TS = 0.0400f, RD = 0.006f;   // фото 1 крупно (1,5 пикс/мм): углубление 20 мм, проём 23 мм. Прежде —   // видео 2 с: ячейки 28,5 мм, тёмная щель 10 мм, язык 30 мм
+            const float TW = 0.0748f, TL = 0.0688f, TR = 0.0205f, TS = 0.0400f, RD = 0.006f;   // фото 1 крупно (1,5 пикс/мм): углубление 20 мм, проём 23 мм. Прежде —   // видео 2 с: ячейки 28,5 мм, тёмная щель 10 мм, язык 30 мм
             float ml = ll - TL, mz = -(TL + ll) / 2f;
             {   // верх — один лист: основная часть и язычок без шва (на всех кадрах сплошной)
                 float lx1 = WL / 2f, lx2 = TW / 2f, lz0 = -ll - ValExt - ValUnder, lz1 = -TL, lz2 = -TS;
-                MeshObj(lt, "LidTop", AdmMeshKit.Plate("val_lid_top162", new[] { new Vector2(-lx1, lz0), new Vector2(lx1, lz0), new Vector2(lx1, lz1), new Vector2(lx2, lz1), new Vector2(lx2, lz2), new Vector2(-lx2, lz2), new Vector2(-lx2, lz1), new Vector2(-lx1, lz1) }, 0.0030f, 'y'), new Vector3(0, -0.0015f, 0), Quaternion.identity, "ValidatorBlack", true);
+                MeshObj(lt, "LidTop", AdmMeshKit.Plate("val_lid_top192", new[] { new Vector2(-lx1, lz0), new Vector2(lx1, lz0), new Vector2(lx1, lz1), new Vector2(lx2, lz1), new Vector2(lx2, lz2), new Vector2(-lx2, lz2), new Vector2(-lx2, lz1), new Vector2(-lx1, lz1) }, 0.0030f, 'y'), new Vector3(0, -0.0015f, 0), Quaternion.identity, "ValidatorBlack", true);
             }
             Box(lt, "LidTongueBody", new Vector3(0, -0.0135f, -(TS + TL) / 2f), new Vector3(TW, 0.024f, TL - TS), "ValidatorBlack", false, 0.0012f);
+            Box(lt, "LidTongueRear", new Vector3(0, -0.0145f, -TS + 0.0003f), new Vector3(TW - 0.0006f, 0.0215f, 0.0008f), "PcbBlack", false, 0f);   // торец язычка в щели тёмный (видео 14,5 с)
             {   // за язычком крышки — жёлоб: задняя стенка, от неё три треугольных косынки, ровное дно в 28 мм от верха крышки, перед ним тёмная щель с гребёнкой. Глубины —
                 // по шести ракурсам вместе (фото 1, видео 2; 4,5; 6,5; 11 и 14,5 с)
                 Vector3 V(float x, float y, float z) => new Vector3(x, hy + y, hz - RB - 0.0015f + z);
-                var sl0 = new Vector2(-0.0022f, -0.0280f); var sl1 = new Vector2(-0.0282f, -0.0284f); var sd3 = sl1 - sl0; float sla = Mathf.Atan2(-sd3.y, -sd3.x) * Mathf.Rad2Deg;
-                Box(val, "ChuteSlope", V(0, (sl0.y + sl1.y) / 2f, (sl0.x + sl1.x) / 2f), new Vector3(TW - 0.001f, 0.0016f, sd3.magnitude), "PlasticSlate", true, 0f).transform.localRotation = Quaternion.Euler(-sla, 0, 0);
-                Box(val, "ChuteFrontEdge", V(0, sl1.y - 0.0030f, sl1.x), new Vector3(TW - 0.001f, 0.0060f, 0.0012f), "PlasticSlate", false, 0f);
-                Cyl(val, "ChuteNotch", V(0.0279f, sl1.y + 0.0004f, sl1.x + 0.0022f), new Vector3(0.0070f, 0.0012f, 0.0070f), "Void", Quaternion.Euler(-sla, 0, 0));
-                Box(val, "ChuteBack", V(0, -0.0159f, 0.0003f), new Vector3(TW - 0.001f, 0.0270f, 0.0028f), "PcbBlack", false, 0f);
-                Box(val, "ChuteBackEdge", V(0, -0.0022f, 0.0009f), new Vector3(TW - 0.0015f, 0.0006f, 0.0014f), "FoldGlint", false, 0f);   // светлая кромка поперёк за жёлобом (все кадры)
-                for (int k = -1; k <= 1; k++)
-                    MeshObj(val, "ChuteRib", AdmMeshKit.Plate("val_chute_rib165", new[] { new Vector2(-0.0010f, -0.0255f), new Vector2(-0.0125f, -0.0258f), new Vector2(-0.0138f, -0.0284f), new Vector2(-0.0010f, -0.0284f) }, 0.0013f, 'x'), V(-0.0015f + k * 0.0207f, 0, 0), Quaternion.identity, "PcbBlack", false);
+                // Видео 4,5; 6,5; 11; 14,5 с и фото с выдвинутыми зонами вместе: жёлоб — отдельная вставка 71,5 мм между плечами, по бокам тёмные щели ≈2 мм. Дно у стенки скруглено,
+                // три ребра идут по всей высоте стенки и сходят клином на дно в 9 мм от неё
+                const float CW = 0.0715f, CX = 0.0003f;
+                Vector2[] cf = { new Vector2(-0.0009f, -0.0236f), new Vector2(-0.0014f, -0.0255f), new Vector2(-0.0026f, -0.0269f), new Vector2(-0.0044f, -0.0277f), new Vector2(-0.0070f, -0.0281f), new Vector2(-0.0150f, -0.0286f), new Vector2(-0.0268f, -0.0286f) };
+                var cp = new List<Vector2>(cf); for (int i = cf.Length - 1; i >= 0; i--) cp.Add(cf[i] + new Vector2(i == 0 ? 0.0006f : 0f, -0.0016f));
+                MeshObj(val, "ChuteSlope", AdmMeshKit.Plate("val_chute_floor192", cp.ToArray(), CW, 'x'), V(CX, 0, 0), Quaternion.identity, "PlasticSlate", true);
+                Box(val, "ChuteFrontEdge", V(CX, -0.0322f, -0.0266f), new Vector3(CW, 0.0052f, 0.0010f), "PlasticSlate", false, 0f);
+                foreach (float cs in new[] { -1f, 1f }) Box(val, "ChuteLip", V(CX + cs * (CW / 2f - 0.0005f), -0.0276f, -0.0140f), new Vector3(0.0010f, 0.0028f, 0.0252f), "PlasticSlate", false, 0f);
+                foreach (float cs in new[] { -1f, 1f }) Box(val, "ChuteSideDark", V(cs * (TW / 2f + 0.0008f), -0.0162f, -0.0205f), new Vector3(0.0004f, 0.0290f, 0.0400f), "PcbBlack", false, 0f);
+                Box(val, "ChuteUnder", V(0, -0.0352f, -0.0135f), new Vector3(TW + 0.0014f, 0.0008f, 0.0280f), "Void", false, 0f);
+                Cyl(val, "ChuteNotch", V(0.0274f, -0.0282f, -0.0248f), new Vector3(0.0070f, 0.0012f, 0.0070f), "Void");
+                Box(val, "ChuteBack", V(CX, -0.0159f, 0.0003f), new Vector3(CW, 0.0270f, 0.0028f), "PcbBlack", false, 0f);
+                Box(val, "ChuteBackEdge", V(0, -0.0022f, 0.0009f), new Vector3(TW - 0.0010f, 0.0006f, 0.0014f), "FoldGlint", false, 0f);   // светлая кромка поперёк за жёлобом (все кадры)
+                {   // ребро: клин и по толщине — 2 мм у стенки, 0,8 мм на носке
+                    Vector2[] rp = { new Vector2(-0.0008f, -0.0040f), new Vector2(-0.0020f, -0.0048f), new Vector2(-0.0024f, -0.0130f), new Vector2(-0.0031f, -0.0190f), new Vector2(-0.0045f, -0.0226f), new Vector2(-0.0104f, -0.0279f), new Vector2(-0.0104f, -0.0290f), new Vector2(-0.0008f, -0.0290f) };
+                    var rv = new List<float>(); var rn = new List<float>(); var rt = new List<int>(); float Th(Vector2 q) => Mathf.Lerp(0.0010f, 0.0004f, Mathf.InverseLerp(-0.0008f, -0.0104f, q.x));
+                    void Tri(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 dir)
+                    {
+                        var nn = Vector3.Cross(p1 - p0, p2 - p0).normalized; if (Vector3.Dot(nn, dir) < 0) { (p1, p2) = (p2, p1); nn = -nn; }
+                        foreach (var q in new[] { p0, p1, p2 }) { rt.Add(rv.Count / 3); rv.AddRange(new[] { q.x, q.y, q.z }); rn.AddRange(new[] { nn.x, nn.y, nn.z }); }
+                    }
+                    Vector3 RP(Vector2 q, float sd) => new Vector3(sd * Th(q), q.y, q.x);
+                    int rl = rp.Length - 1;
+                    foreach (float sd in new[] { -1f, 1f }) for (int i = 0; i < rl - 1; i++) Tri(RP(rp[rl], sd), RP(rp[i], sd), RP(rp[i + 1], sd), Vector3.right * sd);
+                    for (int i = 0; i < rl - 1; i++) { var ro = new Vector3(0, 0.3f, -1f); Tri(RP(rp[i], -1), RP(rp[i], 1), RP(rp[i + 1], 1), ro); Tri(RP(rp[i], -1), RP(rp[i + 1], 1), RP(rp[i + 1], -1), ro); }
+                    var rib = AdmMeshKit.Data("val_chute_rib192", rv.ToArray(), rn.ToArray(), rt.ToArray());
+                    for (int k = -1; k <= 1; k++) MeshObj(val, "ChuteRib", rib, V(0.0002f + k * 0.0207f, 0, 0), Quaternion.identity, "PcbBlack", false);
+                }
                 Box(val, "ChuteFloor", V(0, -0.0540f, -0.0340f), new Vector3(TW, 0.0010f, 0.0240f), "Void", false, 0f);
                 Box(val, "ChuteFront", V(0, -0.0390f, -TS - 0.0008f), new Vector3(TW, 0.0300f, 0.0010f), "PcbBlack", false, 0f);
                 foreach (var (ca, cb) in new[] { (-0.0372f, -0.0202f), (-0.0185f, -0.0112f), (-0.0098f, -0.0025f), (-0.0010f, 0.0070f), (0.0080f, 0.0154f), (0.0163f, 0.0258f) })
-                    Box(val, "ChuteComb", V((ca + cb) / 2f, -0.0205f, -0.0297f), new Vector3(cb - ca, 0.0030f, 0.0034f), "PcbBlack", false, 0.0004f);
+                    Box(val, "ChuteComb", V((ca + cb) / 2f, -0.0302f, -0.0306f), new Vector3(cb - ca, 0.0030f, 0.0034f), "PlasticGloss", false, 0.0008f);   // в глубине щели, не выше дна жёлоба
                 MeshObj(val, "ChuteHarness", AdmMeshKit.Tube("val_gap_harness146", new[] { V(0.0279f, -0.0300f, -0.0250f), V(0.0286f, -0.0220f, -0.0305f), V(0.0286f, -0.0240f, -0.0365f), V(0.0276f, -0.0400f, -0.0425f) }, 0.0032f, 8, 5), Vector3.zero, Quaternion.identity, "Cloth", false);
             }
             // знак — две глянцевые вставки 42×25 мм, обведены по фото 2 (сверху почти отвесно); остриём к панели
