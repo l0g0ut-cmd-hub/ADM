@@ -97,7 +97,7 @@ def parts():
     inlcd = lambda p: G.LCD[0]-3 < p[0] < G.LCD[1]+3 and p[1] > G.B+10
     rv = lambda a, b, r: .4 if inlcd(a) and inlcd(b) else r
     def thin(xo):                                           # опущенный низ боковины толщиной 3 мм — малый радиус
-        return lambda a, b: all(abs(q[0]-xo) <= G.T3+.01 and q[1] < .01 for q in (a, b))
+        return lambda a, b: all(abs(q[0]-xo) <= G.T3+.01 and q[1] < .01 and q[2] > 55 for q in (a, b))
     tv, ts = thin(G.WV), thin(0)
     rv0 = rv; rv = lambda a, b, r: .5 if tv(a, b) else rv0(a, b, r)
     rs = lambda a, b, r: .5 if ts(a, b) else r
@@ -105,6 +105,8 @@ def parts():
     def seam(c): return lambda a, b: abs(abs(a[0]-c) - G.HH) < .6 and abs(abs(b[0]-c) - G.HH) < .6 and (a[0]-c)*(b[0]-c) > 0 and min(a[2], b[2]) > 60
     sv, sh = seam(G.CU), seam(0); rv1 = rv; rv = lambda a, b, r: .5 if sv(a, b) else rv1(a, b, r); rh = lambda a, b, r: .5 if sh(a, b) else r
     h = G.handle(); h = [[(x-G.CU, y, z) for x, y, z in f] for f in h]
+    nx0, nx1, ny, nz = G.NOTCH; nt = lambda q: nx0-.1 < q[0] < nx1+.1 and q[1] < ny+.1 and q[2] < nz+.1 and (abs(q[2]-nz) < .1 or abs(q[1]-ny) < .1)   # выемка в скосе низа
+    rv2 = rv; rv = lambda a, b, r: .5 if nt(a) and nt(b) else rv2(a, b, r)
     return dict(Validator=build(G.validator(), 1.3, rv), Handle=build(h, 1.2, rh), Service=build(G.service(), 1.6, rs), Printer=build(G.printer(), 1.8))
 
 if __name__ == "__main__":

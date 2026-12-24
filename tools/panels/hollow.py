@@ -26,7 +26,7 @@ for part, th in TH.items():
     fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); ar = np.linalg.norm(fn, axis=1); fn /= np.maximum(ar, 1e-9)[:, None]
     zm = V[T][:, :, 2].mean(1); wide = np.ptp(V[T][:, :, 0], axis=1)
     if part == "Handle": drop = (fn[:, 2] > .8) & (zm > 100)
-    else: drop = (fn[:, 2] > .35) & (fn[:, 1] < .3) & (zm > 60) & (wide > 30)
+    else: drop = (fn[:, 2] > .35) & (fn[:, 1] < .3) & (zm > 56) & (wide > 30)
     import panel_geom as PG  # noqa
     gn = {"Service": PG.WS - PG.NXS, "Validator": PG.X0V + PG.NX}.get(part)       # под верхним листом у зазора стенки нет — виден чёрный лист зоны (фото 2)
     if gn is not None:           # у зазора: от граней тыла и стенки выреза остаются только верхний лист и сама боковина

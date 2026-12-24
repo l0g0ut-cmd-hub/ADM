@@ -2095,7 +2095,7 @@ namespace Adm.EditorTools
             var s = sd.transform;
 // лоток уходит под лицевую панель и прикручен к ней: просвета между ними нет (v5_top_zones_full_out, фото 21.12)
             Box(s, "Tray", new Vector3(0.0045f, 0.0045f, (F + 0.005f + SafeBack - 0.012f) / 2f), new Vector3(0.1750f, 0.004f, SafeBack - F - 0.017f), "TrayHammer");
-            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Data("svc_panel162b", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT), new Vector3(-SvcW / 2f - 0.0005f, 0, F), Quaternion.identity, "Panel", true);
+            MeshObj(s, "FrontPanelLeft", AdmMeshKit.Data("svc_panel192", AdmPanelData.ServiceV, AdmPanelData.ServiceN, AdmPanelData.ServiceT), new Vector3(-SvcW / 2f - 0.0005f, 0, F), Quaternion.identity, "Panel", true);
             float pl = -SvcW / 2f - 0.0005f; // левая кромка панели; её ширина 243,5 мм, зазор до панели валидатора 2,5 мм
             
             // наклейка аппарата с принтером: 188,5×69 мм, Г-образная (левый нижний угол вырезан под принтер); 44…232,5 мм от левой
@@ -2482,8 +2482,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // рукояткой, окно экрана; снято с v5_front_printer_pax, v5_front_printer_receipt, v5_door_bolts_display. Без швов и срезов углов.
             float L = -ValW / 2f, pcx = L + ValAxisU, xk = L + 0.2023f;   // ось кармана; ось клавиатуры, экрана и клавиш
             const float ShInL = 0.0425f, ShInR = 0.1175f;
-            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel189", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, -1), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
-            MeshObj(fpr.transform, "FrontPanelBack", AdmMeshKit.Data("val_panel189b", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel192", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, -1), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
+            MeshObj(fpr.transform, "FrontPanelBack", AdmMeshKit.Data("val_panel192b", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
             {   // дно кармана между стенками канала у задней кромки чуть выше (0,4 мм) и сходит на нет за 30 мм: на всех трёх фото v5 видны две тонкие черты
                 float wx = 37.3f, wh = 0.40f, wl = 30f, wzr = 45.6f, wyr = 72.6f, wk = (72.6f - 43.7f) / 45.6f; float ny = Mathf.Cos(Mathf.Atan(wk)), nz = -Mathf.Sin(Mathf.Atan(wk));
                 Vector3 A = new Vector3(-wx, wyr + wh, wzr), Bw = new Vector3(wx, wyr + wh, wzr), Cw = new Vector3(wx, wyr - wl * wk + 0.03f, wzr - wl), Dw = new Vector3(-wx, wyr - wl * wk + 0.03f, wzr - wl);
