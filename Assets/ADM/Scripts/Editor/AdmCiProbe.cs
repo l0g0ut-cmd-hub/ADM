@@ -402,8 +402,22 @@ namespace Adm.EditorTools
             C("service_drawer").ForceOpen(true); C("psu").ForceOpen(true); C("validator_drawer").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "06_drawers_open", 25, 35, 1.5f, log);
             Shot(cam, orbit, dir, "07_service_zone_top", 0, 70, 1.1f, log);
+            // мелочи крупно и с разных сторон: сверху деталь может совпадать с фото, а сбоку выглядеть ерундой (замечания заказчика 24.12)
+            Near(cam, dir, "N01_board_user", "mainboard", new Vector3(-0.01f, 0.01f, 0.03f), new Vector3(-0.35f, 0.85f, -0.45f), 0.30f, 45f, log);
+            Near(cam, dir, "N02_board_top", "mainboard", new Vector3(-0.01f, 0.01f, 0f), new Vector3(0f, 1f, -0.02f), 0.34f, 45f, log);
+            Near(cam, dir, "N03_board_left", "mainboard", new Vector3(-0.05f, 0.01f, 0f), new Vector3(-0.75f, 0.60f, 0.15f), 0.24f, 50f, log);
+            Near(cam, dir, "N04_board_front", "mainboard", new Vector3(-0.02f, 0.01f, -0.04f), new Vector3(0.10f, 0.70f, -0.75f), 0.26f, 50f, log);
+            Near(cam, dir, "N07_uzo_right", "uzo", new Vector3(0f, 0f, -0.04f), new Vector3(0.75f, 0.45f, -0.75f), 0.26f, 45f, log);
+            Near(cam, dir, "N08_uzo_front", "uzo", new Vector3(-0.01f, 0f, -0.04f), new Vector3(-0.15f, 0.45f, -0.9f), 0.22f, 45f, log);
+            Near(cam, dir, "N09_valbox_left", "validator_drawer", new Vector3(0.033f, 0.09f, -0.02f), new Vector3(-0.55f, 0.75f, -0.45f), 0.22f, 45f, log);
+            Near(cam, dir, "N10_valbox_right", "validator_drawer", new Vector3(0.033f, 0.09f, -0.02f), new Vector3(0.80f, 0.55f, -0.35f), 0.22f, 45f, log);
             Shot(cam, orbit, dir, "30_service_psu_open", 15, 55, 0.6f, log, new Vector3(-0.12f, 0.6f, -0.3f));
             C("psu").ForceOpen(false); Pose();
+            Near(cam, dir, "N05_usb_left", "usb_ext", Vector3.zero, new Vector3(-0.70f, 0.60f, -0.45f), 0.18f, 45f, log);
+            Near(cam, dir, "N06_usb_front", "usb_ext", Vector3.zero, new Vector3(-0.10f, 0.25f, -1f), 0.16f, 45f, log);
+            Near(cam, dir, "N11_gofra_tie", "usb_ext", new Vector3(0.012f, 0f, 0.125f), new Vector3(-0.35f, 0.80f, -0.50f), 0.17f, 45f, log);
+            Near(cam, dir, "N12_gofra_tie_side", "usb_ext", new Vector3(0.012f, 0f, 0.125f), new Vector3(0.10f, 0.65f, 0.75f), 0.17f, 45f, log);
+            Near(cam, dir, "N13_service_left", "usb_ext", new Vector3(0.03f, 0f, 0.08f), new Vector3(-0.80f, 0.55f, -0.25f), 0.42f, 45f, log);
             Shot(cam, orbit, dir, "31_service_psu_closed", 15, 55, 0.6f, log, new Vector3(-0.12f, 0.6f, -0.3f));
             log.Append("PROBE|scene|провод терминала: " + AdmV5Builder._termJoin + "\n");
             Shot(cam, orbit, dir, "36_term_cable", -60, 35, 0.3f, log, new Vector3(0.19f, 0.69f, 0.06f));
@@ -582,6 +596,13 @@ namespace Adm.EditorTools
         }
 
         static void Pose() { foreach (var c in M.Components) c.SnapPose(); Adm.EnergyChain.RefreshAll(); foreach (var fc in M.GetComponentsInChildren<Adm.FlexConduit>(true)) fc.Rebuild(); }
+
+        /// <summary>Крупный кадр у узла: точка — узел плюс сдвиг, from — откуда смотрим, dist — метры.</summary>
+        static void Near(Camera cam, string dir, string name, string id, Vector3 off, Vector3 from, float dist, float fov, StringBuilder log)
+        {
+            var p = M.transform.InverseTransformPoint(C(id).transform.position) + off; from.Normalize();
+            ShotAt(cam, dir, name, p + from * dist, -from, Vector3.up, fov, 1280, 860, log);
+        }
 
         /// <summary>Кадр-двойник фото: камера ставится прямо (позиция и направление в системе АДМ, вертикальный угол обзора, размер).</summary>
         static void ShotAt(Camera cam, string dir, string name, Vector3 pos, Vector3 fwd, Vector3 up, float vfov, int w, int h, StringBuilder log)
