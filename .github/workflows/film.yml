@@ -12,6 +12,8 @@ on:
       frames: { description: "всего кадров", default: "3600" }
       fps: { description: "кадров в секунду", default: "60" }
       ss: { description: "запас чёткости", default: "2" }
+      size: { description: "ширина высота", default: "1920 1080" }
+      out: { description: "имя файла", default: "tour_master" }
 
 permissions:
   contents: write
@@ -69,7 +71,7 @@ jobs:
     outputs: { parts: "${{ steps.p.outputs.parts }}" }
     steps:
       - id: p
-        run: echo "parts=$(python3 -c "print(list(range(20)))")" >> "$GITHUB_OUTPUT"
+        run: echo "parts=$(python3 -c "print(list(range(18)))")" >> "$GITHUB_OUTPUT"
 
   render:
     needs: plan
@@ -87,8 +89,8 @@ jobs:
           gh release download film -p ADMFilm.tar.zst -R "$GITHUB_REPOSITORY"; mkdir player; tar --zstd -xf ADMFilm.tar.zst -C player
       - name: Render
         run: |
-          N=${{ inputs.frames }}; K=20; I=${{ matrix.part }}; A=$((N*I/K)); B=$((N*(I+1)/K)); F=$(printf 'part_%02d.mp4' $I)
-          FX="exp=1.08" LOG=film.log tools/film/render.sh player "${{ inputs.script }}" "tmp_$F" 1920 1080 ${{ inputs.fps }} ${{ inputs.ss }} $A $B 1
+          N=${{ inputs.frames }}; K=18; I=${{ matrix.part }}; A=$((N*I/K)); B=$((N*(I+1)/K)); F=$(printf 'part_%02d.mp4' $I)
+          FX="exp=1.08" LOG=film.log tools/film/render.sh player "${{ inputs.script }}" "tmp_$F" ${{ inputs.size }} ${{ inputs.fps }} ${{ inputs.ss }} $A $B 1
           C=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "tmp_$F"); echo "кадров $C из $((B-A))"; test "$C" = "$((B-A))"
           mv "tmp_$F" "$F"
       - uses: actions/upload-artifact@v4
@@ -105,6 +107,6 @@ jobs:
       - run: |
           sudo apt-get install -yq ffmpeg >/dev/null
           for f in $(ls part_*.mp4 | sort); do echo "file '$f'"; done > list.txt
-          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart tour_master.mp4
-          ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 tour_master.mp4
-          gh release upload film tour_master.mp4 --clobber -R "$GITHUB_REPOSITORY"
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart ${{ inputs.out }}.mp4
+          ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 ${{ inputs.out }}.mp4
+          gh release upload film ${{ inputs.out }}.mp4 --clobber -R "$GITHUB_REPOSITORY"
