@@ -306,6 +306,10 @@ namespace Adm
                     float sh = F(a[15]); l.shadows = sh > 0f ? LightShadows.Soft : LightShadows.None; l.shadowStrength = sh; l.shadowResolution = LightShadowResolution.VeryHigh; l.shadowBias = 0.01f; l.shadowNormalBias = 0.15f; l.shadowNearPlane = 0.2f;
                     break;
                 }
+                case "aniso": QualitySettings.anisotropicFiltering = (AnisotropicFiltering)(int)F(a[2]); break;   // 0 нет, 1 по настройке текстуры, 2 везде
+                case "lightmode": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) l.renderMode = a[3] == "vertex" ? LightRenderMode.ForceVertex : LightRenderMode.ForcePixel; break;
+                case "shadowres": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) l.shadowCustomResolution = (int)F(a[3]); break;
+                case "mip": foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>()) if (t.name.Contains(a[2])) t.anisoLevel = (int)F(a[3]); break;
                 case "bias": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) { l.shadowBias = F(a[3]); l.shadowNormalBias = F(a[4]); } break;
                 case "off": foreach (var t in Resources.FindObjectsOfTypeAll<Transform>()) if (t.name == a[2] && t.gameObject.scene.IsValid()) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = true; break;
                 case "light": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) l.intensity = F(a[3]); break;

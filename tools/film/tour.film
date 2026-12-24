@@ -32,8 +32,8 @@
 8.4    walk cashier leave
 # --- 3. крышка уходит вверх из кадра; пролёт над открытой головой, выезжают зоны
 9.3    offset top_cover 0 1.35 0.25
-9.3    move top_cover Remove 2.3
-11.7   hide top_cover
+9.35   move top_cover Remove 2.9
+12.2   hide top_cover
 10.8   cam  0.47 1.02 -0.44  0.03 0.66  0.42  40
 12.8   cam  0.06 1.42  0.14  0.00 0.62  0.50  40
 14.6   cam -0.30 0.98  0.24  0.03 0.60  0.62  40
