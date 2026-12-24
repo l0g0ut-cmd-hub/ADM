@@ -2472,7 +2472,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     hb + new Vector3(-0.0040f, -0.0090f, 0.0080f), hb, hb + new Vector3(0.0045f, 0.0040f, -0.0078f), hb + new Vector3(0.0117f, 0.0100f, -0.0136f), hb + new Vector3(0.0224f, 0.0160f, -0.0154f), sEnd }, 0.0031f, 10, 8), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
                 MeshObj(uc, "Tag", AdmMeshKit.Tube("ups_cable_tag119", new[] { new Vector3(-0.0100f, 0.0032f, -0.0424f), new Vector3(-0.0195f, 0.0000f, -0.0528f) }, 0.0034f, 10, 4), Vector3.zero, Quaternion.identity, "White", false);
                 int wi = 0;
-                foreach (var wm in new[] { "WireOrange", "WirePurple", "Blue" })
+                foreach (var wm in new[] { "WireOrange", "WireTeal", "Blue" })
                 {
                     float o = (wi - 1) * 0.0022f;
                     MeshObj(uc, "PlugWire" + wi, AdmMeshKit.Tube("ups_plug_wire157_" + wi, new[] { sEnd + new Vector3(-0.0020f, 0, 0), sEnd + new Vector3(0.0045f, 0.0022f, 0.0012f + o * 0.3f), pg + new Vector3(o, 0.0008f, 0.0050f), pg + new Vector3(o, 0, 0.0010f) }, 0.0007f, 6, 6), Vector3.zero, Quaternion.identity, wm, false);
