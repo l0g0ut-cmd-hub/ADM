@@ -59,7 +59,7 @@ namespace Adm.EditorTools
         }
 
         // ------------------------------------------------------------------ готовый меш из AdmPanelData (мм)
-        public static Mesh Data(string key, float[] v, float[] n, int[] t, int back = 0)   // back: −1 — без тыльных граней, 1 — только они
+        public static Mesh Data(string key, float[] v, float[] n, int[] t, int back = 0)   // back: −1 — без тыльных граней у рукоятки, 1 — только они
         {
             key = "dt_" + key;
             if (Cache.TryGetValue(key, out var cached)) return cached;
@@ -73,7 +73,8 @@ namespace Adm.EditorTools
             for (int i = 0; i < t.Length; i += 3)
             {
                 var nv = b.n[t[i]] + b.n[t[i + 1]] + b.n[t[i + 2]];
-                if (back != 0 && back > 0 != (nv.z > 1.9f && v[t[i] * 3 + 2] > 100f && v[t[i + 1] * 3 + 2] > 100f && v[t[i + 2] * 3 + 2] > 100f)) continue;
+                float mx = (v[t[i] * 3] + v[t[i + 1] * 3] + v[t[i + 2] * 3]) / 3f;
+                if (back != 0 && back > 0 != (nv.z > 1.9f && mx < 152f && v[t[i] * 3 + 2] > 100f && v[t[i + 1] * 3 + 2] > 100f && v[t[i + 2] * 3 + 2] > 100f)) continue;
                 b.Tri(t[i], t[i + 1], t[i + 2], nv);
             }
             return Save(key, b.Build());
