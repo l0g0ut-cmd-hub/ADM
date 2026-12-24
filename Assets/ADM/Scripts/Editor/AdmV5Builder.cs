@@ -3020,7 +3020,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         // верх полки — полосы отражений хрома, снятые поперёк рельсов с фото 21.12 (светлое 180–230, между полосами 10–60); у левого сервисного выдвижная часть в тени
                         if (sy > 0f && !(n == "RailL_" && m == "Inner"))
                         {
-                            string lt = m == "Inner" ? "T_RailLipB" : n == "RailL_" ? "T_RailLipC" : "T_RailLipA"; TexMat(lt, false, 0.55f);
+                            string lt = m == "Inner" ? "T_RailLipB" : n == "ValRailL_" && m == "Mid" ? "T_RailLipD" : n == "RailL_" ? "T_RailLipC" : "T_RailLipA"; TexMat(lt, false, 0.55f);
                             Decal(p, n + m + "Shine", new Vector3(px + dir * (l0 + l1) / 2f, py + hh + 0.0002f, zc + dz), new Vector2(l1 - l0, len - dl), lt, Quaternion.Euler(90f, dir > 0f ? 0f : 180f, 0f));
                         }
                     }
