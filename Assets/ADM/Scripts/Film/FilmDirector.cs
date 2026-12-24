@@ -36,51 +36,48 @@ namespace Adm
         class Cue { public float t; public string[] a; public string rest; }
         readonly List<Cue> _cues = new List<Cue>(); int _next;
 
-        // ------------------------------------------------------------------ камера: гладкая кривая через ключи (C2), «stop» — мягкая остановка
-        class Key { public float t; public float[] v; public bool stop; }
-        readonly List<Key> _cam = new List<Key>();
-        class Piece { public float[] t; public float[][] y, m; }     // отрезок между остановками: значения и вторые производные
-        readonly List<Piece> _pieces = new List<Piece>();
+        // ------------------------------------------------------------------ камера
+        // Ключи: где стоит и куда смотрит. Между ключами — кривая без перелётов (PCHIP) по месту, курсу, наклону и углу
+        // обзора, затем сглаживание по времени (гаусс): ход без толчков, как со стедикама.
+        class Key { public float t; public float[] v; }
+        readonly List<Key> _cam = new List<Key>(); float _sigma = 0.32f; float[][] _path;
 
-        void BuildSpline()
+        void BuildPath()
         {
-            int i0 = 0;
-            for (int i = 1; i < _cam.Count; i++)
-                if (_cam[i].stop || i == _cam.Count - 1) { _pieces.Add(MakePiece(i0, i)); i0 = i; }
-        }
-        Piece MakePiece(int a, int b)
-        {
-            int n = b - a + 1; var p = new Piece { t = new float[n], y = new float[7][], m = new float[7][] };
-            for (int i = 0; i < n; i++) p.t[i] = _cam[a + i].t;
-            for (int c = 0; c < 7; c++)
+            int n = _cam.Count, N = Mathf.CeilToInt(_end * _fps) + 1; var t = new double[n]; var y = new double[6][]; for (int c = 0; c < 6; c++) y[c] = new double[n];
+            for (int i = 0; i < n; i++)
             {
-                var y = p.y[c] = new float[n]; for (int i = 0; i < n; i++) y[i] = _cam[a + i].v[c];
-                p.m[c] = Solve(p.t, y, _cam[a].stop, _cam[b].stop);
+                var v = _cam[i].v; t[i] = _cam[i].t; for (int c = 0; c < 3; c++) y[c][i] = v[c];
+                double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2], yaw = Math.Atan2(dx, dz) * 180 / Math.PI;
+                if (i > 0) { while (yaw - y[3][i - 1] > 180) yaw -= 360; while (yaw - y[3][i - 1] < -180) yaw += 360; }
+                y[3][i] = yaw; y[4][i] = -Math.Atan2(dy, Math.Sqrt(dx * dx + dz * dz)) * 180 / Math.PI; y[5][i] = v[6];
             }
-            return p;
+            int R = Mathf.CeilToInt(_sigma * 4f * _fps); var w = new double[2 * R + 1]; double sum = 0;
+            for (int k = -R; k <= R; k++) { double q = k / (double)_fps / Math.Max(1e-4, _sigma); sum += w[k + R] = Math.Exp(-q * q / 2); }
+            _path = new float[N][]; for (int f = 0; f < N; f++) _path[f] = new float[6];
+            for (int c = 0; c < 6; c++)
+            {
+                var m = Slopes(t, y[c]); var raw = new double[N]; for (int f = 0; f < N; f++) raw[f] = Hermite(t, y[c], m, f / (double)_fps);
+                for (int f = 0; f < N; f++) { double a = 0; for (int k = -R; k <= R; k++) a += w[k + R] * raw[Mathf.Clamp(f + k, 0, N - 1)]; _path[f][c] = (float)(a / sum); }
+            }
         }
-        /// <summary>Кубический сплайн: вторые производные; на остановке скорость 0, на свободном конце кривизна 0.</summary>
-        static float[] Solve(float[] t, float[] y, bool stopA, bool stopB)
+        static double[] Slopes(double[] t, double[] y)
         {
-            int n = t.Length; double[] a = new double[n], b = new double[n], c = new double[n], d = new double[n];
-            double H(int i) => t[i + 1] - t[i]; double S(int i) => (y[i + 1] - y[i]) / H(i);
-            if (stopA) { b[0] = 2 * H(0); c[0] = H(0); d[0] = 6 * S(0); } else b[0] = 1;
-            if (stopB) { a[n - 1] = H(n - 2); b[n - 1] = 2 * H(n - 2); d[n - 1] = -6 * S(n - 2); } else b[n - 1] = 1;
-            for (int i = 1; i < n - 1; i++) { a[i] = H(i - 1); b[i] = 2 * (H(i - 1) + H(i)); c[i] = H(i); d[i] = 6 * (S(i) - S(i - 1)); }
-            for (int i = 1; i < n; i++) { double w = a[i] / b[i - 1]; b[i] -= w * c[i - 1]; d[i] -= w * d[i - 1]; }
-            var m = new float[n]; m[n - 1] = (float)(d[n - 1] / b[n - 1]);
-            for (int i = n - 2; i >= 0; i--) m[i] = (float)((d[i] - c[i] * m[i + 1]) / b[i]);
-            return m;
+            int n = t.Length; var m = new double[n]; if (n < 2) return m;
+            double H(int i) => t[i + 1] - t[i]; double D(int i) => (y[i + 1] - y[i]) / H(i);
+            for (int i = 1; i < n - 1; i++)
+            {
+                double a = D(i - 1), b = D(i); if (a * b <= 0) continue;
+                double w1 = 2 * H(i) + H(i - 1), w2 = H(i) + 2 * H(i - 1); m[i] = (w1 + w2) / (w1 / a + w2 / b);
+            }
+            m[0] = D(0); m[n - 1] = D(n - 2); return m;
         }
-        float[] CamAt(float t)
+        static double Hermite(double[] t, double[] y, double[] m, double q)
         {
-            var p = _pieces[0]; foreach (var q in _pieces) if (t >= q.t[0]) p = q;
-            int n = p.t.Length; t = Mathf.Clamp(t, p.t[0], p.t[n - 1]);
-            int i = 0; while (i < n - 2 && t > p.t[i + 1]) i++;
-            float h = p.t[i + 1] - p.t[i], A = (p.t[i + 1] - t) / h, B = (t - p.t[i]) / h; var r = new float[7];
-            for (int c = 0; c < 7; c++)
-                r[c] = A * p.y[c][i] + B * p.y[c][i + 1] + ((A * A * A - A) * p.m[c][i] + (B * B * B - B) * p.m[c][i + 1]) * h * h / 6f;
-            return r;
+            int n = t.Length; if (q <= t[0]) return y[0]; if (q >= t[n - 1]) return y[n - 1];
+            int i = 0; while (q > t[i + 1]) i++;
+            double h = t[i + 1] - t[i], s = (q - t[i]) / h, s2 = s * s, s3 = s2 * s;
+            return (2 * s3 - 3 * s2 + 1) * y[i] + (s3 - 2 * s2 + s) * h * m[i] + (-2 * s3 + 3 * s2) * y[i + 1] + (s3 - s2) * h * m[i + 1];
         }
 
         // ------------------------------------------------------------------ движение узлов
@@ -115,7 +112,8 @@ namespace Adm
                 var line = line0; int hash = line.IndexOf('#'); if (hash >= 0) line = line.Substring(0, hash);
                 var a = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries); if (a.Length < 2) continue;
                 float t = F(a[0]);
-                if (a[1] == "cam" || a[1] == "stop") { var v = new float[7]; for (int i = 0; i < 7; i++) v[i] = F(a[2 + i]); _cam.Add(new Key { t = t, v = v, stop = a[1] == "stop" }); }
+                if (a[1] == "cam") { var v = new float[7]; for (int i = 0; i < 7; i++) v[i] = F(a[2 + i]); _cam.Add(new Key { t = t, v = v }); }
+                else if (a[1] == "smooth") _sigma = F(a[2]);
                 else if (a[1] == "cursor") _cur.Add(new Key { t = t, v = new[] { F(a[2]), F(a[3]) } });
                 else if (a[1] == "end") _end = t;
                 else { int k = line.IndexOf(a[1], StringComparison.Ordinal) + a[1].Length; _cues.Add(new Cue { t = t, a = a, rest = line.Substring(k).Trim() }); }
@@ -123,7 +121,9 @@ namespace Adm
             _cam.Sort((x, y) => x.t.CompareTo(y.t)); _cur.Sort((x, y) => x.t.CompareTo(y.t));
             var ord = new List<Cue>(_cues); _cues.Clear(); foreach (var q in System.Linq.Enumerable.OrderBy(ord, x => x.t)) _cues.Add(q);
             if (_end <= 0f) _end = _cam[_cam.Count - 1].t;
-            BuildSpline();
+            var pf = Arg("-film") + ".path";      // готовая траектория по кадрам: x y z курс наклон угол
+            if (File.Exists(pf)) { var l = new List<float[]>(); foreach (var q in File.ReadAllLines(pf)) { var a = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (a.Length == 6) l.Add(Array.ConvertAll(a, F)); } _path = l.ToArray(); }
+            else BuildPath();
             _from = ArgI("-from", 0); _to = Mathf.Min(ArgI("-to", 1 << 30), Mathf.RoundToInt(_end * _fps));
 
             _m = FindAnyObjectByType<AdmMachine>(); _c = Camera.main; _lcd = FindAnyObjectByType<DisplayScreen>(); _rd = FindAnyObjectByType<RigelDriver>();
@@ -197,8 +197,8 @@ namespace Adm
 
         void LateUpdate()
         {
-            var r = CamAt(_now); var p = new Vector3(r[0], r[1], r[2]);
-            _c.transform.SetPositionAndRotation(p, Quaternion.LookRotation(new Vector3(r[3], r[4], r[5]) - p, Vector3.up)); _c.fieldOfView = r[6];
+            var r = _path[Mathf.Clamp(_f, 0, _path.Length - 1)];
+            _c.transform.SetPositionAndRotation(new Vector3(r[0], r[1], r[2]), Quaternion.Euler(r[4], r[3], 0f)); _c.fieldOfView = r[5];
         }
 
         // ------------------------------------------------------------------ команды

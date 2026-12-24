@@ -12,7 +12,7 @@ ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 -s ${W}x${H} -
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
 R=0
 xvfb-run -a -s "-screen 0 1920x1080x24" "$P/ADMFilm.x86_64" -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 -logFile "$T/log" \
-  -film "$S" -out "$T/v" -w $W -h $H -fps $FPS -ss $SS -from $A -to $B -step $ST -msaa ${MSAA:-2} >/dev/null 2>&1 || R=$?
+  -film "$S" -out "$T/v" -w $W -h $H -fps $FPS -ss $SS -from $A -to $B -step $ST -msaa ${MSAA:-1} >/dev/null 2>&1 || R=$?
 wait $FF
 grep -E "FILM|Exception|rror" "$T/log" | grep -v "^UnityEngine" | head -${LOGN:-60} || true
 cp "$T/log" "${LOG:-/tmp/film.log}"; rm -rf "$T"; exit $R
