@@ -53,16 +53,16 @@ def keypad():
     return W, H
 
 
-# ---------------------------------------------------------------- накладка экрана 86×51 мм с окном 72×37,4 мм
+# ---------------------------------------------------------------- накладка экрана 83,7×53 мм с окном 70,8×38,8 мм
 def screen_panel():
     mm = 12.0
-    W, H = int(86 * mm), int(51 * mm)
+    W, H = int(83.7 * mm), int(53 * mm)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, W - 1, H - 1), int(1.6 * mm), fill=(140, 145, 154, 255))
     d.rounded_rectangle((4, 4, W - 5, H - 5), int(1.4 * mm), fill=(164, 169, 178, 255))
-    x0, y0 = (86 - 72.0) / 2 * mm, H / 2 + 0.7 * mm - 37.4 / 2 * mm
-    d.rectangle((x0, y0, x0 + 72 * mm, y0 + 37.4 * mm), fill=(0, 0, 0, 0))
+    x0, y0 = 6.85 * mm, 6.8 * mm
+    d.rectangle((x0, y0, x0 + 70.8 * mm, y0 + 38.8 * mm), fill=(0, 0, 0, 0))
     im.save(os.path.join(OUT, "T_ScreenPanel.png"))
     return W, H
 

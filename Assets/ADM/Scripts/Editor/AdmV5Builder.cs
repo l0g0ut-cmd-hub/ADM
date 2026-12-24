@@ -2434,8 +2434,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // рукояткой, окно экрана; снято с v5_front_printer_pax, v5_front_printer_receipt, v5_door_bolts_display. Без швов и срезов углов.
             float L = -ValW / 2f, pcx = L + ValAxisU, xk = L + 0.2023f;   // ось кармана; ось клавиатуры, экрана и клавиш
             const float ShInL = 0.0425f, ShInR = 0.1175f;
-            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel180", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, -1), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
-            MeshObj(fpr.transform, "FrontPanelBack", AdmMeshKit.Data("val_panel180b", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+            var fpr = MeshObj(v, "FrontPanelRight", AdmMeshKit.Data("val_panel182", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, -1), new Vector3(L, 0, F), Quaternion.identity, "Panel", true);
+            MeshObj(fpr.transform, "FrontPanelBack", AdmMeshKit.Data("val_panel182b", AdmPanelData.ValidatorV, AdmPanelData.ValidatorN, AdmPanelData.ValidatorT, 1), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
             {   // дно кармана между стенками канала у задней кромки чуть выше (0,4 мм) и сходит на нет за 30 мм: на всех трёх фото v5 видны две тонкие черты
                 float wx = 37.3f, wh = 0.40f, wl = 30f, wzr = 45.6f, wyr = 72.6f, wk = (72.6f - 43.7f) / 45.6f; float ny = Mathf.Cos(Mathf.Atan(wk)), nz = -Mathf.Sin(Mathf.Atan(wk));
                 Vector3 A = new Vector3(-wx, wyr + wh, wzr), Bw = new Vector3(wx, wyr + wh, wzr), Cw = new Vector3(wx, wyr - wl * wk + 0.03f, wzr - wl), Dw = new Vector3(-wx, wyr - wl * wk + 0.03f, wzr - wl);
@@ -2515,16 +2515,16 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // надпись MONIRON на корпусе убрана по просьбе заказчика
             // клавиатура — тёмная вставка 87×64 мм на поясе; клавиши 15×13 мм, шаг 20,8 мм, ряды 56 / 37,6 / 19,4 мм от низа
             Decal(v, "Keypad", new Vector3(xk, 0.0347f, F - 0.0004f), new Vector2(0.087f, 0.064f), "T_KeypadV5");
-            // экран в утопленном окне 72×37,4 мм (центр 51 мм по склону), рамка-накладка 86×51 мм, под ней 4 клавиши (центр 11 мм)
-            var disp = Node("display_module", v, SlopeAt(xk, 0.0550f));
+            // экран в утопленном окне 70,8×38,8 мм (центр 54 мм по склону), рамка-накладка 83,7×53 мм, под ней 4 клавиши (центр 12 мм): три фото спереди и три кадра сверху
+            var disp = Node("display_module", v, SlopeAt(xk + 0.0004f, 0.0540f));
             disp.transform.localRotation = Quaternion.Euler(SlopeDeg, 0, 0);
-            Decal(disp.transform, "ScreenPanel", new Vector3(0, 0.0007f, -0.0003f), new Vector2(0.086f, 0.051f), "T_ScreenPanel", null, true);
+            Decal(disp.transform, "ScreenPanel", new Vector3(-0.0004f, -0.0003f, -0.0003f), new Vector2(0.0837f, 0.053f), "T_ScreenPanel", null, true);
             // графический ЖК 128×64 (3″): точечный шрифт рисует DisplayScreen → LcdRenderer
             var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
             screen.name = "Screen";
             screen.transform.SetParent(disp.transform, false);
             screen.transform.localPosition = new Vector3(0, 0, 0.0009f);
-            screen.transform.localScale = new Vector3(0.072f, 0.0374f, 1f);
+            screen.transform.localScale = new Vector3(0.0708f, 0.0388f, 1f);
             UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());
             screen.GetComponent<Renderer>().sharedMaterial = Mat("Screen");
             screen.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -2535,7 +2535,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             float[] bx = { -0.0309f, -0.0103f, 0.0103f, 0.0309f };
             for (int i = 0; i < 4; i++)
             {
-                var cap = Box(disp.transform, "Btn_" + bk[i], new Vector3(bx[i], -0.040f, -0.0008f), new Vector3(0.0154f, 0.011f, 0.004f), "KeyLit", true, 0.0015f);   // клавиши с подсветкой (фото display_terminal_not_ready)
+                var cap = Box(disp.transform, "Btn_" + bk[i], new Vector3(bx[i], -0.0420f, -0.0008f), new Vector3(0.0162f, 0.0122f, 0.004f), "KeyLit", true, 0.0015f);   // клавиши с подсветкой (фото display_terminal_not_ready)
                 Decal(cap.transform, "Icon", new Vector3(0, 0, -0.00205f), new Vector2(0.0105f, 0.0105f), "T_Btn_" + bi[i], null, true);
                 var pb = cap.AddComponent<PanelButton>(); pb.machine = mach; pb.key = bk[i]; pb.cap = cap.transform;
             }

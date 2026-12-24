@@ -10,7 +10,7 @@ namespace Adm
     public static class LcdRenderer
     {
         public const int Cols = 23, Rows = 8, Margin = 2, Dot = 5; // 5 текселей на точку ЖК (4 + зазор): точки плотные, как на реальном экране
-        public const int MarginY = 5;   // окно ЖК v5 — 72×37,4 мм (снято с двух фронтальных фото)
+        public const int MarginY = 7;   // окно ЖК v5 — 70,8×38,8 мм (три фото спереди и три кадра сверху)
         public const int PixW = Cols * 6 + Margin * 2, PixH = Rows * 8 + MarginY * 2;
         public static readonly Color32 Back = new Color32(196, 218, 252, 255);
         public static readonly Color32 DotOff = new Color32(184, 206, 244, 255);
