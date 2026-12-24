@@ -2110,11 +2110,11 @@ namespace Adm.EditorTools
                     Box(ue, "PortTongue", new Vector3(0, 0.0002f, -0.0141f), new Vector3(0.0056f, 0.0032f, 0.0004f), "White", false, 0f);
                     Cyl(ue, "PortNeck", new Vector3(0, 0, 0.0128f), new Vector3(0.0064f, 0.0064f, 0.0064f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
                     Vector3 Q(float x, float y, float z) => new Vector3(x, y, z) - up;
-                    var pl = Q(-0.0396f - 0.0115f, 0.0184f, 0.0919f + 0.0555f);
-                    Box(ue, "PlugBody", pl, new Vector3(0.0150f, 0.0112f, 0.0135f), "PlasticBlack", false, 0.0020f);
-                    Box(ue, "PlugNeck", pl + new Vector3(-0.0020f, 0, -0.0100f), new Vector3(0.0085f, 0.0085f, 0.0080f), "PlasticBlack", false, 0.0020f);
-                    for (int k = 0; k < 3; k++) Cyl(ue, "PlugRib", pl + new Vector3(-0.0020f, 0, -0.0152f - k * 0.0026f), new Vector3(0.0066f - k * 0.0007f, 0.0016f, 0.0066f - k * 0.0007f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
-                    MeshObj(ue, "Cable", AdmMeshKit.Tube("usb_ext_cable174", new[] { pl + new Vector3(-0.0020f, 0, -0.0135f), Q(-0.0545f, 0.0190f, 0.1100f), Q(-0.0610f, 0.0240f, 0.0800f), Q(-0.0710f, 0.0350f, 0.0520f), Q(-0.0800f, 0.0510f, 0.0300f), Q(-0.0885f, 0.0640f, 0.0120f), Q(-0.0893f, 0.0760f, -0.0060f),
+                    var plg = Q(-0.0396f - 0.0115f, 0.0184f, 0.0919f + 0.0555f);
+                    Box(ue, "PlugBody", plg, new Vector3(0.0150f, 0.0112f, 0.0135f), "PlasticBlack", false, 0.0020f);
+                    Box(ue, "PlugNeck", plg + new Vector3(-0.0020f, 0, -0.0100f), new Vector3(0.0085f, 0.0085f, 0.0080f), "PlasticBlack", false, 0.0020f);
+                    for (int k = 0; k < 3; k++) Cyl(ue, "PlugRib", plg + new Vector3(-0.0020f, 0, -0.0152f - k * 0.0026f), new Vector3(0.0066f - k * 0.0007f, 0.0016f, 0.0066f - k * 0.0007f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+                    MeshObj(ue, "Cable", AdmMeshKit.Tube("usb_ext_cable174", new[] { plg + new Vector3(-0.0020f, 0, -0.0135f), Q(-0.0545f, 0.0190f, 0.1100f), Q(-0.0610f, 0.0240f, 0.0800f), Q(-0.0710f, 0.0350f, 0.0520f), Q(-0.0800f, 0.0510f, 0.0300f), Q(-0.0885f, 0.0640f, 0.0120f), Q(-0.0893f, 0.0760f, -0.0060f),
                         Q(-0.0880f, 0.0825f, -0.0230f), Q(-0.0845f, 0.0835f, -0.0400f), Q(-0.0820f, 0.0825f, -0.0580f), Q(-0.0820f, 0.0820f, -0.0740f), Q(-0.0842f, 0.0815f, -0.0890f), Q(-0.0881f, 0.0815f, -0.1040f), new Vector3(0, 0, 0.0150f), new Vector3(0, 0, 0.0100f) }, 0.0019f, 8, 6), Vector3.zero, Quaternion.identity, "CableBlack", true);
                 }
             }
