@@ -863,7 +863,7 @@ namespace Adm
                 case 5: l[4] = v5; l[5] = b2; l[7] = "УДЕРЖИВАЙТЕ СЕТ 10 СЕК."; return l;
                 case 6: l[2] = "ПЕРЕВОД АДМ В СОСТОЯНИЕ"; l[3] = "ЗАБЛОКИРОВАНО 11"; break;
                 case 11: l[4] = v5; break;
-                case 12: l[3] = System.DateTime.Now.ToString("dd.MM.yy HH:mm:ss", CultureInfo.InvariantCulture); break;
+                case 12: l[3] = AdmClock.Date.ToString("dd.MM.yy HH:mm:ss", CultureInfo.InvariantCulture); break;
                 case 13: l[4] = _flashResult != null ? string.Join(", ", _flashResult) : "0, 0, 0, 0, 1"; break;
                 case 15: l[2] = "СОСТ. ЗАМКА 00"; break;
             }

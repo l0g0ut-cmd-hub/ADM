@@ -552,6 +552,8 @@ namespace Adm.EditorTools
             report.Append($"PROBE|poke|итог: торчит деталей {n}\n");
         }
 
+        /// <summary>Сборка для съёмки ролика (AdmCiBuild.BuildFilm).</summary>
+        public static bool Film;
         const int AdmLayer = 8;
         static void MergeMachine(Transform root, StringBuilder report)
         {
@@ -578,6 +580,8 @@ namespace Adm.EditorTools
             }
             foreach (var l in root.GetComponentsInChildren<Light>(true)) bounds.Add(l.transform);
             foreach (var ec in root.GetComponentsInChildren<EnergyChain>(true)) foreach (Transform link in ec.transform) bounds.Add(link);   // цепь расставляет звенья сама, по порядку детей
+            // ролик: клавиши замка сейфа нажимаются по одной
+            if (Film) foreach (var kp in root.GetComponentsInChildren<AdmComponent>(true)) if (kp.Id == "safe_keypad") foreach (Transform t in kp.transform) if (t.name.StartsWith("Key") || t.name.StartsWith("Led_")) bounds.Add(t);
             foreach (var n in MergeKeep) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) bounds.Add(t); }
             var groups = new Dictionary<(Transform, Material, bool), List<MeshRenderer>>();
             int before = 0; long tris = 0;

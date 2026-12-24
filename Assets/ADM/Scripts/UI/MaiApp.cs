@@ -276,8 +276,8 @@ namespace Adm
         static float _next;
         public static void Tick()
         {
-            if ((_usbTo == 0 && !LanOnLaptop) || Time.unscaledTime < _next) return;
-            _next = Time.unscaledTime + 0.25f;
+            if ((_usbTo == 0 && !LanOnLaptop) || AdmClock.Now < _next) return;
+            _next = AdmClock.Now + 0.25f;
             Rebuild();
         }
     }
@@ -400,9 +400,9 @@ namespace Adm
 
         void FlyTick()
         {
-            if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + Time.unscaledDeltaTime / 0.3f); return; }
+            if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + AdmClock.Dt / 0.3f); return; }
             var cam = Camera.main; if (cam == null) { _fly = 0; return; }
-            _flyT += Time.unscaledDeltaTime / (_fly > 0 ? FlyInTime : FlyOutTime);
+            _flyT += AdmClock.Dt / (_fly > 0 ? FlyInTime : FlyOutTime);
             float u = Mathf.Clamp01(_flyT), k = u * u * u * (u * (u * 6f - 15f) + 10f);   // smootherstep: мягкий старт и мягкая остановка
             if (_fly < 0) k = 1f - k;
             // путь чуть дугой: в середине камера выше прямой — «влетает» сверху-спереди, а не проходит сквозь стол
@@ -417,6 +417,7 @@ namespace Adm
         /// <summary>Сменить картинку на экране 3D-ноутбука: рабочий стол или окно MAI.</summary>
         void UpdateLaptopScreen()
         {
+            if (AdmClock.Film) return;   // экран ноутбука показывает живое окно
             if (_scrDesk == null) { _scrDesk = Resources.Load<Texture2D>("LaptopDesktop"); _scrMai = Resources.Load<Texture2D>("LaptopMai"); }
             var lap = FindAnyObjectByType<LaptopTarget>(); if (lap == null) return;
             var tex = _running ? _scrMai : _scrDesk; if (tex == null) return;
@@ -428,7 +429,7 @@ namespace Adm
         {
             _start = false;
             if (_running) return;
-            _splashUntil = Time.unscaledTime + 1.6f;
+            _splashUntil = AdmClock.Now + 1.6f;
             Later(1.6f, () => { _running = true; Log("MAI запущен"); UpdateLaptopScreen(); });
         }
         void Quit() { _running = false; _menu = -1; _msg = null; UpdateLaptopScreen(); }
@@ -449,7 +450,7 @@ namespace Adm
         public static void Toast(string title, string text)
         {
             if (Instance == null) return;
-            Instance._toastTitle = title; Instance._toastText = text; Instance._toastUntil = Time.unscaledTime + 4f;
+            Instance._toastTitle = title; Instance._toastText = text; Instance._toastUntil = AdmClock.Now + 4f;
         }
 
         void Fill(Rect r, Color c, float rad = 0) => GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, rad);
@@ -514,8 +515,8 @@ namespace Adm
             // трей: язык, USB, сеть, звук, батарея, часы
             var tw = new GUIStyle(_txtSmall) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
             float tx = W - 96;
-            GUI.Label(new Rect(tx, H - th, 92, th / 2 + 2), DateTime.Now.ToString("HH:mm"), new GUIStyle(tw) { alignment = TextAnchor.LowerRight });
-            GUI.Label(new Rect(tx, H - th / 2 - 1, 92, th / 2), DateTime.Now.ToString("dd.MM.yyyy"), new GUIStyle(tw) { alignment = TextAnchor.UpperRight });
+            GUI.Label(new Rect(tx, H - th, 92, th / 2 + 2), AdmClock.Date.ToString("HH:mm"), new GUIStyle(tw) { alignment = TextAnchor.LowerRight });
+            GUI.Label(new Rect(tx, H - th / 2 - 1, 92, th / 2), AdmClock.Date.ToString("dd.MM.yyyy"), new GUIStyle(tw) { alignment = TextAnchor.UpperRight });
             tx -= 26; Img(new Rect(tx, H - th + 12, 16, 16), "battery");
             tx -= 22; Img(new Rect(tx, H - th + 12, 16, 16), "volume");
             tx -= 22; Img(new Rect(tx, H - th + 12, 16, 16), MaiCables.LanOnLaptop ? "net_on" : "net_off");
@@ -527,6 +528,7 @@ namespace Adm
             if (_start) DrawStart(W, H, th);
 
             // подключения (вне Windows: это действия инженера руками) и выход
+            if (AdmClock.Film) return;   // в ролике на экране только сам рабочий стол
             DrawWires(new Rect(W - 236, 44, 228, 152));
             if (GUI.Button(new Rect(W - 236, 8, 228, 28), "← Отойти от ноутбука", _btn)) Leave();
         }
@@ -535,8 +537,8 @@ namespace Adm
         float _lastTap; string _lastTapIcon;
         bool _dbl()
         {
-            bool d = _lastTapIcon == _selIcon && Time.unscaledTime - _lastTap < 0.45f;
-            _lastTap = Time.unscaledTime; _lastTapIcon = _selIcon; return d;
+            bool d = _lastTapIcon == _selIcon && AdmClock.Now - _lastTap < 0.45f;
+            _lastTap = AdmClock.Now; _lastTapIcon = _selIcon; return d;
         }
 
         Rect StartRect(float W, float H, float th) => new Rect(W / 2f - 210, H - th - 400, 420, 392);
@@ -573,7 +575,7 @@ namespace Adm
 
         void DrawToast(float W, float H)
         {
-            if (_toastTitle == null || Time.unscaledTime > _toastUntil) return;
+            if (_toastTitle == null || AdmClock.Now > _toastUntil) return;
             var r = new Rect(W - 330, H - 40 - 92, 318, 84);
             Fill(new Rect(r.x + 2, r.y + 3, r.width, r.height), new Color(0, 0, 0, 0.35f), 8);
             Fill(r, new Color(0.17f, 0.18f, 0.22f, 0.98f), 8);
@@ -597,7 +599,7 @@ namespace Adm
             MaiCables.Tick();
             FlyTick();
             if (!_open) return;
-            float t = Time.unscaledTime;
+            float t = AdmClock.Now;
             while (_queue.Count > 0 && _queue.Peek().at <= t) _queue.Dequeue().act();
         }
 
@@ -665,8 +667,8 @@ namespace Adm
 
         // ------------------------------------------------------------------ выполнение
 
-        void Log(string s) { _out.Add($"{DateTime.Now:HH:mm:ss}  {s}"); _outScroll.y = 1e6f; }
-        void Later(float dt, Action a) { _t0 = Mathf.Max(_t0, Time.unscaledTime) + dt; _queue.Enqueue((_t0, a)); }
+        void Log(string s) { _out.Add($"{AdmClock.Date:HH:mm:ss}  {s}"); _outScroll.y = 1e6f; }
+        void Later(float dt, Action a) { _t0 = Mathf.Max(_t0, AdmClock.Now) + dt; _queue.Enqueue((_t0, a)); }
         void LaterLog(float dt, string s) => Later(dt, () => Log(s));
         void Box(string title, string text) { _msgTitle = title; _msg = text; _onOk = null; _onSn = null; _msgAskSn = false; }
         void AskSn(string title, string text, Action<string> onSn) { _msgTitle = title; _msg = text; _onSn = onSn; _onOk = null; _msgAskSn = true; _snInput = ""; }
@@ -683,7 +685,7 @@ namespace Adm
         void Execute()
         {
             if (Busy) return;
-            _t0 = Time.unscaledTime;
+            _t0 = AdmClock.Now;
             string err;
             switch (_cmd)
             {
@@ -803,7 +805,7 @@ namespace Adm
                     LaterLog(0.1f, "VAL LOADER ID: L19, CRC 150038AA");
                     LaterLog(0.1f, $"PWM: {(machine.Get(AdmMachine.ValidatorId)?.Condition == ComponentCondition.Jammed ? 2260 : 1840)}  (норма 1500…2100)");
                     LaterLog(0.1f, "Calibration version: 91");
-                    LaterLog(0.1f, "Data of last calibration: " + (_calRes == "" ? "—" : DateTime.Now.ToString("'D'yyMMdd'_T'HHmmssfff")));
+                    LaterLog(0.1f, "Data of last calibration: " + (_calRes == "" ? "—" : AdmClock.Date.ToString("'D'yyMMdd'_T'HHmmssfff")));
                     LaterLog(0.1f, "Calibration step: " + (_calRes == "BAD" ? "255" : "133") + "   Calibration code: " + (_calRes == "BAD" ? "1" : "0"));
                     LaterLog(0.1f, "Test1 code: " + (_calRes == "BAD" ? "1" : "3") + "   Test2 code: " + (_calRes == "BAD" ? "1" : "3") + "   Bad paper code: 0");
                     LaterLog(0.1f, $"Sensors: ST1/2 = {Sens("ST1", "159")}/{Sens("ST2", "161")} END = {Sens("END", "224")} UV = {Sens("UV", "86")}");
@@ -842,10 +844,10 @@ namespace Adm
             return a < 30 || b < 30;
         }
 
-        void SaveVirt(string sn) => Log($@"Сохранено: C:\Users\Инженер\Documents\Moniron Adm Inspector\VirtPrint\VirtPrint_{sn}_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.admbp");
+        void SaveVirt(string sn) => Log($@"Сохранено: C:\Users\Инженер\Documents\Moniron Adm Inspector\VirtPrint\VirtPrint_{sn}_{AdmClock.Date:yyyy_MM_dd_HH_mm_ss}.admbp");
         void SaveLog(string sn)
         {
-            Log($@"Сохранено: C:\Users\Инженер\Documents\Moniron Adm Inspector\ADM controller log\SN{sn}_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.adm6");
+            Log($@"Сохранено: C:\Users\Инженер\Documents\Moniron Adm Inspector\ADM controller log\SN{sn}_{AdmClock.Date:yyyy_MM_dd_HH_mm_ss}.adm6");
             Log("Для анализа качества приёма купюр нажмите «Качество приёма».");
         }
 
@@ -1178,7 +1180,17 @@ namespace Adm
             _mono = new GUIStyle(_txtSmall) { wordWrap = true };
         }
 
-        void OnGUI()
+        void OnGUI() { if (!AdmClock.Film) Draw(); }
+
+        /// <summary>Съёмка ролика: окно рисуется в текстуру экрана 3D-ноутбука, без наезда камеры.</summary>
+        internal static MaiApp FilmOpen(AdmMachine m)
+        {
+            if (Instance == null) Instance = new GameObject("MAI").AddComponent<MaiApp>();
+            Instance.machine = m; Instance._open = true; Instance._fly = 0; Instance._fadeIn = 1f; Instance._usb = Usb.Board;
+            return Instance;
+        }
+
+        internal void Draw()
         {
             if (!_open) return;
             Styles();
@@ -1190,7 +1202,7 @@ namespace Adm
             if (!_running)
             {
                 DrawDesktop(W, H);
-                if (Time.unscaledTime < _splashUntil) DrawSplash(W, H);
+                if (AdmClock.Now < _splashUntil) DrawSplash(W, H);
                 DrawToast(W, H);
                 return;
             }
@@ -1212,7 +1224,7 @@ namespace Adm
             }
             GUI.DrawTexture(new Rect(0, 42, W, 1), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.85f, 0.85f, 0.85f), 0, 0);
 
-            float top = 48, bottomBar = 30;
+            float top = 48, bottomBar = AdmClock.Film ? 0 : 30;
             float split = top + (H - top - bottomBar) * 0.5f;
             if (_cmd == Cmd.None) DrawHome(new Rect(8, top, W - 16, H - top - bottomBar - 4));
             else
@@ -1223,7 +1235,7 @@ namespace Adm
                 DrawOutput(new Rect(8, split, W - 16, H - split - bottomBar - 4));
             }
             // строка подключения
-            DrawUsbBar(new Rect(0, H - bottomBar, W, bottomBar));
+            if (!AdmClock.Film) DrawUsbBar(new Rect(0, H - bottomBar, W, bottomBar));
 
             if (_cmd != Cmd.None) DrawDrop(H);
             if (_menu >= 0 && Event.current.type == EventType.MouseDown && Event.current.mousePosition.y > 44 && !MenuHit(Event.current.mousePosition)) { _menu = -1; _sub = -1; }

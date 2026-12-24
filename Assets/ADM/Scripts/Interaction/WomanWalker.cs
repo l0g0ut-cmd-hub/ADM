@@ -136,6 +136,7 @@ namespace Adm
 
         protected void Go(Mode m, Vector3[] route)
         {
+            if (_standing) { StartBlend(); _ramp = 0f; }
             State = m; _route = route; _ri = 0; _standing = false;
             if (_animator != null) { _animator.enabled = true; _animator.speed = animSpeed; }
             // начинаем с ближайшей точки маршрута, чтобы не возвращаться назад
@@ -151,11 +152,31 @@ namespace Adm
         /// <summary>Остановиться и встать: аниматор выключается, позу задаёт ApplyStanding; посадка на пол — сразу.</summary>
         void FreezeStanding()
         {
+            if (_smr != null && State != Mode.Office) StartBlend();
             if (_animator != null) _animator.enabled = false;
             _standing = true;
             _settle = 30;
         }
         int _settle;
+
+        // Переход «идёт ↔ стоит»: поза меняется плавно за BlendTime, без рывка
+        const float BlendTime = 0.45f;
+        Quaternion[] _from; float _blend = 1f, _ramp = 1f;
+        void StartBlend()
+        {
+            CaptureBind(); if (_bones == null || _bones.Length == 0) return;
+            if (_from == null) _from = new Quaternion[_bones.Length];
+            for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _from[i] = _bones[i].localRotation;
+            _blend = 0f;
+        }
+        void ApplyBlend()
+        {
+            if (_blend >= 1f || _from == null) return;
+            _blend = Mathf.Min(1f, _blend + Time.deltaTime / BlendTime);
+            float k = _blend * _blend * (3f - 2f * _blend);
+            for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _bones[i].localRotation = Quaternion.Slerp(_from[i], _bones[i].localRotation, k);
+            if (_standing) _settle = Mathf.Max(_settle, 4);
+        }
 
         /// <summary>Для проверочных кадров (редактор): сразу встать и опустить на пол.</summary>
         public void PoseStandingNow()
@@ -224,6 +245,7 @@ namespace Adm
             if (_smr == null) { _smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (_smr == null || transform.childCount == 0) return; }
             // стоя — ноги прямые (поза привязки) поверх кадра походки; посадка на пол ниже учитывает эту позу
             if (_standing) ApplyStanding();
+            ApplyBlend();
             bool settle = _standing && _settle > 0;
             float low;
             if (settle)
@@ -280,9 +302,7 @@ namespace Adm
                 if (++_ri < _route.Length) return;
                 if (State == Mode.Coming)
                 {
-                    State = Mode.AtSafe;
-                    var f = faceTarget - transform.position; f.y = 0;
-                    transform.rotation = Quaternion.LookRotation(f.normalized);
+                    State = Mode.AtSafe;   // лицом к АДМ поворачивается уже стоя (ветка AtSafe), без скачка
                     FreezeStanding();
                 }
                 else
@@ -306,7 +326,11 @@ namespace Adm
             transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * dt);
             // на развороте шаг короче — меньше «скольжения»
             float align = Mathf.Clamp01(Vector3.Dot(transform.forward, to.normalized));
-            transform.position = pos + transform.forward * moveSpeed * Mathf.Lerp(0.35f, 1f, align) * dt;
+            // разгон с места и торможение у цели; шаг замедляется вместе с движением
+            _ramp = Mathf.MoveTowards(_ramp, 1f, dt / 0.5f);
+            float left = _ri == _route.Length - 1 ? to.magnitude : 1f, k = Mathf.Min(Mathf.Lerp(0.3f, 1f, _ramp), Mathf.Clamp(left / 0.3f, 0.4f, 1f));
+            if (_animator != null) _animator.speed = animSpeed * k;
+            transform.position = pos + transform.forward * moveSpeed * k * Mathf.Lerp(0.35f, 1f, align) * dt;
         }
     }
 }

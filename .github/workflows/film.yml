@@ -1,0 +1,110 @@
+name: Film
+run-name: Ролик (${{ inputs.build && 'сборка программы + ' || '' }}${{ inputs.render && 'съёмка' || 'без съёмки' }})
+
+# Ролик-пролёт из самого тренажёра. Программа съёмки (Linux) собирается один раз, дальше сценарий tools/film/*.film
+# можно менять и снимать заново без Unity: кадры считают несколько машин параллельно, потом части склеиваются.
+on:
+  workflow_dispatch:
+    inputs:
+      build: { description: "собрать программу съёмки заново", type: boolean, default: true }
+      render: { description: "снять ролик", type: boolean, default: false }
+      script: { description: "сценарий", default: "tools/film/tour.film" }
+      frames: { description: "всего кадров", default: "3480" }
+      fps: { description: "кадров в секунду", default: "60" }
+      ss: { description: "запас чёткости", default: "2" }
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: inputs.build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # лицензия Unity одна на все сборки
+    concurrency: { group: build-android, cancel-in-progress: false }
+    env: { UNITY_VERSION: 6000.0.36f1, GAMECI_VERSION: v0.1.72 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force || true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Film-${{ env.UNITY_VERSION }}-${{ github.sha }}
+          restore-keys: |
+            Library-Film-${{ env.UNITY_VERSION }}-
+            Library-Windows-${{ env.UNITY_VERSION }}-
+      - name: Install GameCI CLI
+        run: |
+          set -o pipefail
+          export GAME_CI_INSTALL="$RUNNER_TEMP/game-ci/bin"; mkdir -p "$GAME_CI_INSTALL"
+          curl -fsSL "https://raw.githubusercontent.com/game-ci/cli/${GAMECI_VERSION}/scripts/install.sh" -o "$RUNNER_TEMP/gc-install.sh"
+          bash "$RUNNER_TEMP/gc-install.sh" "$GAMECI_VERSION" "$GAME_CI_INSTALL"
+          echo "$GAME_CI_INSTALL" >> "$GITHUB_PATH"
+      - name: Build
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -o pipefail
+          game-ci build . --engine unity --engine-version "$UNITY_VERSION" --target-platform StandaloneLinux64 --build-name ADMFilm \
+            --versioning-strategy None --build-method "Adm.EditorTools.AdmCiBuild.BuildFilm" > "$RUNNER_TEMP/ci.log" 2>&1 || R=$?
+          grep -E "error CS|ADM |Exception|Build succeeded|rror building" "$RUNNER_TEMP/ci.log" | sort -u | head -40 || true
+          test -f build/Film/ADMFilm.x86_64
+      - name: Publish player
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sudo chown -R "$(id -u)" build; rm -rf build/Film/*_DoNotShip; chmod +x build/Film/ADMFilm.x86_64
+          tar -C build/Film -cf - . | zstd -10 -T0 -o "$RUNNER_TEMP/ADMFilm.tar.zst"; ls -la "$RUNNER_TEMP/ADMFilm.tar.zst"
+          gh release view film -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create film -R "$GITHUB_REPOSITORY" --prerelease --title "Ролик: рабочие файлы" --notes "Программа съёмки и части ролика. Временные файлы."
+          gh release upload film "$RUNNER_TEMP/ADMFilm.tar.zst" --clobber -R "$GITHUB_REPOSITORY"
+
+  plan:
+    needs: build
+    if: always() && inputs.render && needs.build.result != 'failure' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    outputs: { parts: "${{ steps.p.outputs.parts }}" }
+    steps:
+      - id: p
+        run: echo "parts=$(python3 -c "print(list(range(18)))")" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: "${{ fromJson(needs.plan.outputs.parts) }}" }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq xvfb ffmpeg libgl1-mesa-dri libglx-mesa0 libgl1 zstd >/dev/null
+          gh release download film -p ADMFilm.tar.zst -R "$GITHUB_REPOSITORY"; mkdir player; tar --zstd -xf ADMFilm.tar.zst -C player
+      - name: Render
+        run: |
+          N=${{ inputs.frames }}; K=18; I=${{ matrix.part }}; A=$((N*I/K)); B=$((N*(I+1)/K)); F=$(printf 'part_%02d.mp4' $I)
+          LOG=film.log tools/film/render.sh player "${{ inputs.script }}" "tmp_$F" 1920 1080 ${{ inputs.fps }} ${{ inputs.ss }} $A $B 1
+          C=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "tmp_$F"); echo "кадров $C из $((B-A))"; test "$C" = "$((B-A))"
+          mv "tmp_$F" "$F"
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.part }}", path: "part_*.mp4", retention-days: 1 }
+
+  join:
+    needs: render
+    if: always() && needs.render.result == 'success'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", merge-multiple: true }
+      - run: |
+          sudo apt-get install -yq ffmpeg >/dev/null
+          for f in $(ls part_*.mp4 | sort); do echo "file '$f'"; done > list.txt
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart tour_master.mp4
+          ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 tour_master.mp4
+          gh release upload film tour_master.mp4 --clobber -R "$GITHUB_REPOSITORY"

@@ -53,6 +53,9 @@ namespace Adm
             }
         }
 
+        /// <summary>Поставить кольцо на угол (съёмка ролика ведёт его сама).</summary>
+        public void Drive(float ang) { _init = true; _auto = false; _wait = 0f; _ang = ang; Place(); }
+
         void Place()
         {
             float t = Mathf.InverseLerp(0f, ringOpen, _ang);

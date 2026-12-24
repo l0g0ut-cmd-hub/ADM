@@ -132,9 +132,9 @@ namespace Adm
         void Update()
         {
             DragScroll();
-            if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + Time.unscaledDeltaTime / 0.3f); return; }
+            if (_fly == 0) { if (_open && _fadeIn < 1f) _fadeIn = Mathf.Min(1f, _fadeIn + AdmClock.Dt / 0.3f); return; }
             var cam = Camera.main; if (cam == null) { _fly = 0; return; }
-            _flyT += Time.unscaledDeltaTime / FlyTime;
+            _flyT += AdmClock.Dt / FlyTime;
             float u = Mathf.Clamp01(_flyT), k = u * u * u * (u * (u * 6f - 15f) + 10f);
             if (_fly < 0) k = 1f - k;
             var p = Vector3.Lerp(_camPos0, _paperPos, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.05f;
@@ -167,7 +167,7 @@ namespace Adm
 
         void OnGUI()
         {
-            if (!_open) return;
+            if (!_open || AdmClock.Film) return;
             if (_page == null) _page = Resources.Load<Texture2D>("ActPage");
             if (_ul == null) _ul = Px(new Color(0.1f, 0.2f, 0.65f));
             float s = Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
@@ -177,8 +177,24 @@ namespace Adm
             float W = Screen.width / s, H = Screen.height / s;
             // лист по ширине (крупный кегль), прокрутка ползунком или пальцем по листу; кнопка — справа от листа
             float k = Mathf.Min(760f, W - 200f) / PW, pw = PW * k, ph = PH * k;
+            Styles(k);
+            GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _bg);
+            float px0 = Mathf.Max(4f, (W - pw - 196f) / 2f);
+            _view = new Rect(px0, 4f, pw + 16f, H - 8f); _maxScroll = Mathf.Max(0f, ph - (H - 8f)); _guiScale = s;
+            _scroll.y = Mathf.Clamp(_scroll.y, 0f, _maxScroll);
+            _scroll = GUI.BeginScrollView(_view, _scroll, new Rect(0, 0, pw, ph), false, true);
+            Page(k);
+            GUI.EndScrollView();
+            float bx = px0 + pw + 30f, bw = Mathf.Min(170f, W - bx - 6f);
+            if (GUI.Button(new Rect(bx, H - 52f, bw, 44f), "Закончить\nзаполнение", _btn)) Finish();
+        }
+
+        static readonly Color Ink = new Color(0.07f, 0.17f, 0.55f);
+
+        void Styles(float k)
+        {
             int fs = Mathf.Max(5, Mathf.RoundToInt(9.5f * k));          // кегль заполнения = кеглю бланка (Tahoma 9,5 pt)
-            var ink = new Color(0.07f, 0.17f, 0.55f);
+            var ink = Ink;
             if (_in == null || _in.fontSize != fs)
             {
                 var none = Px(new Color(1, 1, 1, 0));
@@ -194,11 +210,12 @@ namespace Adm
                 _btn.active.background = Px(new Color(0.12f, 0.32f, 0.62f)); _btn.active.textColor = Color.white;
                 _bg = new GUIStyle(); _bg.normal.background = Px(new Color(0.12f, 0.12f, 0.13f, 0.92f));
             }
-            GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _bg);
-            float px0 = Mathf.Max(4f, (W - pw - 196f) / 2f);
-            _view = new Rect(px0, 4f, pw + 16f, H - 8f); _maxScroll = Mathf.Max(0f, ph - (H - 8f)); _guiScale = s;
-            _scroll.y = Mathf.Clamp(_scroll.y, 0f, _maxScroll);
-            _scroll = GUI.BeginScrollView(_view, _scroll, new Rect(0, 0, pw, ph), false, true);
+        }
+
+        /// <summary>Страница бланка с полями; k — пикселей на пункт, левый верхний угол в (0, 0).</summary>
+        void Page(float k)
+        {
+            float pw = PW * k, ph = PH * k; var ink = Ink;
             if (_page != null) GUI.DrawTexture(new Rect(0, 0, pw, ph), _page, ScaleMode.StretchToFill);
             Rect R(Rect r) => new Rect(r.x * k, r.y * k, r.width * k, r.height * k);
 
@@ -234,9 +251,23 @@ namespace Adm
                 if (_kind == i)
                     foreach (var r in Kinds[i]) GUI.DrawTexture(new Rect(r.x * k, (r.yMax + 0.6f) * k, r.width * k, Mathf.Max(1.5f, 0.9f * k)), _ul);
             }
-            GUI.EndScrollView();
-            float bx = px0 + pw + 30f, bw = Mathf.Min(170f, W - bx - 6f);
-            if (GUI.Button(new Rect(bx, H - 52f, bw, 44f), "Закончить\nзаполнение", _btn)) Finish();
+        }
+
+        // ------------------------------------------------------------------ съёмка ролика: бланк заполняется прямо на листе
+        internal static ActForm FilmOpen()
+        {
+            if (Instance == null) Instance = new GameObject("ActForm").AddComponent<ActForm>();
+            return Instance;
+        }
+        internal void FilmSet(string key, string v) => _v[key] = v;
+        internal void FilmPick(string key, int v) => _pick[key] = v;
+        internal void FilmKind(int i) => _kind = i;
+        internal void FilmDraw(float k)
+        {
+            if (_page == null) _page = Resources.Load<Texture2D>("ActPage");
+            if (_ul == null) _ul = Px(new Color(0.1f, 0.2f, 0.65f));
+            GUI.matrix = Matrix4x4.identity; GUI.color = Color.white;
+            Styles(k); Page(k);
         }
     }
 }

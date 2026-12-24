@@ -1,0 +1,367 @@
+#if ADM_FILM || UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+
+namespace Adm
+{
+    /// <summary>
+    /// Съёмка ролика: программа сама играет сценарий (файл tools/film/*.film) и отдаёт готовые кадры в поток rgb24.
+    /// Кадры считаются с точным шагом 1/fps, сколько бы ни занял расчёт, поэтому движение ровное. Интерфейс программы
+    /// выключен; окно MAI и бланк акта рисуются прямо на экране 3D-ноутбука и на листе. В APK и веб-версию не входит.
+    /// Запуск: -film сценарий -out поток [-w 1920 -h 1080 -fps 60 -ss 2 -from кадр -to кадр -step n]
+    /// </summary>
+    [DefaultExecutionOrder(-5000)]
+    public class FilmDirector : MonoBehaviour
+    {
+        static string Arg(string n, string def = null)
+        {
+            var a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == n) return a[i + 1];
+            return def;
+        }
+        static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+        static int ArgI(string n, int def) { var s = Arg(n); return s == null ? def : (int)F(s); }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Early() { if (Arg("-film") != null) { AdmClock.Film = true; Time.captureDeltaTime = 1f / ArgI("-fps", 60); } }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot() { if (Arg("-film") != null) new GameObject("Film").AddComponent<FilmDirector>(); }
+
+        // ------------------------------------------------------------------ сценарий
+        class Cue { public float t; public string[] a; public string rest; }
+        readonly List<Cue> _cues = new List<Cue>(); int _next;
+
+        // ------------------------------------------------------------------ камера: гладкая кривая через ключи (C2), «stop» — мягкая остановка
+        class Key { public float t; public float[] v; public bool stop; }
+        readonly List<Key> _cam = new List<Key>();
+        class Piece { public float[] t; public float[][] y, m; }     // отрезок между остановками: значения и вторые производные
+        readonly List<Piece> _pieces = new List<Piece>();
+
+        void BuildSpline()
+        {
+            int i0 = 0;
+            for (int i = 1; i < _cam.Count; i++)
+                if (_cam[i].stop || i == _cam.Count - 1) { _pieces.Add(MakePiece(i0, i)); i0 = i; }
+        }
+        Piece MakePiece(int a, int b)
+        {
+            int n = b - a + 1; var p = new Piece { t = new float[n], y = new float[7][], m = new float[7][] };
+            for (int i = 0; i < n; i++) p.t[i] = _cam[a + i].t;
+            for (int c = 0; c < 7; c++)
+            {
+                var y = p.y[c] = new float[n]; for (int i = 0; i < n; i++) y[i] = _cam[a + i].v[c];
+                p.m[c] = Solve(p.t, y, _cam[a].stop, _cam[b].stop);
+            }
+            return p;
+        }
+        /// <summary>Кубический сплайн: вторые производные; на остановке скорость 0, на свободном конце кривизна 0.</summary>
+        static float[] Solve(float[] t, float[] y, bool stopA, bool stopB)
+        {
+            int n = t.Length; double[] a = new double[n], b = new double[n], c = new double[n], d = new double[n];
+            double H(int i) => t[i + 1] - t[i]; double S(int i) => (y[i + 1] - y[i]) / H(i);
+            if (stopA) { b[0] = 2 * H(0); c[0] = H(0); d[0] = 6 * S(0); } else b[0] = 1;
+            if (stopB) { a[n - 1] = H(n - 2); b[n - 1] = 2 * H(n - 2); d[n - 1] = -6 * S(n - 2); } else b[n - 1] = 1;
+            for (int i = 1; i < n - 1; i++) { a[i] = H(i - 1); b[i] = 2 * (H(i - 1) + H(i)); c[i] = H(i); d[i] = 6 * (S(i) - S(i - 1)); }
+            for (int i = 1; i < n; i++) { double w = a[i] / b[i - 1]; b[i] -= w * c[i - 1]; d[i] -= w * d[i - 1]; }
+            var m = new float[n]; m[n - 1] = (float)(d[n - 1] / b[n - 1]);
+            for (int i = n - 2; i >= 0; i--) m[i] = (float)((d[i] - c[i] * m[i + 1]) / b[i]);
+            return m;
+        }
+        float[] CamAt(float t)
+        {
+            var p = _pieces[0]; foreach (var q in _pieces) if (t >= q.t[0]) p = q;
+            int n = p.t.Length; t = Mathf.Clamp(t, p.t[0], p.t[n - 1]);
+            int i = 0; while (i < n - 2 && t > p.t[i + 1]) i++;
+            float h = p.t[i + 1] - p.t[i], A = (p.t[i + 1] - t) / h, B = (t - p.t[i]) / h; var r = new float[7];
+            for (int c = 0; c < 7; c++)
+                r[c] = A * p.y[c][i] + B * p.y[c][i + 1] + ((A * A * A - A) * p.m[c][i] + (B * B * B - B) * p.m[c][i + 1]) * h * h / 6f;
+            return r;
+        }
+
+        // ------------------------------------------------------------------ движение узлов
+        class Move { public Transform t; public Vector3 p0, p1; public Quaternion r0, r1; public float at, dur; public Action done; public AdmComponent c; }
+        readonly List<Move> _moves = new List<Move>();
+        class Turn { public float at, dur, a0, a1; }
+        Turn _ring; float _ringAng;
+        class Tap { public Transform t; public Vector3 home; public float at, travel; }
+        readonly List<Tap> _taps = new List<Tap>();
+        class Typing { public string key, text; public float at, dur; }
+        readonly List<Typing> _typing = new List<Typing>();
+        static float Ease(float u) { u = Mathf.Clamp01(u); return u * u * u * (u * (u * 6f - 15f) + 10f); }
+
+        // ------------------------------------------------------------------ состояние
+        AdmMachine _m; Camera _c; DisplayScreen _lcd; RigelDriver _rd; MaiApp _mai; ActForm _act;
+        RenderTexture _rt, _small, _maiRt, _actRt; Texture2D _px; FileStream _out; byte[] _buf;
+        int _w, _h, _fps, _from, _to, _step, _f = -Warm; const int Warm = 40; float _end, _now; bool _bad;
+        readonly List<Key> _cur = new List<Key>(); Vector2 _curPos; int _click; Texture2D _arrow; Font _font;
+        const int ActW = 1488, ActH = 2105;
+
+        void Awake()
+        {
+            _w = ArgI("-w", 1920); _h = ArgI("-h", 1080); _fps = ArgI("-fps", 60); _step = Mathf.Max(1, ArgI("-step", 1));
+            float ss = F(Arg("-ss", "2"));
+            Application.runInBackground = true; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+            QualitySettings.shadowResolution = ShadowResolution.VeryHigh; QualitySettings.shadowDistance = 9f; QualitySettings.shadowCascades = 4;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable; QualitySettings.pixelLightCount = 4;
+            AdmClock.FilmDt = 1f / _fps; Time.captureDeltaTime = 1f / _fps;
+
+            foreach (var line0 in File.ReadAllLines(Arg("-film")))
+            {
+                var line = line0; int hash = line.IndexOf('#'); if (hash >= 0) line = line.Substring(0, hash);
+                var a = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries); if (a.Length < 2) continue;
+                float t = F(a[0]);
+                if (a[1] == "cam" || a[1] == "stop") { var v = new float[7]; for (int i = 0; i < 7; i++) v[i] = F(a[2 + i]); _cam.Add(new Key { t = t, v = v, stop = a[1] == "stop" }); }
+                else if (a[1] == "cursor") _cur.Add(new Key { t = t, v = new[] { F(a[2]), F(a[3]) } });
+                else if (a[1] == "end") _end = t;
+                else { int k = line.IndexOf(a[1], StringComparison.Ordinal) + a[1].Length; _cues.Add(new Cue { t = t, a = a, rest = line.Substring(k).Trim() }); }
+            }
+            _cam.Sort((x, y) => x.t.CompareTo(y.t)); _cur.Sort((x, y) => x.t.CompareTo(y.t));
+            var ord = new List<Cue>(_cues); _cues.Clear(); foreach (var q in System.Linq.Enumerable.OrderBy(ord, x => x.t)) _cues.Add(q);
+            if (_end <= 0f) _end = _cam[_cam.Count - 1].t;
+            BuildSpline();
+            _from = ArgI("-from", 0); _to = Mathf.Min(ArgI("-to", 1 << 30), Mathf.RoundToInt(_end * _fps));
+
+            _m = FindAnyObjectByType<AdmMachine>(); _c = Camera.main; _lcd = FindAnyObjectByType<DisplayScreen>(); _rd = FindAnyObjectByType<RigelDriver>();
+            foreach (var h in FindObjectsByType<DebugHud>(FindObjectsSortMode.None)) h.enabled = false;
+            foreach (var h in FindObjectsByType<Selector>(FindObjectsSortMode.None)) h.enabled = false;
+            foreach (var h in FindObjectsByType<OrbitCamera>(FindObjectsSortMode.None)) h.enabled = false;
+            _c.enabled = false; if (_rd != null) { _rd.enabled = false; _rd.Drive(0f); }
+            _m.Init(); _m.ResetAll(); _m.PowerOnImmediate();
+            foreach (var w in FindObjectsByType<WomanWalker>(FindObjectsSortMode.None)) { w.toSafe = Smooth(w.toSafe); w.toOffice = Smooth(w.toOffice); }
+
+            _rt = new RenderTexture(Mathf.RoundToInt(_w * ss), Mathf.RoundToInt(_h * ss), 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = ArgI("-msaa", 2), filterMode = FilterMode.Bilinear };
+            _small = new RenderTexture(_w, _h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            _c.targetTexture = _rt; _c.aspect = (float)_w / _h; _c.allowMSAA = true;
+            _px = new Texture2D(_w, _h, TextureFormat.RGB24, false); _buf = new byte[_w * _h * 3];
+            _out = new FileStream(Arg("-out"), FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1 << 16);
+            _font = Resources.Load<Font>("HudFont"); _arrow = Arrow();
+            Debug.Log($"FILM {_w}x{_h}@{_fps} ss {ss}, кадры {_from}..{_to}, шаг {_step}, ключей камеры {_cam.Count}, команд {_cues.Count}, {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceVersion}");
+            StartCoroutine(Frames());
+        }
+
+        /// <summary>Маршрут фигуры — плавная кривая вместо ломаной.</summary>
+        static Vector3[] Smooth(Vector3[] p)
+        {
+            var r = new List<Vector3>();
+            for (int i = 0; i < p.Length - 1; i++)
+            {
+                Vector3 a = p[Mathf.Max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Mathf.Min(p.Length - 1, i + 2)];
+                int n = Mathf.Max(2, Mathf.CeilToInt((c - b).magnitude / 0.12f));
+                for (int k = 0; k < n; k++)
+                {
+                    float u = k / (float)n;
+                    r.Add(0.5f * (2f * b + (c - a) * u + (2f * a - 5f * b + 4f * c - d) * u * u + (3f * b - a - 3f * c + d) * u * u * u));
+                }
+            }
+            r.Add(p[p.Length - 1]); return r.ToArray();
+        }
+
+        void Update()
+        {
+            _f++; _now = Mathf.Max(0f, _f / (float)_fps); AdmClock.FilmNow = _now;
+            if (_f < 0) return;
+            while (_next < _cues.Count && _cues[_next].t <= _now + 1e-4f)
+            {
+                var q = _cues[_next++];
+                try { Run(q); } catch (Exception e) { _bad = true; Debug.LogError($"FILM ошибка в команде «{q.t} {string.Join(" ", q.a)}»: {e}"); }
+            }
+            for (int i = _moves.Count - 1; i >= 0; i--)
+            {
+                var v = _moves[i]; float u = (_now - v.at) / v.dur, k = Ease(u);
+                v.t.localPosition = Vector3.LerpUnclamped(v.p0, v.p1, k); v.t.localRotation = Quaternion.Slerp(v.r0, v.r1, k);
+                if (u >= 1f) { _moves.RemoveAt(i); v.done?.Invoke(); }
+            }
+            if (_ring != null) { _ringAng = Mathf.Lerp(_ring.a0, _ring.a1, Ease((_now - _ring.at) / _ring.dur)); _rd.Drive(_ringAng); }
+            for (int i = _taps.Count - 1; i >= 0; i--)
+            {
+                var v = _taps[i]; float u = (_now - v.at) / 0.3f;
+                v.t.localPosition = v.home + new Vector3(0, 0, v.travel * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)));
+                if (u >= 1f) { v.t.localPosition = v.home; _taps.RemoveAt(i); }
+            }
+            foreach (var y in _typing) if (_act != null) _act.FilmSet(y.key, y.text.Substring(0, Mathf.Clamp(Mathf.FloorToInt((_now - y.at) / y.dur * y.text.Length), 0, y.text.Length)));
+            if (_cur.Count > 0) _curPos = CursorAt(_now);
+        }
+
+        Vector2 CursorAt(float t)
+        {
+            if (t <= _cur[0].t) return new Vector2(_cur[0].v[0], _cur[0].v[1]);
+            for (int i = 0; i < _cur.Count - 1; i++)
+                if (t < _cur[i + 1].t) { float k = Ease((t - _cur[i].t) / (_cur[i + 1].t - _cur[i].t)); return Vector2.Lerp(new Vector2(_cur[i].v[0], _cur[i].v[1]), new Vector2(_cur[i + 1].v[0], _cur[i + 1].v[1]), k); }
+            var l = _cur[_cur.Count - 1]; return new Vector2(l.v[0], l.v[1]);
+        }
+
+        void LateUpdate()
+        {
+            var r = CamAt(_now); var p = new Vector3(r[0], r[1], r[2]);
+            _c.transform.SetPositionAndRotation(p, Quaternion.LookRotation(new Vector3(r[3], r[4], r[5]) - p, Vector3.up)); _c.fieldOfView = r[6];
+        }
+
+        // ------------------------------------------------------------------ команды
+        WomanWalker Who(string n)
+        {
+            foreach (var w in FindObjectsByType<WomanWalker>(FindObjectsSortMode.None)) if ((w is CollectorWalker) == (n == "collector")) return w;
+            throw new Exception("нет фигуры " + n);
+        }
+
+        void StartMove(AdmComponent c, float dur)
+        {
+            c.TargetPose(out var p, out var r); c.enabled = false; _moves.RemoveAll(x => x.c == c);
+            _moves.Add(new Move { c = c, t = c.transform, p0 = c.transform.localPosition, r0 = c.transform.localRotation, p1 = p, r1 = r, at = _now, dur = dur });
+        }
+
+        void Run(Cue q)
+        {
+            var a = q.a; // a[0] — время, a[1] — команда
+            switch (a[1])
+            {
+                case "do": case "move":   // move узел действие длительность — с плавным ходом; do — без движения
+                {
+                    var c = _m.Get(a[2]) ?? throw new Exception("нет узла " + a[2]);
+                    var act = (ActionType)Enum.Parse(typeof(ActionType), a[3]); var r = _m.Perform(c, act);
+                    Debug.Log($"FILM {_now:0.00} {a[2]} {a[3]}: {(r.Success ? "ок" : "ОТКАЗ")} {r.Message}"); if (!r.Success) _bad = true;
+                    if (a[1] == "move") StartMove(c, F(a[4]));
+                    break;
+                }
+                case "force":             // force узел open|close|remove|install длительность — только движение, без проверок прошивки
+                {
+                    var c = _m.Get(a[2]) ?? throw new Exception("нет узла " + a[2]);
+                    if (a[3] == "open" || a[3] == "close") c.ForceOpen(a[3] == "open"); else c.ForceInstalled(a[3] == "install");
+                    StartMove(c, F(a[4])); break;
+                }
+                case "offset": _m.Get(a[2]).removedOffset = new Vector3(F(a[3]), F(a[4]), F(a[5])); break;
+                case "shift":             // shift узел x y z длительность — увести снятый узел дальше
+                {
+                    var c = _m.Get(a[2]); c.removedOffset = new Vector3(F(a[3]), F(a[4]), F(a[5])); StartMove(c, F(a[6])); break;
+                }
+                case "show": case "hide": foreach (var r in _m.Get(a[2]).GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = a[1] == "hide"; break;
+                case "key": foreach (var b in _m.GetComponentsInChildren<PanelButton>(true)) if (b.key == a[2]) { _m.PressPanel(a[2]); if (b.cap != null) { b.enabled = false; Push(b.cap, b.travel); } break; } Debug.Log($"FILM {_now:0.00} клавиша {a[2]}: {_m.LastMessage}"); break;
+                case "lockkey":
+                    foreach (var t in _m.Get("safe_keypad").GetComponentsInChildren<Transform>(true)) if (t.name == "Key_" + a[2] || t.name == "KeyLabel_" + a[2]) Push(t, 0.0011f);
+                    break;
+                case "led":               // led G|R 0|1 — индикатор замка
+                    foreach (var t in _m.Get("safe_keypad").GetComponentsInChildren<Renderer>(true)) if (t.name == "Led_" + a[2])
+                        { var m = t.material; bool on = a[3] == "1"; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", !on ? Color.black : a[2] == "G" ? new Color(0.1f, 1.6f, 0.25f) : new Color(1.8f, 0.1f, 0.05f)); if (on) m.color = a[2] == "G" ? new Color(0.3f, 1f, 0.4f) : new Color(1f, 0.3f, 0.25f); }
+                    break;
+                case "bail": { var c = _m.Get("safe_handle"); c.ForceOpen(a[2] == "open"); StartMove(c, F(a[3])); break; }
+                case "ring": _ring = new Turn { at = _now, dur = F(a[3]), a0 = _ringAng, a1 = a[2] == "open" ? _rd.ringOpen : 0f }; break;
+                case "walk":              // walk cashier|collector come|leave
+                {
+                    var w = Who(a[2]);
+                    if (w is CollectorWalker) { if (a[3] == "come") _m.Perform(_m.Get(AdmMachine.TerminalId), ActionType.CallCollector); else _m.DismissCollector(); }
+                    else if (w.AtSafeOrComing != (a[3] == "come")) w.Toggle();
+                    break;
+                }
+                case "pace": { var w = Who(a[2]); w.moveSpeed = F(a[3]); w.animSpeed = F(a[4]); if (a.Length > 5) w.turnSpeed = F(a[5]); break; }
+                case "warp": { var w = Who(a[2]); w.transform.position = new Vector3(F(a[3]), w.transform.position.y, F(a[4])); w.transform.rotation = Quaternion.Euler(0, F(a[5]), 0); break; }
+                case "route":             // route фигура safe|office x z x z …
+                {
+                    var w = Who(a[2]); var l = new List<Vector3>(); for (int i = 4; i + 1 < a.Length; i += 2) l.Add(new Vector3(F(a[i]), 0, F(a[i + 1])));
+                    if (a[3] == "safe") w.toSafe = Smooth(l.ToArray()); else w.toOffice = Smooth(l.ToArray()); break;
+                }
+                case "face": { var w = Who(a[2]); w.faceTarget = new Vector3(F(a[3]), 0, F(a[4])); break; }
+                case "screen": _m.GetType().GetProperty("ServiceScreen").SetValue(_m, (int)F(a[2])); break;
+                case "menu": _m.Menu.Tick(F(a[2])); break;     // ускорить ожидание (печать чека и т. п.)
+                case "mai": _mai = MaiApp.FilmOpen(_m); MakeMai(); break;
+                case "usb": MaiCables.SetUsb((int)F(a[2])); break;
+                case "click": _click = 1; break;
+                case "act": _act = ActForm.FilmOpen(); MakeAct(); break;
+                case "type": { int sp = q.rest.IndexOf(' '), sp2 = q.rest.IndexOf(' ', sp + 1); _typing.Add(new Typing { at = _now, key = q.rest.Substring(0, sp), dur = F(q.rest.Substring(sp + 1, sp2 - sp - 1)), text = q.rest.Substring(sp2 + 1).Trim().Replace("\\n", "\n") }); break; }
+                case "pick": _act.FilmPick(a[2], (int)F(a[3])); break;
+                case "kind": _act.FilmKind((int)F(a[2])); break;
+                case "light": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) l.intensity = F(a[3]); break;
+                default: throw new Exception("неизвестная команда");
+            }
+        }
+
+        void Push(Transform t, float travel) { foreach (var x in _taps) if (x.t == t) return; _taps.Add(new Tap { t = t, home = t.localPosition, at = _now, travel = travel }); }
+
+        // ------------------------------------------------------------------ окно MAI и бланк — в текстуры 3D-сцены
+        static RenderTexture Rt(int w, int h) => new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { useMipMap = true, autoGenerateMips = true, anisoLevel = 9, filterMode = FilterMode.Trilinear };
+
+        void MakeMai()
+        {
+            _maiRt = Rt(Screen.width, Screen.height);
+            foreach (var r in FindAnyObjectByType<LaptopTarget>().GetComponentsInChildren<Renderer>(true))
+                if (r.name == "Screen") { var m = r.material; m.mainTexture = _maiRt; m.color = new Color(0.03f, 0.03f, 0.03f); m.SetTexture("_EmissionMap", _maiRt); m.SetColor("_EmissionColor", Color.white); m.SetFloat("_Glossiness", 0.35f); }
+        }
+        void MakeAct()
+        {
+            _actRt = Rt(ActW, ActH);
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.name == "ActPrint") r.material.mainTexture = _actRt;
+        }
+
+        void Into(RenderTexture rt, int w, int h, Action draw)
+        {
+            var prev = RenderTexture.active; RenderTexture.active = rt; GL.PushMatrix(); GL.LoadPixelMatrix(0, w, h, 0); GL.Clear(true, true, Color.white);
+            try { draw(); } finally { GL.PopMatrix(); RenderTexture.active = prev; }
+        }
+
+        void DrawMai() { _mai.Draw(); GUI.matrix = Matrix4x4.identity; GUI.color = Color.white; }
+
+        void OnGUI()
+        {
+            var e = Event.current; if (_f < 0 || e.type != EventType.Layout && e.type != EventType.Repaint) return;
+            if (_font != null) GUI.skin.font = _font;
+            if (_mai != null)
+            {
+                var cur = _curPos * Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
+                if (e.type == EventType.Layout) { e.mousePosition = cur; DrawMai(); }
+                else if (_click > 0)        // нажатие и отпускание — два соседних кадра, картинка на экране при этом прежняя
+                {
+                    var ev = new Event(e) { type = _click == 1 ? EventType.MouseDown : EventType.MouseUp, button = 0, clickCount = 1, mousePosition = cur };
+                    Event.current = ev; DrawMai(); Event.current = e; _click = _click == 1 ? 2 : 0;
+                }
+                else { e.mousePosition = cur; Into(_maiRt, Screen.width, Screen.height, () => { DrawMai(); GUI.DrawTexture(new Rect(cur.x, cur.y, 25f, 25f * 1.5f), _arrow); }); }
+            }
+            if (_act != null) { if (e.type == EventType.Layout) _act.FilmDraw(ActW / 595.25f); else Into(_actRt, ActW, ActH, () => _act.FilmDraw(ActW / 595.25f)); }
+        }
+
+        /// <summary>Обычная белая стрелка мыши с чёрным контуром.</summary>
+        static Texture2D Arrow()
+        {
+            const int W = 48, H = 72; float s = 48f / 12f;
+            var p = new[] { new Vector2(0.5f, 0.5f), new Vector2(0.5f, 14.6f), new Vector2(3.9f, 11.5f), new Vector2(6.1f, 16.6f), new Vector2(8.3f, 15.7f), new Vector2(6.1f, 10.7f), new Vector2(10.6f, 10.4f) };
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var px = new Color[W * H];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    var q = new Vector2((x + 0.5f) / s, (H - y - 0.5f) / s); bool inside = false; float d = 9f;
+                    for (int i = 0, j = p.Length - 1; i < p.Length; j = i++)
+                    {
+                        if (p[i].y > q.y != p[j].y > q.y && q.x < (p[j].x - p[i].x) * (q.y - p[i].y) / (p[j].y - p[i].y) + p[i].x) inside = !inside;
+                        var ab = p[j] - p[i]; d = Mathf.Min(d, (q - p[i] - ab * Mathf.Clamp01(Vector2.Dot(q - p[i], ab) / ab.sqrMagnitude)).magnitude);
+                    }
+                    float sd = inside ? -d : d, al = Mathf.Clamp01(0.5f - (sd - 0.45f) * s), wh = Mathf.Clamp01(0.5f - (sd + 0.45f) * s);
+                    px[y * W + x] = new Color(wh, wh, wh, al);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // ------------------------------------------------------------------ кадры
+        IEnumerator Frames()
+        {
+            var eof = new WaitForEndOfFrame(); float t0 = Time.realtimeSinceStartup; int done = 0;
+            while (true)
+            {
+                yield return eof;
+                if (_f < 0) continue;
+                if (_f >= _to) break;
+                if (_lcd != null) _lcd.Refresh();
+                if (_f % _fps == 0) foreach (var w in FindObjectsByType<WomanWalker>(FindObjectsSortMode.None)) Debug.Log(FormattableString.Invariant($"FILM {_now:0} {w.GetType().Name} {w.State} {w.transform.position.x:0.00} {w.transform.position.z:0.00} {w.transform.eulerAngles.y:0}"));
+                if (_f < _from || (_f - _from) % _step != 0) continue;
+                _c.Render(); Graphics.Blit(_rt, _small);
+                RenderTexture.active = _small; _px.ReadPixels(new Rect(0, 0, _w, _h), 0, 0, false); RenderTexture.active = null;
+                _px.GetRawTextureData<byte>().CopyTo(_buf); _out.Write(_buf, 0, _buf.Length); done++;
+                if (done % 20 == 1) Debug.Log($"FILM кадр {_f}, готово {done}, {(Time.realtimeSinceStartup - t0) / done:0.00} с на кадр");
+            }
+            _out.Flush(); _out.Close(); Debug.Log($"FILM готово {done} кадров за {Time.realtimeSinceStartup - t0:0} с" + (_bad ? ", БЫЛИ ОШИБКИ" : ""));
+            Application.Quit(_bad ? 3 : 0);
+        }
+    }
+}
+#endif

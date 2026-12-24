@@ -287,11 +287,17 @@ namespace Adm
         /// <summary>Мгновенно поставить в текущую позу (для кадров в CI).</summary>
         public void SnapPose()
         {
-            var rot = _homeRot; var pos = _homePos;
+            TargetPose(out var pos, out var rot);
+            transform.localRotation = rot; transform.localPosition = pos;
+        }
+
+        /// <summary>Поза, к которой узел идёт сейчас: открыт, снят или на месте.</summary>
+        public void TargetPose(out Vector3 pos, out Quaternion rot)
+        {
+            rot = _homeRot; pos = _homePos;
             if (IsOpen && motion == MotionKind.Hinge) rot = _homeRot * Quaternion.AngleAxis(amount, axis);
             if (IsOpen && motion == MotionKind.Slide) pos += axis.normalized * Travel;
             if (!Installed) pos += removedOffset;
-            transform.localRotation = rot; transform.localPosition = pos;
         }
 
         public static string ConditionRu(ComponentCondition c)

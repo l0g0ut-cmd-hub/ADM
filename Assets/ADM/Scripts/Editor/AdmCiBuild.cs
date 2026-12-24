@@ -121,6 +121,45 @@ namespace Adm.EditorTools
             }
         }
 
+        /// <summary>Программа для съёмки ролика (Linux, Mono): та же сцена и логика + FilmDirector (определение ADM_FILM).</summary>
+        public static void BuildFilm()
+        {
+            var probe = new StringBuilder();
+            string buildDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../build"));
+            Directory.CreateDirectory(buildDir);
+            try
+            {
+                string path = "build/Film/ADMFilm.x86_64";
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+                AdmProjectSetup.ConfigurePlayer();
+                PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64, false);
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore });
+                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080;
+                PlayerSettings.resizableWindow = false; PlayerSettings.runInBackground = true;
+                AdmV5Builder.Film = true;
+                AdmV5Builder.Build(probe);
+                AdmCiProbe.ReloadScene();
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                BuildSummary sum = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { AdmV5Builder.ScenePath }, locationPathName = path, target = BuildTarget.StandaloneLinux64,
+                    targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.None, extraScriptingDefines = new[] { "ADM_FILM" },
+                }).summary;
+                Debug.Log($"ADM Film: результат={sum.result}, ошибок={sum.totalErrors}, размер={sum.totalSize} байт");
+                if (sum.result == BuildResult.Succeeded) { Debug.Log("Build succeeded!"); EditorApplication.Exit(0); }
+                else { Debug.LogError("ADM: сборка для ролика не удалась: " + sum.result); EditorApplication.Exit(2); }
+            }
+            catch (Exception e)
+            {
+                probe.Append("PROBE|build|fatal " + e + "\n");
+                File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
+                Debug.LogError("ADM: исключение в сборке для ролика: " + e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         /// <summary>
         /// Браузерная версия (WebGL): тот же сценарий и логика, сжатие Brotli с распаковкой в браузере (работает на
         /// любом статическом хостинге без настройки заголовков). Текстуры кассира для WebGL — 2048 (см. ConfigureHiRes).

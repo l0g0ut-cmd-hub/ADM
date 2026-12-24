@@ -43,7 +43,7 @@ namespace Adm
         {
             if (_fly == 0) return;
             var cam = Camera.main; if (cam == null) { _fly = 0; return; }
-            _t += Time.unscaledDeltaTime / FlyTime;
+            _t += AdmClock.Dt / FlyTime;
             float u = Mathf.Clamp01(_t), k = u * u * u * (u * (u * 6f - 15f) + 10f);
             if (_fly < 0) k = 1f - k;
             cam.transform.SetPositionAndRotation(Vector3.Lerp(_p0, _p1, k), Quaternion.Slerp(_r0, _r1, k));
