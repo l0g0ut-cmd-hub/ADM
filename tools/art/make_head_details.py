@@ -30,6 +30,21 @@ END_R = [(11.8, 0), (11.8, -35.3), (2.4, -35.3), (0.4, -33.6), (-3.8, -11.8), (-
 END_F = [(-11.7, -5.4), (-9, -9.2), (-5, -11.9), (0, -12.9), (4, -12.3), (6, -11.4), (2.8, -31.3), (1.6, -33.9), (-0.3, -35.2), (-11.7, -35.2)]
 
 
+# цвета деталей звена (клетки 4×4 мм справа от рисунка) — порядок тот же, что ChainCell в AdmV5Builder.cs
+CHAIN_CELLS = [(40, 41, 44), (46, 47, 50), (8, 8, 9), (10, 10, 11), (146, 149, 154), (226, 226, 224), (196, 34, 30), (142, 184, 62), (112, 66, 146), (222, 136, 44)]
+def chain_atlas(im, k):
+    """Рисунок звена + справа табличка «18X25» с внутренней перемычки (7,2×16,4 мм, читается снизу вверх; v5_validator_pos_sensor_chains) и клетки цветов."""
+    o = Image.new("RGBA", (int(38.8 * k), im.height), (0, 0, 0, 0)); o.paste(im, (0, 0)); W, H = int(7.4 * k), int(16.6 * k)
+    t = Image.new("RGBA", (W, H), (46, 47, 50, 255)); d = ImageDraw.Draw(t); b = int(.35 * k)
+    d.rectangle((b, b, W - b, H - b), fill=(33, 34, 37, 255)); d.line((b, H - b, W - b, H - b), fill=(104, 105, 108, 255), width=int(.45 * k)); d.line((W - b, b, W - b, H - b), fill=(74, 75, 78, 255), width=int(.25 * k)); d.line((b, b, b, H - b), fill=(20, 20, 22, 255), width=int(.3 * k))
+    f = F(int(4.3 * k)); bb = f.getbbox("18X25"); w = Image.new("RGBA", (bb[2] - bb[0] + 12, bb[3] - bb[1] + 12), (0, 0, 0, 0)); e = ImageDraw.Draw(w)
+    e.text((8 - bb[0], 8 - bb[1]), "18X25", font=f, fill=(20, 20, 22, 255)); e.text((4 - bb[0], 4 - bb[1]), "18X25", font=f, fill=(98, 99, 102, 255))
+    w = w.resize((int(13.2 * k), int(3.5 * k)), Image.LANCZOS).rotate(90, expand=True); t.paste(w, ((W - w.width) // 2, (H - w.height) // 2), w); o.paste(t, (int(25.8 * k), 0))
+    e = ImageDraw.Draw(o)
+    for n, c in enumerate(CHAIN_CELLS): e.rectangle((int(34.2 * k), int((n * 4.4) * k), int(38.8 * k), int((n * 4.4 + 4.4) * k)), fill=c + (255,))
+    return o
+
+
 def chain_tops():
     """Верх звена кабель-цепи и двух видов концевиков по выпрямленным кадрам видео. Вверх — к скруглённому концу (+z), 24 px/мм."""
     k = 24; w = 24.8; BASE, MID, DARK, HI = (67, 68, 71), (51, 52, 55), (17, 17, 19), (86, 87, 90)   # темнее в 1,28 раза: на фото 1 и 2 звено не светлее поперечины
@@ -74,7 +89,7 @@ def chain_tops():
     line(d, N, smooth([(-2.2, 20.1), (1, 20.6), (4.5, 21.3), (9.1, 23.5)]), DARK, 1.25)                    # тень под верхним краем углубления
     a, b = N(-6.1, 22.9), N(-4.5, 13.8); d.rectangle((*a, *b), fill=DARK + (255,)); a, b = N(-4.4, 22.9), N(-2.7, 13.8); d.rectangle((*a, *b), fill=HI + (255,))   # щель и стойка рядом с ней
     pivot(d, P, 0, h2); vtext(im, "YChcn", P, 7.9, h2 - 4.6, int(2.6 * k), 270)
-    im = clip(im, P, [(x, z + h2) for x, z in arc(11.6, 0, 180)] + [(-11.6, h2), (-11.6, -h2 + 8.95), *[(x, z - h2 - 1.0) for x, z in cut[1:-1]], (11.6, -h2 + 3.3)]); save(im, "T_ChainLink.png")
+    im = clip(im, P, [(x, z + h2) for x, z in arc(11.6, 0, 180)] + [(-11.6, h2), (-11.6, -h2 + 8.95), *[(x, z - h2 - 1.0) for x, z in cut[1:-1]], (11.6, -h2 + 3.3)]); save(chain_atlas(im, k), "T_ChainLink.png")
     # концевик со скруглённой головой
     top, bot = 12.6, -35.8; im = canvas(top - bot); d = ImageDraw.Draw(im); P = lambda x, z: ((x + w / 2) * k, (top - z) * k)
     poly(d, P, arc(12.2, 0, 360), BASE); poly(d, P, END_R, BASE); line(d, P, arc(11.85, 0, 205), HI, .55); line(d, P, [(11.45, 0), (11.45, -34.9), (2.6, -34.9), (.8, -33.4), (-3.4, -11.8)], HI, .55)

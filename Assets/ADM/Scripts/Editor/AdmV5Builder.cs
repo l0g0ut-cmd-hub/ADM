@@ -2284,25 +2284,33 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 else Cyl(pt, "HingeNut", new Vector3(0, 0, zn), new Vector3(0.0040f, 0.0064f, 0.0040f), "Zinc", ax);
                 Cyl(pt, "HingePinTip", new Vector3(0, 0, zb - Mathf.Sign(zb) * (lb / 2f + 0.0012f)), new Vector3(0.0024f, 0.0024f, 0.0024f), "White", ax);
             }
-            // чёрный гладкий настил между каналом и правой стенкой зоны, над платой: стоит с наклоном 18° — у БП выше, у рельса ниже (замечание заказчика 23.12; контуры лунок на фото 2 и
-            // видео 4,5; 6,5 и 14,5 с: у левой кромки 30–31 мм от дна, у правой 23–24). Два отверстия Ø22 мм с шагом 118 мм, под ними на дне винты
+            // чёрный гладкий настил между каналом и правой стенкой зоны, над платой: стоит с наклоном 50° — у БП выше, у рельса ниже (замечание заказчика 23.12; контуры лунок и кромка на фото 1, 2 и
+            // видео 4,5; 6,5 и 14,5 с, 24.12). Два отверстия с шагом 118 мм, под ними на дне винты
             {
-                var dt = Group(s, "DeckTilt"); dt.localPosition = new Vector3(0.0793f, 0.0292f, 0f); dt.localRotation = Quaternion.Euler(0, 0, -18f);
-                const float dx0 = -0.0360f, dx1 = 0.0134f, dz0 = -0.0820f, dz1 = 0.1440f, dhr = 0.0100f, dhx = 0.0020f; float[] dhz = { -0.0260f, 0.0925f };
+                var dt = Group(s, "DeckTilt"); dt.localPosition = new Vector3(0.0776f, 0.0321f, 0f); dt.localRotation = Quaternion.Euler(0, 0, -49.6f);
+                const float dx0 = -0.0255f, dx1 = 0.0193f, dz0 = -0.0820f, dz1 = 0.1440f, dhr = 0.0100f, dha = 0.0172f, dhx = 0f; float[] dhz = { -0.0259f, 0.0925f };
                 foreach (int side in new[] { -1, 1 })
                 {   // лист из двух половин, стык по осям отверстий: у каждой — полукруглые вырезы
                     var dp = new List<Vector2>(); float xe = side < 0 ? dx0 : dx1;
                     dp.Add(new Vector2(xe, dz0)); dp.Add(new Vector2(dhx, dz0));
                     foreach (float hz in dhz)
-                        for (int k = 0; k <= 14; k++) { float an = -Mathf.PI / 2f + k / 14f * Mathf.PI; dp.Add(new Vector2(dhx + side * dhr * Mathf.Cos(an), hz + dhr * Mathf.Sin(an))); }
+                        for (int k = 0; k <= 14; k++) { float an = -Mathf.PI / 2f + k / 14f * Mathf.PI; dp.Add(new Vector2(dhx + side * dha * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(an)), 0.9f), hz + dhr * Mathf.Sign(an) * Mathf.Pow(Mathf.Abs(Mathf.Sin(an)), 0.9f))); }
                     dp.Add(new Vector2(dhx, dz1)); dp.Add(new Vector2(xe, dz1));
-                    MeshObj(dt, "DeckR", AdmMeshKit.Plate("deck_r167" + (side < 0 ? "a" : "b"), dp.ToArray(), 0.0016f, 'y'), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
+                    if (side > 0) dp.AddRange(new[] { new Vector2(xe, 0.0599f), new Vector2(0.0150f, 0.0599f), new Vector2(0.0136f, 0.0592f), new Vector2(0.0130f, 0.0578f), new Vector2(0.0130f, 0.0049f), new Vector2(0.0136f, 0.0035f), new Vector2(0.0150f, 0.0028f), new Vector2(xe, 0.0028f) });   // прорезь 57 мм у нижней кромки, рядом с рельсом (T4, видео 4,5 и 6,5 с)
+                    MeshObj(dt, "DeckR", AdmMeshKit.Plate("deck_r198" + (side < 0 ? "a" : "b"), dp.ToArray(), 0.0016f, 'y'), Vector3.zero, Quaternion.identity, "ShelfBlack", false);
                 }
+                Box(dt, "DeckEdge", new Vector3(dx0 + 0.0003f, 0.0009f, (dz0 + dz1) / 2f), new Vector3(0.0007f, 0.0003f, dz1 - dz0), "EdgeGlintDark", false, 0f);   // светлая верхняя кромка
                 foreach (float hz in dhz)
                 {
-                    Box(s, "DeckHoleFloor", new Vector3(0.0803f, 0.0070f, hz), new Vector3(0.040f, 0.0016f, 0.040f), "HammerLit", false, 0f);
-                    Cyl(s, "DeckHoleWasher", new Vector3(0.0800f, 0.0081f, hz - 0.0014f), new Vector3(0.0074f, 0.0010f, 0.0074f), "BoltBright");
-                    Cyl(s, "DeckHoleBolt", new Vector3(0.0800f, 0.0094f, hz - 0.0014f), new Vector3(0.0044f, 0.0020f, 0.0044f), "Zinc");
+                    var rim = new Vector3[41]; for (int k = 0; k <= 40; k++) { float ra = k / 40f * 2f * Mathf.PI; rim[k] = new Vector3(dha * Mathf.Sign(Mathf.Cos(ra)) * Mathf.Pow(Mathf.Abs(Mathf.Cos(ra)), 0.9f), 0.0008f, hz + dhr * Mathf.Sign(Mathf.Sin(ra)) * Mathf.Pow(Mathf.Abs(Mathf.Sin(ra)), 0.9f)); }
+                    MeshObj(dt, "DeckHoleRim", AdmMeshKit.Tube("deck_rim198" + (hz > 0f ? "b" : "a"), rim, 0.00025f, 5, 1), Vector3.zero, Quaternion.identity, "EdgeGlintDark", false);
+                    // в отверстии видно дно с болтом, левее — две светлые полоски загиба, за ними темнота
+                    Box(s, "DeckHoleDark", new Vector3(0.0635f, 0.0070f, hz), new Vector3(0.0160f, 0.0012f, 0.040f), "ShelfBlack", false, 0f);
+                    Box(s, "DeckHoleBend", new Vector3(0.0702f, 0.0080f, hz), new Vector3(0.0013f, 0.0010f, 0.040f), "HammerLit", false, 0f);
+                    Box(s, "DeckHoleBend", new Vector3(0.0676f, 0.0090f, hz), new Vector3(0.0022f, 0.0030f, 0.040f), "HammerLit", false, 0f);
+                    Box(s, "DeckHoleFloor", new Vector3(0.0823f, 0.0070f, hz), new Vector3(0.0215f, 0.0016f, 0.040f), "HammerLit", false, 0f);
+                    Cyl(s, "DeckHoleWasher", new Vector3(0.0790f, 0.0081f, hz - 0.0014f), new Vector3(0.0074f, 0.0010f, 0.0074f), "BoltBright");
+                    Cyl(s, "DeckHoleBolt", new Vector3(0.0790f, 0.0094f, hz - 0.0014f), new Vector3(0.0044f, 0.0020f, 0.0044f), "Zinc");
                 }
             }
             // чёрный гладкий короб между настилом и ИБП, верх 50 мм от дна (фото 2 и видео 6,5 и 14,5 с)
@@ -2563,14 +2571,15 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // задним концом валидатора; дна нет (под валидатором неподвижный пьедестал). На правой боковине — белая стяжка.
             {
                 float sz0 = F + 0.046f, sz1 = F + PanelD + 0.354f, szc = (sz0 + sz1) / 2f;
-                foreach (var (sxp, inw) in new[] { (ValX - 0.06865f, 1f), (ValX + 0.0715f, -1f) })
+                foreach (var (sxp, inw) in new[] { (ValX - 0.06645f, 1f), (ValX + 0.0715f, -1f) })
                 {
-                    float szA = inw > 0f ? -0.2950f : sz0, szB = (szA + sz1) / 2f;
-                    Box(v, "ValSide", new Vector3(sxp, 0.0345f, szB), new Vector3(0.0025f, 0.0630f, sz1 - szA), inw > 0f ? "HammerLit" : "HeadInside", true, 0f);
-                    if (inw > 0f)
-                    {   // фото 2 крупно: крашеная боковина кончается сразу за рельсом, верх загнут внутрь до корпуса валидатора и кончается там же; дальше под панелью чернота
-                        Box(v, "ValSideFrontBlack", new Vector3(sxp + 0.0004f, 0.0345f, (sz0 + szA) / 2f), new Vector3(0.0017f, 0.0630f, szA - sz0), "Void", false, 0f);
-                        Box(v, "ValSideTopIn", new Vector3(sxp + 0.0020f, 0.0655f, (szA - 0.0490f) / 2f), new Vector3(0.0062f, 0.0020f, -0.0490f - szA), "HeadInside", false, 0.0006f);
+                    if (inw < 0f) Box(v, "ValSide", new Vector3(sxp, 0.0345f, szc), new Vector3(0.0025f, 0.0630f, sz1 - sz0), "HeadInside", true, 0f);
+                    else
+                    {   // левая боковина притянута четырьмя винтами вплотную к корпусу валидатора: спереди она 52 мм от дна, над ней виден бок валидатора; сзади, где загиб над рельсом, — 66 мм; кончается на −292 мм (фото 2, каталог T-06767)
+                        const float szA = -0.2925f, szM = -0.0482f;
+                        Box(v, "ValSide", new Vector3(sxp, 0.0275f, (szA + szM) / 2f), new Vector3(0.0026f, 0.0490f, szM - szA), "HammerLit", true, 0f);
+                        Box(v, "ValSideRear", new Vector3(sxp, 0.0345f, (szM + sz1) / 2f), new Vector3(0.0026f, 0.0630f, sz1 - szM), "HammerLit", true, 0f);
+                        Box(v, "ValSideFrontBlack", new Vector3(sxp + 0.0004f, 0.0275f, (sz0 + szA) / 2f), new Vector3(0.0017f, 0.0490f, szA - sz0), "Void", false, 0f);
                     }
                     Box(v, "ValSideFlange", new Vector3(sxp + inw * 0.005f, 0.0043f, szc), new Vector3(0.01f, 0.0025f, sz1 - sz0), "HeadInside", false, 0.0006f);
                 }
@@ -2584,11 +2593,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Box(v, "ValSideTie", new Vector3(ValX + 0.0815f, 0.0682f, -0.1659f), new Vector3(0.0095f, 0.0013f, 0.0036f), "Capron", false, 0.0004f);
                 Box(v, "ValSideTieHead", new Vector3(ValX + 0.0888f, 0.0676f, -0.1661f), new Vector3(0.0062f, 0.0046f, 0.0072f), "Capron", false, 0.0009f);
                 // левая боковина снаружи: четыре винта с полукруглой головкой через 70 мм (фото 2 крупно)
-                foreach (float hz5 in new[] { -0.0710f, -0.1381f, -0.2072f, -0.2765f }) Cyl(v, "ValSideScrew", new Vector3(ValX - 0.0707f, 0.0520f, hz5), new Vector3(0.0074f, 0.0022f, 0.0074f), "Zinc", Quaternion.Euler(0, 0, 90));
+                foreach (float hz5 in new[] { -0.0711f, -0.1402f, -0.2088f, -0.2791f }) Cyl(v, "ValSideScrew", new Vector3(ValX - 0.0688f, 0.0431f, hz5), new Vector3(0.0074f, 0.0022f, 0.0074f), "Zinc", Quaternion.Euler(0, 0, 90));
                 // спереди левая боковина отогнута наружу за концом рельса и спускается под панель — чёрный уголок (фото 2 крупно)
-                MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab180", Mm(2.6f, -291.4f, 13.3f, -291.4f, 13.3f, -305.5f, 10.4f, -307.6f, 2.6f, -300.8f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0400f, -0.0036f), Quaternion.identity, "ShelfBlack", false);
-                MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint180", new[] { new Vector3(-0.1189f, 0.0409f, -0.2914f), new Vector3(-0.1189f, 0.0409f, -0.3008f), new Vector3(-0.1111f, 0.0409f, -0.3076f), new Vector3(-0.1082f, 0.0409f, -0.3055f) }, 0.0004f, 5, 2), new Vector3(0, 0, -0.0036f), Quaternion.identity, "EdgeGlint", false);
-                Box(v, "ValSideTabDrop", new Vector3(-0.1150f, 0.0338f, -0.3078f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
+                MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab180", Mm(2.6f, -291.4f, 13.3f, -291.4f, 13.3f, -305.5f, 10.4f, -307.6f, 2.6f, -300.8f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0400f, -0.0014f), Quaternion.identity, "ShelfBlack", false);
+                MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint180", new[] { new Vector3(-0.1189f, 0.0409f, -0.2914f), new Vector3(-0.1189f, 0.0409f, -0.3008f), new Vector3(-0.1111f, 0.0409f, -0.3076f), new Vector3(-0.1082f, 0.0409f, -0.3055f) }, 0.0004f, 5, 2), new Vector3(0, 0, -0.0014f), Quaternion.identity, "EdgeGlint", false);
+                Box(v, "ValSideTabDrop", new Vector3(-0.1150f, 0.0338f, -0.3056f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
                 Box(v, "ValSideTabFill", new Vector3(-0.1073f, 0.0600f, -0.3110f), new Vector3(0.0120f, 0.0012f, 0.0320f), "Void", false, 0f);   // под вырезом панели виден чёрный лист, а не пол
                 MeshObj(v, "ValSideTabLow", AdmMeshKit.Plate("val_side_tabl180", Mm(9.6f, -305f, 15.6f, -305f, 15.6f, -321.8f, 9.6f, -314.5f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0360f, 0), Quaternion.identity, "ShelfBlack", false);
                 // левая боковина рядом с плитой валидатора отогнута наружу над рельсом: полоса 11×98 мм с двумя вырезами слева (пять ракурсов сошлись: высота 65, от −47,5 до +50)
@@ -3004,7 +3013,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     foreach (float sy in new[] { -1f, 1f })
                     {
                         Box(p, n + m + "Lip", new Vector3(px + dir * (l0 + l1) / 2f, py + sy * (hh - th / 2f), zc + dz), new Vector3(l1 - l0, th, len - dl), n == "RailL_" && m == "Inner" ? "RailWeb" : svcR && m == "Outer" && sy < 0f ? "RailWeb" : "RailChrome", false, 0.0004f);
-                        foreach (var (lk, lw) in n == "ValRailL_" && m == "Inner" ? new[] { (-0.425f, 0.15f), (0.33f, 0.14f) } : n == "ValRailL_" ? new[] { (-0.275f, 0.45f), (0.36f, 0.28f) } : svcR && m == "Outer" ? new[] { (0.10f, 0.165f), (0.47f, 0.06f) } : new[] { (-0.27f, 0.27f), (0.16f, 0.27f) })   // у левого рельса валидатора на видео видна одна светлая линия, у остальных две тёмные канавки вдоль полки: на фото 1 и 2 хром рельса идёт чередой светлых и тёмных полос
+                        foreach (var (lk, lw) in n == "ValRailL_" && m == "Inner" ? new[] { (0.33f, 0.14f) } : n == "ValRailL_" ? new[] { (-0.275f, 0.45f), (0.36f, 0.28f) } : svcR && m == "Outer" ? new[] { (0.10f, 0.165f), (0.47f, 0.06f) } : new[] { (-0.27f, 0.27f), (0.16f, 0.27f) })   // у левого рельса валидатора на видео видна одна светлая линия, у остальных две тёмные канавки вдоль полки: на фото 1 и 2 хром рельса идёт чередой светлых и тёмных полос
                             Box(p, n + m + "Race", new Vector3(px + dir * ((l0 + l1) / 2f + lk * (l1 - l0)), py + sy * (hh + 0.00015f), zc + dz), new Vector3((l1 - l0) * lw, 0.0003f, len - dl - 0.002f), "RailGroove", false, 0f);
                     }
                 }
@@ -3019,15 +3028,15 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 var mid = Group(g, n + "Middle");
                 Member(mid, "Mid", wall, y, 0.0060f, 0.0070f, 0.0020f, 0.0103f, 0.01675f, 0.0011f, 0.034f);
                 var sm = mid.gameObject.AddComponent<SlideMiddle>(); sm.drawer = drawer; sm.drawerScale = 1f / InKz;
-                Member(drawer, "Inner", wall - ox, y - y0, 0f, 0.0012f, 0f, 0.0062f, 0.01075f, 0.0011f, 0f, -innerFwd * 0.001f / InKz);   // выдвижная часть стоит впереди неподвижной: конец на фото 2 на 7 мм (валидатор) и 5 мм (сервис) дальше
+                Member(drawer, "Inner", wall - ox, y - y0, n == "ValRailL_" ? -0.0022f : 0f, 0.0012f, 0f, 0.0062f, 0.01075f, 0.0011f, 0f, -innerFwd * 0.001f / InKz);   // выдвижная часть стоит впереди неподвижной: конец на фото 2 на 10 мм (валидатор) и 5 мм (сервис) дальше
                 // отгиб-упор на переднем конце внутренней части
                 Box(drawer, n + "InnerStop", new Vector3(wall - ox + dir * 0.0038f, y - y0, z0 - 0.0006f - innerFwd * 0.001f / InKz), new Vector3(0.0076f, 0.0215f, 0.0012f), "RailChrome", false, 0.0003f);
             }
             float sdx = sd.localPosition.x;
             Slide("RailL_", sd, sdx - 0.0840f, -1f, y0 + 0.0214f, 333.3f, 450f, 5f);
             Slide("RailR_", sd, sdx + 0.0930f, 1f, y0 + 0.0214f, 333.3f, 450f, 5f);
-            Slide("ValRailL_", vd, 0.0066f, -1f, y0 + 0.0214f, 282.6f, 350f, 7f);
-            Slide("ValRailR_", vd, 0.1493f, 1f, y0 + 0.0214f, 282.6f, 350f, 7f);
+            Slide("ValRailL_", vd, 0.0066f, -1f, y0 + 0.0214f, 282.6f, 350f, 10f);
+            Slide("ValRailR_", vd, 0.1493f, 1f, y0 + 0.0214f, 282.6f, 350f, 10f);
             // опоры наружных частей: левый рельс — на борту, остальные — на стойках от дна
             foreach (float pz in new[] { -0.255f, -0.10f, 0.070f })
                 Box(g, "ValRailPost", new Vector3(0.1493f + 0.0145f, y0 + 0.0205f, pz), new Vector3(0.0035f, 0.040f, 0.016f), "SteelHammer", false, 0.0005f);
@@ -3236,9 +3245,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             const float W = 0.131f, WL = 0.1105f, H = 0.085f, L = 0.30f, hy = H / 2f, hz = L / 2f, t = 0.004f, sj = hy - 0.020f;   // sj — плоскость разъёма корпус/крышка
             // ---- нижняя половина (неподвижна относительно валидатора)
             Box(val, "BasePlate", new Vector3(0, -hy + 0.002f, 0), new Vector3(W, 0.004f, L), "ValidatorBlack", true, 0.002f);
-            Decal(val, "BaseMark", new Vector3(0, -hy - 0.0002f, 0), new Vector2(L, W), "T_ValBottom", Quaternion.Euler(-90, 90, 0));
+            // вдавленная надпись MONIRON — на левом боку, 131×12,6 мм, верх в 20 мм от верхней кромки (каталог T-06767; её же видно на фото 2 над боковиной зоны)
+            const float WX = 0.0019f;   // левый бок стоит на 1,9 мм дальше от оси, чем правый (три ракурса)
+            Decal(val, "SideMark", new Vector3(-W / 2f - WX - 0.0002f, 0.0157f, -0.0943f), new Vector2(0.1315f, 0.0126f), "T_ValSideMark", Quaternion.Euler(0, 90f, 0), true);
             foreach (float sx in new[] { -1f, 1f })
-                Box(val, "SideLow", new Vector3(sx * (W / 2f - t / 2f), (sj - hy) / 2f, 0), new Vector3(t, sj + hy - 0.002f, L - 0.006f), "ValidatorBlack", true, 0.0015f);
+                Box(val, "SideLow", new Vector3(sx * (W / 2f + (sx < 0f ? WX : 0f) - t / 2f), (sj - hy) / 2f, 0), new Vector3(t, sj + hy - 0.002f, L - 0.006f), "ValidatorBlack", true, 0.0015f);
             Box(val, "FrontLow", new Vector3(0, -hy + 0.016f, -hz + 0.002f), new Vector3(W, 0.024f, 0.004f), "ValidatorBlack", false, 0.0015f);
             Box(val, "RearBlock", new Vector3(0, (sj - hy) / 2f, hz - 0.016f), new Vector3(W - 2 * t, sj + hy, 0.026f), "ValidatorBlack", false, 0.002f);
             Box(val, "TractLow", new Vector3(0, sj - 0.005f, -0.0460f), new Vector3(W - 2 * t - 0.002f, 0.002f, L - 0.118f), "PlasticDark", false, 0.0005f);
@@ -3254,7 +3265,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
 
             // передний конец валидатора уходит под лицевую панель: просвета между ними нет (фото v5_top_zones_full_out и 21.12)
             Box(val, "FrontUnderPanel", new Vector3(0, -0.0025f, -hz - (ValExt + ValUnder) / 2f), new Vector3(WL, H - 0.007f, ValExt + ValUnder + 0.002f), "ValidatorBlack", false, 0f);
-            foreach (float sx in new[] { -1f, 1f }) Box(val, "SideHighFront", new Vector3(sx * (W / 2f - ((W - WL) / 2f - 0.001f) / 2f), -0.0004f, -hz - (ValExt + ValUnder) / 2f), new Vector3((W - WL) / 2f - 0.001f, H, ValExt + ValUnder + 0.002f), "ValidatorBlack", false, 0f);
+            foreach (float sx in new[] { -1f, 1f }) Box(val, "SideHighFront", new Vector3(sx * (W / 2f + (sx < 0f ? WX / 2f : 0f) - ((W - WL) / 2f - 0.001f) / 2f), -0.0004f, -hz - (ValExt + ValUnder) / 2f), new Vector3((W - WL) / 2f - 0.001f + (sx < 0f ? WX : 0f), H, ValExt + ValUnder + 0.002f), "ValidatorBlack", false, 0f);
             // ---- неподвижный задний блок сверху (≈45 мм, с тёмным окном) — по видео крышка тракта крепится перед ним, не на самом торце
             const float RB = 0.0723f;    // шарнир крышки тракта ≈5 см от заднего торца (уточнение заказчика)
             // поверх — чёрная металлическая рамка (молотковая эмаль, фото 22.12 и v5_top_zones_full_out): 3 винта слева,
@@ -3410,18 +3421,23 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Box(val, "RearShoulder", new Vector3(sx * (sh0 + sh1) / 2f, hy - 0.0310f, hz - RB - 0.00095f - TL / 2f), new Vector3(shw, 0.0620f, TL + 0.0011f), "ValidatorBlack", true, 0.0012f);
                 // боковые стенки нижней половины поднимаются до верха по обе стороны крышки (крышка ≈100 мм утоплена между ними,
                 // корпус ≈120 мм — фото сверху)
-                float sw = (W - WL) / 2f - 0.001f;
-                Box(val, "SideHigh", new Vector3(sx * (W / 2f - sw / 2f), (sj + hy) / 2f, -(RB + ValExt + ValUnder) / 2f), new Vector3(sw, hy - sj, L - RB + ValExt + ValUnder), "ValidatorBlack", true, 0.0012f);
+                float sw = (W - WL) / 2f - 0.001f + (sx < 0f ? WX : 0f), sxo = sx * (W / 2f + (sx < 0f ? WX : 0f)), sxm = sxo - sx * sw / 2f, sz9 = -hz - ValExt - ValUnder, sz8 = hz - RB;
+                // в верхней кромке боковины — вырез 8,7 мм со скошенными краями (каталог T-06767: 40,3…11,6 мм перед передним винтом; фото 2, v5_top_zones_full_out)
+                const float nA = -0.1139f, nB = -0.1217f, nC = -0.1373f, nD = -0.1442f, nDp = 0.0087f;
+                MeshObj(val, "SideHigh", AdmMeshKit.Plate("val_side_high198" + (sx < 0f ? "l" : "r"), new[] { new Vector2(sz9, sj), new Vector2(sz8, sj), new Vector2(sz8, hy), new Vector2(nA, hy), new Vector2(nB, hy - nDp), new Vector2(nC, hy - nDp), new Vector2(nD, hy), new Vector2(sz9, hy) }, sw, 'x'), new Vector3(sxm, 0, 0), Quaternion.identity, "ValidatorBlack", true);
+                foreach (var (na, nb) in new[] { (nA, nB), (nD, nC) })   // скосы на всех кадрах тёмные
+                {
+                    float sgn = Mathf.Sign(nb - na);
+                    MeshObj(val, "SideNotch", AdmMeshKit.Plate("val_side_notch198" + (na == nA ? "a" : "b"), new[] { new Vector2(na, hy + 0.0001f), new Vector2(nb, hy - nDp + 0.0001f), new Vector2(nb + sgn * 0.0003f, hy - nDp + 0.0001f), new Vector2(na + sgn * 0.0003f, hy + 0.0001f) }, 0.0086f, 'x'), new Vector3(sxm, 0, 0), Quaternion.identity, "ShelfBlack", false);
+                }
+                float gx = sx < 0f ? -0.0629f : 0.0612f;   // канавка вдоль боковины до самой панели, проходит и по дну выреза
+                foreach (var (g0, g1, gy) in new[] { (nA, 0.0074f, hy), (nC, nB, hy - nDp), (sz9, nD, hy) })
+                    Box(val, "SideGroove", new Vector3(gx, gy + 0.0002f, (g0 + g1) / 2f), new Vector3(0.0007f, 0.0003f, g1 - g0), "PlasticDark", false, 0f);
             }
             foreach (float sx in new[] { -1f, 1f })
             {
                 Box(lt, "LidStepSlot", new Vector3(sx * (TW / 2f + (WL - TW) / 4f), 0.0003f, -TL - 0.0004f), new Vector3((WL - TW) / 2f + 0.001f, 0.0006f, 0.0043f), "ShelfBlack", false, 0f);
                 Box(val, "LidSeam", new Vector3(sx * (WL / 2f + 0.0004f), hy - 0.0010f, (0.0074f - hz - ValExt - ValUnder) / 2f), new Vector3(0.0009f, 0.0004f, hz + 0.0074f + ValExt + ValUnder), "Void", false, 0f);
-                foreach (float nz in new[] { -0.1112f, -0.1343f })
-                    Box(val, "SideNotch", new Vector3(sx * (WL / 2f + 0.0060f), hy + 0.0002f, nz), new Vector3(0.0112f, 0.0005f, 0.0066f), "ShelfBlack", false, 0f);
-                // между прорезями боковина на 2 мм шире, вдоль плеча — узкая канавка до самой панели (фото 2 крупно)
-                Box(val, "SideNotchBlock", new Vector3(sx * (W / 2f + 0.0009f), hy - 0.0062f, -0.12275f), new Vector3(0.0034f, 0.0120f, 0.0165f), "ValidatorBlack", false, 0.0004f);
-                Box(val, "SideGroove", new Vector3(sx * 0.0622f, hy + 0.0006f, (0.0074f - hz - ValExt - ValUnder) / 2f), new Vector3(0.0007f, 0.0003f, hz + 0.0074f + ValExt + ValUnder), "PlasticDark", false, 0f);
             }
             Box(lt, "LidFront", new Vector3(0, -0.012f, -ll + 0.002f), new Vector3(WL, 0.018f, 0.004f), "ValidatorBlack", false, 0.0015f);
             Box(lt, "LidUnderPanel", new Vector3(0, -0.0132f, -ll - (ValExt + ValUnder) / 2f), new Vector3(WL, 0.0256f, ValExt + ValUnder + 0.0014f), "ValidatorBlack", false, 0f);
@@ -3599,21 +3615,44 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             MeshObj(l, "PlateUp", AdmMeshKit.Plate("chain_link_top168", lp.ToArray(), pt, 'y'), new Vector3(0, yT, 0), Quaternion.identity, "ChainGrey", false);
             Box(l, "PlateLow", new Vector3(0, yL, (z0 - h2) / 2f), new Vector3(Wp - 0.0010f, pt, h2 + z0), "ChainMid", false, 0f);
             Cyl(l, "PlateLowEnd", new Vector3(0, yL, -h2), new Vector3(Wp - 0.0010f, pt, Wp - 0.0010f), "ChainMid");
-            Box(l, "PlateBottom", new Vector3(0, -Tc / 2f + pt / 2f, 0), new Vector3(Wp, pt, len), "ChainDark", false, 0f);
+            Box(l, "PlateLow", new Vector3(0, -yL, (z0 - h2) / 2f), new Vector3(Wp - 0.0010f, pt, h2 + z0), "ChainGrey", false, 0f);
+            Cyl(l, "PlateLowEnd", new Vector3(0, -yL, -h2), new Vector3(Wp - 0.0010f, pt, Wp - 0.0010f), "ChainGrey");
             Decal(l, "Top", new Vector3(0, Tc / 2f + 0.0003f, 0.0076f), new Vector2(0.0248f, 2f * h2 + 0.0092f), "T_ChainLink", Quaternion.Euler(90f, 0f, 0f), true);   // рисунок от +12,2 мм за осью до −15,45 мм
-            // боковины; между ними — чёрные перемычки, жилы видны лишь в узких щелях
+            // низ звена такой же, как верх: пластина со скруглённым концом и утопленная пластина под соседа
+            MeshObj(l, "PlateDown", AdmMeshKit.Plate("chain_link_top168", lp.ToArray(), pt, 'y'), new Vector3(0, -yT, 0), Quaternion.identity, "ChainGrey", false);
+            // боковины; между ними — перемычки. Внутренняя (со стороны петли) узкая, с табличкой «18X25»: между перемычками открытые проёмы, в них видны жилы
+            // (v5_validator_pos_sensor_chains, v5_validator_sensor_latch_pedestal, фото 1)
+            Box(l, "BarIn", new Vector3(-Wp / 2f + 0.0012f, -pt / 2f, -0.0009f), new Vector3(0.0024f, Tc - pt - 0.0002f, 0.0161f), "White", false, 0.0003f);
+            Decal(l, "BarLabel", new Vector3(-Wp / 2f - 0.0001f, -0.0030f, -0.0018f), new Vector2(0.0074f, 0.0166f), "T_ChainLink", Quaternion.Euler(0, 90f, 0), true);
+            int wi = 0;
+            foreach (var (wx, wy, wr, wcol) in new[] { (-2.2f, 9.4f, 0.90f, 4), (-3.2f, 7.4f, 0.75f, 5), (-4.0f, 5.4f, 0.70f, 7), (-4.6f, 3.4f, 0.70f, 6), (-5.4f, 1.5f, 0.75f, 5), (-6.0f, -0.6f, 0.70f, 8), (-6.4f, -2.7f, 0.70f, 9), (-6.8f, -4.8f, 0.90f, 4), (-3.4f, -6.4f, 0.90f, 4) })
+            {
+                float wj = (wi % 2 == 0 ? 1f : -1f) * 0.0007f;
+                MeshObj(l, "Core" + wcol, AdmMeshKit.Tube("chain_core198_" + wi++, new[] { new Vector3(wx * 0.001f, wy * 0.001f, -h2 - 0.0012f), new Vector3(wx * 0.001f + wj, wy * 0.001f + wj * 0.6f, -h2 * 0.35f), new Vector3(wx * 0.001f - wj * 0.6f, wy * 0.001f - wj, h2 * 0.35f), new Vector3(wx * 0.001f, wy * 0.001f, h2 + 0.0012f) }, wr * 0.001f, 6, 2), Vector3.zero, Quaternion.identity, "White", false);
+            }
             float bl = len - 0.0140f; float yA = Tc / 2f - 0.0115f, yB = -Tc / 2f + 0.0105f, y1 = Tc / 2f - 0.004f, y2 = -Tc / 2f + 0.002f;   // окно в боку — у шарнира, 9,5 мм на 13,5 мм (видео 6,5 и 11 с)
-            foreach (float sx in new[] { -1f, 1f })
+            foreach (float sx in new[] { 1f })   // наружная сторона петли
             {
                 float bx = sx * (Wp / 2f - 0.0015f);
                 Box(l, "Bar", new Vector3(bx, -0.001f, 0), new Vector3(0.003f, Tc - 0.006f, bl), "ChainDark", false, 0f);
                 Box(l, "BarTop", new Vector3(bx - sx * 0.0004f, (yA + y1) / 2f, h2), new Vector3(0.0026f, y1 - yA, 0.0150f), "ChainDark", false, 0f);
                 Box(l, "BarLow", new Vector3(bx - sx * 0.0004f, (yB + y2) / 2f, h2), new Vector3(0.0026f, yB - y2, 0.0150f), "ChainDark", false, 0f);
                 Box(l, "WireBack", new Vector3(sx * (Wp / 2f - 0.0085f), (yA + yB) / 2f, h2), new Vector3(0.0020f, yA - yB, 0.0200f), "ChainDark", false, 0f);
-                var wc = sx < 0 ? new[] { ("WireGrey", 0.12f, 8f), ("Red", 0.34f, -10f), ("White", 0.52f, 6f), ("White", 0.70f, -13f), ("Green", 0.86f, 5f) } : new[] { ("WirePink", 0.14f, -9f), ("White", 0.33f, 12f), ("Red", 0.50f, -6f), ("White", 0.68f, 10f), ("WireGrey", 0.86f, -7f) };
+                var wc = new[] { ("WirePink", 0.14f, -9f), ("White", 0.33f, 12f), ("Red", 0.50f, -6f), ("White", 0.68f, 10f), ("WireGrey", 0.86f, -7f) };
                 foreach (var (wm, wt, wa) in wc) Box(l, "Wire", new Vector3(sx * (Wp / 2f - 0.0058f), yB + (yA - yB) * wt, h2), new Vector3(0.0014f, 0.0013f, 0.0190f), wm, false, 0f).transform.localRotation = Quaternion.Euler(wa, 0, 0);
             }
             foreach (var c in l.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            // всё звено — на одном материале: рисунок верха, табличка и цвета лежат в одной текстуре (было 9 материалов на каждое из 28 звеньев)
+            const float aw = 38.8f, ah = 46.1f;
+            foreach (var mf in l.GetComponentsInChildren<MeshFilter>(true))
+            {
+                string pn = mf.gameObject.name, mn = mf.GetComponent<MeshRenderer>().sharedMaterial.name;
+                var am = UnityEngine.Object.Instantiate(mf.sharedMesh); var uv = am.uv; if (uv == null || uv.Length != am.vertexCount) uv = new Vector2[am.vertexCount];
+                int cell = pn == "BarIn" ? 1 : pn.StartsWith("Core") ? int.Parse(pn.Substring(4)) : mn.EndsWith("ChainMid") ? 2 : mn.EndsWith("ChainDark") ? 3 : mn.EndsWith("ChainGrey") ? (pn == "PlateUp" ? 3 : 0) : mn.EndsWith("WireGrey") ? 4 : mn.EndsWith("Red") ? 6 : mn.EndsWith("Green") ? 7 : 5;
+                for (int q = 0; q < uv.Length; q++)
+                    uv[q] = pn == "Top" ? new Vector2(uv[q].x * 24.8f / aw, uv[q].y) : pn == "BarLabel" ? new Vector2((25.8f + 7.4f * uv[q].x) / aw, 1f - 16.6f / ah * (1f - uv[q].y)) : new Vector2(36.5f / aw, 1f - (cell * 4.4f + 2.2f) / ah);
+                am.uv = uv; mf.sharedMesh = am; mf.GetComponent<MeshRenderer>().sharedMaterial = TexMat("T_ChainLink", true);
+            }
         }
 
         /// <summary>Концевик цепи: +z — к цепи, шарнир на z = Le/2. round — со скруглённой головой и хвостом (сервисная: неподвижный, валидатор: на зоне),

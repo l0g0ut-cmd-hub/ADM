@@ -47,10 +47,12 @@ def rear():
     d.rectangle((560, 262, 690, 270), fill=(90, 92, 98))
     im.save(os.path.join(OUT, "T_ValRear.png"))
 
-def bottom():
-    # нижняя монтажная плита 0,30 × 0,12 м: надпись MONIRON (вдавлена, темнее)
-    W, H = 1500, 600; im = Image.new("RGB", (W, H), BLACK)
-    lg = mark((48, 50, 56), h=110); im.paste(lg, ((W - lg.width) // 2 + 120, 120), lg)
-    im.save(os.path.join(OUT, "T_ValBottom.png"))
+def side_mark():
+    # надпись MONIRON, вдавленная в левый бок корпуса, 131,5 × 12,6 мм (каталог T-06767): буквы темнее бока, под верхней кромкой тень, нижняя кромка светлая
+    m = mark((255, 255, 255), h=126); m = m.resize((1315, 126), Image.LANCZOS); a = np.array(m)[..., 3] > 127
+    rgb = np.zeros(a.shape + (4,), np.uint8); rgb[a] = (47, 48, 52, 255)
+    up = np.zeros_like(a); up[4:] = a[:-4]; rgb[a & ~up] = (22, 22, 24, 255)      # верхняя кромка в тени
+    dn = np.zeros_like(a); dn[:-3] = a[3:]; rgb[a & ~dn] = (104, 106, 112, 255)   # нижняя ловит свет
+    Image.fromarray(rgb, "RGBA").save(os.path.join(OUT, "T_ValSideMark.png"))
 
-top(); rear(); bottom(); print("ok")
+top(); rear(); side_mark(); print("ok")
