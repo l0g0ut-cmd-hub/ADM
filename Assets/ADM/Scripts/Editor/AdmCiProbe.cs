@@ -517,6 +517,13 @@ namespace Adm.EditorTools
             C("validator").ForceInstalled(true); C("validator_drawer").ForceOpen(true); C("top_cover").ForceInstalled(true); C("validator_lid").ForceOpen(true); Pose();
             Shot(cam, orbit, dir, "45_lid_in_place", 55, 25, 1.0f, log, C("validator").transform.position - tg);
             C("validator_lid").ForceOpen(false); Pose();
+            // передний край крышки над выдвинутыми зонами — ракурсы заказчика 24.12 и фото v5_top_zones_full_out
+            C("service_drawer").ForceOpen(true); Pose();
+            Near(cam, dir, "N14_lid_right", "top_cover", new Vector3(0.15f, 0f, -0.24f), new Vector3(0.30f, 0.62f, -0.62f), 0.38f, 45f, log);
+            Near(cam, dir, "N15_lid_left", "top_cover", new Vector3(-0.17f, 0f, -0.24f), new Vector3(0.20f, 0.62f, -0.70f), 0.34f, 45f, log);
+            Near(cam, dir, "N16_lid_mid", "top_cover", new Vector3(-0.03f, 0f, -0.24f), new Vector3(0.05f, 0.75f, -0.62f), 0.26f, 45f, log);
+            C("service_drawer").ForceOpen(false); Pose();
+            Near(cam, dir, "N17_lid_corner_closed", "top_cover", new Vector3(-0.22f, 0f, -0.22f), new Vector3(-0.75f, 0.60f, 0.10f), 0.30f, 45f, log);
             C("validator_drawer").ForceOpen(false); Pose();
             Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
             // кадр 55_chains_side убран: рендер этого ракурса стабильно виснет (сборки 106 и 108), цепи видны на 51–54 и T1–T4
