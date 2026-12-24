@@ -14,6 +14,7 @@ on:
       size: { description: "ширина высота", default: "1920 1080" }
       parts: { description: "какие части (JSON), пусто — все", default: "" }
       out: { description: "имя файла", default: "tour_master" }
+      list: { description: "только склеить: файл со списком частей из релиза film", default: "" }
 
 permissions:
   contents: write
@@ -105,6 +106,19 @@ jobs:
           sudo apt-get install -yq ffmpeg >/dev/null
           gh release download film -p "${{ inputs.out }}_part_*.mp4" -R "$GITHUB_REPOSITORY"
           for f in $(ls ${{ inputs.out }}_part_*.mp4 | sort); do echo "file '$f'"; done > list.txt; cat list.txt
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart ${{ inputs.out }}.mp4
+          ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 ${{ inputs.out }}.mp4
+          gh release upload film ${{ inputs.out }}.mp4 --clobber -R "$GITHUB_REPOSITORY"
+
+  glue:
+    if: inputs.list != ''
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq ffmpeg >/dev/null
+          while read -r f; do [ -n "$f" ] || continue; gh release download film -p "$f" -R "$GITHUB_REPOSITORY"; echo "file '$f'" >> list.txt; done < "${{ inputs.list }}"
           ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart ${{ inputs.out }}.mp4
           ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 ${{ inputs.out }}.mp4
           gh release upload film ${{ inputs.out }}.mp4 --clobber -R "$GITHUB_REPOSITORY"
