@@ -138,12 +138,14 @@ def val_seal():
     знак и слово MONIRON, штрихкод, номер (замаскирован) и строка мелкого текста. На фото 1 под другим углом она почти не видна — поэтому тон тёмный."""
     import numpy as np
     k = 2; W, H = 1160, 420; rng = np.random.default_rng(5); n = rng.normal(0, 1, (H // 12, W // 12)).astype(np.float32)
-    base = np.zeros((H, W, 3), np.float32); base[:] = (42, 54, 38); base += np.asarray(Image.fromarray(n).resize((W, H), Image.BICUBIC))[..., None] * 2.0
+    base = np.zeros((H, W, 3), np.float32); base[:] = (50, 68, 38); base += np.asarray(Image.fromarray(n).resize((W, H), Image.BICUBIC))[..., None] * 2.0
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); g = np.exp(-(((xx - 640) / 90) ** 2 + ((yy - 235) / 70) ** 2)); base += g[..., None] * np.array((12, 52, 12), np.float32)
     im = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA"); d = ImageDraw.Draw(im, "RGBA")
-    for c in range(-2, 7):
-        for sg in (1, -1):
-            x0 = c * 235; d.line((x0, 0 if sg > 0 else H, x0 + 330, H if sg > 0 else 0), fill=(72, 88, 62, 85), width=9)
+    for sg in (1, -1):   # полосы сетки 2,4 мм шириной, ячейка 24×14,5 мм (v5_validator_pos_sensor_chains крупно)
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); e = ImageDraw.Draw(lay)
+        for c in range(-3, 4): x0 = 190 + c * 480; e.line((x0, -20 if sg > 0 else H + 20, x0 + 767, H + 20 if sg > 0 else -20), fill=(112, 136, 84, 92), width=42)
+        im.alpha_composite(lay)
+    d = ImageDraw.Draw(im, "RGBA")
     a = Image.open("docs/kb/reference/moniron_logo_vector.png").convert("RGBA"); al = a.getchannel("A")
     if al.getextrema()[0] == 255: al = a.convert("L").point(lambda v: 255 - v)
     al = al.point(lambda v: 255 if v > 127 else 0); al = al.crop(al.getbbox()); al = al.resize((620, 58), Image.LANCZOS); im.paste(Image.new("RGBA", al.size, (16, 20, 12, 255)), (330, 62), al)
