@@ -1299,15 +1299,17 @@ namespace Adm.EditorTools
                 float o = s * 120f, i = s * 80.5f; float xa = Mathf.Min(o, i), xb = Mathf.Max(o, i);
                 // нижняя часть стойки сбоку открыта: между лицом и задней стенкой четыре ячейки (safe_open_bag, запасная рама)
                 float xi = s * 100f, xl0 = Mathf.Min(i, xi), xl1 = Mathf.Max(i, xi), xc0 = Mathf.Min(o, xi), xc1 = Mathf.Max(o, xi);
-                Bx(t, "PostLower", xl0, xl1, 20f, 78.1f, 1.5f, 45f, "BagPlastic", 0f);
+                Bx(t, "PostLower", xl0, xl1, 20f, 78.1f, 1.5f, 9f, "BagPlastic", 0f);   // изнутри стойка тонкая: на двух фото красная планка и её крайний винт видны у самой кромки окна
                 Bx(t, "PostLowerFace", xa, xb, 20f, 78.4f, 0f, 3f, "BagPlastic", 0.0006f);
                 Bx(t, "PostLowerBack", xc0, xc1, 0f, 78.1f, 37f, 45f, "BagPlastic", 0f);
                 foreach (var (ra, rb) in new[] { (31f, 34f), (50f, 53f), (62f, 65f), (76f, 78.1f) }) Bx(t, "PostRib", xc0, xc1, ra, rb, 2f, 38f, "BagPlastic", 0f);
-                Bx(t, "PostUpper", xa, xb, 78.9f, 118f, -0.6f, 45f, "BagPlastic", 0.0010f);
+                Bx(t, "PostUpper", xa, xb, 78.9f, 118f, -0.6f, 9f, "BagPlastic", 0.0010f);
+                Bx(t, "PostUpperSide", xc0, xc1, 78.9f, 118f, 8.4f, 45f, "BagPlastic", 0f);
+                Bx(t, "PostUpperTop", xl0, xl1, 110f, 118f, 8.4f, 45f, "BagPlastic", 0f);
                 // окно глубокое: от лица до красной планки 70 мм, стенки проёма в тени — почти чёрные (safe_open_bag, bag_installed_spare_left, v5_safe_bag_box вместе)
-                Bx(t, "WindowWall", Mathf.Min(i, s * 84f), Mathf.Max(i, s * 84f), 20f, 112f, 45f, 73f, "BagPlastic", 0f);
-                Bx(t, "WindowShade", Mathf.Min(i, s * 80.2f), Mathf.Max(i, s * 80.2f), 20.5f, 112f, 1.6f, 72f, "BagShade", 0f);
-                Bx(t, "PostSeam", xa + 0.4f, xb - 0.4f, 77.5f, 79.5f, 0.8f, 44f, "Void", 0f);
+                Bx(t, "WindowShade", Mathf.Min(xi, s * 99.2f), Mathf.Max(xi, s * 99.2f), 20.5f, 110f, 9f, 72f, "BagShade", 0f);
+                Bx(t, "WindowEdge", Mathf.Min(i, s * 80.2f), Mathf.Max(i, s * 80.2f), 20.5f, 112f, 1.6f, 9f, "BagShade", 0f);
+                Bx(t, "PostSeam", xa + 0.4f, xb - 0.4f, 77.5f, 79.5f, 0.8f, 8.6f, "Void", 0f); Bx(t, "PostSeam", xc0 + 0.4f, xc1 - 0.4f, 77.5f, 79.5f, 8f, 44f, "Void", 0f);
                 float so = s * 120f, si = s * 107f;
                 // боковина: сверху чёрная планка 39 мм, под ней красная рейка на пяти заклёпках (ступенька у заднего конца), ниже — ткань мешка
                 Bx(t, "FrameSide", Mathf.Min(so, si), Mathf.Max(so, si), 78.9f, 118f, 44f, TopL, "BagPlastic", 0.0012f);
@@ -1316,7 +1318,7 @@ namespace Adm.EditorTools
                 foreach (float rz in new[] { 53f, 108f, 166f, 225f, 285f })
                 {
                     MeshObj(t, "SideScrew", BagButton(), P(s * 117.5f, 68f, rz), Quaternion.LookRotation(new Vector3(-s, 0, 0)), "ScrewZinc", false).transform.localScale = Vector3.one * 0.84f;   // те же винты с полукруглой головкой
-                    Cyl(t, "SideScrewHex", P(s * 118.8f, 68f, rz), new Vector3(0.0030f, 0.0002f, 0.0030f), "Void", Quaternion.Euler(0, 0, 90));
+                    Cyl(t, "SideScrewHex", P(s * 118.8f, 68f, rz), new Vector3(0.0028f, 0.0002f, 0.0028f), "HoleDull", Quaternion.Euler(0, 0, 90));
                 }
                 float ti = s * HoleX, to = s * 108f;
                 Bx(t, "FrameTopSide", Mathf.Min(s * 80.5f, to), Mathf.Max(s * 80.5f, to), 110f, 118f, 44f, GreenEnd - 18f, "BagPlastic", 0f);
@@ -1355,7 +1357,8 @@ namespace Adm.EditorTools
             // зубцы — длинные пальцы от лица до красной планки (60 мм), входят в её прорези; три длинных, четыре коротких — на 3 мм ниже кромки (три фото вместе)
             foreach (var (a, b, y) in new[] { (-27.6f, -17.8f, 73.3f), (-4.8f, 5.7f, 73.3f), (18.1f, 28.0f, 73.3f), (-75.5f, -56.6f, 86.3f), (-50f, -40.5f, 86.3f), (40.9f, 50.4f, 86.3f), (58.0f, 75.6f, 86.3f) })
             {
-                Bx(sh, "Tooth", a, b, y, 91f, 7.5f, 68.2f, "BagGreen", 0.0005f);
+                Bx(sh, "Tooth", a, b, y, 91f, 7.5f, 9.5f, "BagGreen", 0.0005f);
+                Bx(sh, "ToothBody", a, b, y, 91f, 9f, 68.2f, "BagGreenShade", 0f);   // бока и низ пальцев в тени
                 Bx(sh, "ToothSlot", a - 0.9f, b + 0.9f, y - 1.0f, 91f, 67.4f, 68.1f, "BagShade", 0f);
             }
             Bx(sh, "PegNotch", -3.7f, 3.7f, 108.0f, 115.0f, 4.8f, 5.2f, "BagGreenDark", 0f);
@@ -1373,9 +1376,9 @@ namespace Adm.EditorTools
             foreach (float sx in new[] { -82.5f, -19.8f, 19.8f, 82.5f })
             {
                 MeshObj(sh, "BarScrew", BagButton(), P(sx, 62.8f, 68f), Quaternion.identity, "ScrewZinc", false);
-                Cyl(sh, "BarScrewHex", P(sx, 62.8f, 66.6f), new Vector3(0.0036f, 0.0002f, 0.0036f), "Void", Quaternion.Euler(90, 0, 0));
+                Cyl(sh, "BarScrewHex", P(sx, 62.8f, 66.6f), new Vector3(0.0034f, 0.0002f, 0.0034f), "HoleDull", Quaternion.Euler(90, 0, 0));
             }
-            Bx(sh, "RedRib", -80.2f, -77.2f, 79.5f, 91f, 8f, 68f, "BagRed", 0.0004f);   // ребро слева, вдоль стенки окна
+            Bx(sh, "RedRib", -80.2f, -77.2f, 79.5f, 91f, 8f, 10f, "LatchRed", 0.0004f); Bx(sh, "RedRibBody", -80.2f, -77.2f, 79.5f, 91f, 9.5f, 68f, "BagRedDeep", 0f);   // ребро слева, вдоль стенки окна
             // фиксатор: планка с двумя стойками, под ней язычок с косынками по бокам и оттиснутой стрелкой (bag_installed_spare_left и v5_safe_bag_box крупно, сошлись до 0,5 мм)
             Bx(sh, "LatchBar", 44.1f, 80.2f, 79.2f, 86f, 6f, 17f, "LatchRed", 0.0014f);
             Bx(sh, "LatchPost", 51.6f, 57.6f, 85f, 89.4f, 6.2f, 14f, "LatchRed", 0.0006f);
@@ -1408,7 +1411,7 @@ namespace Adm.EditorTools
                 for (int k = 8; k >= 0; k--) { float a = k / 8f * Mathf.PI / 2f; bp.Add(new Vector2(-0.0355f - 0.0085f * Mathf.Cos(a), -hh + 0.0100f - 0.0085f * Mathf.Sin(a))); }
                 bp.Add(new Vector2(-0.0465f, hh)); bp.Add(new Vector2(-0.1190f, hh)); bp.Add(new Vector2(-0.1205f, hh - 0.0015f));
                 MeshObj(gb, "BracketFront", AdmMeshKit.Plate("bag_bracket193", bp.ToArray(), 0.0016f, 'z'), P(0f, 133f, 5f), Quaternion.Euler(-Mathf.Atan2(0.0220f, 0.0070f) * Mathf.Rad2Deg, 0, 0), "BracketBeige", false);
-                Bx(gb, "BracketDeep", -118f, 118f, 128.8f, 130.2f, 15.6f, 62f, "BracketShade", 0f);
+                Bx(gb, "BracketDeep", -118f, 118f, 128.8f, 130.2f, 15.6f, 154f, "BracketShade", 0f);   // до проёма, куда падают купюры (с 164 мм)
             }
         }
 
@@ -4194,6 +4197,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "BagFilm": c = new Color(0.42f, 0.42f, 0.44f, 0.38f); smooth = 0.94f; bump = "T_Hammer_N"; bumpScale = 2.2f; tiling = new Vector2(0.05f, 0.05f); break;
                 case "BracketMid": c = new Color(0.40f, 0.395f, 0.38f); smooth = 0.30f; break;
                 case "BracketShade": c = new Color(0.085f, 0.083f, 0.080f); smooth = 0.20f; break;
+                case "BagGreenShade": c = new Color(0.020f, 0.185f, 0.110f); smooth = 0.08f; break;
+                case "HoleDull": c = new Color(0.10f, 0.10f, 0.095f); smooth = 0.2f; break;
                 case "BagShade": c = new Color(0.022f, 0.022f, 0.024f); smooth = 0.10f; break;
                 case "BagRedDeep": c = new Color(0.40f, 0.060f, 0.070f); smooth = 0.30f; break;   // красная планка в глубине окна, в тени
                 case "LatchRed": c = new Color(0.80f, 0.115f, 0.125f); smooth = 0.42f; break;
