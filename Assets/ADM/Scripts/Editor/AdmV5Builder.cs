@@ -1566,6 +1566,8 @@ namespace Adm.EditorTools
             float hw = SafeW / 2f;
             // рамка — один лист без швов в углах, наружные углы скруглены (v5_front_printer_receipt, нижний левый угол крупно)
             MeshObj(body, "Frame", AdmMeshKit.FrameRing("safe_frame186", SafeW + 0.0002f, SafeH, 0.0050f, FrameSide + 0.0001f, FrameBottom, SafeW - FrameSide + 0.0001f, SafeH - FrameTop, 0.0010f, 0.0012f, 0.0145f), new Vector3(-hw - 0.0001f, 0, SafeFront), Quaternion.identity, "Steel", true);
+            foreach (var (nx, fxc, fyc, fw, fh) in new[] { ("L", -hw + FrameSide / 2f, SafeH / 2f, FrameSide, SafeH), ("R", hw - FrameSide / 2f, SafeH / 2f, FrameSide, SafeH), ("Top", 0f, SafeH - FrameTop / 2f, SafeW - 2 * FrameSide + 0.004f, FrameTop), ("Bottom", 0f, FrameBottom / 2f, SafeW - 2 * FrameSide + 0.004f, FrameBottom) })
+                Box(body, "FrameBack_" + nx, new Vector3(fxc, fyc, SafeFront + 0.0218f), new Vector3(fw - 0.0004f, fh - 0.0004f, 0.0164f), "Steel", true, 0f);   // тело рамки за листом: сзади она закрыта
             // тёмный зазор вокруг двери (дно щели)
             // только узкая полоса по контуру проёма: сплошная пластина закрывала проём и при открытой двери не было видно сейфа
             {
