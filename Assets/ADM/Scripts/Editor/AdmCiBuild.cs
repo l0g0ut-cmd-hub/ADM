@@ -140,7 +140,7 @@ namespace Adm.EditorTools
                 PlayerSettings.resizableWindow = false; PlayerSettings.runInBackground = true;
                 AdmV5Builder.Film = true;
                 // без сжатия текстур: программный рендер распаковывает BC7 на каждую выборку — это 80 % времени кадра
-                EditorUserBuildSettings.overrideTextureCompression = OverrideTextureCompression.ForceUncompressed;
+                { var op = typeof(EditorUserBuildSettings).GetProperty("overrideTextureCompression"); op.SetValue(null, Enum.Parse(op.PropertyType, "ForceUncompressed")); }
                 EditorUserBuildSettings.overrideMaxTextureSize = 4096;
                 AssetDatabase.Refresh();
                 AdmV5Builder.Build(probe);
