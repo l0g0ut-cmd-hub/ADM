@@ -578,6 +578,9 @@ namespace Adm.EditorTools
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
             }
             C("validator_drawer").ForceOpen(true); Pose();
+            {   // левый бок валидатора при выдвинутой зоне: надпись, вырез, боковина с винтами, рельс (сверять с каталогом T-06767)
+                Vector3 vf = new Vector3(0.33f, -0.17f, 0.02f).normalized; ShotAt(cam, dir, "P9_validator_left", new Vector3(-0.320f, 0.790f, -0.520f), vf, Vector3.up, 40f, 1400, 900, log);
+            }
             C("service_drawer").transform.localPosition += Vector3.back * (0.2910f * InKz); Adm.EnergyChain.RefreshAll();
             ShotAt(cam, dir, "T2_like_photo_top", new Vector3(0.0526f, 1.3147f, -0.1969f), new Vector3(-0.0766f, -0.9712f, 0.2254f), new Vector3(0.0088f, 0.2254f, 0.9742f), 76.55f, 787, 1400, log);   // камера фото 21.12
             // крупно сверху: пьедестал с пломбой, каретка, концевик, шпилька и знак при выдвинутой зоне (фото 1)
@@ -588,6 +591,7 @@ namespace Adm.EditorTools
                 ShotAt(cam, dir, "P7_pedestal_bolts_front", PP(0.0f, 0.13f, -0.150f), PD(0f, -0.88f, 0.47f), PD(0f, 0.47f, 0.88f), 50f, 1200, 900, log);
                 // двойник фото v5_validator_pos_sensor_chains (камера решена по 16 точкам, ошибка до 1 мм; фото обрезано — оно занимает левый верхний квадрат 1400×1400)
                 ShotAt(cam, dir, "V5S_like_sensor_chains", new Vector3(0.0590f, 0.7670f, -0.1145f), new Vector3(-0.0083f, -0.9316f, 0.3634f), new Vector3(-0.0081f, 0.3635f, 0.9316f), 74.24f, 1454, 1640, log);
+                { Vector3 cf = new Vector3(0f, -0.72f, 0.69f); ShotAt(cam, dir, "C1_chain_inner", new Vector3(0.045f, 0.730f, -0.050f), cf, new Vector3(0f, 0.69f, 0.72f), 52f, 1400, 900, log); }
                 ShotAt(cam, dir, "P8_pedestal_bolts_top", PP(0.0f, 0.30f, 0.0f), PD(0f, -1f, 0f), PD(0f, 0f, 1f), 46f, 900, 1200, log);
                 hidV.SetActive(true);
             }
@@ -602,6 +606,7 @@ namespace Adm.EditorTools
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(false); Pose();
             C("service_drawer").transform.localPosition += Vector3.back * (0.4450f * InKz); C("validator_drawer").transform.localPosition += Vector3.back * (0.3470f * InKz); Adm.EnergyChain.RefreshAll();
             ShotAt(cam, dir, "T4_like_photo_service", new Vector3(-0.1068f, 1.1284f, -0.5705f), new Vector3(0.0298f, -0.9986f, 0.0435f), new Vector3(-0.0009f, 0.0435f, 0.9991f), 70.94f, 787, 1400, log);
+            { Vector3 df = new Vector3(-0.30f, -0.80f, 0.52f).normalized; ShotAt(cam, dir, "N18_deck_slope", new Vector3(0.010f, 0.760f, -0.590f), df, Vector3.up, 46f, 1200, 900, log); }   // скат у БП с двумя овальными отверстиями
             C("validator_drawer").ForceOpen(false); C("service_drawer").ForceOpen(true); Pose();
             // фото 2: обе зоны выдвинуты до конца — лапку поднимали, потом она легла обратно
             C("service_drawer").ForceOpen(true); C("validator_drawer").ForceOpen(true); C("zone_pawl").ForceOpen(true); Pose(); C("zone_pawl").ForceOpen(false); Pose();
