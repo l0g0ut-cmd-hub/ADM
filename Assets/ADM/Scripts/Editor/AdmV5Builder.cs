@@ -2377,7 +2377,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var sz = Node("sens_service_zone", s, new Vector3(-0.0525f, 0.0205f, 0.1972f));
             {
                 var sw = sz.transform;
-                Box(sw, "Body", Vector3.zero, new Vector3(0.0350f, 0.0220f, 0.0255f), "White", true, 0.0030f);
+                {   // левый передний угол скруглён и чуть скошен, остальные почти прямые (видео 5,5 с крупно и фото 2)
+                    var bp = new List<Vector2> { new Vector2(0.0175f, -0.01275f), new Vector2(0.0175f, 0.0120f), new Vector2(0.0167f, 0.01275f), new Vector2(-0.0167f, 0.01275f), new Vector2(-0.0175f, 0.0120f), new Vector2(-0.0175f, -0.0048f) };
+                    for (int k = 0; k <= 6; k++) { float a = (180f + 15f * k) * Mathf.Deg2Rad; bp.Add(new Vector2(-0.0115f + 0.0058f * Mathf.Cos(a), -0.0062f + 0.00655f * Mathf.Sin(a))); }
+                    MeshObj(sw, "Body", AdmMeshKit.Plate("svc_switch179", bp.ToArray(), 0.0220f, 'y'), Vector3.zero, Quaternion.identity, "White", true);
+                }
                 Box(sw, "Flange", new Vector3(0, 0, 0.0138f), new Vector3(0.0400f, 0.0240f, 0.0014f), "White", false, 0.0006f);
                 void Press(Transform d, float tip, float len, bool sq)
                 {
@@ -3999,7 +4003,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "PanelDark": c = new Color(0.42f, 0.45f, 0.50f); break;
                 case "PlasticDark": c = new Color(0.10f, 0.10f, 0.11f); smooth = 0.3f; break;
                 case "PlasticBlack": c = new Color(0.03f, 0.03f, 0.035f); smooth = 0.4f; break;
-                case "ChainGrey": c = new Color(0.034f, 0.0345f, 0.036f); smooth = 0.34f; break;     // звенья YChcn — тёмно-серый пластик
+                case "ChainGrey": c = new Color(0.027f, 0.027f, 0.028f); smooth = 0.34f; break;     // звенья YChcn — тёмно-серый пластик
                 case "Fr4": c = new Color(0.27f, 0.245f, 0.19f); smooth = 0.25f; break;              // торец и кайма платы без маски
                 case "Cream": c = new Color(0.88f, 0.85f, 0.75f); smooth = 0.3f; break;             // кабель DF-PI-06
                 case "TapeYellow": c = new Color(0.93f, 0.86f, 0.42f); smooth = 0.35f; break;        // лента трансформатора, плёночные конденсаторы
