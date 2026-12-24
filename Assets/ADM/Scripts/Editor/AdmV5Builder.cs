@@ -1001,7 +1001,7 @@ namespace Adm.EditorTools
                 Box(_root, "HeadFloorLip", new Vector3(0.2053f, SafeH + 0.0010f, -0.3122f), new Vector3(0.0846f, 0.0022f, 0.0596f), "SteelHammer", false, 0f);
                 Cyl(_root, "HeadFloorRivet", new Vector3(0.2232f, SafeH + 0.0028f, -0.3203f), new Vector3(0.0078f, 0.0016f, 0.0078f), "PlasticDark");
                 foreach (float wy2 in new[] { 0.0668f, 0.0253f })
-                    Cyl(_root, "WallScrew", new Vector3(0.1933f, SafeH + wy2, wz - 0.001f), new Vector3(0.007f, 0.002f, 0.007f), "Zinc", Quaternion.Euler(90, 0, 0));
+                    PanScrew(_root, "WallScrew", new Vector3(0.1933f, SafeH + wy2, wz - 0.0002f), 0.0072f, 30f, Quaternion.Euler(-90, 0, 0));
             }
 
             // ---- датчики сейфа
@@ -1557,6 +1557,14 @@ namespace Adm.EditorTools
         const float HingeX = 0.0104f, HingeZ = 0.0127f, HingeR = 0.0129f;
         static readonly float[] HingeTops = { 0.4717f, 0.130f };   // верх клина верхней и нижней петли, высота клина 37 мм, цилиндра под ним 34 мм
         const float HingeWedgeH = 0.036f, HingeBarrelH = 0.036f;
+
+        /// <summary>Винт с плоско-выпуклой головкой под крест, смотрит вверх (или по rot): головка и шлиц видны на всех крупных фото v5.</summary>
+        static void PanScrew(Transform p, string n, Vector3 pos, float dia, float turn, Quaternion? rot = null)
+        {
+            var g = Group(p, n); g.localPosition = pos; g.localRotation = rot ?? Quaternion.identity;
+            MeshObj(g, "Head", AdmMeshKit.Lathe("pan_unit191", new[] { new Vector2(0.5f, 0f), new Vector2(0.5f, -0.09f), new Vector2(0.47f, -0.16f), new Vector2(0.36f, -0.22f), new Vector2(0.18f, -0.25f), new Vector2(0.0001f, -0.26f) }, 32), Vector3.zero, Quaternion.Euler(90, 0, 0), "ScrewZinc", false).transform.localScale = Vector3.one * dia;
+            foreach (float a in new[] { turn, turn + 90f }) Box(g, "Slot", new Vector3(0, dia * 0.254f, 0), new Vector3(dia * 0.46f, dia * 0.030f, dia * 0.085f), "BoltDull", false, 0f).transform.localRotation = Quaternion.Euler(0, a, 0);
+        }
 
         /// <summary>Верх крышки головы: лист 2 мм лежит на отбортовках (111 мм от дна) — на 6 мм ниже верха пластиковых панелей (v5_top_view, v5_top_zones_full_out).</summary>
         const float LidTop = SafeH + HeadH - 0.006f;
@@ -2116,7 +2124,8 @@ namespace Adm.EditorTools
             const float UpsL = 0.1645f, UpsW = 0.1476f, UpsX = -0.0040f;   // 148 мм, задний торец −0,124 (видео 2 с)
             const float UpsH = 0.093f, UpsY = 0.0066f + UpsH / 2f;   // верх ≈119 мм — проходит под передней поперечиной рамы головы
             var ups = Node("ups", s, new Vector3(UpsX, UpsY, F + PanelD + UpsL / 2f));
-            Box(s, "UpsUnderPanel", new Vector3(UpsX, UpsY - 0.0002f, F + PanelD - 0.0060f), new Vector3(UpsW, UpsH, 0.0124f), "UpsBlack", false, 0f);   // передний конец ИБП уходит под открытую сзади панель (фото 2)
+            Box(s, "UpsUnderPanel", new Vector3(UpsX, UpsY - 0.0002f, F + PanelD - 0.0060f), new Vector3(UpsW, UpsH, 0.0124f), "UpsBlack", false, 0f);
+            Box(s, "UpsLidUnderPanel", new Vector3(UpsX, UpsY + UpsH / 2f + 0.0001f, F + PanelD - 0.0058f), new Vector3(UpsW + 0.002f, 0.0008f, 0.0122f), "UpsTopPlain", false, 0f);   // передний конец ИБП уходит под открытую сзади панель (фото 2)
             BuildUps(ups.transform, UpsW, UpsH, UpsL);   // ширина 135 мм — по фото 22.12 (сравнение с шириной серой панели на том же уровне)
             {   // фото сверху 22.12 и видео (5.5–6 с): у левого борта ИБП, на его заднем торце — чёрный молотковый кронштейн
                 // ≈16×34 мм сверху, из него наружу (влево) выходит белая стяжка
@@ -3220,7 +3229,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Box(val, "RearFrameFlange", new Vector3((rxl + rfT + rxr) / 2f - 0.0035f, hp - 0.0125f, rf0 + rfM - 0.0009f), new Vector3(rfW - rfT - 0.0360f, 0.023f, 0.0018f), "SteelHammer", false, 0.0005f);
             Box(val, "RearFrameFlange", new Vector3(rxl + rfT / 2f, hp - 0.0115f, rf0 + rfL - 0.0009f), new Vector3(rfT, 0.025f, 0.0018f), "SteelHammer", false, 0.0005f);
             foreach (var (sx, sz) in new[] { (-0.0583f, 0.0089f), (0.0560f, 0.0094f), (-0.0426f, 0.0432f), (-0.0423f, 0.0705f) })
-                Cyl(val, "RearFrameScrew", new Vector3(sx, hp + 0.0029f, rf0 + sz), sx > -0.05f && sx < 0f ? new Vector3(0.0108f, 0.0022f, 0.0108f) : new Vector3(0.0098f, 0.0022f, 0.0098f), "BoltBright");
+                PanScrew(val, "RearFrameScrew", new Vector3(sx, hp + 0.0018f, rf0 + sz), sx > -0.05f && sx < 0f ? 0.0106f : 0.0098f, sx * 3000f);
             // слева от рамки — кремовый ролик на тонком пруте (фото сверху 21.12, 12:22, крупно; видео 2 с): слева скруглён, Ø9 мм, справа вилка,
             // от неё назад прут ≈31 мм к чёрному рычагу
             {
@@ -4087,6 +4096,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "HeadTop": c = new Color(0.180f, 0.180f, 0.183f); smooth = 0.42f; bump = "T_Hammer_N"; bumpScale = 0.30f; break;   // отбортовки, поперечина, плита валидатора сверху: на всех кадрах тёмно-серые (50–65 из 255), а не чёрные
                 case "TrayHammer": c = new Color(0.024f, 0.024f, 0.027f); metal = 0.2f; smooth = 0.55f; bump = "T_Hammer_N"; bumpScale = 0.34f; break;   // дно сервисной зоны: чёрное, искры редкие (v5_top_zones_full_out)
                 case "LidTab": c = new Color(0.030f, 0.030f, 0.033f); smooth = 0.34f; break;   // отгиб крышки: та же краска, без рельефа — на узком сгибе рельеф давал рябь
+                case "ScrewZinc": c = new Color(0.76f, 0.77f, 0.78f); metal = 0.35f; smooth = 0.55f; break;
+                case "UpsTopPlain": c = new Color(0.440f, 0.447f, 0.475f); smooth = 0.25f; break;   // цвет крышки ИБП между отверстиями
                 case "HammerDark": c = new Color(0.030f, 0.030f, 0.034f); metal = 0.35f; smooth = 0.62f; bump = "T_Hammer_N"; bumpScale = 0.55f; break;   // молотковая краска внутри: чёрная, с искрами от лампы
                 case "HammerMid": c = new Color(0.130f, 0.132f, 0.138f); smooth = 0.62f; bump = "T_Hammer_N"; bumpScale = 0.8f; break;   // молотковая в полутени: полка у БП, планка у ИБП
                 case "BarHammer": c = new Color(0.225f, 0.227f, 0.234f); smooth = 0.52f; bump = "T_Hammer_N"; bumpScale = 0.75f; break;   // передняя поперечина: на видео светлая, с видной молотковой фактурой

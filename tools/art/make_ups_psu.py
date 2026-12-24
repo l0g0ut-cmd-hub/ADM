@@ -79,7 +79,7 @@ def ups_rear():
     W, H = 840, 260; im = Image.new("RGBA", (W, H), (40, 42, 47, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((8, 8, W - 9, H - 9), radius=26, outline=(178, 180, 186, 255), width=9); im.save(os.path.join(OUT, "T_UpsRear.png"))
 ups_rear()
-perf("T_UpsSide.png", UL, 62, 5, (100, 101, 106), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
+perf("T_UpsSide.png", UL, 62, 5, (36, 37, 40), 3.0, 5.0, (UL - 72, 10, UL - 14, 54), cut=False, hole_rgb=(6, 6, 7), grain=5)  # часть боковины ниже бортов крышки
 
 REGF = lambda s: ImageFont.truetype(REG, s)
 
