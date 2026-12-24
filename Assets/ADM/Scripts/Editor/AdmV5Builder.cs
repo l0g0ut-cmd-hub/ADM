@@ -3319,13 +3319,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     void Tri(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 dir)
                     {
                         var nn = Vector3.Cross(p1 - p0, p2 - p0).normalized; if (Vector3.Dot(nn, dir) < 0) { (p1, p2) = (p2, p1); nn = -nn; }
-                        foreach (var q in new[] { p0, p1, p2 }) { rti.Add(rv.Count / 3); rv.AddRange(new[] { q.x, q.y, q.z }); rn.AddRange(new[] { nn.x, nn.y, nn.z }); }
+                        foreach (var q in new[] { p0, p1, p2 }) { rti.Add(rv.Count / 3); rv.AddRange(new[] { q.x * 1000f, q.y * 1000f, q.z * 1000f }); rn.AddRange(new[] { nn.x, nn.y, nn.z }); }
                     }
                     Vector3 RP(Vector2 q, float sd) => new Vector3(sd * Th(q), q.y, q.x);
                     int rl = rp.Length - 1;
                     foreach (float sd in new[] { -1f, 1f }) for (int i = 0; i < rl - 1; i++) Tri(RP(rp[rl], sd), RP(rp[i], sd), RP(rp[i + 1], sd), Vector3.right * sd);
                     for (int i = 0; i < rl - 1; i++) { var ro = new Vector3(0, 0.3f, -1f); Tri(RP(rp[i], -1), RP(rp[i], 1), RP(rp[i + 1], 1), ro); Tri(RP(rp[i], -1), RP(rp[i + 1], 1), RP(rp[i + 1], -1), ro); }
-                    var rib = AdmMeshKit.Data("val_chute_rib192", rv.ToArray(), rn.ToArray(), rti.ToArray());
+                    var rib = AdmMeshKit.Data("val_chute_rib194", rv.ToArray(), rn.ToArray(), rti.ToArray());
                     for (int k = -1; k <= 1; k++) MeshObj(val, "ChuteRib", rib, V(0.0002f + k * 0.0207f, 0, 0), Quaternion.identity, "PcbBlack", false);
                 }
                 Box(val, "ChuteFloor", V(0, -0.0540f, -0.0340f), new Vector3(TW, 0.0010f, 0.0240f), "Void", false, 0f);
