@@ -2814,8 +2814,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     Cyl(vt, "FootWasher", M(sg * 46.3f, -0.0454f, -9.7f), new Vector3(0.0110f, 0.0010f, 0.0110f), "Zinc"); Cyl(vt, "FootNut", M(sg * 46.3f, -0.0432f, -9.7f), new Vector3(0.0084f, 0.0036f, 0.0084f), "Zinc"); Cyl(vt, "FootStud", M(sg * 46.3f, -0.0392f, -9.7f), new Vector3(0.0044f, 0.0060f, 0.0044f), "Zinc");
                 }
                 MeshObj(vt, "AdjustPlate", AdmMeshKit.Plate("vps_adjust151", new[] { Q(-23f, 1.8f), Q(23.5f, 1.8f), Q(22f, 36.8f), Q(16f, 42.3f), Q(-16.5f, 42.3f), Q(-22.5f, 37f) }, 0.0015f, 'y'), new Vector3(0, yb0 + 0.0008f, 0), Quaternion.identity, "SteelHammer", false);
-                foreach (var (ax2, az2) in new[] { (-15f, 33.2f), (12.4f, 33.2f) }) Cyl(vt, "AdjustHole", M(ax2, yb0 + 0.0016f, az2), new Vector3(0.0034f, 0.0003f, 0.0034f), "Void");   // круглые отверстия (видео 11 с)
-                foreach (var (bx2, bz2) in new[] { (-14.8f, 27.5f), (12.6f, 28.6f) }) { Cyl(vt, "AdjustWasher", M(bx2, yb0 + 0.0019f, bz2), new Vector3(0.0070f, 0.0007f, 0.0070f), "Zinc"); Cyl(vt, "AdjustBolt", M(bx2, yb0 + 0.0034f, bz2), new Vector3(0.0054f, 0.0026f, 0.0054f), "Zinc"); Cyl(vt, "AdjustHex", M(bx2, yb0 + 0.0048f, bz2), new Vector3(0.0026f, 0.0003f, 0.0026f), "Void"); }
+                foreach (float ax2 in new[] { -14.7f, 12.8f })
+                {   // продольные пазы 3,7×20 мм: в них ходят винты щеки, в верхнем конце видно отверстие площадки (v5_validator_pos_sensor_chains, по плоскости площадки)
+                    Box(vt, "AdjustSlot", M(ax2, yb0 + 0.0016f, 29.7f), new Vector3(0.0037f, 0.0003f, 0.0166f), "ShelfBlack", false, 0f);
+                    foreach (float az2 in new[] { 23.4f, 36.0f }) Cyl(vt, "AdjustSlotEnd", M(ax2, yb0 + 0.0016f, az2), new Vector3(0.0037f, 0.0003f, 0.0037f), "ShelfBlack");
+                    Cyl(vt, "AdjustHole", M(ax2, yb0 + 0.0017f, 35.6f), new Vector3(0.0034f, 0.0003f, 0.0034f), "Void");
+                }
+                foreach (var (bx2, bz2) in new[] { (-14.7f, 27.3f), (12.8f, 28.4f) }) { Cyl(vt, "AdjustWasher", M(bx2, yb0 + 0.0019f, bz2), new Vector3(0.0070f, 0.0007f, 0.0070f), "Zinc"); Cyl(vt, "AdjustBolt", M(bx2, yb0 + 0.0034f, bz2), new Vector3(0.0054f, 0.0026f, 0.0054f), "Zinc"); Cyl(vt, "AdjustHex", M(bx2, yb0 + 0.0048f, bz2), new Vector3(0.0026f, 0.0003f, 0.0026f), "Void"); }
                 Box(vt, "AdjustFlange", M(1.2f, yb0 + 0.0088f, 2.9f), S(47.5f, 0.0176f, 1.3f), "SteelHammer", false, 0.0004f);
                 // KDN-1: белая планка спереди, воротник и толкатель, корпус позади щеки — слева скошен, угол скруглён
                 Box(vt, "KDN", M(0.7f, yb0 + 0.0084f, 1.1f), S(40.3f, 0.0150f, 2.2f), "White", true, 0.0006f);
