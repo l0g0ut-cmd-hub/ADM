@@ -2581,7 +2581,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         const float szA = -0.2925f, szM = -0.0482f;
                         Box(v, "ValSide", new Vector3(sxp, 0.0275f, (szA + szM) / 2f), new Vector3(0.0026f, 0.0490f, szM - szA), "HammerLit", true, 0f);
                         Box(v, "ValSideRear", new Vector3(sxp, 0.0345f, (szM + sz1) / 2f), new Vector3(0.0026f, 0.0630f, sz1 - szM), "HammerLit", true, 0f);
-                        Box(v, "ValSideFrontBlack", new Vector3(sxp + 0.0004f, 0.0275f, (sz0 + szA) / 2f), new Vector3(0.0017f, 0.0490f, szA - sz0), "Void", false, 0f);
+                        Box(v, "ValSideFrontBlack", new Vector3(sxp + 0.0004f, 0.0275f, (sz0 + szA) / 2f), new Vector3(0.0017f, 0.0490f, szA - sz0), "ShelfBlack", false, 0f);
                     }
                     Box(v, "ValSideFlange", new Vector3(sxp + inw * 0.005f, 0.0043f, szc), new Vector3(0.01f, 0.0025f, sz1 - sz0), "HeadInside", false, 0.0006f);
                 }
@@ -2600,7 +2600,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 MeshObj(v, "ValSideTab", AdmMeshKit.Plate("val_side_tab180", Mm(2.6f, -291.4f, 13.3f, -291.4f, 13.3f, -305.5f, 10.4f, -307.6f, 2.6f, -300.8f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0400f, -0.0014f), Quaternion.identity, "ShelfBlack", false);
                 MeshObj(v, "ValSideTabGlint", AdmMeshKit.Tube("val_tab_glint180", new[] { new Vector3(-0.1189f, 0.0409f, -0.2914f), new Vector3(-0.1189f, 0.0409f, -0.3008f), new Vector3(-0.1111f, 0.0409f, -0.3076f), new Vector3(-0.1082f, 0.0409f, -0.3055f) }, 0.0004f, 5, 2), new Vector3(0, 0, -0.0014f), Quaternion.identity, "EdgeGlint", false);
                 Box(v, "ValSideTabDrop", new Vector3(-0.1150f, 0.0338f, -0.3056f), new Vector3(0.0099f, 0.0120f, 0.0012f), "ShelfBlack", false, 0f).transform.localRotation = Quaternion.Euler(0, 40.9f, 0);
-                Box(v, "ValSideTabFill", new Vector3(-0.1073f, 0.0600f, -0.3110f), new Vector3(0.0120f, 0.0012f, 0.0320f), "Void", false, 0f);   // под вырезом панели виден чёрный лист, а не пол
+                Box(v, "ValSideTabFill", new Vector3(-0.1073f, 0.0516f, -0.3110f), new Vector3(0.0120f, 0.0012f, 0.0320f), "Void", false, 0f);   // под вырезом панели виден чёрный лист, а не пол
                 MeshObj(v, "ValSideTabLow", AdmMeshKit.Plate("val_side_tabl180", Mm(9.6f, -305f, 15.6f, -305f, 15.6f, -321.8f, 9.6f, -314.5f), 0.0016f, 'y'), new Vector3(-0.1215f, 0.0360f, 0), Quaternion.identity, "ShelfBlack", false);
                 // левая боковина рядом с плитой валидатора отогнута наружу над рельсом: полоса 11×98 мм с двумя вырезами слева (пять ракурсов сошлись: высота 65, от −47,5 до +50)
                 MeshObj(v, "ValSideFlangeL", AdmMeshKit.Plate("val_side_flange162", Mm(-1.7f, -48.2f, 8.8f, -48.2f, 8.8f, 50.2f, -2.0f, 50.2f, -1.9f, 27.5f, 2.3f, 24.0f, 2.3f, 10.5f, -1.7f, 7.0f, -1.5f, -23.5f, 2.4f, -28.0f, 2.4f, -36.0f, -1.6f, -39.5f), 0.0020f, 'y'), new Vector3(-0.1215f, 0.0652f, 0), Quaternion.identity, "HammerDark", false);
@@ -3012,6 +3012,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 void Member(Transform p, string m, float px, float py, float w0, float w1, float l0, float l1, float hh, float th, float dl, float dz = 0f)
                 {
                     Box(p, n + m + "Web", new Vector3(px + dir * (w0 + w1) / 2f, py, zc + dz), new Vector3(w1 - w0, hh * 2f, len - dl), "RailWeb", false, 0f);
+                    if (m != "Outer") { TexMat("T_RailWallLight", false, 0.55f); Decal(p, n + m + "Wall", new Vector3(px + dir * (w1 + 0.0002f), py, zc + dz), new Vector2(len - dl - 0.001f, hh * 2f - 0.0022f), "T_RailWallLight", Quaternion.Euler(0f, dir > 0f ? -90f : 90f, 0f)); }   // снаружи стенка — светлый цинк
                     foreach (float sy in new[] { -1f, 1f })
                     {
                         Box(p, n + m + "Lip", new Vector3(px + dir * (l0 + l1) / 2f, py + sy * (hh - th / 2f), zc + dz), new Vector3(l1 - l0, th, len - dl), n == "RailL_" && m == "Inner" ? "RailWeb" : svcR && m == "Outer" && sy < 0f ? "RailWeb" : "RailChrome", false, 0.0004f);
@@ -3269,7 +3270,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Box(val, "BasePlate", new Vector3(0, -hy + 0.002f, 0), new Vector3(W, 0.004f, L), "ValidatorBlack", true, 0.002f);
             // вдавленная надпись MONIRON — на левом боку, 131×12,6 мм, верх в 20 мм от верхней кромки (каталог T-06767; её же видно на фото 2 над боковиной зоны)
             const float WX = 0.0019f;   // левый бок стоит на 1,9 мм дальше от оси, чем правый (три ракурса)
-            Decal(val, "SideMark", new Vector3(-W / 2f - WX - 0.0002f, 0.0157f, -0.0943f), new Vector2(0.1315f, 0.0126f), "T_ValSideMark", Quaternion.Euler(0, 90f, 0), true);
+            Decal(val, "SideMark", new Vector3(-W / 2f - WX - 0.0008f, 0.0157f, -0.0943f), new Vector2(0.1315f, 0.0126f), "T_ValSideMark", Quaternion.Euler(0, 90f, 0), true);
             foreach (float sx in new[] { -1f, 1f })
                 Box(val, "SideLow", new Vector3(sx * (W / 2f + (sx < 0f ? WX : 0f) - t / 2f), (sj - hy) / 2f, 0), new Vector3(t, sj + hy - 0.002f, L - 0.006f), "ValidatorBlack", true, 0.0015f);
             Box(val, "FrontLow", new Vector3(0, -hy + 0.016f, -hz + 0.002f), new Vector3(W, 0.024f, 0.004f), "ValidatorBlack", false, 0.0015f);
@@ -3448,6 +3449,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 float sw = (W - WL) / 2f - 0.001f + (sx < 0f ? WX : 0f), sxo = sx * (W / 2f + (sx < 0f ? WX : 0f)), sxm = sxo - sx * sw / 2f, sz9 = -hz - ValExt - ValUnder, sz8 = hz - RB;
                 // в верхней кромке боковины — вырез 8,7 мм со скошенными краями (каталог T-06767: 40,3…11,6 мм перед передним винтом; фото 2, v5_top_zones_full_out)
                 const float nA = -0.1139f, nB = -0.1217f, nC = -0.1373f, nD = -0.1442f, nDp = 0.0087f;
+                MeshObj(val, "SideSkin", AdmMeshKit.Plate("val_side_skin208" + (sx < 0f ? "l" : "r"), new[] { new Vector2(sz9, -hy), new Vector2(hz - 0.003f, -hy), new Vector2(hz - 0.003f, sj - 0.002f), new Vector2(sz8, sj - 0.002f), new Vector2(sz8, hy - 0.0004f), new Vector2(nA, hy - 0.0004f), new Vector2(nB, hy - nDp), new Vector2(nC, hy - nDp), new Vector2(nD, hy - 0.0004f), new Vector2(sz9, hy - 0.0004f) }, 0.0006f, 'x'), new Vector3(sxo + sx * 0.0003f, 0, 0), Quaternion.identity, "ValidatorBlack", false);   // бок корпуса — одна гладкая стенка без стыков (каталог T-06767)
                 MeshObj(val, "SideHigh", AdmMeshKit.Plate("val_side_high198" + (sx < 0f ? "l" : "r"), new[] { new Vector2(sz9, sj), new Vector2(sz8, sj), new Vector2(sz8, hy), new Vector2(nA, hy), new Vector2(nB, hy - nDp), new Vector2(nC, hy - nDp), new Vector2(nD, hy), new Vector2(sz9, hy) }, sw, 'x'), new Vector3(sxm, 0, 0), Quaternion.identity, "ValidatorBlack", true);
                 foreach (var (na, nb) in new[] { (nA, nB), (nD, nC) })   // скосы на всех кадрах тёмные
                 {
