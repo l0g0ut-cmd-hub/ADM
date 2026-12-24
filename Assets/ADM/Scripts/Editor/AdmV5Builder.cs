@@ -1279,6 +1279,33 @@ namespace Adm.EditorTools
         const float FloorY = 0.0390f, BagX = 0.0783f, BagFrameW = 0.240f, BagFrameH = 0.118f, BagFrameD = 0.2f, BagRailHalf = 0.1164f, BagK = 0.875f, BagFrontZ = -0.1600f, BagFrameBottom = 0.4035f;
         static float BagFrameY => BagFrameBottom + BagFrameH * BagK / 2f;
 
+        /// <summary>Клетка плиты с овальным пазом: верх на y = 0, заглубление 2,4 мм, на дне сквозная прорезь. Полуразмеры клетки — в мм.</summary>
+        static Mesh OvalCell(float hx, float hz)
+        {
+            const int N = 48; var v = new List<float>(); var n = new List<float>(); var t = new List<int>();
+            Vector2 Oval(float a, float r, float half) { float c = Mathf.Cos(a), q = Mathf.Sin(a); return new Vector2(c * r, q * r + (q > 1e-4f ? half : q < -1e-4f ? -half : 0f)); }
+            void Ring(System.Func<int, Vector3> A, System.Func<int, Vector3> B, System.Func<int, Vector3> Nn)
+            {
+                int b = v.Count / 3;
+                for (int k = 0; k <= N; k++) foreach (var q in new[] { A(k), B(k) }) { var m = Nn(k).normalized; v.AddRange(new[] { q.x, q.y, q.z }); n.AddRange(new[] { m.x, m.y, m.z }); }
+                for (int k = 0; k < N; k++) { int i = b + 2 * k; t.AddRange(new[] { i, i + 1, i + 3, i, i + 3, i + 2 }); }
+            }
+            float An(int k) => (k + 0.5f) / N * Mathf.PI * 2f;
+            Vector3 P(Vector2 p, float y) => new Vector3(p.x, y, p.y);
+            Vector3 Edge(int k) { var o = Oval(An(k), 4.0f, 1.85f); float m = Mathf.Min(hx / Mathf.Max(1e-4f, Mathf.Abs(o.x)), hz / Mathf.Max(1e-4f, Mathf.Abs(o.y))); return new Vector3(o.x * m, 0f, o.y * m); }
+            Vector3 In(int k) { float a = An(k); return new Vector3(-Mathf.Cos(a), 0.35f, -Mathf.Sin(a)); }
+            Ring(Edge, k => P(Oval(An(k), 4.0f, 1.85f), 0f), k => Vector3.up);
+            foreach (var (cx, cz) in new[] { (hx, hz), (-hx, hz), (-hx, -hz), (hx, -hz) })   // углы клетки, которые не попали на лучи
+            {
+                int kb = 0; float best = -9f; for (int k = 0; k < N; k++) { var e = (Edge(k) + Edge(k + 1)).normalized; float d = Vector3.Dot(e, new Vector3(cx, 0, cz).normalized); if (d > best) { best = d; kb = k; } }
+                foreach (int kk in new[] { kb - 1, kb, kb + 1 }) { var e0 = Edge(kk); var e1 = Edge(kk + 1); if (Mathf.Abs(e0.x - e1.x) < 0.01f || Mathf.Abs(e0.z - e1.z) < 0.01f) continue; int b = v.Count / 3; foreach (var q in new[] { e0, e1, new Vector3(cx, 0, cz) }) { v.AddRange(new[] { q.x, q.y, q.z }); n.AddRange(new[] { 0f, 1f, 0f }); } t.AddRange(new[] { b, b + 1, b + 2 }); }
+            }
+            Ring(k => P(Oval(An(k), 4.0f, 1.85f), 0f), k => P(Oval(An(k), 3.75f, 1.85f), -2.4f), In);
+            Ring(k => P(Oval(An(k), 3.75f, 1.85f), -2.4f), k => P(Oval(An(k), 2.4f, 1.7f), -2.4f), k => Vector3.up);
+            Ring(k => P(Oval(An(k), 2.4f, 1.7f), -2.4f), k => P(Oval(An(k), 2.4f, 1.7f), -4.2f), In);
+            return AdmMeshKit.Data("ped_oval_cell195", v.ToArray(), n.ToArray(), t.ToArray());
+        }
+
         static Mesh BagButton() => AdmMeshKit.Lathe("bag_button193", new[] { new Vector2(0.0052f, 0f), new Vector2(0.0052f, -0.0006f), new Vector2(0.0047f, -0.0017f), new Vector2(0.0036f, -0.0026f), new Vector2(0.0024f, -0.0030f), new Vector2(0.0019f, -0.0030f), new Vector2(0.0018f, -0.0012f), new Vector2(0.0001f, -0.0012f) }, 24);
 
         static void BuildBagFrame(Transform t, string shutterId, bool bracket)
@@ -2657,7 +2684,20 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var ped = Node("pedestal", _root, new Vector3(PedAxisX, y0 - 0.0045f, -0.1901f));
             ped.transform.localScale = new Vector3(1.07f, 1f, 1.05f);   // размеры сняты, когда лоток считался на 27 мм ближе к камере; по винтам на семи ракурсах он на 7 % шире и на 5 % длиннее
             ped.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0.30f, 0f);
-            Box(ped.transform, "Base", new Vector3(0f, 0f, 0.0060f), new Vector3(0.119f, 0.015f, 0.195f), "PlasticGloss");   // глянцевый чёрный пластик (фото 1: блики как от зеркала)
+            Box(ped.transform, "Base", new Vector3(0f, -0.0022f, 0.0033f), new Vector3(0.119f, 0.0106f, 0.2004f), "PlasticGloss");
+            // верх лотка — плита с четырьмя настоящими пазами: овал 8×11,7 мм с заглублением 2,4 мм под головку винта и сквозная прорезь 4,8×8,2 (v5_pedestal_top и ЗИП T-07001 крупно)
+            const float PsL = -0.0248f, PsR = 0.0252f, PsF = -0.0848f, PsM = 0.0404f, PcX = 0.0060f, PcZ = 0.0075f, PzA = -0.0969f, PzB = 0.1035f;
+            void Top(float xa, float xb, float za, float zb) => Box(ped.transform, "BaseTop", new Vector3((xa + xb) / 2f, 0.00530f, (za + zb) / 2f), new Vector3(xb - xa, 0.0044f, zb - za), "PlasticGloss", true, 0f);
+            Top(-0.0595f, PsL - PcX, PzA, PzB); Top(PsL + PcX, PsR - PcX, PzA, PzB); Top(PsR + PcX, 0.0595f, PzA, PzB);
+            foreach (float px in new[] { PsL, PsR })
+            {
+                Top(px - PcX, px + PcX, PzA, PsF - PcZ); Top(px - PcX, px + PcX, PsF + PcZ, PsM - PcZ); Top(px - PcX, px + PcX, PsM + PcZ, PzB);
+                foreach (float pz in new[] { PsF, PsM })
+                {
+                    MeshObj(ped.transform, "PedSlotCell", OvalCell(PcX * 1000f, PcZ * 1000f), new Vector3(px, 0.0075f, pz), Quaternion.identity, "PlasticGloss", false);
+                    Box(ped.transform, "PedSlotDeep", new Vector3(px, 0.00325f, pz), new Vector3(0.0085f, 0.0003f, 0.0122f), "Void", false, 0f);
+                }
+            }   // глянцевый чёрный пластик (фото 1: блики как от зеркала)
             // бортики под валидатор — выступают над полом лотка на 7 мм: внутренняя стенка 2 мм, за ней сквозной паз 4 мм, поделённый рёбрами через ≈19 мм,
             // наружная стенка ниже; к каретке паз кончается и бортик сплошной (v5_carriage_jam_banknote крупно, v5_pedestal_top, ЗИП T-07001)
             foreach (float sgx in new[] { -1f, 1f })
@@ -2674,25 +2714,19 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Rl("ClipSocket", 0.0340f, 0.0410f, 0.0075f, 0.0079f, 0.0986f, 0.1034f, "PcbBlack", 0f); Rl("Clip", 0.0355f, 0.0395f, 0.0070f, 0.0105f, 0.0990f, 0.1016f, "PlasticBlack", 0.0004f);
             }
             Decal(ped.transform, "Seal", new Vector3(-0.0266f, 0.0084f, 0.0355f), new Vector2(0.0604f, 0.0195f), "T_ValSeal", Quaternion.Euler(90, 89f, 0), true);   // место, размер и поворот — по фото 1 (21.12); пломбу клеят от руки, на фото замятия она другая и повёрнута наоборот
-            foreach (var sp in new[] { new Vector3(-0.0324f, -0.0757f, 0.0058f), new Vector3(0.0308f, -0.0762f, 0.0058f), new Vector3(-0.0252f, 0.0966f, 0.0054f), new Vector3(0.0234f, 0.0966f, 0.0054f) })
+            foreach (var sp in new[] { new Vector3(-0.0313f, -0.0759f, 0.0058f), new Vector3(0.0321f, -0.0760f, 0.0058f), new Vector3(-0.0243f, 0.0966f, 0.0054f), new Vector3(0.0247f, 0.0966f, 0.0054f) })
             {   // головка полукруглая, со шлицем
                 MeshObj(ped.transform, "PedDome", AdmMeshKit.Lathe("ped_dome134", new[] { new Vector2(0.5f, 0f), new Vector2(0.49f, -0.10f), new Vector2(0.42f, -0.22f), new Vector2(0.28f, -0.31f), new Vector2(0.0001f, -0.35f) }, 28), new Vector3(sp.x, 0.0075f, sp.y), Quaternion.Euler(90, 0, 0), "Zinc", false).transform.localScale = Vector3.one * sp.z;
                 foreach (float qa in new[] { 25f, 115f }) Box(ped.transform, "PedDomeSlot", new Vector3(sp.x, 0.0075f + sp.z * 0.345f, sp.y), new Vector3(sp.z * 0.50f, 0.0003f, sp.z * 0.12f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
             }
             // овальные отверстия 7,8×11,8 мм вдоль лотка с приподнятым ободком, в них крепёжные винты Ø7 с крестом: два у переднего края и правый посередине;
             // левый средний закрыт пломбой (v5_carriage_jam_banknote крупно, v5_pedestal_top, ЗИП T-07001)
-            foreach (var (ox, oz) in new[] { (-0.0257f, -0.0846f), (0.0239f, -0.0849f), (0.0241f, 0.0404f) })
-            {
-                foreach (var (ow, oy, om) in new[] { (0.0100f, 0.0004f, "PlasticGloss"), (0.0082f, 0.0006f, "PlasticBlack") })
-                {
-                    Box(ped.transform, "PedSlot", new Vector3(ox, 0.0075f + oy / 2f, oz), new Vector3(ow, oy, 0.0040f), om, false, 0f);
-                    foreach (float oe in new[] { -0.0020f, 0.0020f }) Cyl(ped.transform, "PedSlotEnd", new Vector3(ox, 0.0075f + oy / 2f, oz + oe), new Vector3(ow, oy, ow), om);
-                }
-                Cyl(ped.transform, "PedFixHead", new Vector3(ox, 0.0083f, oz + 0.0003f), new Vector3(0.0073f, 0.0010f, 0.0073f), "Zinc");
-                foreach (float qa in new[] { 8f, 98f }) Box(ped.transform, "PedFixSlot", new Vector3(ox, 0.00890f, oz + 0.0003f), new Vector3(0.0036f, 0.0002f, 0.0010f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
-            }
+            // винт сидит в середине паза, головка утоплена вровень с плитой; со снятого пьедестала винты вынуты — пазы пустые
+            var pfix = Group(ped.transform, "PedFix"); pfix.gameObject.AddComponent<HideWhenMoved>().target = ped.transform;
+            foreach (var (ox, oz) in new[] { (PsL, PsF - 0.0003f), (PsR, PsF - 0.0003f), (PsR, PsM - 0.0004f) })
+                PanScrew(pfix, "PedFixHead", new Vector3(ox, 0.0057f, oz), 0.0074f, 8f + ox * 900f);
             // шесть круглых следов литья Ø4 мм
-            foreach (float mz in new[] { 0.0700f, -0.0010f, -0.0615f }) foreach (float mx in new[] { -0.0347f, 0.0329f }) Cyl(ped.transform, "PedMark", new Vector3(mx, 0.00755f, mz), new Vector3(0.0044f, 0.0003f, 0.0044f), "PlasticBlack");
+            foreach (float mz in new[] { 0.0700f, -0.0010f, -0.0615f }) foreach (float mx in new[] { -0.0338f, 0.0342f }) Cyl(ped.transform, "PedMark", new Vector3(mx, 0.00755f, mz), new Vector3(0.0044f, 0.0003f, 0.0044f), "PlasticBlack");
             // каретка пьедестала (T-07002) — чёрная пластиковая рамка ≈34 мм вдоль у заднего края лотка: спереди тёмный проём,
             // сзади поперечная зубчатая гребёнка; сразу за ней — концевик положения валидатора (фото 1 сверху 21.12, видео 22.12
             // 13–14,5 с). Отдельного корпуса позади пьедестала нет — в сборке 110 там стояла коробка 130×80×50, закрывавшая
