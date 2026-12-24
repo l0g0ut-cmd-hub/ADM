@@ -274,6 +274,7 @@ namespace Adm
                 if (!Installed && left > 0.12f * full) pos.y = _homePos.y + removedOffset.y * 0.2f;
                 else if (Installed && left > 0.5f * full && cur.y < _homePos.y + removedOffset.y * 0.25f) { pos.x = cur.x; pos.z = cur.z; }
             }
+            if ((transform.localPosition - pos).sqrMagnitude > 1e-7f || Quaternion.Angle(transform.localRotation, rot) > 0.05f) FramePace.Wake();
             float t = 1f - Mathf.Exp(-animSpeed * Time.deltaTime);
             transform.localRotation = Quaternion.Slerp(transform.localRotation, rot, t);
             transform.localPosition = Vector3.Lerp(transform.localPosition, pos, t);

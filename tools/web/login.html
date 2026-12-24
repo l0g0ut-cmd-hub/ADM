@@ -54,6 +54,7 @@
       <button type="button" id="show" aria-pressed="false">Показать</button>
     </div>
     <div class="msg" id="msg" role="alert"></div>
+    <p id="soft" class="note" hidden>Браузер рисует без видеокарты, поэтому симулятор будет сильно тормозить. Включи аппаратное ускорение: настройки браузера, раздел «Система», затем перезапусти браузер.</p>
     <button type="button" class="main" id="go">Войти</button>
   </section>
   <section class="card" id="load" aria-live="polite" hidden>
@@ -118,6 +119,11 @@ let guard = false, onSide = () => {};
 function turn() { const up = upright(); $("turn").hidden = !(guard && up); if (!up) onSide(); }
 TALL.addEventListener("change", turn); addEventListener("resize", turn); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turn);
 $("side").hidden = !TOUCH;
+/** Без видеокарты (программная отрисовка) симулятор почти стоит: предупреждаем до входа. */
+try {
+  const c = document.createElement("canvas"), g = c.getContext("webgl2") || c.getContext("webgl"), x = g && g.getExtension("WEBGL_debug_renderer_info"), n = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : "нет";
+  $("soft").hidden = !/нет|swiftshader|llvmpipe|softpipe|basic render|software/i.test(n); const l = g && g.getExtension("WEBGL_lose_context"); if (l) l.loseContext();
+} catch {}
 /** Окно ввода текста для телефона: Unity в браузере клавиатуру не открывает. Симулятор зовёт open() и ждёт state: 0 — вводят, 1 — готово, 2 — отмена. */
 window.admText = { touch: TOUCH, state: 2, value: "", multi: false, open(text, multi) {
   this.state = 0; this.multi = multi; const t = $("editt"); t.value = text; t.style.height = multi ? "96px" : ""; t.setAttribute("enterkeyhint", multi ? "enter" : "done");

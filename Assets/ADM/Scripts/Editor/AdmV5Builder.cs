@@ -3297,15 +3297,18 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             {   // жгут сервисной цепи огибает снизу концевики и уходит в цепь валидатора
                 // петля лежит поверх полки перегородки: два чёрных жгута, между ними слева полоска светлого провода (видео 13 с и 22 с, фото 1)
                 float xl = -0.0468f, xr = x1, ze = zA - Le, yl0 = y - 0.02175f;
-                MeshObj(_root, name + "_HarnessFix", AdmMeshKit.Tube("chain_loop146", new[] {
-                    new Vector3(xl - 0.0040f, y - 0.004f, zA + 0.0060f), new Vector3(xl - 0.0064f, yl0, zA - 0.0120f), new Vector3(xl - 0.0050f, yl0, ze + 0.0060f), new Vector3((xl + xr) / 2f - 0.0085f, yl0, ze - 0.0095f),
-                    new Vector3((xl + xr) / 2f + 0.0070f, yl0, ze - 0.0100f), new Vector3(xr + 0.0035f, yl0, ze + 0.0055f), new Vector3(xr + 0.0060f, yl0, zA - 0.0120f), new Vector3(xr + 0.0035f, y - 0.004f, zA + 0.0060f) }, 0.0068f, 12, 8), Vector3.zero, Quaternion.identity, "Cloth", false);
-                MeshObj(_root, name + "_HarnessFix2", AdmMeshKit.Tube("chain_loop146b", new[] {
-                    new Vector3(xl + 0.0020f, y - 0.004f, zA + 0.0060f), new Vector3(xl + 0.0010f, yl0, zA - 0.0120f), new Vector3(xl + 0.0035f, yl0, ze + 0.0110f), new Vector3((xl + xr) / 2f, yl0 + 0.0004f, ze + 0.0015f),
-                    new Vector3(xr - 0.0040f, yl0, ze + 0.0110f), new Vector3(xr - 0.0010f, yl0, zA - 0.0120f), new Vector3(xr - 0.0020f, y - 0.004f, zA + 0.0060f) }, 0.0064f, 10, 8), Vector3.zero, Quaternion.identity, "Cloth", false);
+                // пучок из четырёх отдельных чёрных кабелей, а не два толстых шланга: на видео 2 с в петле видны их блики на −59, −55 и −50 мм
+                int hk = 0;
+                foreach (var (hl, hb, hrt, hy2, hr) in new[] { (-0.0118f, -0.0110f, 0.0084f, 0.0012f, 0.0030f), (-0.0066f, -0.0058f, 0.0034f, 0.0024f, 0.0029f), (-0.0016f, -0.0008f, -0.0014f, 0.0008f, 0.0027f), (0.0030f, 0.0040f, -0.0058f, 0.0020f, 0.0026f) })
+                {
+                    float hyy = yl0 + hy2, xm = (xl + xr) / 2f;
+                    MeshObj(_root, name + "_HarnessFix", AdmMeshKit.Tube("chain_loop176_" + hk++, new[] {
+                        new Vector3(xl + hl * 0.45f, y - 0.004f, zA + 0.0060f), new Vector3(xl + hl, hyy, zA - 0.0120f), new Vector3(xl + hl + 0.0012f, hyy, ze + 0.0080f), new Vector3(xm - 0.0095f + hl * 0.35f, hyy, ze + hb + 0.0024f), new Vector3(xm, hyy, ze + hb),
+                        new Vector3(xm + 0.0080f + hrt * 0.45f, hyy, ze + hb + 0.0026f), new Vector3(xr + hrt - 0.0012f, hyy, ze + 0.0080f), new Vector3(xr + hrt, hyy, zA - 0.0120f), new Vector3(xr + hrt * 0.45f, y - 0.004f, zA + 0.0060f) }, hr, 10, 7), Vector3.zero, Quaternion.identity, "Cloth", false);
+                }
                 // в петле между жгутами видны жёлтый и белый провода (видео 4,5; 6,5; 11 и 14,5 с — четыре ракурса)
-                foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", -0.0009f, -0.0006f, 0.0007f), ("b", "White", 0f, 0f, 0.0010f) })
-                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop168" + wn, new[] { new Vector3(-0.0452f, y0 + 0.0690f + wh, -0.1085f + wz), new Vector3(-0.0420f, y0 + 0.0687f + wh, -0.1118f + wz), new Vector3(-0.0375f, y0 + 0.0685f + wh, -0.1142f + wz), new Vector3(-0.0330f, y0 + 0.0685f + wh, -0.1149f + wz), new Vector3(-0.0290f, y0 + 0.0690f + wh, -0.1141f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
+                foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", 0.0008f, -0.0006f, 0.0005f), ("b", "White", 0.0014f, 0f, 0.0008f) })
+                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop176w" + wn, new[] { new Vector3(-0.0452f, y0 + 0.0690f + wh, -0.1085f + wz), new Vector3(-0.0420f, y0 + 0.0687f + wh, -0.1118f + wz), new Vector3(-0.0375f, y0 + 0.0685f + wh, -0.1142f + wz), new Vector3(-0.0330f, y0 + 0.0685f + wh, -0.1149f + wz), new Vector3(-0.0290f, y0 + 0.0690f + wh, -0.1141f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
             }
             // подвижный концевик — на зоне: продолжает ветвь вперёд; под ним кронштейн, жгут в оплётке — вниз в зону
             float dx = x2 - drawer.localPosition.x, dz = zB - drawer.localPosition.z, yl = y - y0;
@@ -3319,12 +3322,12 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // видео 2; 6,5 и 11 с). Стоит на загнутом верхе правой боковины; внизу передней стенки узкая прорезь
                 Vector3 B(float x, float h, float z) => new Vector3((x - 121.5f) * 0.001f, h * 0.001f, z * 0.001f);
                 Box(drawer, name + "_BoxSide", B(165.0f, 82.4f, -22.0f), new Vector3(0.0012f, 0.0302f, 0.0560f), "ShelfBlack", false, 0f);
-                Box(drawer, name + "_BoxSideEdge", B(165.0f, 97.6f, -25.0f), new Vector3(0.0012f, 0.0005f, 0.0500f), "EdgeGlint", false, 0f);
+                Box(drawer, name + "_BoxSideEdge", B(165.0f, 97.6f, -25.0f), new Vector3(0.0007f, 0.0005f, 0.0500f), "FoldGlint", false, 0f);
                 Box(drawer, name + "_BoxFront", B(155.3f, 82.4f, -49.8f), new Vector3(0.0194f, 0.0302f, 0.0012f), "HammerDark", false, 0f);
-                Box(drawer, name + "_BoxFrontEdge", B(155.3f, 97.6f, -49.8f), new Vector3(0.0200f, 0.0005f, 0.0012f), "EdgeGlint", false, 0f);
+                Box(drawer, name + "_BoxFrontEdge", B(155.3f, 97.6f, -49.8f), new Vector3(0.0200f, 0.0005f, 0.0007f), "FoldGlint", false, 0f);
                 Box(drawer, name + "_BoxSlit", B(159.4f, 72.5f, -49.1f), new Vector3(0.0011f, 0.0104f, 0.0003f), "Void", false, 0f);
                 Box(drawer, name + "_BoxLeft", B(145.9f, 82.4f, -46.0f), new Vector3(0.0012f, 0.0302f, 0.0076f), "ShelfBlack", false, 0f);
-                Box(drawer, name + "_BoxLeftEdge", B(145.9f, 97.6f, -46.0f), new Vector3(0.0012f, 0.0005f, 0.0076f), "EdgeGlint", false, 0f);
+                Box(drawer, name + "_BoxLeftEdge", B(145.9f, 97.6f, -46.0f), new Vector3(0.0007f, 0.0005f, 0.0076f), "FoldGlint", false, 0f);
                 // второй чёрный жгут: из концевика вперёд внутрь короба и вниз (видео 2 и 11 с), первый огибает плиту датчиков
                 MeshObj(drawer, name + "_Harness2", AdmMeshKit.Tube("chain_val_h169", new[] { B(153.5f, 88f, 8f), B(155.0f, 87f, -9f), B(156.8f, 82f, -23f), B(157.0f, 74f, -33f), B(156.4f, 62f, -37.5f), B(156.0f, 48f, -38f) }, 0.0027f, 10, 6), Vector3.zero, Quaternion.identity, "Cloth", false);
             }
