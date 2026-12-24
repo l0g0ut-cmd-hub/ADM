@@ -1273,6 +1273,8 @@ namespace Adm.EditorTools
         const float FloorY = 0.0390f, BagX = 0.0783f, BagFrameW = 0.240f, BagFrameH = 0.118f, BagFrameD = 0.2f, BagRailHalf = 0.1164f, BagK = 0.875f, BagFrontZ = -0.1600f, BagFrameBottom = 0.4035f;
         static float BagFrameY => BagFrameBottom + BagFrameH * BagK / 2f;
 
+        static Mesh BagButton() => AdmMeshKit.Lathe("bag_button193", new[] { new Vector2(0.0052f, 0f), new Vector2(0.0052f, -0.0006f), new Vector2(0.0047f, -0.0017f), new Vector2(0.0036f, -0.0026f), new Vector2(0.0024f, -0.0030f), new Vector2(0.0019f, -0.0030f), new Vector2(0.0018f, -0.0012f), new Vector2(0.0001f, -0.0012f) }, 24);
+
         static void BuildBagFrame(Transform t, string shutterId, bool bracket)
         {
             // Лицо — по safe_open_bag и bag_installed_spare_left (все детали симметричны и сошлись до 1 мм), верх — по bag_top_open.
@@ -1307,8 +1309,8 @@ namespace Adm.EditorTools
                 Bx(t, "SideRedEdge", Mathf.Min(s * 118.6f, si), Mathf.Max(s * 118.6f, si), 74f, 79.2f, 45f, 313f, "BagRed", 0.0004f);
                 foreach (float rz in new[] { 53f, 108f, 166f, 225f, 285f })
                 {
-                    Cyl(t, "SideRivet", P(s * 118.4f, 68f, rz), new Vector3(0.0085f, 0.0022f, 0.0085f), "Zinc", Quaternion.Euler(0, 0, 90));
-                    Cyl(t, "SideRivetHex", P(s * 119.6f, 68f, rz), new Vector3(0.0034f, 0.0004f, 0.0034f), "Void", Quaternion.Euler(0, 0, 90));
+                    MeshObj(t, "SideScrew", BagButton(), P(s * 117.5f, 68f, rz), Quaternion.LookRotation(new Vector3(-s, 0, 0)), "ScrewZinc", false).transform.localScale = Vector3.one * 0.84f;   // те же винты с полукруглой головкой
+                    Cyl(t, "SideScrewHex", P(s * 118.8f, 68f, rz), new Vector3(0.0030f, 0.0002f, 0.0030f), "Void", Quaternion.Euler(0, 0, 90));
                 }
                 float ti = s * HoleX, to = s * 108f;
                 Bx(t, "FrameTopSide", Mathf.Min(s * 80.5f, to), Mathf.Max(s * 80.5f, to), 110f, 118f, 44f, GreenEnd - 18f, "BagPlastic", 0f);
@@ -1364,7 +1366,7 @@ namespace Adm.EditorTools
             Bx(sh, "RedBar", -105f, 105f, 56f, 112f, 68f, 72f, "BagRedDeep", 0f);   // глубина 68 мм: только при ней винты с двух камер встают симметрично, ±19,8 и ±82,5 мм
             foreach (float sx in new[] { -82.5f, -19.8f, 19.8f, 82.5f })
             {
-                MeshObj(sh, "BarScrew", AdmMeshKit.Lathe("bag_button193", new[] { new Vector2(0.0052f, 0f), new Vector2(0.0052f, -0.0006f), new Vector2(0.0047f, -0.0017f), new Vector2(0.0036f, -0.0026f), new Vector2(0.0024f, -0.0030f), new Vector2(0.0019f, -0.0030f), new Vector2(0.0018f, -0.0012f), new Vector2(0.0001f, -0.0012f) }, 24), P(sx, 62.8f, 68f), Quaternion.identity, "ScrewZinc", false);
+                MeshObj(sh, "BarScrew", BagButton(), P(sx, 62.8f, 68f), Quaternion.identity, "ScrewZinc", false);
                 Cyl(sh, "BarScrewHex", P(sx, 62.8f, 66.6f), new Vector3(0.0036f, 0.0002f, 0.0036f), "Void", Quaternion.Euler(90, 0, 0));
             }
             Bx(sh, "RedRib", -80.2f, -77.2f, 79.5f, 91f, 8f, 68f, "BagRed", 0.0004f);   // ребро слева, вдоль стенки окна
