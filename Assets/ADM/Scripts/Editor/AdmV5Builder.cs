@@ -1968,8 +1968,8 @@ namespace Adm.EditorTools
             float cpz = nzB - 0.0015f, cx = hw - nd / 2f;
             // пластина — на всю высоту головы, до крышки: между её верхом и крышкой зазора нет (замечание заказчика 23.12 к сборке 110:
             // при высоте 122 мм сверху оставалась щель 11 мм, через которую было видно внутрь головы)
-            Box(conn, "Plate", new Vector3(cx, y0 + 0.002f + (HeadH - 0.002f) / 2f, cpz), new Vector3(nd - 0.002f, HeadH - 0.002f, 0.003f), "Steel", true, 0.001f);
-            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + 0.002f + (HeadH - 0.002f) / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.002f, 0.008f), "Steel", false, 0.001f);
+            Box(conn, "Plate", new Vector3(cx, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz), new Vector3(nd - 0.002f, HeadH - 0.0104f, 0.003f), "Steel", true, 0.001f);
+            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.0104f, 0.008f), "Steel", false, 0.001f);
             foreach (float sy in new[] { 0.014f, 0.07f, HeadH - 0.014f })
                 Cyl(conn, "Screw", new Vector3(cx - 0.004f, y0 + sy, cpz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
             // круглое отверстие (выше) — провод к терминалу
@@ -2064,7 +2064,7 @@ namespace Adm.EditorTools
             // оранжевая наклейка 49×21 мм на левом борту головы у заднего края (v5_top_view); текст на фото не читается — строки условные
             Decal(_root, "SideOrangeSticker", new Vector3(-BodyW / 2f - 0.0004f, y0 + 0.042f, HeadFront + 0.5235f), new Vector2(0.049f, 0.021f), "T_SideOrange", Quaternion.Euler(0, 90, 0));
             // шильдик АДМ (фото v5_top_view): белая наклейка ≈60×90 мм справа у переднего края крышки, текст вдоль глубины
-            Decal(top.transform, "ServiceSticker", new Vector3(0.1733f, lidT / 2f + 0.0002f, -0.2857f + 0.0407f - (tz0 + tdep / 2f)), new Vector2(0.101f, 0.052f), "T_Nameplate", Quaternion.Euler(90, 0, 0), true);
+            Decal(top.transform, "ServiceSticker", new Vector3(0.1733f, lidT / 2f + 0.0002f, -0.2390f - (tz0 + tdep / 2f)), new Vector2(0.101f, 0.052f), "T_Nameplate", Quaternion.Euler(90, 0, 0), true);
 
             // ---- сервисная зона (левый ящик): выдвигается вперёд на 375 мм
             var sd = Node("service_drawer", _root, new Vector3(-hw + SvcW / 2f, y0, 0));

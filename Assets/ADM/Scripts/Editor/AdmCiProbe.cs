@@ -522,7 +522,14 @@ namespace Adm.EditorTools
             Near(cam, dir, "N14_lid_right", "top_cover", new Vector3(0.15f, 0f, -0.24f), new Vector3(0.30f, 0.62f, -0.62f), 0.38f, 45f, log);
             Near(cam, dir, "N15_lid_left", "top_cover", new Vector3(-0.17f, 0f, -0.24f), new Vector3(0.20f, 0.62f, -0.70f), 0.34f, 45f, log);
             Near(cam, dir, "N16_lid_mid", "top_cover", new Vector3(-0.03f, 0f, -0.24f), new Vector3(0.05f, 0.75f, -0.62f), 0.26f, 45f, log);
-            C("service_drawer").ForceOpen(false); Pose();
+            {   // двойник фото v5_top_zones_full_out (повёрнуто на 180°): крышка на месте, обе зоны выдвинуты; камера решена по обеим панелям, шильдику и винту крышки (≈3 пикселя из 1440)
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose();
+                C("service_drawer").transform.localPosition += Vector3.back * 0.4215f; C("validator_drawer").transform.localPosition += Vector3.back * 0.3364f; Adm.EnergyChain.RefreshAll();
+                var hid = new List<GameObject>(); foreach (var nm in new[] { "terminal", "EngineerCard" }) { var go = GameObject.Find(nm); if (go != null && go.activeSelf) { go.SetActive(false); hid.Add(go); } }
+                ShotAt(cam, dir, "T0_like_zones_full_out", new Vector3(0.1537f, 1.1335f, -0.5855f), new Vector3(-0.1953f, -0.9741f, 0.1137f), new Vector3(0.0846f, 0.0988f, 0.9915f), 68.39f, 1080, 1440, log);
+                foreach (var go in hid) go.SetActive(true);
+                C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(false); Pose(); C("validator_drawer").ForceOpen(true); Pose();
+            }
             Near(cam, dir, "N17_lid_corner_closed", "top_cover", new Vector3(-0.22f, 0f, -0.22f), new Vector3(-0.75f, 0.60f, 0.10f), 0.30f, 45f, log);
             C("validator_drawer").ForceOpen(false); Pose();
             Shot(cam, orbit, dir, "14_right_side", -78, 16, 1.0f, log, new Vector3(0.22f, 0.52f, 0.05f));
