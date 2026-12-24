@@ -993,9 +993,10 @@ namespace Adm.EditorTools
                 Box(uzo.transform, "UZO_SideWall", new Vector3(-0.0182f, -0.0153f, 0.0010f), new Vector3(0.0014f, 0.0545f, 0.0500f), "ShelfBlack", false, 0f);   // белый бок виден сверху на 30 мм, ниже к нему примыкает чёрный лист (видео 2 с, фото 1)
                 Decal(uzo.transform, "UZO_Top", new Vector3(0.0007f, 0.0427f, -0.0003f), new Vector2(0.0340f, 0.0452f), "T_UzoTop", Quaternion.Euler(90, 0, 0));
                 // лицо (видео 14,5 с, крупно; вылет рычага — по фото 1): белый скос вперёд-вниз и один сплошной синий рычаг почти на всю ширину
-                MeshObj(uzo.transform, "UZO_Front", AdmMeshKit.Plate("uzo_front156", new[] { new Vector2(-0.0215f, 0.0225f), new Vector2(-0.0510f, 0.0225f), new Vector2(-0.0522f, 0.0214f), new Vector2(-0.0530f, 0f), new Vector2(-0.0522f, -0.0214f), new Vector2(-0.0510f, -0.0225f), new Vector2(-0.0215f, -0.0225f) }, 0.0360f, 'x'), Vector3.zero, Quaternion.identity, "White", true);
-                Box(uzo.transform, "UZO_Lever", new Vector3(0.0025f, 0.0060f, -0.0550f), new Vector3(0.0315f, 0.0105f, 0.0090f), "UzoBlue", false, 0.0040f);
-                foreach (float lx in new[] { -0.0052f, 0.0052f }) Box(uzo.transform, "UZO_LeverSlot", new Vector3(0.0025f + lx, 0.0040f, -0.0595f), new Vector3(0.0046f, 0.0016f, 0.0003f), "Void", false, 0f);
+                MeshObj(uzo.transform, "UZO_Front", AdmMeshKit.Plate("uzo_front175", new[] { new Vector2(-0.0215f, 0.0225f), new Vector2(-0.0510f, 0.0225f), new Vector2(-0.0522f, 0.0214f), new Vector2(-0.0530f, 0f), new Vector2(-0.0522f, -0.0214f), new Vector2(-0.0510f, -0.0225f), new Vector2(-0.0215f, -0.0225f) }, 0.0344f, 'x'), new Vector3(-0.0019f, 0, 0), Quaternion.identity, "White", true);   // справа до борта остаётся 1–2 мм (фото v5_top_zones_full_out)
+                Decal(uzo.transform, "UZO_Face", new Vector3(-0.0019f, 0f, -0.0533f), new Vector2(0.0340f, 0.0430f), "T_UzoFace", Quaternion.identity);
+                Box(uzo.transform, "UZO_Lever", new Vector3(-0.0005f, -0.0045f, -0.0550f), new Vector3(0.0294f, 0.0105f, 0.0090f), "UzoBlue", false, 0.0040f);
+                foreach (float lx in new[] { -0.0052f, 0.0052f }) Box(uzo.transform, "UZO_LeverSlot", new Vector3(-0.0005f + lx, -0.0065f, -0.0595f), new Vector3(0.0046f, 0.0016f, 0.0003f), "Void", false, 0f);
                 // дно головы выходит вперёд, под панель: чёрная полка до 64 мм от лица панелей, на ней головка заклёпки (фото 1 и видео 14,5 с)
                 Box(_root, "HeadFloorLip", new Vector3(0.2053f, SafeH + 0.0010f, -0.3122f), new Vector3(0.0846f, 0.0022f, 0.0596f), "SteelHammer", false, 0f);
                 Cyl(_root, "HeadFloorRivet", new Vector3(0.2232f, SafeH + 0.0028f, -0.3203f), new Vector3(0.0078f, 0.0016f, 0.0078f), "PlasticDark");
@@ -2462,6 +2463,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     Box(_root, "HeadInnerWallR", new Vector3((wxa + wxb) / 2f, (wyb + wy1) / 2f, wzF), new Vector3(wxb - wxa, wy1 - wyb, 0.003f), "HeadInside", true, 0.001f);
                     Box(_root, "HeadInnerWallR", new Vector3((wxa + wxb) / 2f, (wy0 + wya) / 2f, wzF), new Vector3(wxb - wxa, wya - wy0, 0.003f), "HeadInside", true, 0.001f);
                 }
+                // стенка у борта загнута назад и прижата к нему: сбоку между стенкой и бортом нет щели (замечание заказчика 24.12); в верхнем углу винт (фото v5_top_zones_full_out)
+                Box(_root, "HeadInnerWallRFold", new Vector3(wx1 - 0.0004f, y0 + (HeadH - 0.0120f) / 2f, (wzF - 0.0015f - 0.2700f) / 2f), new Vector3(0.0014f, HeadH - 0.0130f, -0.2700f - wzF + 0.0015f), "HeadInside", false, 0f);
+                Cyl(_root, "WallScrew", new Vector3(wx1 - 0.0070f, y0 + 0.0935f, wzF - 0.0025f), new Vector3(0.007f, 0.002f, 0.007f), "Zinc", Quaternion.Euler(90, 0, 0));
                 Box(_root, "UzoBoxBack", new Vector3((UzoBoxX0 + hw - 0.01f) / 2f, y0 + HeadH / 2f, wzB), new Vector3(hw - 0.01f - UzoBoxX0, HeadH - 0.02f, 0.003f), "HeadInside", true, 0.001f);
                 // сверху короб обрамлён отбортовкой (видео 22.12, фото 1): сзади ≈20 мм, слева ≈10 мм; справа — отбортовка борта, спереди — поперечина
                 float ry = y0 + HeadH - 0.0087f;

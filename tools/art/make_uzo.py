@@ -14,3 +14,12 @@ for cx in (9.2, 27.0):   # два модуля
     for sx in (-5.9, 6.6): d.rectangle(((cx + sx - 1.5) * K, 40.2 * K, (cx + sx + 1.5) * K, 43.2 * K), fill=(92, 92, 94)); d.rectangle(((cx + sx - .9) * K, 40.8 * K, (cx + sx + 1.1) * K, 43.0 * K), fill=b)
 d.line((0, 32.1 * K, W, 32.1 * K), fill=g, width=4); d.line((18.2 * K, 0, 18.2 * K, H), fill=(156, 156, 154), width=5)
 im.filter(ImageFilter.GaussianBlur(1)).resize((W // 2, H // 2), Image.LANCZOS).save("Assets/ADM/Textures/T_UzoTop.png")
+
+# Лицо выступа 34×43 мм (фото v5_top_zones_full_out крупно): два модуля со швом, белая кромка сверху, синяя полоса, серая табличка до рычага. Марку на фото не разобрать, не пишем
+K = 14; W, H = 34 * K, 43 * K
+im = Image.new("RGB", (W, H), (229, 229, 226)); d = ImageDraw.Draw(im); R = lambda x0, y0, x1, y1, c: d.rectangle((x0 * K, y0 * K, x1 * K, y1 * K), fill=c)
+R(1.6, 4.0, 16.4, 27.0, (176, 180, 190)); R(17.6, 4.0, 33.0, 27.0, (176, 180, 190))
+R(1.6, 4.0, 16.4, 8.0, (40, 58, 120)); R(17.6, 4.0, 33.0, 5.6, (40, 58, 120))
+R(8.0, 13.6, 10.4, 14.6, (240, 240, 238)); R(24.2, 12.6, 26.6, 13.6, (240, 240, 238))
+R(17.0 - .15, 0, 17.0 + .15, 43, (150, 150, 150))
+im.filter(ImageFilter.GaussianBlur(1)).resize((W // 2, H // 2), Image.LANCZOS).save("Assets/ADM/Textures/T_UzoFace.png")
