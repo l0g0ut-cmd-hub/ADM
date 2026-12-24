@@ -3774,7 +3774,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 if (path.Contains("/Woman/") || path.Contains("/Collector/")) { ConfigureHiRes(path); continue; }
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
                 string n = System.IO.Path.GetFileNameWithoutExtension(path);
-                bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile" || n == "T_Wood";
+                bool normal = n.EndsWith("_N"), tiled = normal || n == "T_FloorTile" || n == "T_Wood" || n == "T_Braid";
                 var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 var wrap = tiled ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 if (ti.textureType == type && ti.wrapMode == wrap && ti.anisoLevel == 4) continue;
