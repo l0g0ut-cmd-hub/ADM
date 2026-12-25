@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Что залить: site — веб-версию за паролем, form — только страницу входа, test — страницу «тест», check — ничего, только показать ответ сервера"
+        description: "Что залить: site — веб-версию за паролем, form — только страницу входа, stub — стереть симулятор и оставить вход с надписью «тест», test — страницу «тест», check — ничего, только показать ответ сервера"
         type: choice
-        options: [site, form, test, check]
+        options: [site, form, stub, test, check]
         default: site
   workflow_run:
     workflows: ["Build WebGL"]
@@ -43,7 +43,7 @@ jobs:
           path: repo
           sparse-checkout: tools/web
       - uses: actions/checkout@v4
-        if: github.event.inputs.what != 'test' && github.event.inputs.what != 'form'
+        if: github.event.inputs.what != 'test' && github.event.inputs.what != 'form' && github.event.inputs.what != 'stub'
         with:
           ref: webgl-site
           path: raw
@@ -54,7 +54,7 @@ jobs:
           WHAT: ${{ github.event.inputs.what }}
         run: |
           if [ -z "$WEB_PASSWORD" ]; then echo "::error::Нет секрета PROF3D_WEB_PASSWORD, без пароля веб-версию не заливаю"; exit 1; fi
-          if [ "$WHAT" = form ]; then node repo/tools/web/protect.mjs form site; else node repo/tools/web/protect.mjs raw site; fi
+          if [ "$WHAT" = form ] || [ "$WHAT" = stub ]; then node repo/tools/web/protect.mjs "$WHAT" site; else node repo/tools/web/protect.mjs raw site; fi
           if find site -name '*.unityweb' -o -name '*.js' | grep -q .; then echo "::error::В заливку попали открытые файлы"; exit 1; fi
       - name: Test page
         if: github.event.inputs.what == 'test'
@@ -65,6 +65,7 @@ jobs:
         env:
           PROF3D_SSH_KEY: ${{ secrets.PROF3D_SSH_KEY }}
           PROF3D_TARGET: ${{ secrets.PROF3D_TARGET }}
+          WHAT: ${{ github.event.inputs.what }}
           HOST_FP: SHA256:Jgc03UqYmJ2MGAShErnL2CNC+sHFOTKUNOQYfwzLkUw
         run: |
           set -euo pipefail
@@ -82,11 +83,14 @@ jobs:
           { echo 'cd /public'; echo 'ls -l'
             find . -mindepth 1 -type d -not -path './.git*' -printf '%P\n' | sort | while read -r d; do printf -- '-mkdir "%s"\n' "$d"; done
             find . -type f -not -path './.git/*' -not -name '.nojekyll' -not -path './index.html' -printf '%P\n' | sort | while read -r f; do printf 'put "%s" "%s"\n' "$f" "$f"; done
-            echo 'put index.html index.html'; echo 'ls -l'; } > "$B"
+            echo 'put index.html index.html'
+            if [ "$WHAT" = stub ]; then echo '-ls -l Build'; for f in Build/code.bin Build/data.bin Build/framework.bin Build/loader.bin favicon.ico; do echo "-rm $f"; done; echo '-rmdir Build'; fi
+            echo 'ls -l'; } > "$B"
           sftp -b "$B" -i "$D/key" -P "$PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$D/known" -o ConnectTimeout=30 "$UH"
       - name: Check the site
         run: |
           curl -fsS -m 60 -o page.html -w "страница %{http_code} %{size_download} байт\n" https://projects.hendz.ru/prof3d/
           cmp page.html site/index.html && echo "Стартовая страница на сервере совпадает со сборкой"
+          for f in Build/code.bin Build/data.bin Build/framework.bin Build/loader.bin favicon.ico; do [ -f site/$f ] || curl -sSI -m 60 -o /dev/null -w "$f %{http_code}\n" "https://projects.hendz.ru/prof3d/$f"; done
           [ -d site/Build ] || exit 0
           for f in $(cd site && find Build -type f); do curl -fsSI -m 60 -o /dev/null -w "$f %{http_code}\n" "https://projects.hendz.ru/prof3d/$f"; done
