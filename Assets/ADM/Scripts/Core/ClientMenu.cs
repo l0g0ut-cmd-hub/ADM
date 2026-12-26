@@ -358,7 +358,7 @@ namespace Adm
 
         public void InsertNote(out int note)
         {
-            note = Notes[_rnd.Next(Notes.Length)];
+            note = PnrMode.Active ? 500 : Notes[_rnd.Next(Notes.Length)];   // в режиме ПНР вносят учебную 500
             Count++; Sum += note; LastNote = note; _timer = 0f;
         }
 

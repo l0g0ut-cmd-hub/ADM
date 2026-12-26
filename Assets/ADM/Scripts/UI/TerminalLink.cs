@@ -9,7 +9,7 @@ namespace Adm
     public class TerminalLink : MonoBehaviour
     {
         static TerminalLink _i;
-        AdmMachine _m; string _menu; bool _power = true, _comm; float _menuAt;
+        AdmMachine _m; string _menu; bool _power = true, _comm; float _menuAt; int _rn = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (!AdmClock.Film && _i == null) _i = new GameObject("TerminalLink").AddComponent<TerminalLink>(); }
@@ -35,6 +35,8 @@ namespace Adm
             var ts = TerminalScreen.Instance; if (_m == null || ts == null || PnrMode.Active) return;
             if (_m.Powered != _power) { _power = _m.Powered; ts.Power(_power); }
             var cm = _m.Menu.State == ClientMenu.Sub.CommDone; if (cm && !_comm) Receipt("comm"); _comm = cm;
+            // чек внесения нарисован на одну купюру 500 — печатаем, только когда он совпадает с внесённым
+            if (_rn < 0) _rn = _m.Menu.ReceiptNo; if (_m.Menu.ReceiptNo != _rn) { _rn = _m.Menu.ReceiptNo; if (_m.Menu.LastDepositCount == 1 && _m.Menu.LastDepositSum == 500) Receipt("deposit"); }
             if (_m.TerminalMenu != _menu)
             {
                 _menu = _m.TerminalMenu; _menuAt = Time.unscaledTime;
