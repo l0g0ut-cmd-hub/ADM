@@ -258,7 +258,7 @@ tshot('19a_tochka_zheltaya_F', 6.2, [], '0.90 tkey dot\n0.94 tkey Y\n4.0 tkey F\
 tshot('19b_parol', 5.4, ['0 term cashpass'], keys(0.8, PW) + '4.0 tkey G\n')
 tshot('19c_rabota_s_kassoy_net', 4.2, ['0 term cashpass'] + [l for l in keys(0.1, PW, 0.02).splitlines()] + ['0.4 tkey G'], '1.0 tkey f2\n2.2 tkey G\n')
 tshot('19d_5_parol', 6.4, ['0 term cash 0'], '0.8 tkey 5\n' + keys(1.7, PW) + '4.9 tkey G\n')
-shot('19e_cd_klyuchey', 8.4, TERMON + ['0 term cash 0', '0 term settings'], '0.8 tkey G\n1.8 tkey f2\n2.6 tkey f2\n3.5 tkey G\n3.9 paper keys 0 2.6\n', f"""
+shot('19e_cd_klyuchey', 8.4, TERMON + ['0 term cash 0', '0 term settings'], '0.8 tkey G\n1.5 tkey f2\n1.95 tkey f2\n2.4 tkey f2\n2.85 tkey f2\n3.5 tkey G\n3.9 paper keys 0 2.6\n', f"""
 0 {TCAM} 30
 3.4 {TCAM} 29
 5.0 0.150 1.030 0.350  0.126 0.752 0.660 31
@@ -583,7 +583,7 @@ shot('37c_set_3s', 5.4, READY + [PSU], hold3(1.1), SWCAM % 5.4, 0.4)
 RT = READY
 def t2(name, dur, st, cues, cam=TCAM, f=29): shot(name, dur, RT + st, cues, f'\n0 {cam} {f + 1}\n{dur} {cam} {f}', 0.4)
 t2('38_parol', 5.6, ['0 term admin'], keys(0.9, PW) + '4.1 tkey G\n')
-t2('39_pan_klyuch', 9.4, ['0 term settings'], '0.8 tkey G\n1.8 tkey f2\n2.5 tkey f2\n3.2 tkey f2\n4.3 tkey G\n8.2 tkey R\n')
+t2('39_pan_klyuch', 9.4, ['0 term settings'], '0.8 tkey G\n2.4 tkey f3\n4.3 tkey G\n8.2 tkey R\n')
 shot('40_info_terminala', 9.4, RT + ['0 term settings'], '0.9 tkey f3\n1.7 tkey f3\n2.7 tkey G\n3.0 paper info 118 4.4\n', f"""
 0 {TCAM} 30
 2.6 {TCAM} 29

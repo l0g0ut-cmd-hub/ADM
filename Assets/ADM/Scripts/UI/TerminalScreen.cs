@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,7 +23,8 @@ namespace Adm
         readonly Stack<Mn> _menu = new Stack<Mn>(); bool _dirty = true; bool _power = true; int _lastSec = -1;
         static readonly string[] Settings = { "Пин-пад", "Дата", "Время", "Сеть", "Точки доступа", "Debug", "Загрузка пар-ов", "Загрузка ПО", "Переменные", "Очистка журнала", "Печать настроек", "Удал. SSL серт.",
             "Доп. настройки", "Язык/Language", "Arcus2 Настройки", "Аркус2 стартовое| меню", "Пароль товаров", "Список кассиров", "Сервисные карты", "Telium manager", "Инфо терминала", "ASE" };
-        static readonly string[] PinPad = { "Рабочие ключи", "Тип пин-пада", "CD ключей", "Сгенерировать| PAN ключ" };
+        static readonly string[] PinPad = { "Мастер ключи", "TAK ключ", "Рабочие ключи", "Тип пин-пада", "CD ключей", "Очистка ключей", "SSL ключи", "Проверка SSL кл.", "CD SSL ключей", "Диагност. ключей", "KeyLoader", "Сгенерировать| PAN ключ" };   // порядок — видео заказчика 26.12 (iCT250); последний пункт есть только при входе из сервисного меню АДМ
+        static readonly string[] PinPadCashless = PinPad.Take(PinPad.Length - 1).ToArray();
 
         void OnEnable() { Instance = this; _st = St.Idle; _dirty = true; }
 
@@ -43,7 +45,7 @@ namespace Adm
         public void CashPassword() => AskPassword(CashAsk);
         public void OpenSettings() => Open("Настройки:", true, Settings, i =>
         {
-            if (Settings[i] == "Пин-пад") Open("Пин-пад:", true, PinPad, k => { if (k == 2) Print("keys"); else if (k == 3) Say("Подождите...", 2.4f, () => { _st = St.Menu; _dirty = true; Print("pan"); }); }, null);
+            if (Settings[i] == "Пин-пад") Open("Пин-пад:", true, Cash ? PinPad : PinPadCashless, k => { if (k == 4) Print("keys"); else if (k == 11) Say("Подождите...", 2.4f, () => { _st = St.Menu; _dirty = true; Print("pan"); }); }, null);
             else if (Settings[i] == "Инфо терминала") Print("info");
             else if (Settings[i] == "Arcus2 Настройки") CashAsk();
         }, null);
