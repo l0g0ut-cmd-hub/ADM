@@ -15,7 +15,7 @@ namespace Adm.EditorTools
 
         const float ComX0 = -30.4f, ComX1 = -20.0f, ComS0 = 119.0f, ComS1 = 127.2f;
 
-        static float Smooth01(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+        static float Smooth01(float a, float b, float x) { if (a > b) return 1f - Smooth01(b, a, x); float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 
         /// <summary>Высота поверхности под верхней крышкой: площадка портов, вал с пазом слева и тремя канавками справа.</summary>
         static float TopBay(float x, float s)
@@ -26,7 +26,8 @@ namespace Adm.EditorTools
             {
                 float d = Mathf.Abs(x - gx); if (d < 2.9f) y += Mathf.Sqrt(2.9f * 2.9f - d * d) * 1.05f * Smooth01(143f, 149f, s) * (1 - Smooth01(169f, 176f, s));
             }
-            if (x > -6.2f && x < 24.8f && s > 140.2f && s < 178.4f) y = Mathf.Max(y, 12.6f);
+            // паз под блок: у задней стенки уже, к портам расширяется (фото)
+            float f = Smooth01(164f, 146f, s); if (x > Mathf.Lerp(-2.6f, -6.6f, f) && x < Mathf.Lerp(22.4f, 25.6f, f) && s > 140.2f && s < 178.4f) y = Mathf.Max(y, 12.6f);
             return y;
         }
 
@@ -56,6 +57,7 @@ float cy = PortY + 3.4f; B("ComPcb", -25.2f, 123.1f, 10.2f, 8.0f, 0.5f, "PcbGree
             B("Com2", 1.4f, 100.2f, 12.6f, 5.4f, 0.5f, "Rubber", PortY, 0.2f); B("Com2Lid", 1.4f, 100.0f, 10.4f, 3.8f, 0.9f, "IctBody", PortY, 0.3f);
             // чёрный глянцевый валик над портами
             B("Roller", -2f, 129f, 29.6f, 13.4f, 6.5f, "IctGloss", PortY, 3.2f);
+            MeshObj(tt, "Slider", Slab("ict_slider", RRect(7.6f, 15.5f, 3.7f), -0.45f, 0.45f, 0.4f), IP(20.6f, PortY, 127.6f), Quaternion.Euler(0, 0, 180f), "IctBody", false);   // заслонка над телефонным портом
             // защёлки крышки и белые язычки в канавках и окнах вала
             foreach (float x in new[] { 19.4f, 1f, -18f }) B("Hook", x, 96.4f, 3.0f, 2.2f, 1.6f, "Void");
             foreach (float gx in new[] { -10.0f, -17.6f, -25.2f }) B("Tab", gx, 158.4f, 4.8f, 3.4f, 1.0f, "White", TopBay(gx, 158.4f) + 0.6f, 0.4f);
@@ -83,19 +85,20 @@ float cy = PortY + 3.4f; B("ComPcb", -25.2f, 123.1f, 10.2f, 8.0f, 0.5f, "PcbGree
         {
             var id = Quaternion.identity; var g = Group(tt, "fp_mb4"); g.localPosition = new Vector3(0, -3f, 0); const string M = "PlasticBlack";
             // блок: контур по фото, низ (к зрителю) выпуклый
-            var bl = Group(g, "Block"); bl.localPosition = IP(9.3f, 0, 158f); bl.localRotation = Quaternion.Euler(0, 0, 180f);
-            var c = RoundPoly(new[] { new Vector2(-14.6f, -16.6f), new Vector2(14.6f, -16.6f), new Vector2(14.2f, -9f), new Vector2(12.8f, 1f), new Vector2(13.2f, 17.6f), new Vector2(-13.2f, 17.6f), new Vector2(-12.6f, 1f), new Vector2(-14.0f, -9f) }, new[] { 1.4f, 1.4f, 4f, 5f, 1.6f, 1.6f, 5f, 4f }, 5);
+            var bl = Group(g, "Block"); bl.localPosition = IP(9.8f, 0, 158f); bl.localRotation = Quaternion.Euler(0, 0, 180f);
+            var c = RoundPoly(new[] { new Vector2(-15.4f, -16.6f), new Vector2(15.4f, -16.6f), new Vector2(15.0f, -11.5f), new Vector2(11.9f, -1f), new Vector2(11.7f, 17.6f), new Vector2(-11.7f, 17.6f), new Vector2(-11.9f, -1f), new Vector2(-15.0f, -11.5f) }, new[] { 1.2f, 1.2f, 5f, 6f, 1.6f, 1.6f, 6f, 5f }, 6);
             MeshObj(bl, "Body", Slab("mb_block", c, -12.4f, -4.0f, 1.3f), Vector3.zero, id, M, false);
             foreach (var q in new[] { new Vector2(-9f, -11f), new Vector2(0f, -12f), new Vector2(9f, -11f) }) Cyl(bl, "Dimple", new Vector3(q.x, -3.98f, q.y) * 0.001f, new Vector3(0.0016f, 0.0002f, 0.0016f), "Void");
 // два ушка у хвостовика: прорези, которыми блок держится за язычки в пазу
             foreach (float k in new[] { -1f, 1f })
             {
-                MeshObj(bl, "EarRim", Slab("mb_ear_rim", RRect(4.4f, 8.4f, 1.0f), -0.6f, 0.45f, 0.3f), new Vector3(k * 9.4f, -4.0f, 11.6f) * 0.001f, id, M, false); MeshObj(bl, "Ear", Slab("mb_ear", RRect(2.4f, 6.2f, 0.5f), -0.6f, 0.50f, 0f), new Vector3(k * 9.4f, -4.0f, 11.6f) * 0.001f, id, "Void", false);
-                Box(bl, "EarTab", new Vector3(k * 9.4f, -3.9f, 10.2f) * 0.001f, new Vector3(0.0018f, 0.0012f, 0.0022f), "White", false, 0.0002f);
+                MeshObj(bl, "EarRim", Slab("mb_ear_rim", RRect(4.4f, 8.4f, 1.0f), -0.6f, 0.45f, 0.3f), new Vector3(k * 8.6f, -4.0f, 11.6f) * 0.001f, id, M, false); MeshObj(bl, "Ear", Slab("mb_ear", RRect(2.4f, 6.2f, 0.5f), -0.6f, 0.50f, 0f), new Vector3(k * 8.6f, -4.0f, 11.6f) * 0.001f, id, "Void", false);
+                Box(bl, "EarTab", new Vector3(k * 8.6f, -3.9f, 10.2f) * 0.001f, new Vector3(0.0018f, 0.0012f, 0.0022f), "White", false, 0.0002f);
             }
             // гребёнка: три прутка и две перемычки
             int n = 0; foreach (float gx in new[] { -10.0f, -17.6f, -25.2f }) MeshObj(g, "Bar", AdmMeshKit.Tube("mb_bar" + n++, new[] { IP(gx, 5.6f, 147.6f), IP(gx, 4.6f, 149f), IP(gx, 4.2f, 158f), IP(gx, 4.9f, 167f), IP(gx, 6.1f, 169f) }, 0.0024f, 14, 6), Vector3.zero, id, M, false);
-            foreach (float s in new[] { 153.4f, 162.6f }) Box(g, "Strip", IP(-15.4f, 4.4f, s), new Vector3(0.0215f, 0.0021f, 0.0034f), M, false, 0.0005f);
+            MeshObj(g, "Bar", AdmMeshKit.Tube("mb_bar3", new[] { IP(-2.4f, 5.4f, 158.4f), IP(-2.4f, 4.6f, 160f), IP(-2.4f, 4.7f, 167f), IP(-2.4f, 6.2f, 173f) }, 0.0024f, 14, 6), Vector3.zero, id, M, false);   // четвёртый — на кромке блока
+            foreach (float s in new[] { 154.0f, 162.4f }) Box(g, "Strip", IP(-13.6f, 4.6f, s), new Vector3(0.0235f, 0.0021f, s < 158f ? 0.0044f : 0.0026f), M, false, 0.0005f);
             // хвостовик с рёбрами, выход у задней стенки и витой шнур
             MeshObj(g, "BootCore", AdmMeshKit.Tube("mb_boot", new[] { IP(9f, 8.4f, 172f), IP(8.6f, 9.4f, 179f), IP(8f, 13.2f, 186f), IP(7.4f, 14.6f, 197f), IP(7f, 14f, 208f) }, 0.0033f, 14, 8), Vector3.zero, id, M, false);
             for (int k = 0; k < 5; k++) Box(g, "BootRib", IP(8f - k * 0.15f, 13.4f + Mathf.Min(k, 3) * 0.35f, 187f + k * 4.2f), new Vector3(0.0092f, 0.0084f, 0.0030f), M, false, 0.0010f);
