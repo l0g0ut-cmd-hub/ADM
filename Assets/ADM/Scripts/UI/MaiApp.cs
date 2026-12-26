@@ -617,6 +617,7 @@ namespace Adm
             MaiCables.Tick();
             FlyTick();
             if (!_open) return;
+            UpdTick();
             float t = AdmClock.Now;
             while (_queue.Count > 0 && _queue.Peek().at <= t) _queue.Dequeue().act();
         }
@@ -1285,7 +1286,7 @@ namespace Adm
             GUI.depth = -10;
             if (!_running)
             {
-                DrawDesktop(W, H);
+                DrawDesktop(W, H); if (_inst > 0) DrawInst(W, H);
                 if (AdmClock.Now < _splashUntil) DrawSplash(W, H);
                 DrawToast(W, H);
                 return;
@@ -1295,7 +1296,7 @@ namespace Adm
 
             // 1. заголовок и меню
             Img(new Rect(6, 3, 18, 16), "mai"); // настоящий значок MAI в заголовке окна
-            GUI.Label(new Rect(28, 2, W - 140, 20), "Moniron ADM Inspector 1.1.0.75", _title);
+            GUI.Label(new Rect(28, 2, W - 140, 20), "Moniron ADM Inspector " + AppVer, _title);
             if (GUI.Button(new Rect(W - 44, 0, 44, 22), GUIContent.none, _menuBtn)) { Quit(); return; }
             GUI.DrawTexture(new Rect(W - 30, 3, 16, 16), _gClose);              // закрыть MAI → рабочий стол
             if (GUI.Button(new Rect(W - 88, 0, 44, 22), "—", _menuBtn)) { Leave(); return; }       // свернуть: отойти, MAI остаётся на экране
@@ -1370,37 +1371,129 @@ namespace Adm
         }
 
         // ------------------------------------------------------------------ стартовое окно MAI 1.1.0.75: приложение, базы, лицензия
+        // ---- обновление MAI по видео заказчика 26.12: старая версия 1.1.0.44 без баз → «Загрузить» → мастер установки → 1.1.0.75 ставит базы
+        bool _old, _noBase;         // старая версия программы; базы ещё не загружены
+        int _upd;                   // 0 — всё установлено, 1 — доступны обновления, 2 — загрузка, 3 — проверка, 4 — установка баз
+        float _updT;
+        int _inst;                  // мастер установки: 1 приветствие, 2 лицензия, 3 компоненты, 4 готово к установке, 5 установка, 6 завершена
+        float _instT; bool _accept;
+        string AppVer => _old ? "1.1.0.44" : "1.1.0.75";
+
+        void StartOld() { _old = _noBase = true; _upd = 1; _inst = 0; _accept = false; }
+        void UpdTick()
+        {
+            float t = AdmClock.Now;
+            if (_upd == 2 && t >= _updT) { _upd = 0; _running = false; _menu = -1; _inst = 1; UpdateLaptopScreen(); }
+            else if (_upd == 3 && t >= _updT) _upd = 0;
+            else if (_upd == 4 && t >= _updT) { _upd = 0; _noBase = false; }
+            if (_inst == 5 && t >= _instT + 4.2f) _inst = 6;
+        }
+
+        /// <summary>Рамка раздела с заголовком в разрыве верхней линии, как GroupBox в MAI.</summary>
+        void Group(Rect b, string title, Texture2D icon)
+        {
+            var c = new Color(0.86f, 0.86f, 0.86f); float tw = _txt.CalcSize(new GUIContent(title)).x + 34;
+            void L(float x, float y, float w, float h) => GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, c, 0, 0);
+            L(b.x, b.y, 8, 1); L(b.x + 8 + tw, b.y, b.width - 8 - tw, 1); L(b.x, b.yMax, b.width, 1); L(b.x, b.y, 1, b.height); L(b.xMax, b.y, 1, b.height + 1);
+            GUI.DrawTexture(new Rect(b.x + 13, b.y - 8, 15, 15), icon); GUI.Label(new Rect(b.x + 33, b.y - 10, 200, 20), title, new GUIStyle(_txt) { wordWrap = false });
+        }
+
+        /// <summary>Бегущая зелёная полоска ожидания.</summary>
+        void Marquee(Rect r)
+        {
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.90f, 0.90f, 0.90f), 0, 0);
+            float w = r.width * 0.25f, x = r.x - w + (r.width + w) * Mathf.Repeat(AdmClock.Now / 2.0f, 1f), a = Mathf.Max(r.x, x), b = Mathf.Min(r.xMax, x + w);
+            if (b > a) GUI.DrawTexture(new Rect(a, r.y, b - a, r.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.02f, 0.69f, 0.35f), 0, 0);
+        }
+
         void DrawHome(Rect r)
         {
-            var hdr = new GUIStyle(_txt) { fontStyle = FontStyle.Bold, wordWrap = false };
-            var key = new GUIStyle(_txtSmall) { wordWrap = false };
-            float y = r.y + 4, x0 = r.x + 12, x1 = r.x + 150;
-            void Block(string title, string[,] rows, float extra = 0)
+            var key = new GUIStyle(_txtSmall) { wordWrap = false }; float x = r.x + 6, w = r.width - 12, y = r.y + 14;
+            void Rows(float y0, string[,] v) { for (int i = 0; i < v.GetLength(0); i++) { GUI.Label(new Rect(x + 42, y0 + i * 19, 150, 18), v[i, 0], key); GUI.Label(new Rect(x + 186, y0 + i * 19, w - 200, 18), v[i, 1], key); } }
+            Group(new Rect(x, y, w, 100), "Приложение", _gApp);
+            Rows(y + 16, new[,] { { "Версия:", AppVer }, { "Дата сборки:", _old ? "09-12-2021 13:56:10" : "07-06-2023 23:48:37" }, { "GIT:", _old ? "0a4e615766cf58ff111ac6ec3661ca746f596d1b" : "c664f5a8166dbedf91cd55a857ed31cc9a70f496" } });
+            y += 120; Group(new Rect(x, y, w, 88), "Базы", _gDb);
+            Rows(y + 16, new[,] { { "Версия:", _noBase ? "" : "1.0.1.475" }, { "Дата сборки:", _noBase ? "" : "25-11-2026 12:28:58" }, { "Обновлены из канала:", _noBase ? "Не обновлялись" : "service" } });
+            y += 108; Group(new Rect(x, y, w, 100), "Лицензия", _gLic);
+            GUI.DrawTexture(new Rect(x + 42, y + 20, 14, 14), _gCheck); GUI.Label(new Rect(x + 60, y + 18, 120, 20), "Действительна", key);
+            bool busy = _upd > 1;
+            if (GUI.Button(new Rect(x + 186, y + 17, 72, 22), "Изменить", busy ? _btnDis : _btn) && !busy) Box("Лицензия", "Лицензия выдана: service\nДействительна до: 12-12-2027 00:00:00\n\nВ тренажёре лицензия не меняется.");
+            Rows(y + 52, new[,] { { "Выдана:", "service" }, { "Действительна до:", "12-12-2027 00:00:00" } });
+            y += 118;
+            if (busy) { GUI.Label(new Rect(x + 2, y, 300, 18), _upd == 2 ? "Загрузка обновлений..." : _upd == 3 ? "Проверка обновлений..." : "Установка обновлений...", key); Marquee(new Rect(x + 2, y + 20, w - 4, 2)); return; }
+            if (_upd == 1)
             {
-                var box = new Rect(r.x + 4, y, r.width - 8, 24 + rows.GetLength(0) * 17 + 8 + extra);
-                GUI.Box(box, GUIContent.none, _outBox);
-                GUI.DrawTexture(new Rect(x0, y + 5, 15, 15), title == "Приложение" ? _gApp : title == "Базы" ? _gDb : _gLic);
-                GUI.Label(new Rect(x0 + 20, y + 3, 300, 20), title, hdr);
-                for (int i = 0; i < rows.GetLength(0); i++)
-                {
-                    GUI.Label(new Rect(x0 + 22, y + 24 + i * 17 + extra, 140, 18), rows[i, 0], key);
-                    GUI.Label(new Rect(x1 + 30, y + 24 + i * 17 + extra, r.width - 200, 18), rows[i, 1], key);
-                }
-                y = box.yMax + 6;
+                GUI.DrawTexture(new Rect(x + 6, y + 2, 15, 15), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0.95f, 0.55f, 0.13f), 0, 8);
+                GUI.DrawTexture(new Rect(x + 12.5f, y + 5, 2, 6), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(x + 12.5f, y + 12, 2, 2), Texture2D.whiteTexture);
+                GUI.Label(new Rect(x + 26, y, 300, 18), "Доступны обновления", key);
+                if (GUI.Button(new Rect(x + w - 84, y + 2, 76, 24), "Загрузить", _btn)) { _upd = 2; _updT = AdmClock.Now + 6f; }
+                return;
             }
-            Block("Приложение", new[,] { { "Версия:", "1.1.0.75" }, { "Дата сборки:", "07-06-2023 23:48:37" }, { "GIT:", "c664f5a8166dbedf91cd55a857ed31cc9a70f496" } });
-            Block("Базы", new[,] { { "Версия:", "1.0.1.475" }, { "Дата сборки:", "25-11-2026 12:28:58" }, { "Обновлены из канала:", "service" } });
-            float ly = y;
-            Block("Лицензия", new[,] { { "Выдана:", "service" }, { "Действительна до:", "12-12-2027 00:00:00" } }, 26);
-            GUI.DrawTexture(new Rect(x0 + 22, ly + 27, 13, 13), _gCheck);
-            GUI.Label(new Rect(x0 + 38, ly + 24, 120, 20), "Действительна", key);
-            if (GUI.Button(new Rect(x0 + 140, ly + 23, 72, 20), "Изменить", _btn)) Box("Лицензия", "Лицензия выдана: service\nДействительна до: 12-12-2027 00:00:00\n\nВ тренажёре изменить лицензию нельзя.");
-            var bar = new Rect(r.x + 4, y, r.width - 8, 26);
-            GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.86f, 0.95f, 0.86f), 0, 0);
-            GUI.DrawTexture(new Rect(bar.x + 8, bar.y + 6, 14, 14), _gCheck);
-            GUI.Label(new Rect(bar.x + 26, bar.y + 4, 300, 18), "Последние обновления установлены", key);
-            if (GUI.Button(new Rect(bar.xMax - 80, bar.y + 3, 72, 20), "Проверить", _btn))
-                Box("Обновления", MaiCables.LanOnLaptop ? "Последние обновления установлены.\nБазы: 1.0.1.475 (канал service)." : "Нет подключения к сети Интернет.\nПроверка обновлений невозможна.");
+            GUI.DrawTexture(new Rect(x + 6, y + 2, 15, 15), _gCheck); GUI.Label(new Rect(x + 26, y, 300, 18), "Последние обновления установлены", key);
+            if (GUI.Button(new Rect(x + w - 84, y + 2, 76, 24), "Проверить", _btn)) { _upd = 3; _updT = AdmClock.Now + 2.6f; }
+        }
+
+        /// <summary>Мастер установки MonironAdmInspector поверх рабочего стола.</summary>
+        void DrawInst(float W, float H)
+        {
+            const float w = 500f, h = 392f; var r = new Rect((W - w) / 2f, (H - h) / 2f - 14f, w, h); var grey = new Color(0.94f, 0.94f, 0.94f); float x = r.x, y = r.y + 26;
+            void T(Rect q, Color c) => GUI.DrawTexture(q, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, 0);
+            T(new Rect(r.x + 5, r.y + 6, r.width, r.height), new Color(0, 0, 0, 0.22f)); T(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0.42f, 0.42f, 0.45f)); T(r, Color.white);
+            Img(new Rect(x + 6, r.y + 5, 16, 16), "inst_disc"); GUI.Label(new Rect(x + 27, r.y + 3, 300, 20), "Установка MonironAdmInspector", _title);
+            GUI.Label(new Rect(r.xMax - 122, r.y + 1, 30, 22), "—", _title); GUI.DrawTexture(new Rect(r.xMax - 28, r.y + 6, 14, 14), _gClose);
+            var b12 = new GUIStyle(_txt) { fontStyle = FontStyle.Bold, wordWrap = false }; var tx = new GUIStyle(_txtSmall);
+            bool side = _inst == 1 || _inst == 6;
+            if (side)
+            {
+                GUI.DrawTexture(new Rect(x, y, 166, 316), Ic("inst_banner")); T(new Rect(x + 166, y, w - 166, 316), Color.white);
+                GUI.Label(new Rect(x + 182, y + 24, w - 196, 50), _inst == 1 ? "Вас приветствует мастер установки MonironAdmInspector" : "Установка MonironAdmInspector завершена", new GUIStyle(_txt) { fontSize = 16 });
+                GUI.Label(new Rect(x + 182, y + 98, w - 200, 80), _inst == 1 ? "Мастер установки установит MonironAdmInspector на компьютере. Нажмите кнопку \"Далее\", чтобы продолжить, или кнопку \"Отмена\", чтобы выйти из мастера установки." : "Нажмите кнопку \"Готово\", чтобы выйти из мастера установки.", tx);
+            }
+            else
+            {
+                T(new Rect(x, y + 60, w, 256), grey); T(new Rect(x, y + 60, w, 1), new Color(0.78f, 0.78f, 0.78f)); GUI.DrawTexture(new Rect(r.xMax - 60, y + 6, 48, 48), Ic("inst_disc"));
+                GUI.Label(new Rect(x + 18, y + 6, 400, 20), _inst == 2 ? "Лицензионное соглашение" : _inst == 3 ? "Выборочная установка" : _inst == 4 ? "Все готово к установке MonironAdmInspector" : "Установка MonironAdmInspector", b12);
+                if (_inst == 2 || _inst == 3) GUI.Label(new Rect(x + 32, y + 28, 400, 20), _inst == 2 ? "Внимательно прочитайте следующее лицензионное соглашение" : "Укажите конфигурацию установки компонентов.", tx);
+                if (_inst == 2)
+                {
+                    var q = new Rect(x + 26, y + 74, w - 52, 188); T(new Rect(q.x - 1, q.y - 1, q.width + 2, q.height + 2), new Color(0.5f, 0.5f, 0.5f)); T(q, Color.white); T(new Rect(q.xMax - 16, q.y, 16, q.height), grey); T(new Rect(q.xMax - 15, q.y + 16, 14, 70), new Color(0.78f, 0.78f, 0.78f));
+                    GUI.Label(new Rect(q.x + 6, q.y + 6, q.width - 30, q.height - 8), "Утилита \"Moniron ADM Inspector\" (далее - утилита) разработана ООО \"ПРОФИНДУСТРИЯ-ЦЕНТР\".\n\nУтилита, и её части являются собственностью ООО \"ПРОФИНДУСТРИЯ-ЦЕНТР\".\n\nПраво пользования данной утилитой предоставляется только специалистам сервисных организаций, которые имеют договор о сервисном обслуживании с ООО \"ПРОФИНДУСТРИЯ-ЦЕНТР\".", _txt);
+                    var cb = new Rect(x + 26, y + 274, 14, 14); T(cb, new Color(0.35f, 0.35f, 0.35f)); T(new Rect(cb.x + 1, cb.y + 1, 12, 12), Color.white); if (_accept) GUI.DrawTexture(new Rect(cb.x - 1, cb.y - 1, 16, 16), _gCheck);
+                    GUI.Label(new Rect(cb.x + 20, cb.y - 3, 300, 20), "Я принимаю условия лицензионного соглашения", tx); if (GUI.Button(new Rect(cb.x - 4, cb.y - 6, 330, 26), GUIContent.none, GUIStyle.none)) _accept = !_accept;
+                }
+                else if (_inst == 3)
+                {
+                    GUI.Label(new Rect(x + 32, y + 72, w - 64, 36), "Для изменения параметров установки какого-либо компонента щелкните соответствующий значок в расположенном ниже дереве.", tx);
+                    var q = new Rect(x + 32, y + 114, 240, 158); T(new Rect(q.x - 1, q.y - 1, q.width + 2, q.height + 2), new Color(0.5f, 0.5f, 0.5f)); T(q, Color.white); T(new Rect(q.x + 82, q.y + 3, q.width - 84, 18), new Color(0f, 0.47f, 0.84f)); T(new Rect(q.x, q.yMax - 16, q.width, 16), grey); T(new Rect(q.x + 18, q.yMax - 15, 160, 14), new Color(0.8f, 0.8f, 0.8f));
+                    GUI.Label(new Rect(q.x + 18, q.y + 2, 20, 18), "+", tx); T(new Rect(q.x + 44, q.y + 4, 32, 16), new Color(0.6f, 0.6f, 0.6f)); T(new Rect(q.x + 45, q.y + 5, 30, 14), grey); T(new Rect(q.x + 48, q.y + 9, 14, 6), new Color(0.55f, 0.58f, 0.62f));
+                    GUI.BeginClip(new Rect(q.x + 82, q.y + 3, q.width - 84, 18)); GUI.Label(new Rect(2, 0, 400, 18), "Исполняемые программы и компоненты", new GUIStyle(tx) { wordWrap = false, normal = { textColor = Color.white } }); GUI.EndClip();
+                    GUI.Label(new Rect(x + 294, y + 124, w - 310, 60), "Без этих программ работа утилиты «ADM Inspector» невозможна", tx);
+                    GUI.Label(new Rect(x + 294, y + 190, w - 310, 90), "Для компонента требуется 1743КБ на жестком диске. Выбрано подкомпонентов: 2 из 2. Для подкомпонентов требуется 4КБ на жестком диске.", tx);
+                    GUI.Button(new Rect(r.xMax - 104, y + 284, 84, 22), "Обзор...", _btnDis);
+                }
+                else if (_inst == 4) GUI.Label(new Rect(x + 32, y + 78, w - 64, 60), "Нажмите кнопку \"Установить\", чтобы начать установку. Нажмите кнопку \"Назад\", чтобы проверить или изменить параметры установки. Нажмите кнопку \"Отмена\", чтобы выйти из мастера.", tx);
+                else if (_inst == 5)
+                {
+                    float u = Mathf.Clamp01((AdmClock.Now - _instT) / 4.0f); GUI.Label(new Rect(x + 26, y + 84, w - 52, 20), "Подождите, пока мастер установки устанавливает MonironAdmInspector.", tx);
+                    GUI.Label(new Rect(x + 26, y + 130, w - 52, 20), "Состояние:   " + (u < 0.25f ? "Проверка установки" : u < 0.8f ? "Копирование новых файлов" : "Регистрация продукта"), tx);
+                    var q = new Rect(x + 26, y + 152, w - 52, 14); T(new Rect(q.x - 1, q.y - 1, q.width + 2, q.height + 2), new Color(0.7f, 0.7f, 0.7f)); T(q, new Color(0.9f, 0.9f, 0.9f)); T(new Rect(q.x, q.y, q.width * u, q.height), new Color(0.02f, 0.69f, 0.15f));
+                }
+            }
+            // нижний ряд кнопок
+            float by = y + 316; T(new Rect(x, by, w, r.yMax - by), grey); T(new Rect(x, by, w, 1), new Color(0.78f, 0.78f, 0.78f)); by += 13;
+            bool B(float bx, float bw, string t, bool on, bool def = false)
+            {
+                var q = new Rect(x + bx, by, bw, 23); T(new Rect(q.x - 1, q.y - 1, q.width + 2, q.height + 2), def && on ? new Color(0f, 0.47f, 0.84f) : new Color(0.72f, 0.72f, 0.72f)); return GUI.Button(q, t, on ? _btn : _btnDis) && on;
+            }
+            if (_inst == 2) B(156, 74, "Печать", true); if (_inst == 3) { B(16, 90, "Сброс", true); B(112, 128, "Использование диска", true); }
+            if (B(246, 74, "Назад", _inst >= 2 && _inst <= 4)) _inst--;
+            bool can = _inst != 5 && (_inst != 2 || _accept);
+            if (B(325, 78, _inst == 4 ? "Установить" : _inst == 6 ? "Готово" : "Далее", can, true))
+            {
+                if (_inst == 6) { _inst = 0; _old = false; _noBase = true; _running = true; _upd = 4; _updT = AdmClock.Now + 6f; UpdateLaptopScreen(); }
+                else { _inst++; if (_inst == 5) _instT = AdmClock.Now; }
+            }
+            if (B(412, 74, "Отмена", _inst != 6) && _inst != 6) { _inst = 0; _running = true; _upd = 1; }
         }
 
         Rect _dropRect; float _dropScroll; bool _dropDrag; float _dropDragY, _dropDragStart;
