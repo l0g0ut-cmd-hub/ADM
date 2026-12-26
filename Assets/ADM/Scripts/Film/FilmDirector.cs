@@ -174,9 +174,61 @@ namespace Adm
         void Track()
         {
             if (_trk == null) { var a = Arg("-track"); _trk = a == null ? new string[0] : File.ReadAllLines(a); if (_trk.Length > 0) _tw = new StreamWriter(Arg("-trackout")); }
-            foreach (var l in _trk)
-                if (l.Length > 0 && Project(l.Split(','), 1920f, 1080f, out var x0, out var y0, out var x1, out var y1)) _tw.WriteLine(FormattableString.Invariant($"{_f}|{l}|{x0:0}|{y0:0}|{x1:0}|{y1:0}"));
+            foreach (var l in _trk) if (l.Length > 0) try { TrackOne(l); } catch (Exception e) { if (_f == 0) Debug.LogError("TRACK " + l + ": " + e.Message); }
             if (_f == _to - 1) _tw?.Flush();
+        }
+
+        bool Px(Vector3 w, List<Vector2> o)
+        {
+            float ty = Mathf.Tan(_c.fieldOfView * Mathf.Deg2Rad / 2f), tx = ty * 16f / 9f; var s = _c.transform.InverseTransformPoint(w); if (s.z < 0.015f) return false;
+            o.Add(new Vector2((s.x / s.z / tx + 1f) * 960f, (1f - s.y / s.z / ty) * 540f)); return true;
+        }
+        void Out(string l, char k, List<Vector2> p) { var b = new System.Text.StringBuilder(); b.Append(_f).Append('|').Append(l).Append('|').Append(k).Append('|'); foreach (var q in p) b.Append(FormattableString.Invariant($"{q.x:0.0} {q.y:0.0} ")); _tw.WriteLine(b.ToString()); }
+        readonly Dictionary<Mesh, (Vector3[], Vector2[], int[])> _msh = new Dictionary<Mesh, (Vector3[], Vector2[], int[])>();
+        /// <summary>UV:предмет:u0:u1:v0:v1 — кусок картинки на поверхности (v сверху вниз), четыре угла. Иначе — предмет: Q — грань к камере, H — контур.</summary>
+        void TrackOne(string l)
+        {
+            var o = new List<Vector2>();
+            if (l.StartsWith("UV:"))
+            {
+                var a = l.Split(':'); var t = System.Linq.Enumerable.FirstOrDefault(Targets(a[1])); if (t == null || !t.gameObject.activeInHierarchy) return; var mf = t.GetComponent<MeshFilter>(); var m = mf.sharedMesh; if (m == null) return;
+                if (a[1] == "TermPaper" || !_msh.TryGetValue(m, out var d)) { d = (m.vertices, m.uv, m.triangles); if (a[1] != "TermPaper") _msh[m] = d; }
+                foreach (var (u, v) in new[] { (F(a[2]), F(a[4])), (F(a[3]), F(a[4])), (F(a[3]), F(a[5])), (F(a[2]), F(a[5])) })
+                {
+                    var q = new Vector2(u, 1f - v); bool ok = false;
+                    for (int i = 0; i < d.Item3.Length && !ok; i += 3)
+                    {
+                        Vector2 A = d.Item2[d.Item3[i]], B = d.Item2[d.Item3[i + 1]], C = d.Item2[d.Item3[i + 2]]; float D = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y); if (Mathf.Abs(D) < 1e-9f) continue;
+                        float b = ((q.x - A.x) * (C.y - A.y) - (C.x - A.x) * (q.y - A.y)) / D, c = ((B.x - A.x) * (q.y - A.y) - (q.x - A.x) * (B.y - A.y)) / D; if (b < -1e-3f || c < -1e-3f || b + c > 1.001f) continue;
+                        ok = Px(t.TransformPoint(d.Item1[d.Item3[i]] * (1 - b - c) + d.Item1[d.Item3[i + 1]] * b + d.Item1[d.Item3[i + 2]] * c), o); if (!ok) return;
+                    }
+                    if (!ok) return;
+                }
+                Out(l, 'Q', o); return;
+            }
+            var pts = new List<Vector2>(); Transform one = null; int n = 0; Vector3 lo = Vector3.one * 1e9f, hi = -lo;
+            foreach (var t in Targets(l))
+            {
+                n++; one = t;
+                foreach (var r in t.GetComponentsInChildren<Renderer>())
+                {
+                    if (r.forceRenderingOff || !r.enabled) continue; var b = r.localBounds;
+                    for (int i = 0; i < 8; i++) { var w = r.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); if (!Px(w, pts)) return; var z = t.InverseTransformPoint(w); lo = Vector3.Min(lo, z); hi = Vector3.Max(hi, z); }
+                }
+            }
+            if (pts.Count == 0) return;
+            if (n == 1)
+            {   // самая широкая грань габарита, повёрнутая к камере
+                var e = (hi - lo) / 2f; var c = (hi + lo) / 2f; var ws = Vector3.Scale(e, one.lossyScale); ws = new Vector3(Mathf.Abs(ws.x), Mathf.Abs(ws.y), Mathf.Abs(ws.z)); int ax = 0; float best = -1f, sg = 1f; var cam = one.InverseTransformPoint(_c.transform.position) - c;
+                for (int k = 0; k < 3; k++) { var nr = Vector3.zero; nr[k] = 1f; float area = ws[(k + 1) % 3] * ws[(k + 2) % 3], co = Mathf.Abs(Vector3.Dot(one.TransformDirection(nr), (_c.transform.position - one.TransformPoint(c)).normalized)); if (area * co > best) { best = area * co; ax = k; sg = cam[k] >= 0 ? 1f : -1f; } }
+                int p = (ax + 1) % 3, q = (ax + 2) % 3;
+                foreach (var (i, j) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) }) { var v = c; v[ax] += sg * e[ax]; v[p] += i * e[p]; v[q] += j * e[q]; if (!Px(one.TransformPoint(v), o)) return; }
+                Out(l, 'Q', o);
+            }
+            // выпуклый контур
+            pts.Sort((x, y) => x.x != y.x ? x.x.CompareTo(y.x) : x.y.CompareTo(y.y)); var h = new List<Vector2>(); float Cr(Vector2 x, Vector2 y, Vector2 z) => (y.x - x.x) * (z.y - x.y) - (y.y - x.y) * (z.x - x.x);
+            for (int pass = 0; pass < 2; pass++) { int s0 = h.Count; foreach (var v in pts) { while (h.Count >= s0 + 2 && Cr(h[h.Count - 2], h[h.Count - 1], v) <= 0f) h.RemoveAt(h.Count - 1); h.Add(v); } h.RemoveAt(h.Count - 1); pts.Reverse(); }
+            Out(l, 'H', h);
         }
 
         void LateUpdate()
