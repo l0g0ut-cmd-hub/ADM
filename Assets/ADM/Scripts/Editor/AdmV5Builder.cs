@@ -4136,6 +4136,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             foreach (var r in _root.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial == Mat("SealRed")) r.sharedMaterial = Mat("SealBlue");
             var fullBag = FindIn(_root, "bag"); if (fullBag != null) foreach (var r in fullBag.GetComponentsInChildren<Renderer>(true)) if (r.name == "SealPrint") r.sharedMaterial = TexMat(r.transform.parent.name == "SealTag" ? "T_SealG3" : "T_SealG4", false, 0.5f);
             if (fullBag != null) NewBagLabel(fullBag, "T_BagSn2");   // в сейф ставим второй мешок
+            // --- ровная купюра (условная, учебная) для внесения: 150×65 мм, чуть прогнута; начало — середина, длина вдоль z
+            {
+                var g = Group(_root, "fp_bill"); g.localPosition = new Vector3(0, -3f, 0); const int nz = 24, nx = 2; var vv = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();
+                for (int sd = 0; sd < 2; sd++) for (int i = 0; i <= nz; i++) for (int j = 0; j <= nx; j++) { float a = i / (float)nz, b = j / (float)nx; vv.Add(new Vector3((b - 0.5f) * 0.065f, 0.0016f * Mathf.Sin((1f - a) * Mathf.PI) + (sd == 0 ? 0.0001f : 0f), (a - 0.5f) * 0.150f)); uv.Add(new Vector2(a, 1f - b)); }
+                int off = (nz + 1) * (nx + 1); for (int i = 0; i < nz; i++) for (int j = 0; j < nx; j++) { int q = i * (nx + 1) + j, w = q + nx + 1; tr.AddRange(new[] { q, w, q + 1, q + 1, w, w + 1, off + q, off + q + 1, off + w, off + q + 1, off + w + 1, off + w }); }
+                var me = new Mesh(); me.SetVertices(vv); me.SetUVs(0, uv); me.SetTriangles(tr, 0); me.RecalculateNormals(); MeshObj(g, "Bill", AdmMeshKit.Save("fp_bill", me), Vector3.zero, ident, "White", false).GetComponent<Renderer>().sharedMaterial = TexMat("T_TrainNote", false, 0.15f);
+            }
             // --- замятая купюра (условная, учебная): три сгиба «гармошкой»; начало — середина, длина вдоль z
             {
                 var g = Group(_root, "fp_note"); g.localPosition = new Vector3(0, -3f, 0); const int nz = 36, nx = 6; var vv = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();

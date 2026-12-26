@@ -87,12 +87,9 @@ shot('04_dostaem', 20.2, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 8.0 by fp_tflap 0 0 0 108 0 0 0.9
 7.8 put terminal 0.900 0.0140 -0.260 0 -14 0
 7.85 vis terminal 1
-7.85 sheet chek keys 0.900 0.0100 -0.260 90 -14 0
+7.85 paper keys 0 0.01
 9.0 go terminal 0.900 0.2300 -0.300 0 -10 0 1.0
 10.0 go terminal 0.700 0.4200 -0.420 -34 -14 0 0.9
-11.0 go chek 0.880 0.2600 -0.420 40 -28 0 1.2
-13.9 vis terminal 0
-15.6 sheet chek keys 0 -3 0 0 0 0
 16.6 vis fp_tie 0
 16.6 go fp_key -0.010 0.4300 0.180 60 -110 0 0.8
 17.5 go fp_key 0.050 0.4550 -0.120 10 -70 0 1.2''', '''
@@ -101,8 +98,9 @@ shot('04_dostaem', 20.2, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 7.2 0.94 0.94 -1.34  0.44 0.20 -0.08 39
 8.6 1.18 0.86 -1.10  0.84 0.12 -0.24 34
 10.9 1.10 0.88 -1.12  0.74 0.30 -0.32 34
-12.4 1.00 0.52 -0.66  0.880 0.262 -0.420 26
-14.7 0.995 0.51 -0.65  0.880 0.262 -0.420 24
+12.4 0.86 0.76 -0.80  0.715 0.475 -0.345 27
+14.7 0.85 0.75 -0.78  0.715 0.480 -0.340 24
+15.0 0.85 0.75 -0.78  0.715 0.480 -0.340 24
 16.1 0.16 0.58 -0.30  0.00 0.430 0.330 33
 17.4 0.15 0.57 -0.32  0.00 0.430 0.280 31
 20.2 0.16 0.60 -0.46  0.03 0.450 0.00 30''', 0.45)
@@ -124,7 +122,8 @@ shot('05_servisnaya_zona', 9.0, [NEW, AWAY, '0 vis fp_key 1\n0.06 force safe_doo
 6.6 0.46 1.12 -1.22  -0.02 0.52 0.06 37
 9.0 0.40 1.18 -1.20  -0.02 0.52 0.08 36''', 0.4)
 TERM = '0 vis terminal 1\n0 vis TerminalCable 1'
-shot('06_terminal_k_medzhikboksu', 5.5, [NEW, AWAY, '0 force service_drawer open 0.01', TERM, '0 put terminal 0.150 0.830 0.420 0 -8 0'], '''
+KP = '0.05 paper keys 0 0.01'          # чек с ключами торчит из терминала с самого начала
+shot('06_terminal_k_medzhikboksu', 5.5, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, '0 put terminal 0.150 0.830 0.420 0 -8 0'], '''
 0.4 go terminal 0.1343 0.6745 0.5817 0 -8 0 1.6
 2.3 go terminal 0.1260 0.6740 0.6410 0 -8 0 1.0''', '''
 0   0.60 1.04 0.30  0.13 0.70 0.62 35
@@ -132,34 +131,34 @@ shot('06_terminal_k_medzhikboksu', 5.5, [NEW, AWAY, '0 force service_drawer open
 5.5 0.52 0.90 0.72  0.16 0.67 0.68 30''', 0.4)
 C1 = '0 vis PowerCable 1\n0 vis fp_plug220 1\n0 vis fp_c13 1'
 C2 = '0 vis LanCable 1\n0 vis fp_rj45w 1\n0 vis fp_rj45a 1'
-shot('07a_220_rozetka', 3.4, [NEW, AWAY, TERM, C1, '0 by PowerCable 0 0 -0.075 0 0 0 0.01\n0 by fp_plug220 0 0 -0.075 0 0 0 0.01'], '''
+shot('07a_220_rozetka', 3.4, [KP, NEW, AWAY, TERM, C1, '0 by PowerCable 0 0 -0.075 0 0 0 0.01\n0 by fp_plug220 0 0 -0.075 0 0 0 0.01'], '''
 0.5 by PowerCable 0 0 0.075 0 0 0 1.4
 0.5 by fp_plug220 0 0 0.075 0 0 0 1.4''', '''
 0   0.74 0.50 0.98  0.45 0.315 1.28 32
 3.4 0.70 0.46 1.02  0.45 0.312 1.30 30''', 0.4)
-shot('07b_220_adm', 3.6, [NEW, AWAY, TERM, C1, '0 by PowerCable 0 0 0.060 0 0 0 0.01\n0 by fp_c13 0 0 0.060 0 0 0 0.01', '0 spot Fill 0.95 1.00 0.62  0.215 0.59 0.50  2.2 46 1.5  1.0 0.98 0.95  0'], '''
+shot('07b_220_adm', 3.6, [KP, NEW, AWAY, TERM, C1, '0 by PowerCable 0 0 0.060 0 0 0 0.01\n0 by fp_c13 0 0 0.060 0 0 0 0.01', '0 spot Fill 0.95 1.00 0.62  0.215 0.59 0.50  2.2 46 1.5  1.0 0.98 0.95  0'], '''
 0.5 by PowerCable 0 0 -0.060 0 0 0 1.4
 0.5 by fp_c13 0 0 -0.060 0 0 0 1.4''', '''
 0   0.60 0.80 0.74  0.215 0.595 0.50 30
 3.6 0.55 0.77 0.72  0.212 0.597 0.48 28''', 0.4)
-shot('08a_lan_rozetka', 3.4, [NEW, AWAY, TERM, C1, C2, '0 by LanCable 0 0 -0.055 0 0 0 0.01\n0 by fp_rj45w 0 0 -0.055 0 0 0 0.01'], '''
+shot('08a_lan_rozetka', 3.4, [KP, NEW, AWAY, TERM, C1, C2, '0 by LanCable 0 0 -0.055 0 0 0 0.01\n0 by fp_rj45w 0 0 -0.055 0 0 0 0.01'], '''
 0.5 by LanCable 0 0 0.055 0 0 0 1.3
 0.5 by fp_rj45w 0 0 0.055 0 0 0 1.3''', '''
 0   0.80 0.44 1.02  0.61 0.315 1.28 28
 3.4 0.77 0.42 1.05  0.612 0.316 1.29 26''', 0.4)
-shot('08b_lan_adm', 3.6, [NEW, AWAY, TERM, C1, C2, '0 by LanCable 0 -0.055 0 0 0 0 0.01\n0 by fp_rj45a 0 -0.055 0 0 0 0 0.01', '0 spot Fill 0.80 0.80 0.00  0.275 0.44 0.62  2.2 40 1.3  1.0 0.98 0.95  0'], '''
+shot('08b_lan_adm', 3.6, [KP, NEW, AWAY, TERM, C1, C2, '0 by LanCable 0 -0.055 0 0 0 0 0.01\n0 by fp_rj45a 0 -0.055 0 0 0 0 0.01', '0 spot Fill 0.80 0.80 0.00  0.275 0.44 0.62  2.2 40 1.3  1.0 0.98 0.95  0'], '''
 0.5 by LanCable 0 0.055 0 0 0 0 1.3
 0.5 by fp_rj45a 0 0.055 0 0 0 0 1.3''', '''
 0   0.50 0.50 0.02  0.290 0.430 0.62 27
 3.6 0.47 0.49 0.05  0.290 0.434 0.62 25''', 0.4)
 PLUGGED = [NEW, AWAY, TERM, C1, C2]
-shot('09_uzo', 3.4, PLUGGED + ['0 force validator_drawer open 0.01'], '''
+shot('09_uzo', 3.4, PLUGGED + [KP, '0 force validator_drawer open 0.01'], '''
 0.8 by UZO_Lever 0 0.010 0 0 0 0 0.55
 0.8 by UZO_LeverSlot 0 0.010 0 0 0 0 0.55''', '''
 0   0.36 0.74 -0.08  0.222 0.606 0.27 26
 3.4 0.33 0.71 -0.03  0.222 0.606 0.27 25''', 0.4)
 UZON = '0.02 by UZO_Lever 0 0.010 0 0 0 0 0.01\n0.02 by UZO_LeverSlot 0 0.010 0 0 0 0 0.01'
-shot('10_ibp_vkl', 5.0, PLUGGED + [UZON, '0 force service_drawer open 0.01'], '''
+shot('10_ibp_vkl', 5.0, PLUGGED + [KP, UZON, '0 force service_drawer open 0.01'], '''
 0.9 press PowerButton 0 -0.0022 0 0.35
 1.25 do ups PowerOn
 1.3 col Led1 1.0 0.62 0.25 1.6
@@ -184,7 +183,7 @@ def camz(fov, px, py):                       # камера напротив т�
     c, t = (-0.952, 0.995, 0.748), (-0.879, 0.876, 1.088); f = [t[i] - c[i] for i in range(3)]; n = math.sqrt(sum(v * v for v in f)); f = [v / n for v in f]
     r = (f[2], 0, -f[0]); q = math.hypot(r[0], r[2]); r = [v / q for v in r]; u = (f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]); k = 0.000335; a, b = (px - 462) * k, (260 - py) * k
     d = [r[i] * a + u[i] * b for i in range(3)]; return ' '.join(f'{c[i] + d[i]:.4f}' for i in range(3)) + '  ' + ' '.join(f'{t[i] + d[i]:.4f}' for i in range(3)) + f' {fov}'
-shot('11_usb', 6.0, ON + ['0.06 force safe_door open 0.01', '0 force service_drawer open 0.01', '0.3 usb 1\n0.4 by USB_Line 0 0 -0.060 0 0 0 0.01'], """
+shot('11_usb', 6.0, ON + [KP, '0.06 force safe_door open 0.01', '0 force service_drawer open 0.01', '0.3 usb 1\n0.4 by USB_Line 0 0 -0.060 0 0 0 0.01'], """
 0.7 by USB_Line 0 0 0.060 0 0 0 1.6""", """
 0   -0.60 1.04 -0.46  -0.230 0.640 -0.020 34
 2.6 -0.46 0.93 -0.31  -0.255 0.674 -0.050 22
@@ -201,9 +200,9 @@ shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
 0    {camz(25.5, 480, 300)}
 7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
-shot('14a_chek_09', 5.0, ON + ['0 sheet chek keys 0.02 0.905 0.30 38 0 0'], '1.4 putat fp_mark chek -0.004 -0.0123 -0.0022 90 0 0\n1.4 scale fp_mark 2.6 1 0.32 0.01\n', """
-0   0.02 1.060 0.085  0.02 0.905 0.300 26
-5.0 0.02 1.045 0.110  0.02 0.903 0.301 22""", 0.4)
+shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '0 where terminal\n', """
+0   0.150 1.030 0.350  0.126 0.752 0.660 31
+6.0 0.148 0.975 0.420  0.124 0.775 0.695 27""", 0.4)
 shot('14b_arkus', 7.4, ON + [SC, GPB, '0.1 maiset _ask 2'], t, f"""
 0    {camz(25.5, 480, 262)}
 7.4  {camz(25, 480, 262)}""", 0.4)
@@ -299,22 +298,23 @@ IN1 = '0 spot Fill 0.02 0.560 0.240  0.05 0.02 0.50  1.0 125 1.5  1.0 0.98 0.95 
 IN2 = '0 spot Fill2 0.00 0.12 -0.40  0.05 0.50 0.62  2.0 46 3.0  1.0 0.98 0.95  0'
 SENS = ON + [DOOR, NOBAG, SVC, OPENSD, IN1, IN2]
 LCDS = '0.186 0.800 0.108  0.194 0.655 0.240'
-def sens(n, tag, sid, plg, press, cam):
-    shot(f'21{n}_{tag}', 4.6, SENS, press + (f'1.70 by {plg}\n1.70 sens {sid} 1\n' if plg else ''), cam, 0.4)
-    lshot(f'21{n}_{tag}_ekran', 4.2, SENS, f'1.1 sens {sid} {0 if sid == "sens_lock" and n == "x" else 1}\n2.9 sens {sid} free\n', LCDS, 26, 25)
-sens('a', 'dver', 'sens_safe_door', 'sens_safe_door/Plunger 0 0 0.003 0 0 0 0.12', finger(1.7, -0.1799, 0.4644, 0.3205, 8, -10, hold=1.4, travel=0.003), """
-0   0.10 0.60 -0.12  -0.170 0.462 0.330 31
-4.6 0.07 0.57 -0.06  -0.172 0.463 0.330 28""")
-sens('b', 'meshok', 'sens_bag', 'BagSwitchTip 0 0 0.003 0 0 0 0.12', finger(1.7, 0.0814, 0.5095, 0.6318, -14, 6, hold=1.4, travel=0.003), """
-0   -0.10 0.40 0.24  0.075 0.500 0.625 34
-4.6 -0.08 0.41 0.29  0.078 0.503 0.630 31""")
-sens('c', 'stvorka', 'sens_bag_shutter', '', finger(1.7, -0.2690, 0.4765, -0.1070, 6, 288, hold=1.4, travel=0.003) + '1.70 sens sens_bag_shutter 1\n1.70 by DoorSwitchPin 0 0 0.003 0 0 0 0.12\n', """
-0   0.04 0.66 -0.50  -0.260 0.468 -0.110 31
-4.6 0.00 0.64 -0.46  -0.262 0.470 -0.110 28""")
-shot('21d_zamok', 6.0, SENS, '0.8 bail open 0.4\n1.3 ring 33 1.1\n3.9 ring open 1.0\n5.1 bail close 0.4\n', """
+def twice(xyz, pitch, yaw, sid, plg):         # палец нажимает датчик дважды, между нажатиями отходит
+    d = fdir(pitch, yaw); q = lambda b: ' '.join(f'{xyz[k] - d[k] * b:.4f}' for k in range(3)); a = f'{pitch} {yaw} 0'
+    o = f'1.00 put fp_finger {q(.07)} {a}\n1.05 go fp_finger {q(0)} {a} 0.6\n'
+    for t in (1.70, 3.80):
+        o += f'{t:.2f} go fp_finger {q(-.003)} {a} 0.12\n{t:.2f} by {plg} 0 0 0.003 0 0 0 0.12\n{t:.2f} sens {sid} 1\n'
+        o += f'{t + 1.0:.2f} go fp_finger {q(.022 if t < 3 else .07)} {a} 0.4\n{t + 1.0:.2f} by {plg} 0 0 -0.003 0 0 0 0.12\n{t + 1.0:.2f} sens {sid} free\n'
+    return o + f'3.35 go fp_finger {q(0)} {a} 0.4\n'
+def sens(n, tag, sid, plg, xyz, pitch, yaw, cam0, cam1):
+    shot(f'21{n}_{tag}', 5.8, SENS, twice(xyz, pitch, yaw, sid, plg), f'\n0 {cam0}\n5.8 {cam1}', 0.4)
+    lshot(f'21{n}_{tag}_ekran', 6.6, SENS, f'1.0 sens {sid} 1\n2.4 sens {sid} free\n3.8 sens {sid} 1\n5.2 sens {sid} free\n', LCDS, 26, 25)
+sens('a', 'dver', 'sens_safe_door', 'sens_safe_door/Plunger', (-0.1799, 0.4644, 0.3205), 8, -10, '0.10 0.60 -0.12  -0.170 0.462 0.330 31', '0.07 0.57 -0.06  -0.172 0.463 0.330 28')
+sens('b', 'meshok', 'sens_bag', 'BagSwitchTip', (0.0814, 0.5095, 0.6318), -14, 6, '-0.10 0.40 0.24  0.075 0.500 0.625 34', '-0.08 0.41 0.29  0.078 0.503 0.630 31')
+sens('c', 'stvorka', 'sens_bag_shutter', 'DoorSwitchPin', (-0.2690, 0.4765, -0.1070), 6, 288, '0.04 0.66 -0.50  -0.260 0.468 -0.110 31', '0.00 0.64 -0.46  -0.262 0.470 -0.110 28')
+shot('21d_zamok', 8.2, SENS, '0.6 bail open 0.4\n1.1 ring 33 1.0\n2.8 ring open 1.0\n4.2 ring 33 1.0\n5.9 ring open 1.0\n7.2 bail close 0.4\n', """
 0   -1.00 0.42 -0.22  -0.318 0.290 -0.050 19
-6.0 -0.98 0.41 -0.21  -0.318 0.288 -0.050 17""", 0.4)
-lshot('21d_zamok_ekran', 5.2, SENS, '0.9 ring 33 1.0\n1.6 sens sens_lock 1\n2.9 ring open 1.0\n3.5 sens sens_lock free\n', LCDS, 26, 25)
+8.2 -0.98 0.41 -0.21  -0.318 0.288 -0.050 17""", 0.4)
+lshot('21d_zamok_ekran', 7.4, SENS, '1.0 sens sens_lock 1\n2.6 sens sens_lock free\n4.2 sens sens_lock 1\n5.8 sens sens_lock free\n', LCDS, 26, 25)
 # ------------------------------------------------------------------ анкеры
 SAFEIN = ON + [DOOR, NOBAG, OPENSD, '0 spot Fill 0.00 0.560 0.240  0.00 0.02 0.50  1.0 130 3.4  1.0 0.98 0.95  0']
 ACAM = '0.02 0.46 -0.14  0.000 0.030 0.480'
@@ -529,10 +529,8 @@ shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 
 3.3 go fp_driver 0.1123 0.6020 0.5808 0 0 0 0.6
 4.0 screw fp_driver y 0.0010 -540 0.6
 4.0 screw fp_latchscrewL y 0.0010 -540 0.6
-4.8 by fp_latch 0 0 0.0035 0 0 0 0.6
-4.8 by fp_driver 0 0 0.0035 0 0 0 0.6
-5.6 by fp_latch 0 0 -0.0015 0 0 0 0.4
-5.6 by fp_driver 0 0 -0.0015 0 0 0 0.4
+4.8 by fp_latch 0 0 -0.0040 0 0 0 1.1
+4.8 by fp_driver 0 0 -0.0040 0 0 0 1.1
 6.3 screw fp_driver y -0.0010 540 0.6
 6.3 screw fp_latchscrewL y -0.0010 540 0.6
 7.2 screw fp_driver y 0.1400 0 0.8""", LCAM % 8.6, 0.4)
@@ -642,6 +640,7 @@ lshot('44b_gotov_k_rabote', 8.4, READY, '0.2 force service_drawer close 0.01\n')
 lshot('45a_test_svyazi', 8.6, FIN, '0.8 key right\n1.4 key right\n2.0 key right\n2.6 key right\n3.2 key right\n4.5 key play\n')
 shot('45b_chek_testa_svyazi', 6.0, FIN, '0.8 paper comm 118 3.6\n', PRN % 6.0, 0.4)
 sheet('45c_chek_svyazi', 5.6, 'comm', 130)
+BILL = os.environ.get('BILL', 'fp_bill')
 shot('46a_kassir', 6.0, FIN, """
 -0.8 pace cashier 0.86 0.92 160
 -0.8 warp cashier 3.35 -1.36 262
@@ -651,9 +650,15 @@ shot('46a_kassir', 6.0, FIN, """
 3.0 -1.52 1.32 -2.06   0.84 0.86 -0.16  40
 6.0 -1.20 1.24 -1.70   0.60 0.80  0.05  40""", 0.5)
 lshot('46b_vnesenie', 5.0, FIN, '1.0 key play\n2.4 key play\n')
-shot('46c_kupyura', 5.4, FIN + ['0.30 key play\n0.42 key play'], '1.4 do validator_drawer InsertBanknote\n', """
-0   0.32 0.98 -0.20  0.120 0.650 0.230 32
-5.4 0.30 0.94 -0.14  0.130 0.650 0.230 30""", 0.4)
+shot('46c_kupyura', 7.0, FIN + ['0.30 key play\n0.42 key play', f'0 put {BILL} 0.082 0.700 0.060 -8 0 0'], f"""
+0 where InsertArrow
+0 where BanknoteSlot
+0.6 go {BILL} 0.082 0.650 0.170 6 0 0 1.3
+2.2 go {BILL} 0.082 0.6365 0.330 2 0 0 1.6
+3.3 do validator_drawer InsertBanknote
+""", """
+0   0.27 0.92 -0.12  0.090 0.650 0.220 32
+7.0 0.24 0.89 -0.06  0.090 0.645 0.250 28""", 0.4)
 lshot('46d_zavershit', 6.4, FIN + ['0.30 key play\n0.42 key play\n0.62 do validator_drawer InsertBanknote'], '1.4 key stop\n')
 shot('46e_chek_vneseniya', 6.0, FIN, '0.8 paper deposit 118 3.8\n', PRN % 6.0, 0.4)
 sheet('46f_chek', 6.0, 'deposit', 142)
