@@ -653,8 +653,9 @@ shot('46h_uzo_vybilo', 6.0, FIN + [VOP, '0.4 by UZO_Lever 0 -0.010 0 0 0 0 0.01\
 0   0.40 0.86 -0.26  0.18 0.63 0.27 34
 2.0 0.35 0.73 -0.05  0.222 0.606 0.27 26
 6.0 0.34 0.72 -0.04  0.222 0.606 0.27 25""", 0.4)
-NOTE = (0.0824, 0.700, 0.060)
-shot('46i_zamyatie_kryshka', 9.6, FIN + [VOP, f'0 put fp_note {NOTE[0]} {NOTE[1]} {NOTE[2]} 0 0 0'], f"""
+NOTE = (0.0824, 0.668, 0.060)
+shot('46i_zamyatie_kryshka', 9.6, FIN + [VOP, f'0 put fp_note {NOTE[0]} {NOTE[1]} {NOTE[2]} 0 0 0\n0 scale fp_note -1 1 1 0.01\n0 vis fp_note 0'], f"""
+1.3 vis fp_note 1
 0.8 force validator_lid open 1.6
 4.6 go fp_note {NOTE[0]} {NOTE[1] + .10} {NOTE[2] - .04} -14 6 0 1.0
 5.7 go fp_note 0.30 0.95 -0.50 -20 30 0 1.1
