@@ -182,7 +182,7 @@ namespace Adm.EditorTools
                 new D { id = "sens_safe_door", name = "Датчик двери сейфа (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" },
                         desc = "Вверху левой стенки сейфа, под кожухом на 4 винтах" },
                 new D { id = "sens_bag", name = "Датчик мешка (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" },
-                        desc = "В глубине сейфа под потолком, в конце направляющих мешка, на регулируемом кронштейне. Задвинутый до конца мешок рамой нажимает толкатель" },
+                        desc = "В глубине сейфа, врезан в заднюю стенку направляющих мешка. Задвинутый до конца мешок рамой нажимает толкатель" },
                 new D { id = "sens_lock", name = "Датчик замка — микропереключатель SM5-03P-28G-G (в двери под кожухом)", pn = "T-06262", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
                 new D { id = "sens_bag_shutter", name = "Датчик створки мешка (концевик KBM-1, н.з.)", pn = "T-06568", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR },
                         desc = "На двери сейфа вверху у кромки замка, в нише кожуха. Проверяет, что створка мешка открыта до конца: 0 — открыта, 1 — нет" },
@@ -969,10 +969,9 @@ namespace Adm.EditorTools
                 MeshObj(g, "Wing", AdmMeshKit.Plate("bag_rail_wing133", new[] { new Vector2(-wl0 / 2f, yLow + 0.0030f), new Vector2(-wl0 / 2f + 0.0030f, yLow), new Vector2(wl0 / 2f, yLow), new Vector2(wl0 / 2f, yTopW), new Vector2(-wl0 / 2f + 0.0025f, yTopW), new Vector2(-wl0 / 2f, yTopW - 0.0025f) }, 0.0016f, 'x'),
                     new Vector3(side * (hF + hW) / 2f, 0, (zf0 + zb0) / 2f), Quaternion.Euler(0, yaw, 0), "BracketBeige", true);
                 Box(g, "Web", new Vector3(side * hW, (yPl + SafeH - Wall) / 2f, (zb0 + zEnd) / 2f), new Vector3(0.0016f, SafeH - Wall - yPl, zEnd - zb0), "BracketMid", false, 0f);
-                Box(g, "Shelf", new Vector3(side * (hW - 0.0135f), yPl - 0.0008f, (zb0 + zEnd) / 2f), new Vector3(0.0270f, 0.0016f, zEnd - zb0), "BracketMid", false, 0f);
-                Box(g, "ShelfFold", new Vector3(side * 0.0924f, yPl + 0.0002f, (zb0 + zEnd) / 2f), new Vector3(0.0008f, 0.0005f, zEnd - zb0), "BracketShade", false, 0f);   // продольная линия сгиба (safe_open_no_bag)
-                Box(g, "Lip", new Vector3(side * (hW - 0.0004f), (yPl + yLip) / 2f, (zb0 + zEnd) / 2f), new Vector3(0.0024f, yPl - yLip, zEnd - zb0), "Rail", false, 0.0004f);
-                Box(g, "ShelfTooth", new Vector3(side * 0.0885f, (yPl + yLip) / 2f, zb0 + 0.0010f), new Vector3(0.0070f, yPl - yLip, 0.0020f), "Rail", false, 0.0004f);
+                Box(g, "Shelf", new Vector3(side * (hW - 0.0065f), yPl - 0.0008f, (zb0 + zEnd) / 2f), new Vector3(0.0130f, 0.0016f, zEnd - zb0), "BracketMid", false, 0f);
+                Box(g, "Lip", new Vector3(side * (hW - 0.0004f), (yPl + yLip) / 2f, zb0 + 0.0200f), new Vector3(0.0024f, yPl - yLip, 0.0400f), "Rail", false, 0.0004f);
+                Box(g, "ShelfTooth", new Vector3(side * (hW - 0.0100f), (yPl + yLip) / 2f, zb0 + 0.0010f), new Vector3(0.0070f, yPl - yLip, 0.0020f), "Rail", false, 0.0004f);
                 // упор в конце направляющей (есть на реальной машине — подтвердил заказчик)
                 Box(g, "Stop", new Vector3(side * (hW - 0.0070f), yPl + 0.0060f, zEnd - 0.0040f), new Vector3(0.0120f, 0.0120f, 0.0060f), "Rail", false, 0.0005f);
             }
@@ -1036,9 +1035,9 @@ namespace Adm.EditorTools
             Cyl(sDoor.transform, "Plunger", new Vector3(0, 0, -0.0075f), new Vector3(0.0074f, 0.0115f, 0.0074f), "White", Quaternion.Euler(90, 0, 0));
             Sensor(sDoor, 4, AdmMachine.SafeDoorId, SensorWatch.Closed, "XP1.1-2");
 
-            // KDN-1 мешка: в конце направляющих, на кронштейне под потолком, толкателем к двери (Manual_I020, три фото; место подтвердил заказчик 26.12).
+            // KDN-1 мешка: в задней стенке направляющих, толкателем к двери (три фото пятой версии от заказчика 26.12).
             // Начало координат — лицо белой планки против толкателя; рама мешка (задняя стенка z = 0,146) стоит на его конце
-            var sBag = Node("sens_bag", _root, new Vector3(BagX, 0.5035f, 0.1580f));
+            var sBag = Node("sens_bag", _root, new Vector3(BagX - 0.0013f, 0.5095f, 0.1580f));
             sBag.GetComponent<AdmComponent>().removedOffset = new Vector3(0, -0.1100f, -0.3600f);
             {
                 var kt = sBag.transform; Vector2 K(float mx, float mz) => new Vector2(mx * 0.001f, mz * 0.001f);
@@ -1048,34 +1047,35 @@ namespace Adm.EditorTools
                 Cyl(kt, "BagSwitchCollar", new Vector3(0.0044f, 0, -0.0021f), new Vector3(0.0092f, 0.0042f, 0.0092f), "White", Quaternion.Euler(90, 0, 0));
                 Cyl(kt, "BagSwitchPlunger", new Vector3(0.0044f, 0, -0.0069f), new Vector3(0.0064f, 0.0058f, 0.0064f), "White", Quaternion.Euler(90, 0, 0));
                 MeshObj(kt, "BagSwitchTip", AdmMeshKit.Lathe("vps_tip128", new[] { new Vector2(0.0032f, 0f), new Vector2(0.0030f, -0.0010f), new Vector2(0.0022f, -0.0019f), new Vector2(0.0010f, -0.0024f), new Vector2(0.00001f, -0.0025f) }, 20), new Vector3(0.0044f, 0, -0.0097f), Quaternion.identity, "White", false);
-                // кронштейн: полка под потолком на трёх винтах и загнутая вниз щека, в неё вставлен концевик
-                var bk = Group(_root, "BagSensorBracket"); bk.localPosition = kt.localPosition; const float ceil = 0.0127f;   // полка датчика лежит на верхней полке направляющих, не на потолке сейфа
-                MeshObj(bk, "BagSensorShelf", AdmMeshKit.Plate("bag_kdn_shelf212", new[] { K(-26f, 2.4f), K(26f, 2.4f), K(26f, 6f), K(18f, 7.5f), K(18f, 51f), K(16.5f, 52.5f), K(-24.5f, 52.5f), K(-26f, 51f) }, 0.0015f, 'y'), new Vector3(0, ceil - 0.0008f, 0), Quaternion.identity, "SteelHammer", false);
-                MeshObj(bk, "BagSensorFlange", AdmMeshKit.Plate("bag_kdn_flange215", new[] { K(-20.5f, -12.9f), K(23f, -12.9f), K(26f, -10f), K(26f, 12.7f), K(-26f, 12.7f), K(-26f, -6.5f) }, 0.0015f, 'z'), new Vector3(0, 0, 0.0024f), Quaternion.identity, "SteelHammer", false);
-                // верхняя полка направляющих за проёмом для купюр: передняя кромка отогнута вверх, посередине отгиб до потолка, под датчиком язык между двумя вырезами,
-                // задние углы скруглены (Manual_I020: im-002 — с земли в проём, im-003 — снизу; высота та же, что у передней части BracketDeep). Начало координат — ось датчика
+                // пятая версия (три фото заказчика 26.12): концевик врезан в светлую молотковую заднюю стенку направляющей, снаружи только белая планка и толкатель;
+                // корпус, провода и крепёж — за стенкой. Размеры — от планки 42×16,5 мм на тех же фото (6,55 px/мм)
                 {
-                    var gr = Group(_root, "BagGuideRear"); gr.localPosition = new Vector3(BagX, 0.5162f + 0.0006f, 0f);
-                    var co = new List<Vector2>();
-                    void Arc(float cx, float cz, float r, float a0, float a1) { for (int k = 0; k <= 5; k++) { float a = Mathf.Lerp(a0, a1, k / 5f) * Mathf.Deg2Rad; co.Add(K(cx + r * Mathf.Cos(a), cz + r * Mathf.Sin(a))); } }
-                    co.Add(K(-103f, 103f)); co.Add(K(-88f, 103f)); Arc(-85f, 145f, 3f, 180f, 90f); Arc(-22f, 145f, 3f, 90f, 0f); co.Add(K(-19f, 103f));
-                    co.Add(K(19f, 103f)); Arc(22f, 145f, 3f, 180f, 90f); Arc(85f, 145f, 3f, 90f, 0f); co.Add(K(88f, 103f)); co.Add(K(103f, 103f));
-                    Arc(97f, 195f, 6f, 0f, 90f); Arc(-97f, 195f, 6f, 90f, 180f);
-                    MeshObj(gr, "GuideRearPlate", AdmMeshKit.Plate("bag_guide_rear215", co.ToArray(), 0.0012f, 'y'), Vector3.zero, Quaternion.identity, "SteelInSafe", true);
-                    Box(gr, "GuideRearFront", new Vector3(0, 0, 0.1000f), new Vector3(0.2060f, 0.0012f, 0.0060f), "SteelInSafe", false, 0f);
-                    MeshObj(gr, "GuideRearLip", AdmMeshKit.Plate("bag_guide_lip215", new[] { K(-103f, -0.6f), K(103f, -0.6f), K(103f, 7.6f), K(58f, 7.6f), K(55f, 12.4f), K(-40f, 12.4f), K(-43f, 7.6f), K(-103f, 7.6f) }, 0.0012f, 'z'), new Vector3(0, 0, 0.0964f), Quaternion.identity, "SteelInSafe", false);
+                    const float hW = 0.1073f, zr = 0.1596f, yPl = 0.4775f, yLip = 0.4660f, yTop = 0.5289f; float hi = hW - 0.0008f, wy = sBag.transform.localPosition.y;
+                    var gr = Group(_root, "BagGuideRear"); gr.localPosition = new Vector3(BagX, 0f, 0f); Vector2 Q(float mx, float mz) => new Vector2(mx, mz);
+                    Box(gr, "RearWall", new Vector3(0, (yPl + yTop) / 2f, zr + 0.0008f), new Vector3(2f * hi, yTop - yPl, 0.0016f), "BracketHammer", true, 0f);
+                    // нижняя полоса стенки, под ней отгиб вперёд; по бокам отгиб переходит в лапы под полками (≈50 мм, концы скошены и скруглены)
+                    Box(gr, "RearBand", new Vector3(0, (yPl + yLip) / 2f, zr + 0.0012f), new Vector3(2f * hi, yPl - yLip, 0.0016f), "BracketHammer", false, 0f);
+                    Box(gr, "RearSeam", new Vector3(0, yPl, zr - 0.0001f), new Vector3(2f * hi, 0.0005f, 0.0004f), "BracketShade", false, 0f);
+                    MeshObj(gr, "RearFlange", AdmMeshKit.Plate("bag_rear_flange218", new[] { Q(-hi, zr), Q(-hi, zr - 0.0470f), Q(-hi + 0.0040f, zr - 0.0500f), Q(-hi + 0.0090f, zr - 0.0480f), Q(-hi + 0.0120f, zr - 0.0300f), Q(-hi + 0.0190f, zr - 0.0100f),
+                        Q(hi - 0.0190f, zr - 0.0100f), Q(hi - 0.0120f, zr - 0.0300f), Q(hi - 0.0090f, zr - 0.0480f), Q(hi - 0.0040f, zr - 0.0500f), Q(hi, zr - 0.0470f), Q(hi, zr) }, 0.0016f, 'y'), new Vector3(0, yLip + 0.0008f, 0), Quaternion.identity, "BracketHammer", false);
+                    foreach (float sd in new[] { -1f, 1f })
+                    {
+                        MeshObj(gr, "RearTab", AdmMeshKit.Plate("bag_rear_tab218", new[] { Q(zr, yPl), Q(zr - 0.0500f, yPl), Q(zr - 0.0500f, yLip + 0.0050f), Q(zr - 0.0485f, yLip + 0.0015f), Q(zr - 0.0450f, yLip), Q(zr, yLip) }, 0.0016f, 'x'), new Vector3(sd * (hi + 0.0002f), 0, 0), Quaternion.identity, "BracketHammer", false);
+                        Cyl(gr, "ReliefHole", new Vector3(sd * (hi - 0.0016f), yLip + 0.0032f, zr - 0.0001f), new Vector3(0.0030f, 0.0004f, 0.0030f), "Void", Quaternion.Euler(90, 0, 0));
+                        // вырезы у верха стенки: за ними лапки с ответной детали (скос к середине) и гайки на шпильках
+                        float xc = sd * 0.0515f, yb = wy + 0.0083f, ch = yTop - yb;
+                        Box(gr, "Cutout", new Vector3(xc, yb + ch / 2f, zr - 0.0002f), new Vector3(0.0252f, ch, 0.0004f), "Void", false, 0f);
+                        float xo = 0.0122f, tb = 0.0016f; var tab = new[] { Q(-sd * -xo, tb), Q(-sd * (xo - 0.0062f), tb), Q(-sd * (xo - 0.0010f), tb + 0.0056f), Q(-sd * (xo - 0.0010f), ch), Q(-sd * -xo, ch) };
+                        MeshObj(gr, "CutoutTab", AdmMeshKit.Plate("bag_cut_tab218" + (sd < 0 ? "L" : "R"), tab, 0.0004f, 'z'), new Vector3(xc, yb, zr - 0.0005f), Quaternion.identity, "BracketHammer", false);
+                        Cyl(gr, "CutoutNut", new Vector3(xc + sd * 0.0042f, yTop - 0.0026f, zr - 0.0070f), new Vector3(0.0098f, 0.0052f, 0.0098f), "Zinc"); Cyl(gr, "CutoutStud", new Vector3(xc + sd * 0.0042f, yTop - 0.0066f, zr - 0.0070f), new Vector3(0.0056f, 0.0040f, 0.0056f), "Zinc");
+                        // продольный паз в щеке под штыри мешка: скруглён сзади, на конце сквозное отверстие Ø20
+                        float xw = sd * (hW - 0.0009f), yg = 0.4965f, zh = zr - 0.0340f; var side = Quaternion.Euler(0, 0, 90);
+                        foreach (float e in new[] { -1f, 1f }) Box(gr, "GrooveEdge", new Vector3(xw, yg + e * 0.0116f, (zh - 0.1400f) / 2f), new Vector3(0.0003f, 0.0005f, zh + 0.1400f), "BracketShade", false, 0f);
+                        var arc = new List<Vector3>(); for (int q = 0; q <= 14; q++) { float t = -Mathf.PI / 2f + Mathf.PI * q / 14f; arc.Add(new Vector3(xw, yg + 0.0116f * Mathf.Sin(t), zh + 0.0116f * Mathf.Cos(t))); }
+                        MeshObj(gr, "GrooveEnd", AdmMeshKit.Tube("bag_groove218" + (sd < 0 ? "L" : "R"), arc.ToArray(), 0.0003f, 6, 2), Vector3.zero, Quaternion.identity, "BracketShade", false);
+                        Cyl(gr, "GrooveHole", new Vector3(xw - sd * 0.0001f, yg, zh), new Vector3(0.0202f, 0.0004f, 0.0202f), "BracketShade", side); Cyl(gr, "GrooveHoleIn", new Vector3(xw - sd * 0.0002f, yg, zh + 0.0012f), new Vector3(0.0174f, 0.0004f, 0.0174f), "BracketMid", side);
+                    }
                 }
-                foreach (var (wx, wz2, wa) in new[] { (-21.9f, 22.4f, 20f), (14.6f, 26.4f, 65f), (-3.4f, 47f, 40f) }) PanScrew(bk, "BagSensorScrew", new Vector3(wx * 0.001f, ceil - 0.0015f, wz2 * 0.001f), 0.0062f, wa, Quaternion.Euler(180, 0, 0));
-                // две красные клеммы и чёрный кабель с белой биркой: петлёй вниз и вверх за задней кромкой полки, в потолок
-                for (int k = 0; k < 2; k++)
-                {
-                    float lz = k == 0 ? 0.0087f : 0.0150f; var along = Quaternion.Euler(0, 0, 90);
-                    Cyl(bk, "BagSensorLug", new Vector3(-0.0236f, 0, lz), new Vector3(0.0055f, 0.0136f, 0.0055f), "LugRed", along); Cyl(bk, "BagSensorLugNeck", new Vector3(-0.0362f, 0, lz), new Vector3(0.0042f, 0.0120f, 0.0042f), "LugRed", along);
-                    MeshObj(bk, "BagSensorWire", AdmMeshKit.Tube("bag_kdn_wire212_" + k, new[] { new Vector3(-0.0415f, 0, lz), new Vector3(-0.0465f, -0.0006f, Mathf.Lerp(lz, 0.0120f, 0.4f)), new Vector3(-0.0505f, -0.0042f, 0.0120f), new Vector3(-0.0525f, -0.0090f, 0.0122f) }, 0.0010f, 6, 6), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
-                }
-                MeshObj(bk, "BagSensorCable", AdmMeshKit.Tube("bag_kdn_cable215", new[] { new Vector3(-0.0502f, -0.0040f, 0.0120f), new Vector3(-0.0530f, -0.0110f, 0.0122f), new Vector3(-0.0538f, -0.0220f, 0.0130f), new Vector3(-0.0525f, -0.0340f, 0.0146f), new Vector3(-0.0482f, -0.0432f, 0.0172f),
-                    new Vector3(-0.0430f, -0.0432f, 0.0238f), new Vector3(-0.0400f, -0.0310f, 0.0345f), new Vector3(-0.0385f, -0.0110f, 0.0435f), new Vector3(-0.0378f, 0.0090f, 0.0482f), new Vector3(-0.0375f, 0.0262f, 0.0490f) }, 0.0021f, 10, 8), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
-                MeshObj(bk, "BagSensorTag", AdmMeshKit.Tube("bag_kdn_tag212", new[] { new Vector3(-0.0531f, -0.0116f, 0.0122f), new Vector3(-0.0538f, -0.0200f, 0.0128f), new Vector3(-0.0533f, -0.0284f, 0.0138f) }, 0.0026f, 12, 6), Vector3.zero, Quaternion.identity, "Capron", false);
             }
             Sensor(sBag, 5, "bag", SensorWatch.Installed, "XP1.3-4");
 
@@ -4591,6 +4591,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "BagPiping": c = new Color(0.030f, 0.030f, 0.034f); smooth = 0.62f; break;   // чёрный глянцевый кант
                 case "BagWeb": c = new Color(0.115f, 0.117f, 0.095f); smooth = 0.12f; bump = "T_Cloth_N"; bumpScale = 1.1f; tiling = new Vector2(4, 4); break;
                 case "BagFilm": c = new Color(0.42f, 0.42f, 0.44f, 0.38f); smooth = 0.94f; bump = "T_Hammer_N"; bumpScale = 2.2f; tiling = new Vector2(0.05f, 0.05f); break;
+                case "BracketHammer": c = new Color(0.47f, 0.465f, 0.445f); smooth = 0.42f; bump = "T_Hammer_N"; bumpScale = 0.5f; break;   // светло-серая молотковая эмаль направляющей (фото 26.12)
                 case "BracketMid": c = new Color(0.40f, 0.395f, 0.38f); smooth = 0.30f; break;
                 case "BracketShade": c = new Color(0.085f, 0.083f, 0.080f); smooth = 0.20f; break;
                 case "BagGreenShade": c = new Color(0.020f, 0.185f, 0.110f); smooth = 0.08f; break;

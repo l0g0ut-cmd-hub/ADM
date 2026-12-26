@@ -500,11 +500,8 @@ namespace Adm.EditorTools
                 C("bag").gameObject.SetActive(true);
             }
             Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
-            // датчик мешка в конце направляющих: как на двух фото Manual_I020 — из проёма и снизу
-            ShotAt(cam, dir, "S8_bag_sensor_front", new Vector3(0.0783f, 0.4350f, -0.2000f), new Vector3(0f, 0.2400f, 0.9708f), new Vector3(0f, 0.9708f, -0.2400f), 42f, 1200, 800, log);
-            ShotAt(cam, dir, "S9_bag_sensor_below", new Vector3(0.0700f, 0.3700f, 0.0560f), new Vector3(0f, 1f, 0f), new Vector3(-1f, 0f, 0f), 50f, 1000, 1000, log);
-            // тот же ракурс, что im-002 из Manual_I020: 330 мм до датчика, глаз на 51 мм ниже полки
-            ShotAt(cam, dir, "S13_bag_sensor_like_photo", new Vector3(0.0589f, 0.4652f, -0.2850f), new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f), 42.4f, 1200, 800, log);
+            // тот же ракурс, что третье фото заказчика 26.12: 198 мм до стенки, глаз на высоте датчика, наклон вниз 18,6°
+            ShotAt(cam, dir, "S13_bag_sensor_like_photo", new Vector3(0.0735f, 0.5105f, -0.1550f), new Vector3(0f, -0.3190f, 0.9478f), new Vector3(0f, 0.9478f, 0.3190f), 80.8f, 1200, 1600, log);
             C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
