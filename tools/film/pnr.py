@@ -85,8 +85,8 @@ shot('04_dostaem', 17.0, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 5.6 go fp_coil -0.080 0.1600 0.080 0 0 40 0.9
 6.5 go fp_coil 0.130 0.0040 -0.420 0 -20 0 1.2
 8.0 by fp_tflap 0 0 0 108 0 0 0.9
-8.8 put terminal 0.900 0.0140 -0.260 0 -14 0
-8.85 vis terminal 1
+7.8 put terminal 0.900 0.0140 -0.260 0 -14 0
+7.85 vis terminal 1
 9.0 go terminal 0.900 0.2300 -0.300 0 -10 0 1.0
 10.0 go terminal 0.700 0.4200 -0.420 -34 -14 0 0.9
 13.4 vis fp_tie 0
@@ -102,10 +102,10 @@ shot('04_dostaem', 17.0, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 17.0 0.16 0.60 -0.46  0.03 0.450 0.00 30''', 0.45)
 shot('05_servisnaya_zona', 9.0, [NEW, AWAY, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
 0.3 go fp_key -0.0899 0.5960 0.1985 0 0 0 1.2
-2.0 go fp_key -0.0899 0.5960 0.2010 0 0 0 0.45
-2.0 by KeyCylinder 0 0 0.0025 0 0 0 0.45
-2.0 by KeyFace 0 0 0.0025 0 0 0 0.45
-2.0 by KeyNumber 0 0 0.0025 0 0 0 0.45
+2.0 go fp_key -0.0899 0.5960 0.1995 0 0 0 0.45
+2.0 by KeyCylinder 0 0 0.0010 0 0 0 0.45
+2.0 by KeyFace 0 0 0.0010 0 0 0 0.45
+2.0 by KeyNumber 0 0 0.0010 0 0 0 0.45
 2.9 screw fp_key z 0 -90 0.9
 2.9 by KeyFace 0 0 0 0 -90 0 0.9
 2.9 by KeyNumber 0 0 0 0 0 -90 0.9

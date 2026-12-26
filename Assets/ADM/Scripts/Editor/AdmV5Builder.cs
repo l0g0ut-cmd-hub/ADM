@@ -3988,7 +3988,10 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             Box(g, "Body", new Vector3(0, 0, -0.0108f), new Vector3(0.0117f, 0.0081f, 0.0215f), "PlasticClear", false, 0.0006f);
             for (int k = 0; k < 8; k++) Box(g, "Pin", new Vector3((k - 3.5f) * 0.00102f, 0.0041f, -0.0040f), new Vector3(0.0005f, 0.0004f, 0.0062f), "Brass", false, 0f);
             Box(g, "Latch", new Vector3(0, -0.0056f, -0.0098f), new Vector3(0.0062f, 0.0012f, 0.0150f), "PlasticClear", false, 0.0003f).transform.localRotation = Quaternion.Euler(-9f, 0, 0);
-            MeshObj(g, "Boot", AdmMeshKit.Lathe("fp_rj_boot", new[] { new Vector2(0.0052f, 0f), new Vector2(0.0050f, -0.0070f), new Vector2(0.0036f, -0.0150f), new Vector2(0.0030f, -0.0160f) }, 24), new Vector3(0, 0, -0.0200f), Quaternion.identity, "White", false);
+// колпачок: прямоугольная муфта поверх хвоста корпуса, язычок над защёлкой и конус к шнуру — без щели между корпусом и колпачком
+            Box(g, "BootSleeve", new Vector3(0, -0.0002f, -0.0245f), new Vector3(0.0130f, 0.0096f, 0.0090f), "White", false, 0.0012f);
+            Box(g, "BootTongue", new Vector3(0, -0.0062f, -0.0212f), new Vector3(0.0070f, 0.0026f, 0.0120f), "White", false, 0.0010f);
+            MeshObj(g, "Boot", AdmMeshKit.Lathe("fp_rj_boot", new[] { new Vector2(0.0046f, 0f), new Vector2(0.0044f, -0.0030f), new Vector2(0.0034f, -0.0095f), new Vector2(0.0030f, -0.0105f) }, 32), new Vector3(0, 0, -0.0285f), Quaternion.identity, "White", false);
         }
 
         static Vector3[] CoilPath(float R0, int turns, float r)
@@ -4026,6 +4029,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var ln = Group(_cablesGroup, "fp_lanwall"); ln.localPosition = new Vector3(0.62f, 0.32f, wall);
             MeshObj(ln, "Frame", AdmMeshKit.FrameRing("fp_lanw", 0.0660f, 0.0660f, 0.0060f, 0.0260f, 0.0268f, 0.0400f, 0.0392f, 0.0008f, 0.0020f, 0.0300f), new Vector3(-0.0330f, -0.0330f, -0.0300f), ident, "White", false);
             Box(ln, "Hole", new Vector3(0, 0, -0.0100f), new Vector3(0.0138f, 0.0122f, 0.0010f), "Void", false, 0f);
+            // гнездо по форме вилки: сверху полка, снизу паз под защёлку
+            Box(ln, "HoleTop", new Vector3(0, 0.0055f, -0.0202f), new Vector3(0.0138f, 0.0014f, 0.0190f), "White", false, 0f);
+            foreach (float sx in new[] { -1f, 1f }) Box(ln, "HoleSide", new Vector3(sx * 0.0052f, -0.0053f, -0.0202f), new Vector3(0.0034f, 0.0017f, 0.0190f), "White", false, 0f);
             for (int k = 0; k < 8; k++) Box(ln, "Contact", new Vector3((k - 3.5f) * 0.00102f, 0.0042f, -0.0190f), new Vector3(0.0004f, 0.0005f, 0.0110f), "Brass", false, 0f).transform.localRotation = Quaternion.Euler(-18f, 0, 0);
             Box(ln, "Label", new Vector3(0, 0.0170f, -0.0301f), new Vector3(0.0260f, 0.0070f, 0.0002f), "Capron", false, 0f);
             var lp = Group(_cablesGroup, "fp_rj45w"); lp.localPosition = new Vector3(0.62f, 0.32f, wall - 0.0190f); Rj45(lp);
