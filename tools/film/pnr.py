@@ -200,7 +200,7 @@ shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
 0    {camz(25.5, 480, 300)}
 7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
-shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.4 putat fp_mark TermPaper 0.004 0.0760 0.0834 -66 0 0\n2.4 scale fp_mark 2.6 1 0.32 0.01\n', """
+shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.4 putat fp_mark TermPaper 0.001 0.0753 0.0831 -66.0 3.4 -3.1\n2.4 scale fp_mark 2.6 1 0.32 0.01\n', """
 0   0.150 1.030 0.350  0.126 0.752 0.660 30
 2.0 0.140 1.000 0.440  0.122 0.785 0.720 17
 6.0 0.140 0.998 0.443  0.122 0.784 0.720 15""", 0.4)
@@ -309,7 +309,7 @@ def twice(xyz, pitch, yaw, sid, plg):         # палец нажимает да
 def sens(n, tag, sid, plg, xyz, pitch, yaw, cam0, cam1):
     shot(f'21{n}_{tag}', 5.8, SENS, twice(xyz, pitch, yaw, sid, plg), f'\n0 {cam0}\n5.8 {cam1}', 0.4)
     lshot(f'21{n}_{tag}_ekran', 6.6, SENS, f'1.0 sens {sid} 1\n2.4 sens {sid} free\n3.8 sens {sid} 1\n5.2 sens {sid} free\n', LCDS, 26, 25)
-sens('a', 'dver', 'sens_safe_door', 'sens_safe_door/Plunger', (-0.1799, 0.4644, 0.3205), 8, -10, '0.10 0.60 -0.12  -0.170 0.462 0.330 31', '0.07 0.57 -0.06  -0.172 0.463 0.330 28')
+sens('a', 'dver', 'sens_safe_door', 'sens_safe_door/Plunger', (-0.1799, 0.4644, 0.3205), 8, -10, '0.150 0.500 0.130  -0.172 0.455 0.300 34', '0.140 0.495 0.140  -0.174 0.457 0.302 31')
 sens('b', 'meshok', 'sens_bag', 'BagSwitchTip', (0.0814, 0.5095, 0.6318), -14, 6, '-0.10 0.40 0.24  0.075 0.500 0.625 34', '-0.08 0.41 0.29  0.078 0.503 0.630 31')
 sens('c', 'stvorka', 'sens_bag_shutter', 'DoorSwitchPin', (-0.2690, 0.4765, -0.1070), 6, 288, '0.04 0.66 -0.50  -0.260 0.468 -0.110 31', '0.00 0.64 -0.46  -0.262 0.470 -0.110 28')
 shot('21d_zamok', 8.2, SENS, '0.6 bail open 0.4\n1.1 ring 33 1.0\n2.8 ring open 1.0\n4.2 ring 33 1.0\n5.9 ring open 1.0\n7.2 bail close 0.4\n', """
