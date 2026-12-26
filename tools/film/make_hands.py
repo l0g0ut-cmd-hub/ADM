@@ -54,10 +54,42 @@ def pinch(P):
 def sleeve(P, x, y, z0, z1, r0, r1, bend=0.0):       # рукав куртки: труба с подвёрнутым краем
     q = P - np.float32((x, y, 0)); g = np.maximum(z0 - q[..., 2], 0); q[..., 1] -= bend * np.where(g < 180, g * g, 360 * g - 32400); t = np.clip((q[..., 2] - z0) / (z1 - z0), 0, 1); u = np.arctan2(q[..., 1], q[..., 0]); r = r0 + (r1 - r0) * t + .9 * np.sin(q[..., 2] * .13 + 2.1 * np.sin(u * 2 + .7)) + .6 * np.sin(q[..., 2] * .071 - 1.6 * np.sin(u + 1.1)); R = np.hypot(q[..., 0], q[..., 1] * 1.12)
     d = np.abs(R - r) - 2.2; return np.maximum(d, np.maximum(q[..., 2] - max(z0, z1), min(z0, z1) - q[..., 2]))
+# --- кожа: у каждой вершины тон (0 — тень в складке, 1 — свет) и краснота (кончики пальцев, костяшки, ладонь); цвет — по карте T_Skin
+NAILS = dict(
+    flat=[((x + np.sin(np.radians(a)) * (L - 1), 9.2, 40 + np.cos(np.radians(a)) * (L - 1)), (np.sin(np.radians(a)), -.16, np.cos(np.radians(a))), (0, 1, 0), r) for x, a, L, r in ((-30, -7, 74, 9.4), (-9.5, -1.5, 82, 9.7), (11, 3.5, 76, 9.3), (30, 10, 59, 8.2))] + [((-75.5, 10, 42), (-.32, -.1, .95), (-.35, 1, 0), 10.5)],
+    point=[((0, .8, -8.8), (0, -.24, .97), (0, 1, 0), 9.0), ((16, -34.6, -73), (.72, -.18, .67), (.1, -1, 0), 10.2)],
+    pinch=[((e + x * .35, 8.8, 1.5), (0, -.3, 1), (0, 1, 0), r) for x, r, e in ((-15, 9.6, -7), (4, 9.8, 1), (23, 9.4, 10), (40, 8.3, 20))] + [((.6, -8.8, 2.5), (.25, .12, 1), (0, -1, 0), 10.2)])
+JOINTS = dict(
+    flat=[(x + np.sin(np.radians(a)) * L * k, 24, 40 + np.cos(np.radians(a)) * L * k, 9 if k else 12) for x, a, L, _ in ((-30, -7, 74, 0), (-9.5, -1.5, 82, 0), (11, 3.5, 76, 0), (30, 10, 59, 0)) for k in (0, .40, .70)] + [(-57, 25, 4, 10)],
+    point=[(2, 14, -96, 13), (0, 18, -54, 9), (0, 14, -26, 8), (21, 12, -90, 11), (41, 10, -94, 11), (59, 6, -101, 10), (21, -8, -62, 10), (41, -10, -66, 10), (59, -14, -73, 9)],
+    pinch=[(x, y + 9, z, 11) for x, y, z in ((-15, 21, -60), (4, 24, -62), (23, 22, -64), (40, 16, -68))] + [(x * .95, y + 8, -32, 9) for x, y in ((-15, 21), (4, 24), (23, 22), (40, 16))])
+def skin(kind, f, v, g):
+    f1 = lambda P: f(P.astype(np.float32)); ao = np.clip(f1(v + g * 7) / 7, 0, 1) * .6 + np.clip(f1(v + g * 16) / 16, 0, 1) * .4
+    red = np.zeros(len(v))
+    for c, d, u, r in NAILS[kind]: red = np.maximum(red, .75 * np.exp(-(np.linalg.norm(v - np.array(c), axis=1) / 17) ** 2))
+    for x, y, z, r in JOINTS[kind]: red = np.maximum(red, .62 * np.exp(-(np.linalg.norm(v - np.array((x, y, z)), axis=1) / r) ** 2))
+    red = np.maximum(red, .42 * np.clip(-g[:, 1], 0, 1)); n = sum(np.sin(v @ np.array(k) + q) for k, q in (((.21, .13, .17), 0), ((-.11, .24, .19), 1.7), ((.31, -.18, .09), 4), ((.07, .15, -.29), 2.2))) / 4
+    np.float32(np.stack((np.clip(.12 + .74 * ao + .05 * n, .02, .98), np.clip(red + .07 * n + .06 + .30 * (1 - ao), .02, .98)), 1)).tofile(f'{O}/hand_{kind}.uv')
+def nails(kind, f):                               # ногтевые пластины: сплюснутые эллипсоиды, утопленные в кончик пальца
+    V, N, T = [], [], []; b = 0; a, h = np.meshgrid(np.linspace(0, 2 * np.pi, 33), np.linspace(0, np.pi, 17))
+    S = np.stack((np.cos(a) * np.sin(h), np.cos(h), np.sin(a) * np.sin(h)), -1).reshape(-1, 3); S2 = np.sign(S) * np.abs(S) ** np.array((.86, 1, .80)); idx = np.arange(33 * 17).reshape(17, 33)
+    for c, d, u, r in NAILS[kind]:
+        d = np.array(d, float); d /= np.linalg.norm(d); u = np.array(u, float); u -= d * (u @ d); u /= np.linalg.norm(u); x = np.cross(u, d); p = np.array(c, float)
+        for _ in range(60): p = p - u * f(np.float32(p[None]))[0]                # выйти на поверхность по нормали ногтя
+        R = np.array((x, u, d)); A = np.array((r * .60, 1.7, r * .72)); P = S2 * A; P[:, 1] -= .055 * P[:, 0] ** 2; nn = S / A; nn[:, 0] += .11 * P[:, 0] * np.abs(nn[:, 1]); nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+        V.append(P @ R + p - u * .75); N.append(nn @ R); q = np.stack((idx[:-1, :-1], idx[1:, :-1], idx[:-1, 1:], idx[:-1, 1:], idx[1:, :-1], idx[1:, 1:]), -1).reshape(-1, 3) + b; T.append(q); b += len(S)
+    v, n, t = np.concatenate(V), np.concatenate(N), np.concatenate(T); w = np.einsum('ij,ij->i', np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), n[t].sum(1)); t = np.where(w[:, None] < 0, t[:, [0, 2, 1]], t)
+    with open(f'{O}/nail_{kind}.bin', 'wb') as F: np.int32([len(v), len(t)]).tofile(F); np.float32(v).tofile(F); np.float32(n).tofile(F); np.int32(t).tofile(F)
+def tex():                                        # карта кожи: слева тень, справа свет; снизу обычная кожа, сверху розовая
+    from PIL import Image
+    x = np.linspace(0, 1, 256)[None, :, None]; y = np.linspace(1, 0, 256)[:, None, None]; c = lambda *a: np.array(a, float)
+    a = c(128, 74, 58) * (1 - x) ** 1.4 + c(226, 176, 148) * (1 - (1 - x) ** 1.4); b = c(132, 58, 50) * (1 - x) ** 1.4 + c(222, 146, 126) * (1 - (1 - x) ** 1.4)
+    Image.fromarray(np.uint8(a * (1 - y) + b * y)).save(os.path.join(O, '../../../Assets/ADM/Textures/T_Skin.png'))
 if __name__ == '__main__':
     os.makedirs(O, exist_ok=True)
     import sys
     if len(sys.argv) > 1: mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -800, 32, 62, .0011), (-70, -32, -804), (70, 350, -80), 3.0); sys.exit()
-    mesh('hand_flat', flat, (-92, -4, -102), (62, 52, 134)); mesh('hand_point', point, (-28, -54, -230), (76, 24, 4))
+    tex()
+    for k, f, lo, hi in (('flat', flat, (-92, -4, -102), (62, 52, 134)), ('point', point, (-28, -54, -230), (76, 24, 4)), ('pinch', pinch, (-46, -34, -202), (60, 40, 18))): v, t, g = mesh('hand_' + k, f, lo, hi, 1.4); skin(k, f, v, g); nails(k, f)
     mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -800, 32, 62, .0011), (-70, -32, -804), (70, 350, -80), 3.0); mesh('sleeve_point', lambda P: sleeve(P, 31, -8, -212, -560, 32, 50, .0004), (-30, -66, -564), (92, 100, -208), 2.6)
-    mesh('hand_pinch', pinch, (-46, -34, -202), (60, 40, 18)); mesh('sleeve_pinch', lambda P: sleeve(P, 14, 4, -184, -530, 32, 50, .0004), (-46, -54, -534), (76, 110, -180), 2.6)
+    mesh('sleeve_pinch', lambda P: sleeve(P, 14, 4, -184, -530, 32, 50, .0004), (-46, -54, -534), (76, 110, -180), 2.6)

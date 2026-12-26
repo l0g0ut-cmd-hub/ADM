@@ -4638,8 +4638,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // iCT220 (видео 26.12): тёмно-серый корпус, чёрный глянец, светящиеся кромки клавиш, серебристые F1–F4
                 case "IctBody": c = new Color(0.105f, 0.112f, 0.128f); smooth = 0.52f; break;
                 // реквизит видеоинструкции
-                case "FilmGlove": c = new Color(0.86f, 0.47f, 0.09f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; tiling = new Vector2(6, 6); break;   // рабочая перчатка: вязаный верх
-                case "FilmDip": c = new Color(0.085f, 0.09f, 0.10f); smooth = 0.34f; bump = "T_PowderCoat_N"; bumpScale = 0.5f; tiling = new Vector2(4, 4); break;   // пальцы в латексном обливе
+                case "FilmNail": c = new Color(0.90f, 0.70f, 0.64f); smooth = 0.55f; break;
                 case "FilmSleeve": c = new Color(0.055f, 0.095f, 0.20f); smooth = 0.10f; bump = "T_PowderCoat_N"; bumpScale = 0.8f; tiling = new Vector2(3, 3); break;
                 case "FilmOrange": c = new Color(0.90f, 0.33f, 0.04f); smooth = 0.55f; break;
                 case "FilmMark": c = new Color(1f, 0.45f, 0.05f); smooth = 0.3f; emit = new Color(1.7f, 0.62f, 0.05f); break;
