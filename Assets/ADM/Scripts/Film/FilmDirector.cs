@@ -270,7 +270,7 @@ namespace Adm
                     var t = Obj(a[2]); var axv = a[3] == "x" ? Vector3.right : a[3] == "y" ? Vector3.up : Vector3.forward; var m = AddMove(t, t.localPosition + t.localRotation * axv * F(a[4]), t.localRotation, F(a[6])); m.spin = F(a[5]); m.spinAxis = axv; break;
                 }
                 case "scale": { var t = Obj(a[2]); var m = AddMove(t, new Vector3(F(a[3]), F(a[4]), F(a[5])), t.localRotation, F(a[6])); m.scale = true; m.p0 = t.localScale; break; }
-                case "press": { var t = Obj(a[2]); _hold.RemoveAll(h => h.t == t); _hold.Add(new Hold { t = t, home = t.localPosition, d = new Vector3(F(a[3]), F(a[4]), F(a[5])), at = _now, hold = F(a[6]) }); break; }   // нажать и отпустить
+                case "press": { var t = All(a[2])[0]; _hold.RemoveAll(h => h.t == t); _hold.Add(new Hold { t = t, home = t.localPosition, d = new Vector3(F(a[3]), F(a[4]), F(a[5])), at = _now, hold = F(a[6]) }); break; }   // нажать и отпустить
                 case "vis": foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = a[3] == "0"; break;
                 case "col":               // col объект r g b свечение — лампочки ИБП и т. п.
                     foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { var m = r.material; var c = new Color(F(a[3]), F(a[4]), F(a[5])); m.color = c; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * F(a[6])); }
@@ -370,7 +370,10 @@ namespace Adm
             l = new List<Transform>(); foreach (var t in Resources.FindObjectsOfTypeAll<Transform>()) if (t.name == n && t.gameObject.scene.IsValid()) l.Add(t);
             if (l.Count == 0) throw new Exception("нет предмета " + n); return _names[n] = l;
         }
-        Transform Obj(string n) => All(n)[0];
+        Transform Obj(string n)   // узел АДМ сам держит своё место — в съёмке его ведём мы
+        {
+            var t = All(n)[0]; var c = t.GetComponent<AdmComponent>(); if (c != null) c.enabled = false; return t;
+        }
         Move AddMove(Transform t, Vector3 p, Quaternion r, float dur)
         {
             _moves.RemoveAll(x => x.t == t); var m = new Move { t = t, p0 = t.localPosition, r0 = t.localRotation, p1 = p, r1 = r, at = _now, dur = Mathf.Max(dur, 0.001f) }; _moves.Add(m); return m;

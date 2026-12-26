@@ -4054,7 +4054,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var spare = FindIn(_root, "SpareBag");
             for (int i = 1; i <= 2; i++)
             {
-                const float W = 0.1240f, H = 0.2360f, D = 0.3000f, th = 0.0030f; var b = Group(_root, "fp_box" + i);
+                const float W = 0.1370f, H = 0.2540f, D = 0.3240f, th = 0.0030f; var b = Group(_root, "fp_box" + i);
                 Box(b, "Bottom", new Vector3(0, th / 2f, 0), new Vector3(W, th, D), "Cardboard", false, 0f);
                 foreach (float sx in new[] { -1f, 1f }) Box(b, "Side", new Vector3(sx * (W - th) / 2f, H / 2f, 0), new Vector3(th, H, D), "Cardboard", false, 0.0004f);
                 foreach (float sz in new[] { -1f, 1f }) Box(b, "End", new Vector3(0, H / 2f, sz * (D - th) / 2f), new Vector3(W - 0.0004f, H, th), "Cardboard", false, 0.0004f);

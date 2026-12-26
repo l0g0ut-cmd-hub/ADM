@@ -16,7 +16,8 @@ NEW = '''0 do ups PowerOff
 0 col Led1 0.10 0.07 0.03 0
 0 col Led2 0.10 0.03 0.03 0
 0 ring open 0.01
-0 do safe_door Unlock
+0 force safe_door open 0.01
+0.03 force safe_door close 0.01
 0 force bag remove 0.01
 0 vis bag 0
 0 vis PowerCable 0
@@ -59,7 +60,7 @@ shot('03_dver_seifa', 4.5, [NEW, INSAFE], '''
 0   0.46 0.84 -1.12  0.00 0.33 0.32 37
 2.5 0.34 0.72 -1.02  0.00 0.30 0.34 37
 4.5 0.22 0.56 -0.78  0.00 0.27 0.40 37''', 0.4)
-shot('04_dostaem', 11.5, [NEW, INSAFE, '0 force safe_door open 0.01'], '''
+shot('04_dostaem', 11.5, [NEW, INSAFE, '0.06 force safe_door open 0.01'], '''
 0.5 go fp_box2 -0.014 0.060 0.020 0 0 0 1.1
 1.6 go fp_box2 0.430 0.0 -0.060 0 8 0 1.3
 2.3 go fp_box1 -0.143 0.060 0.020 0 0 0 1.1
@@ -76,7 +77,7 @@ shot('04_dostaem', 11.5, [NEW, INSAFE, '0 force safe_door open 0.01'], '''
 7.8 0.52 0.74 -0.94  0.20 0.33 0.16 37
 9.4 0.30 0.62 -0.52  0.15 0.42 0.26 34
 11.5 0.24 0.60 -0.50  0.12 0.45 0.00 32''', 0.45)
-shot('05_servisnaya_zona', 7.0, [NEW, AWAY, FLOOR, '0 vis fp_key 1\n0 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
+shot('05_servisnaya_zona', 7.0, [NEW, AWAY, FLOOR, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
 0.3 go fp_key -0.0899 0.5960 0.1985 0 0 0 1.1
 1.5 screw fp_key z 0 -90 0.7
 2.3 parent fp_key service_drawer
