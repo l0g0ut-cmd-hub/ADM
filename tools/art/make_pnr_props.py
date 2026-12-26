@@ -90,4 +90,17 @@ def ict():                                           # наклейка 43×35 �
     d.polygon(mm(38.6, 11.0, 41.2, 11.0, 40.8, 14.2, 39.0, 14.2), outline=k); d.line(mm(38.2, 10.6, 41.8, 14.8), fill=k, width=5); d.line(mm(41.8, 10.6, 38.2, 14.8), fill=k, width=5); d.rectangle(mm(38.4, 15.4, 41.4, 16.2), fill=k)
     t = Image.new('L', (int(18.4 * q), int(3 * q)), 0); ImageDraw.Draw(t).text((0, 1.5 * q), 'Made in: MALAYSIA', font=NR(2.35 * q), fill=255, anchor='lm'); im.paste(k, (int(38.6 * q), int(16.0 * q)), t.rotate(90, expand=True))
     im.save(f'{TX}/T_IctLabel.png')
-cashbag(); termlabel(); seal('0100201', 'T_SealA'); seal('0100202', 'T_SealB'); seal('0100203', 'T_SealC'); seal('0100204', 'T_SealD'); ict()
+
+def sealgpb(n, name):                                # синяя пломба ГПБ (фото заказчика 26.12): белым «Банк ГПБ(АО) / ОПЕЧАТАНО / номер»
+    q = 24; W, H = 54 * q, 21 * q; im = Image.new('RGB', (W, H), (17, 92, 178)); d = ImageDraw.Draw(im); w = (232, 238, 244); M = lambda s, b='Bold': ImageFont.truetype(f'/usr/share/fonts/truetype/liberation/LiberationSans-{b}.ttf', int(s))
+    def fit(t, x, y, ww, hh, b='Bold'): a = Image.new('L', (3000, 500), 0); ImageDraw.Draw(a).text((20, 20), t, font=M(300, b), fill=255); a = a.crop(a.getbbox()).resize((int(ww * q), int(hh * q)), Image.LANCZOS); im.paste(w, (int(x * q), int(y * q)), a)
+    fit('Банк ГПБ(АО)', 12.6, 3.0, 26.0, 3.4); fit('ОПЕЧАТАНО', 13.0, 7.7, 25.4, 3.1); fit(n, 14.0, 13.0, 23.6, 4.8, 'Regular')
+    d.rectangle((3.2 * q, 2 * q, 5.0 * q, 19 * q), fill=(28, 108, 196)); d.line((5.2 * q, 2 * q, 5.2 * q, 19 * q), fill=(10, 66, 138), width=6); d.line((8.6 * q, 0, 8.6 * q, H), fill=(10, 70, 146), width=5)
+    t = Image.new('L', (16 * q, 3 * q), 0); ImageDraw.Draw(t).text((8 * q, 1.5 * q), 'siltech.ru', font=M(2.6 * q, 'Regular'), fill=255, anchor='mm'); im.paste((9, 72, 152), (int(48.6 * q), int(2.6 * q)), t.rotate(90, expand=True)); im.save(f'{TX}/{name}.png')
+
+def bagsn(n, name):                                  # серийный номер мешка: наклейка 50×12 мм на красной планке, края под шайбами винтов
+    q = 24; W, H = 50 * q, 12 * q; im = Image.new('RGB', (W, H), (224, 222, 216)); d = ImageDraw.Draw(im); d.rectangle((3, 3, W - 4, H - 4), outline=(90, 88, 86), width=4)
+    barh(d, 11.6 * q, 1.4 * q, 27 * q, 4.6 * q, n, (26, 25, 28)); d.text((25 * q, 8.6 * q), n, font=FN(4.9 * q, 'Regular'), fill=(26, 25, 28), anchor='mm'); im.save(f'{TX}/{name}.png')
+cashbag(); termlabel(); seal('0100201', 'T_SealA'); seal('0100202', 'T_SealB'); ict()
+for i, n in enumerate(('0540101', '0540102', '0540103', '0540104')): sealgpb(n, f'T_SealG{i + 1}')
+bagsn('1900121', 'T_BagSn1'); bagsn('1900122', 'T_BagSn2')

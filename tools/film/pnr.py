@@ -18,6 +18,7 @@ NEW = '''0 do ups PowerOff
 0 ring open 0.01
 0 force safe_door open 0.01
 0.03 force safe_door close 0.01
+0.02 ring open 0.01
 0 force bag remove 0.01
 0 vis bag 0
 0 vis PowerCable 0
@@ -32,64 +33,72 @@ NEW = '''0 do ups PowerOff
 0 vis EngineerCard 0
 0 by UZO_Lever 0 -0.010 0 0 0 0 0.01
 0 by UZO_LeverSlot 0 -0.010 0 0 0 0 0.01'''
-INSAFE = '''0 put fp_box1 -0.1385 0.0392 0.505 0 0 0
-0 put fp_box2 0.0010 0.0392 0.505 0 0 0
+BOX1, BOX2, TBOX = '0.0620 0.1574 0.470 0 -2.5 0', '0.0420 0.0394 0.482 0 2 0', '0.0700 0.2756 0.440 0 2.5 0'      # стопка: снизу вторая коробка, на ней первая, сверху терминал
+RING26 = '0.04 ring 26 0.01'       # дверь закрыта, болт вкручен
+INSAFE = f'''0 put fp_box1 {BOX1}
+0 put fp_box2 {BOX2}
 0 vis terminal 0
-0 put fp_tbox 0.1420 0.0392 0.480 0 0 0
-0 put fp_coil -0.0700 0.2985 0.480 0 0 0
-0 put fp_key -0.0177 0.4190 0.375 90 -25 0'''
+0 put fp_tbox {TBOX}
+0 put fp_coil -0.1500 0.1290 0.430 0 0 74
+0 put fp_key -0.0215 0.4320 0.3750 84 -118 0'''
 AWAY = '''0 vis fp_coil 0
 0 vis fp_key 0
 0 vis fp_tie 0
 0 vis fp_box1 0
 0 vis fp_box2 0
 0 vis fp_tbox 0'''
-FLOOR = '''0 put fp_box2 0.440 0 -0.080 0 8 0
-0 put fp_box1 0.630 0 -0.030 0 -5 0'''
+FLOOR = ''
 S = []
 def shot(name, dur, setup, cues, cams, sm=0.30): S.append((name, dur, setup, cues, cams, sm))
 
 # ------------------------------------------------------------------ Осмотр
-shot('01_osmotr_seif', 7.0, [NEW, INSAFE], '', '''
+shot('01_osmotr_seif', 7.0, [NEW, INSAFE, RING26], '', '''
 0   -1.02 0.98 -0.80  0.00 0.35 0.42 37
 2.4 -0.45 0.86 -1.22  0.00 0.35 0.42 37
 4.8  0.45 0.84 -1.20  0.00 0.35 0.42 37
 7.0  1.00 0.92 -0.72  0.02 0.35 0.44 37''', 0.5)
-shot('02_rozetki', 4.5, [NEW, INSAFE], '', '''
+shot('02_rozetki', 4.5, [NEW, INSAFE, RING26], '', '''
 0   0.98 0.62 0.52  0.535 0.325 1.33 33
 4.5 0.70 0.47 0.74  0.535 0.322 1.33 31''', 0.4)
 # ------------------------------------------------------------------ Распаковка, подключение, включение
-shot('03_dver_seifa', 4.5, [NEW, INSAFE], '''
-0.5 force safe_door open 2.6''', '''
-0   0.46 0.84 -1.12  0.00 0.33 0.32 37
-2.5 0.34 0.72 -1.02  0.00 0.30 0.34 37
-4.5 0.22 0.56 -0.78  0.00 0.27 0.40 37''', 0.4)
-shot('04_dostaem', 14.2, [NEW, INSAFE, '0.06 force safe_door open 0.01'], '''
-0.2 parent fp_coil fp_box1
-0.5 go fp_box2 0.0010 0.055 0.000 0 0 0 1.1
-1.6 go fp_box2 0.440 0.0 -0.080 0 8 0 1.3
-2.3 go fp_box1 -0.1385 0.055 0.000 0 0 0 1.1
-3.4 go fp_box1 0.630 0.0 -0.030 0 -5 0 1.4
-5.0 go fp_tbox 0.142 0.090 0.060 0 0 0 1.0
-6.0 go fp_tbox 0.440 0.2570 -0.080 0 8 0 1.2
-7.5 vis fp_ttape 0
-7.55 by fp_tflapL 0 0 0 0 0 128 0.7
-7.55 by fp_tflapR 0 0 0 0 0 -128 0.7
-7.5 put terminal 0.440 0.2700 -0.080 0 8 0
-7.55 vis terminal 1
-8.3 go terminal 0.440 0.4200 -0.100 0 4 0 1.0
-9.3 go terminal 0.360 0.5200 -0.300 -38 -8 0 0.9
-11.4 go fp_key -0.0177 0.4150 0.250 60 -25 0 0.8
-11.4 vis fp_tie 0
-12.2 go fp_key 0.030 0.4700 -0.120 10 -20 0 1.1''', '''
-0   0.62 0.86 -1.12  0.14 0.27 0.12 38
-4.2 0.68 0.84 -1.10  0.22 0.27 0.12 38
-6.6 0.66 0.86 -1.02  0.36 0.29 0.00 37
-9.6 0.62 0.88 -1.00  0.38 0.38 -0.12 37
-10.6 0.40 0.70 -0.70  0.10 0.42 0.20 35
-12.0 0.17 0.60 -0.46  -0.01 0.43 0.28 32
-14.2 0.14 0.59 -0.46  0.01 0.45 0.02 31''', 0.45)
-shot('05_servisnaya_zona', 9.0, [NEW, AWAY, FLOOR, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
+shot('03_dver_seifa', 7.4, [NEW, INSAFE, RING26], '''
+0.5 bail open 0.5
+1.2 ring open 1.1
+2.6 bail close 0.4
+2.7 force safe_door open 2.6''', '''
+0   0.26 0.50 -0.46  0.050 0.290 0.250 34
+2.0 0.28 0.54 -0.54  0.040 0.290 0.250 35
+4.4 0.36 0.70 -1.02  0.00 0.29 0.34 37
+7.4 0.20 0.56 -0.76  0.01 0.26 0.40 37''', 0.45)
+FB2, FB1 = '0.470 0.0 -0.120 0 10 0', '0.470 0.1182 -0.125 0 6 0'     # коробки на полу справа, одна на другой
+shot('04_dostaem', 17.0, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
+0.4 go fp_tbox 0.070 0.2900 0.100 0 2 0 1.0
+1.4 go fp_tbox 0.900 0.0010 -0.260 0 -14 0 1.4
+2.2 go fp_box1 0.050 0.1700 0.060 0 -1 0 1.0
+2.6 go fp_box2 0.040 0.0520 0.200 0 1 0 0.9
+3.3 go fp_box1 0.470 0.3000 -0.100 0 6 0 1.0
+3.5 go fp_box2 0.040 0.0520 -0.060 0 2 0 0.8
+4.3 go fp_box2 {FB2} 1.0
+5.4 go fp_box1 {FB1} 0.8
+5.6 go fp_coil -0.080 0.1600 0.080 0 0 40 0.9
+6.5 go fp_coil 0.130 0.0040 -0.420 0 -20 0 1.2
+8.0 by fp_tflap 104 0 0 0 0 0 0.9
+8.8 put terminal 0.900 0.0140 -0.260 0 -14 0
+8.85 vis terminal 1
+9.0 go terminal 0.900 0.2300 -0.300 0 -10 0 1.0
+10.0 go terminal 0.700 0.4200 -0.420 -34 -14 0 0.9
+13.4 vis fp_tie 0
+13.4 go fp_key -0.010 0.4300 0.180 60 -110 0 0.8
+14.3 go fp_key 0.050 0.4550 -0.120 10 -70 0 1.2''', '''
+0   0.62 0.88 -1.24  0.16 0.27 0.12 39
+4.4 0.86 0.92 -1.30  0.36 0.24 0.02 39
+7.2 0.94 0.94 -1.34  0.44 0.20 -0.08 39
+8.6 1.18 0.86 -1.10  0.84 0.12 -0.24 34
+11.4 1.10 0.88 -1.12  0.70 0.30 -0.32 34
+12.9 0.16 0.58 -0.30  0.00 0.430 0.330 33
+14.2 0.15 0.57 -0.32  0.00 0.430 0.280 31
+17.0 0.16 0.60 -0.46  0.03 0.450 0.00 30''', 0.45)
+shot('05_servisnaya_zona', 9.0, [NEW, AWAY, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
 0.3 go fp_key -0.0899 0.5960 0.1985 0 0 0 1.2
 2.0 go fp_key -0.0899 0.5960 0.2010 0 0 0 0.45
 2.0 by KeyCylinder 0 0 0.0025 0 0 0 0.45
@@ -163,6 +172,10 @@ class Mouse:                      # указатель: go(время прихо
 SC = '0 force service_drawer open 0.01\n0.3 usb 1\n0 mai'
 GPB = '0.05 maiset _running true\n0.05 maiset _cmd Scenario\n0.05 maiset _sel 10'
 CAMW = "-0.952 0.995 0.748  -0.879 0.876 1.088"      # экран ноутбука во весь кадр
+def camz(fov, px, py):                       # камера напротив точки окна MAI (логические 924×520), угол fov
+    c, t = (-0.952, 0.995, 0.748), (-0.879, 0.876, 1.088); f = [t[i] - c[i] for i in range(3)]; n = math.sqrt(sum(v * v for v in f)); f = [v / n for v in f]
+    r = (f[2], 0, -f[0]); q = math.hypot(r[0], r[2]); r = [v / q for v in r]; u = (f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]); k = 0.000335; a, b = (px - 462) * k, (260 - py) * k
+    d = [r[i] * a + u[i] * b for i in range(3)]; return ' '.join(f'{c[i] + d[i]:.4f}' for i in range(3)) + '  ' + ' '.join(f'{t[i] + d[i]:.4f}' for i in range(3)) + f' {fov}'
 shot('11_usb', 6.0, ON + ['0 force service_drawer open 0.01', '0.3 usb 1\n0.4 by USB_Line 0 0 -0.060 0 0 0 0.01'], """
 0.7 by USB_Line 0 0 0.060 0 0 0 1.6""", """
 0   -0.60 0.98 -0.42  -0.250 0.600 0.020 32
@@ -172,25 +185,29 @@ m = Mouse(420, 330); m.go(1.0, 46, 296); m.go(3.6, 38, 32); m.go(4.7, 60, 52); m
 shot('12_mai_scenariy', 16.0, ON + [SC], m.text(), f"""
 0    -0.975 1.020 0.690  -0.879 0.876 1.088  36
 3    {CAMW} 30.5
-16   {CAMW} 29.8""", 0.4)
+9.6  {CAMW} 30
+11.2 {camz(23, 480, 300)}
+16   {camz(23, 480, 300)}""", 0.4)
 m = Mouse(505, 323); m.go(0.9, 420, 362); t = m.text() + typ(1.4, '_sn1', '123456'); m.o = []; m.go(3.4, 420, 418); t += m.text() + typ(3.9, '_sn2', '123456'); m.o = []; m.go(6.2, 603, 470, 0.7); t += m.text()
 shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
-0    {CAMW} 30.5
-7.6  {CAMW} 29.8""", 0.4)
+0    {camz(25.5, 480, 300)}
+7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
 shot('14_arkus', 7.4, ON + [SC, GPB, '0.1 maiset _ask 2'], t, f"""
-0    {CAMW} 30.5
-7.4  {CAMW} 29.8""", 0.4)
+0    {camz(25.5, 480, 262)}
+7.4  {camz(25, 480, 262)}""", 0.4)
 m = Mouse(720, 237); t = ''; T0 = 0.8
 for y, f, v in ((229, '_tf1', '192.168.1.50'), (277, '_tf2', '255.255.255.0'), (325, '_tf3', '192.168.1.1'), (373, '_tf4', '0.0.0.0'), (421, '_tf5', '0.0.0.0')): m.go(T0, 330, y, 0.4); t += typ(T0 + 0.35, f, v, 0.085); T0 += 0.95 + 0.085 * len(v)
 m.go(T0 + 0.5, 640, 470, 0.7); t += m.text()
 shot('15_set', round(T0 + 1.6, 1), ON + [SC, GPB, '0.1 maiset _ask 3'], t, f"""
+0    {camz(26.5, 480, 290)}
+{T0 + 1.6:.1f}  {camz(26, 480, 290)}""", 0.4)
+m = Mouse(640, 470); m.go(15.4, 560, 330, 1.0)
+shot('16_uspeshno', 17.0, ON + [SC, GPB, '0.1 maicall FilmRun'], m.text(), f"""
 0    {CAMW} 30.5
-{T0 + 1.6:.1f}  {CAMW} 29.8""", 0.4)
-m = Mouse(640, 470); m.go(18.2, 560, 330, 1.0)
-shot('16_uspeshno', 20.0, ON + [SC, GPB, '0.1 maicall FilmRun'], m.text(), f"""
-0    {CAMW} 30.5
-20   {CAMW} 29.8""", 0.4)
+12.8 {CAMW} 30
+14.4 {camz(22, 480, 290)}
+17   {camz(22, 480, 290)}""", 0.4)
 
 
 # ------------------------------------------------------------------ руки, отвёртка, указатель
@@ -259,14 +276,15 @@ shot('20b_karta_pin', 9.6, TERMON + ['0 vis EngineerCard 1', '0 put EngineerCard
 0.7 go EngineerCard {CARDIN} 1.5
 2.6 term pin
 {keys(3.6, '1234', 0.55)}6.4 tkey G
-6.5 term say Инженер|подтвержден""", f"""
+6.5 term say Авторизация||Ответ получен
+7.6 term say Одобрено||""", f"""
 0   0.300 0.900 0.330  0.145 0.700 0.540 34
 2.4 0.270 0.915 0.330  0.136 0.705 0.590 33
 3.4 0.155 0.985 0.390  0.129 0.718 0.628 30
 9.6 {TCAM} 29.5""", 0.4)
 lshot('20c_servisnyy_rezhim', 5.0, ON + [DOOR, NOBAG], '-0.2 key right\n-0.1 key play\n1.2 do terminal AuthService\n')
 # ------------------------------------------------------------------ датчики сейфа: палец на датчике, рядом битовая маска на экране
-IN1 = '0 spot Fill 0.14 0.30 -0.72  0.00 0.29 0.45  2.6 30 2.0  1.0 0.98 0.95  0'
+IN1 = '0 spot Fill 0.02 0.560 0.240  0.05 0.02 0.50  1.0 125 1.5  1.0 0.98 0.95  0'
 IN2 = '0 spot Fill2 0.00 0.12 -0.40  0.05 0.50 0.62  2.0 46 3.0  1.0 0.98 0.95  0'
 SENS = ON + [DOOR, NOBAG, SVC, OPENSD, IN1, IN2]
 LCDS = '0.186 0.800 0.108  0.194 0.655 0.240'
@@ -282,12 +300,12 @@ sens('b', 'meshok', 'sens_bag', 'BagSwitchTip 0 0 0.003 0 0 0 0.12', finger(1.7,
 sens('c', 'stvorka', 'sens_bag_shutter', '', finger(1.7, -0.2690, 0.4765, -0.1070, 6, 288, hold=1.4, travel=0.003) + '1.70 sens sens_bag_shutter 1\n1.70 by DoorSwitchPin 0 0 0.003 0 0 0 0.12\n', """
 0   0.04 0.66 -0.50  -0.260 0.468 -0.110 31
 4.6 0.00 0.64 -0.46  -0.262 0.470 -0.110 28""")
-shot('21d_zamok', 6.0, SENS, '0.8 bail open 0.4\n1.3 ring close 1.3\n3.4 ring open 1.3\n5.0 bail close 0.4\n', """
+shot('21d_zamok', 6.0, SENS, '0.8 bail open 0.4\n1.3 ring 26 1.1\n3.4 ring open 1.1\n5.0 bail close 0.4\n', """
 0   -0.86 0.52 -0.46  -0.318 0.300 -0.050 30
 6.0 -0.84 0.50 -0.44  -0.318 0.295 -0.050 28""", 0.4)
-lshot('21d_zamok_ekran', 5.2, SENS, '0.9 ring close 1.2\n1.5 sens sens_lock 1\n2.9 ring open 1.2\n3.5 sens sens_lock free\n', LCDS, 26, 25)
+lshot('21d_zamok_ekran', 5.2, SENS, '0.9 ring 26 1.0\n1.6 sens sens_lock 1\n2.9 ring open 1.0\n3.5 sens sens_lock free\n', LCDS, 26, 25)
 # ------------------------------------------------------------------ анкеры
-SAFEIN = ON + [DOOR, NOBAG, OPENSD, '0 spot Fill 0.12 0.86 -0.62  0.00 0.06 0.47  2.6 46 4.6  1.0 0.98 0.95  0', '0 spot Fill2 -0.10 0.44 -0.25  0.05 0.03 0.50  2.0 60 2.2  1.0 0.98 0.95  0']
+SAFEIN = ON + [DOOR, NOBAG, OPENSD, '0 spot Fill 0.00 0.560 0.240  0.00 0.02 0.50  1.0 125 2.0  1.0 0.98 0.95  0']
 ACAM = '0.02 0.46 -0.14  0.000 0.030 0.480'
 CAPS = [(-.152, .364), (.152, .364), (-.152, .619), (.152, .619)]
 offc = ''.join(f'{.8 + i * .55:.2f} go anchor_plug_{i + 1} {x * .9:.3f} 0.110 {z - .08:.3f} -20 0 0 0.6\n{1.42 + i * .55:.2f} go anchor_plug_{i + 1} {x * .5:.3f} 0.230 -0.260 -30 0 0 0.7\n{2.1 + i * .55:.2f} vis anchor_plug_{i + 1} 0\n' for i, (x, z) in enumerate(CAPS))
@@ -308,42 +326,38 @@ shot('22e_zaglushki_obratno', 5.0, SAFEIN + [CAPOFF], onc, f'\n0 {ACAM} 38\n5.0 
 
 
 # ------------------------------------------------------------------ мешки
-B1, B2 = '0.630 0 -0.030', '0.440 0 -0.080'
-OPENBOX = '\n'.join(f'0 vis fp_tape{k} 0\n0 by fp_flap{k}L 0 0 0 0 0 128 0.01\n0 by fp_flap{k}R 0 0 0 0 0 -128 0.01' for k in (1, 2))
+B1, B2 = '0.740 0 -0.020', '0.420 0 -0.080'
+OPENBOX = '0 by fp_flap1 112 0 0 0 0 0 0.01\n0 by fp_flap2 112 0 0 0 0 0 0.01'.replace(' 112 0 0 0 0 0', ' 0 0 0 112 0 0')
 BOXES = f'0 vis fp_box1 1\n0 vis fp_box2 1\n0 put fp_box2 {B2} 0 8 0\n0 put fp_box1 {B1} 0 -5 0'
 BASE = ON + [DOOR, NOBAG, OPENSD, BOXES]
-UP2 = '0.05 by fp_fold2 -0.090 0.075 -0.430 0 0 90 0.01'; UP1 = '0.05 by fp_fold1 0.040 0.075 -0.400 0 0 90 0.01'
-shot('23a_dostaem_meshki', 8.4, BASE, """
-0.5 vis fp_tape2 0
-0.55 by fp_flap2L 0 0 0 0 0 128 0.7
-0.55 by fp_flap2R 0 0 0 0 0 -128 0.7
-0.9 vis fp_tape1 0
-0.95 by fp_flap1L 0 0 0 0 0 128 0.7
-0.95 by fp_flap1R 0 0 0 0 0 -128 0.7
-1.6 by fp_fold2 0 0.330 0 0 0 0 1.1
-2.8 by fp_fold2 -0.090 0.020 -0.430 0 0 90 1.2
-4.1 by fp_fold2 0 -0.275 0 0 0 0 0.8
-4.4 by fp_fold1 0 0.330 0 0 0 0 1.0
-5.5 by fp_fold1 0.040 0.020 -0.400 0 0 90 1.1
-6.7 by fp_fold1 0 -0.275 0 0 0 0 0.8""", """
-0   1.02 0.92 -1.26  0.50 0.22 -0.18 38
-8.4 0.92 0.88 -1.34  0.49 0.20 -0.26 38""", 0.4)
+UP2 = '0.05 by fp_fold2 -0.020 0 -0.420 0 0 0 0.01'; UP1 = '0.05 by fp_fold1 0.020 0 -0.420 0 0 0 0.01'
+shot('23a_dostaem_meshki', 8.6, BASE, """
+0.6 by fp_flap2 0 0 0 112 0 0 0.9
+1.0 by fp_flap1 0 0 0 112 0 0 0.9
+2.0 by fp_fold2 0 0.250 0 0 0 0 1.0
+3.0 by fp_fold2 -0.020 0 -0.420 0 0 0 1.1
+4.0 by fp_fold2 0 -0.250 0 0 0 0 0.9
+4.5 by fp_fold1 0 0.250 0 0 0 0 1.0
+5.5 by fp_fold1 0.020 0 -0.420 0 0 0 1.1
+6.5 by fp_fold1 0 -0.250 0 0 0 0 0.9""", """
+0   1.16 1.00 -1.40  0.56 0.14 -0.20 38
+8.6 1.06 0.98 -1.48  0.56 0.10 -0.28 37""", 0.4)
 TWO = BASE + [OPENBOX, UP1, UP2]
-for k, x, z, y in ((1, 0.350, -0.510, 8), (2, 0.672, -0.430, -5)):
-    d = 0.0 if k == 1 else 0.0
-    shot(f'23b_foto_plomby_{k}', 4.4, TWO, f"""
-0.0 phone {x + .02:.3f} 0.330 {z - .42:.3f}  {x:.3f} 0.120 {z - .10:.3f} 0
-0.3 phone {x + .005:.3f} 0.300 {z - .36:.3f}  {x:.3f} 0.115 {z - .10:.3f} 0.9
-2.2 snap""", f"""
-0   {x + .10:.3f} 0.500 {z - .74:.3f}  {x:.3f} 0.160 {z - .16:.3f} 34
-4.4 {x + .07:.3f} 0.480 {z - .70:.3f}  {x:.3f} 0.165 {z - .16:.3f} 31""", 0.4)
-    q = 1 if k == 2 else -1
-    shot(f'23c_foto_sn_{k}', 4.0, TWO, f"""
-0.0 phone {x + q * .40:.3f} 0.260 {z - .02:.3f}  {x + q * .10:.3f} 0.120 {z + .02:.3f} 0
-0.3 phone {x + q * .33:.3f} 0.230 {z - .02:.3f}  {x + q * .10:.3f} 0.120 {z + .02:.3f} 0.9
+for k, x, z in ((1, 0.342, -0.493), (2, 0.797, -0.436)):
+    shot(f'23b_foto_plomby_{k}', 4.6, TWO, f"""
+0.0 phone {x + .03:.3f} 0.400 {z - .50:.3f}  {x + .03:.3f} 0.085 {z - .12:.3f} 0
+0.3 phone {x + .03:.3f} 0.310 {z - .345:.3f}  {x + .03:.3f} 0.075 {z - .125:.3f} 0.9
+2.6 snap""", f"""
+0   {x + .10:.3f} 0.440 {z - .50:.3f}  {x + .03:.3f} 0.075 {z - .13:.3f} 30
+1.0 {x + .10:.3f} 0.440 {z - .50:.3f}  {x + .03:.3f} 0.075 {z - .13:.3f} 30
+2.0 {x + .13:.3f} 0.560 {z - .74:.3f}  {x + .03:.3f} 0.190 {z - .22:.3f} 31
+4.6 {x + .12:.3f} 0.550 {z - .72:.3f}  {x + .03:.3f} 0.190 {z - .22:.3f} 29""", 0.3)
+    shot(f'23c_foto_sn_{k}', 4.2, TWO, f"""
+0.0 phone {x:.3f} 0.460 {z - .16:.3f}  {x:.3f} 0.105 {z + .07:.3f} 0
+0.3 phone {x:.3f} 0.350 {z - .06:.3f}  {x:.3f} 0.105 {z + .07:.3f} 0.9
 2.0 snap""", f"""
-0   {x + q * .70:.3f} 0.450 {z - .10:.3f}  {x + q * .12:.3f} 0.140 {z + .02:.3f} 34
-4.0 {x + q * .66:.3f} 0.430 {z - .09:.3f}  {x + q * .12:.3f} 0.145 {z + .02:.3f} 31""", 0.4)
+0   {x + .10:.3f} 0.640 {z - .46:.3f}  {x:.3f} 0.210 {z + .00:.3f} 32
+4.2 {x + .09:.3f} 0.630 {z - .44:.3f}  {x:.3f} 0.215 {z + .00:.3f} 30""", 0.4)
 # расправить: рука внутри мешка, похлопывания изнутри
 BX, BY, BZ = 0.12, 0.560, -0.52
 def bagscale(t, s0, s1, d, wx=1.0):            # ткань раскрывается вниз от рамы; карман едет вместе с ней
@@ -354,6 +368,7 @@ for i in range(6):
     pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .045:.3f} 84 {8 if i % 2 else -8} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
 shot('24a_raspravit_meshok', 9.6, BASE[:-1] + ['0.02 vis bag 1', f'0.20 put bag {BX} {BY} {BZ} 0 0 0', '\n'.join('0.30 ' + l.split(' ', 1)[1] for l in bagscale(0, 1, S0, 0.01).strip().splitlines()), '0 spot Fill 0.75 1.25 -1.60  0.12 0.35 -0.50  3.0 40 1.4  1.0 0.98 0.95  0'], f"""
 0.2 put fp_handR {BX + .02} 0.900 {BZ - .02:.3f} 84 0 0
+0.0 put fp_pinchL {BX - .108:.3f} {BY + .010:.3f} {BZ - .030:.3f} 14 72 0
 0.9 go fp_handR {BX} {BY + .010:.3f} {BZ + .045:.3f} 84 0 0 1.3
 {pat}7.9 go fp_handR {BX + .02} 1.000 {BZ - .05:.3f} 80 0 0 1.2""", f"""
 0   0.62 1.02 -1.28  {BX} 0.42 {BZ} 40
@@ -369,32 +384,32 @@ shot('24b_ustanovit_meshok', 7.0, BASE[:-1] + [BAGIN + '0.20 put bag 0.0783 0.45
 7.0 0.24 0.57 -0.32  0.080 0.45 0.31 32""", 0.4)
 IN = '0 force bag install 0.01\n0 vis bag 1'
 INST = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1', DOOR, OPENSD]
-PK = '0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.420 0 -0.360 0 0 0\n0 vis fp_tape1 0\n0 by fp_flap1L 0 0 0 0 0 128 0.01\n0 by fp_flap1R 0 0 0 0 0 -128 0.01\n0.05 by fp_fold1 -0.02 0.420 -0.02 0 0 90 0.01'
-shot('25a_zapasnoy_v_korobku', 6.4, INST + [PK], """
-0.4 by fp_fold1 0.02 -0.060 0.02 0 0 -90 1.3
-1.9 by fp_fold1 0 -0.360 0 0 0 0 1.5
-3.7 by fp_flap1L 0 0 0 0 0 -128 0.8
-3.9 by fp_flap1R 0 0 0 0 0 128 0.8
-5.0 vis fp_tape1 1""", """
-0   0.98 0.86 -1.24  0.40 0.26 -0.30 37
-6.4 0.90 0.82 -1.26  0.40 0.22 -0.32 36""", 0.4)
-shot('25b_korobka_sleva', 5.2, INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.300 0.0 -0.520 0 0 0', IN1], """
-0.4 go fp_box1 0.020 0.0650 -0.260 0 0 0 1.2
-1.7 go fp_box1 -0.1385 0.0560 0.060 0 0 0 1.2
-3.0 go fp_box1 -0.1385 0.0392 0.480 0 0 0 1.4""", """
-0   0.52 0.82 -1.16  0.03 0.24 0.02 38
-5.2 0.36 0.66 -0.92  0.00 0.24 0.26 36""", 0.4)
-FULL = INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 -0.1385 0.0392 0.480 0 0 0', IN1]
+PK = '0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.440 0 -0.360 0 4 0\n0 by fp_flap1 0 0 0 112 0 0 0.01\n0.05 by fp_fold1 -0.02 0.300 -0.10 0 0 0 0.01'
+shot('25a_zapasnoy_v_korobku', 6.0, INST + [PK], """
+0.5 by fp_fold1 0.02 -0.020 0.10 0 0 0 1.2
+1.8 by fp_fold1 0 -0.280 0 0 0 0 1.5
+3.7 by fp_flap1 0 0 0 -112 0 0 1.2""", """
+0   1.06 0.92 -1.30  0.42 0.20 -0.30 37
+6.0 0.96 0.84 -1.30  0.42 0.12 -0.32 36""", 0.4)
+BOXL = '-0.0750 0.1590 0.480 0 0 90'         # коробка на ребре слева от мешка
+shot('25b_korobka_sleva', 5.8, INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.440 0 -0.480 0 4 0', IN1], f"""
+0.3 go fp_box1 0.220 0.2200 -0.440 0 2 45 1.2
+1.5 go fp_box1 -0.0600 0.1800 -0.060 0 0 90 1.4
+3.0 go fp_box1 {BOXL} 1.7""", """
+0   0.58 0.86 -1.24  0.10 0.22 -0.06 39
+5.8 0.34 0.64 -0.92  0.00 0.24 0.26 36""", 0.4)
+FULL = INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 -0.0750 0.1590 0.480 0 0 90', IN1]
 def pull(t, k): return bagscale(t, 1.0, k, 0.4, 1.0) + f'{t:.2f} by fp_pinchL 0 {-.330 * (k - 1):.4f} -0.012 0 0 0 0.4\n{t:.2f} by fp_pinchR 0 {-.330 * (k - 1):.4f} -0.012 0 0 0 0.4\n' + bagscale(t + .55, k, 1.0, 0.4, 1.0) + f'{t + .55:.2f} by fp_pinchL 0 {.330 * (k - 1):.4f} 0.012 0 0 0 0.4\n{t + .55:.2f} by fp_pinchR 0 {.330 * (k - 1):.4f} 0.012 0 0 0 0.4\n'
 shot('26_esche_raz_raspravit', 7.2, FULL, f"""
-0.05 put fp_pinchL -0.060 0.200 0.060 30 18 0
-0.05 put fp_pinchR 0.216 0.200 0.060 30 -18 0
-0.6 go fp_pinchL -0.026 0.076 0.290 30 18 0 1.0
-0.6 go fp_pinchR 0.182 0.076 0.290 30 -18 0 1.0
-{pull(1.9, 1.035)}{pull(3.1, 1.045)}{pull(4.3, 1.045)}5.6 go fp_pinchL -0.080 0.160 -0.020 30 18 0 1.0
-5.6 go fp_pinchR 0.236 0.160 -0.020 30 -18 0 1.0""", """
-0   0.078 0.50 -0.46  0.078 0.20 0.32 42
-7.2 0.078 0.46 -0.40  0.078 0.18 0.32 41""", 0.4)
+0.05 put fp_pinchL -0.040 0.260 0.080 34 10 0
+0.05 put fp_pinchR 0.196 0.260 0.080 34 -10 0
+0.6 go fp_pinchL -0.022 0.098 0.300 34 10 0 1.0
+0.6 go fp_pinchR 0.176 0.098 0.300 34 -10 0 1.0
+{pull(1.9, 1.035)}{pull(3.1, 1.045)}{pull(4.3, 1.045)}5.6 go fp_pinchL -0.060 0.240 0.040 34 10 0 1.0
+5.6 go fp_pinchR 0.216 0.240 0.040 34 -10 0 1.0""", """
+0   0.10 0.62 -0.34  0.070 0.18 0.34 42
+1.6 0.09 0.52 -0.12  0.074 0.15 0.36 46
+7.2 0.09 0.51 -0.10  0.074 0.15 0.36 46""", 0.4)
 # ------------------------------------------------------------------ транспортировочный винт: где он и как выкрутить
 WINT = """
 0   0.36 0.72 -1.16  -0.22 0.27 -0.05 38
@@ -422,7 +437,7 @@ shot('28b_rukoyatka', 4.8, CLOSED, '0.6 bail open 0.5\n1.3 ring close 1.5\n3.2 b
 0   0.20 0.42 -0.26  0.058 0.272 0.250 32
 4.8 0.17 0.39 -0.20  0.058 0.272 0.250 30""", 0.4)
 # ------------------------------------------------------------------ зона валидатора, крышка, пломба, фиксатор
-CL = [x for x in CLOSED if not x.startswith('0 spot') and x != '0 ring open 0.01'] + ['0 do terminal AuthService']
+CL = [x for x in CLOSED if not x.startswith('0 spot') and x != '0 ring open 0.01'] + ['0 do terminal AuthService', '0.05 ring close 0.01']
 shot('29a_zona_validatora', 4.0, CL, '0.6 force validator_drawer open 1.9\n', """
 0   0.62 1.10 -1.06  0.08 0.62 0.10 38
 4.0 0.52 1.10 -0.98  0.08 0.62 0.06 37""", 0.4)
@@ -489,7 +504,7 @@ LCAM = """
 %s  0.235 0.760 0.360  0.123 0.602 0.578 20"""
 shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 2.0, 2) + '0.8 flash fp_latch 0.5 0.2 0.02 0.55 4\n3.0 vis fp_mark 0\n' + """
 3.2 put fp_driver 0.1123 0.700 0.5808 0 0 0
-3.3 go fp_driver 0.1123 0.6005 0.5808 0 0 0 0.6
+3.3 go fp_driver 0.1123 0.6020 0.5808 0 0 0 0.6
 4.0 screw fp_driver y 0.0010 -540 0.6
 4.0 screw fp_latchscrewL y 0.0010 -540 0.6
 4.8 by fp_latch 0 0 0.0035 0 0 0 0.6
@@ -501,14 +516,14 @@ shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 
 7.2 screw fp_driver y 0.1400 0 0.8""", LCAM % 8.6, 0.4)
 shot('33b_fiksator_snyat', 7.0, CL + OFF, """
 0.3 put fp_driver 0.1123 0.700 0.5808 0 0 0
-0.4 go fp_driver 0.1123 0.6005 0.5808 0 0 0 0.5
+0.4 go fp_driver 0.1123 0.6020 0.5808 0 0 0 0.5
 1.0 screw fp_driver y 0.0090 -1440 1.0
 1.0 screw fp_latchscrewL y 0.0090 -1440 1.0
 2.1 screw fp_driver y 0.0800 0 0.4
 2.1 screw fp_latchscrewL y 0.0800 0 0.4
 2.5 vis fp_latchscrewL 0
 2.6 put fp_driver 0.1347 0.680 0.5808 0 0 0
-2.65 go fp_driver 0.1347 0.6005 0.5808 0 0 0 0.45
+2.65 go fp_driver 0.1347 0.6020 0.5808 0 0 0 0.45
 3.2 screw fp_driver y 0.0090 -1440 1.0
 3.2 screw fp_latchscrewR y 0.0090 -1440 1.0
 4.3 screw fp_driver y 0.1200 0 0.5
@@ -546,7 +561,7 @@ shot('35_zona_validatora_nazad', 4.0, CL + [VF], '0.6 force validator_drawer clo
 
 
 # ------------------------------------------------------------------ PAN-ключ, инфо терминала, криптограмма
-READY = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1', '0.1 do terminal AuthService', OPENSD]
+READY = ON + ['0.05 ring close 0.01', '0.02 force bag install 0.01\n0.02 vis bag 1', '0.1 do terminal AuthService', OPENSD]
 SW = dict(plus=(-.1552, .5786, .2120), minus=(-.1552, .5786, .2033), set=(-.1552, .5786, .1946)); PSU = '0.05 force psu open 0.01'
 SWCAM = """
 0   -0.30 0.80 0.02  -0.150 0.580 0.200 27
@@ -600,7 +615,7 @@ sheet('43c_chek_nastroek', 7.0, 'settings', 221)
 shot('44a_zona_servisa_zakryt', 5.0, READY + [PSU], '0.5 force psu close 1.3\n1.9 force service_drawer close 2.2\n', """
 0   0.44 1.16 -1.10  -0.02 0.58 0.10 38
 5.0 0.50 1.12 -1.14  0.00 0.58 0.18 37""", 0.4)
-FIN = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1']
+FIN = ON + ['0.05 ring close 0.01', '0.02 force bag install 0.01\n0.02 vis bag 1']
 lshot('44b_gotov_k_rabote', 8.4, READY, '0.2 force service_drawer close 0.01\n')
 lshot('45a_test_svyazi', 8.6, FIN, '1.0 key right\n1.8 key right\n2.6 key right\n3.8 key play\n')
 shot('45b_chek_testa_svyazi', 6.0, FIN, '0.8 paper comm 118 3.6\n', PRN % 6.0, 0.4)

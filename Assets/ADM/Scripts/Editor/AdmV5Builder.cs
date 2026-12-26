@@ -1483,6 +1483,7 @@ namespace Adm.EditorTools
             foreach (float q in new[] { -1f, 1f })
                 Bx(sh, "ArrowUpTip", -4f, 4f, 118.2f, 118.6f, -0.8f, 0.8f, "BagGreenDark", 0f).transform.SetLocalPositionAndRotation(P(q * 2.6f, 118.4f, 12f), Quaternion.Euler(0, q * 50f, 0));
             Bx(sh, "RedBar", -105f, 105f, 56f, 112f, 68f, 72f, "BagRedDeep", 0f);   // глубина 68 мм: только при ней винты с двух камер встают симметрично, ±19,8 и ±82,5 мм
+            Decal(sh, "BagSn", P(0, 62.8f, 67.7f), new Vector2(0.0500f, 0.0120f), "T_BagSn1");   // серийный номер мешка: между двумя средними винтами планки (фото заказчика 26.12)
             foreach (float sx in new[] { -82.5f, -19.8f, 19.8f, 82.5f })
             {
                 MeshObj(sh, "BarScrew", BagButton(), P(sx, 62.8f, 68f), Quaternion.identity, "ScrewZinc", false);
@@ -4095,16 +4096,24 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     var hold = Group(b, "fp_fold" + i); var fb = UnityEngine.Object.Instantiate(spare.gameObject, hold).transform; fb.name = "Fold"; fb.localPosition = Vector3.zero; fb.localRotation = ident; fb.localScale = spare.localScale;
                     foreach (var cn in new[] { "SpareCloth", "SpareStrap" }) { var ct = FindIn(fb, cn); if (ct != null) ct.localPosition += new Vector3(0, 0.0170f, 0); }   // ткань заправлена в раму
                     float H2 = BagFrameH, zf2 = -BagFrameD / 2f; Vector3 P(float px, float py, float pz) => new Vector3(px * 0.001f, py * 0.001f - H2 / 2f, zf2 + pz * 0.001f);
-                    BuildSeal(fb, P, 0.52f, 10f, i == 1 ? "T_SealA" : "T_SealC");
+                    if (i == 2) { var sn = FindIn(fb, "BagSn"); if (sn != null) sn.GetComponent<Renderer>().sharedMaterial = TexMat("T_BagSn2", false); }
+                    // пломба створки: отведена вправо, чтобы был виден серийный номер
+                    Cyl(fb, "SealPin", P(0, 103.2f, 1.5f), new Vector3(0.0067f, 0.0080f, 0.0067f), "Chrome", Quaternion.Euler(90, 0, 0));
+                    MeshObj(fb, "SealLoop", AdmMeshKit.Tube("fold_seal1_loop", new[] { P(38f, 77f, -2f), P(21f, 93f, -1.5f), P(6f, 105f, 0f), P(0, 106.6f, 0f), P(-5f, 102f, 0f), P(1f, 88f, -1f), P(18f, 76f, -2f), P(36f, 71f, -2.5f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
+                    SealTag(fb, "SealTag", P(40f, 72f, -8f), Quaternion.Euler(0, 0, 38f) * Quaternion.Euler(0, 8f, 0), i == 1 ? "T_SealG1" : "T_SealG3");
+                    MeshObj(fb, "SealTail", AdmMeshKit.Tube("fold_seal1_tail", new[] { P(40f, 74f, -5f), P(60f, 84f, -8f), P(88f, 94f, -11f), P(116f, 98f, -12f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
                     // пломба молнии: петля из-под рамы справа, флажок для снимка лежит на раме сверху
                     MeshObj(fb, "SealLoop2", AdmMeshKit.Tube("fold_seal2_loop", new[] { P(112f, 20f, 60f), P(124f, 12f, 62f), P(129f, 40f, 62f), P(128f, 92f, 60f), P(121f, 118f, 56f), P(107f, 122.5f, 50f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
-                    SealTag(fb, "SealTag2", P(103f, 121.6f, 48f), Quaternion.Euler(90f, 0, 0) * Quaternion.Euler(0, 0, 58f), i == 1 ? "T_SealB" : "T_SealD");
+                    SealTag(fb, "SealTag2", P(103f, 121.6f, 48f), Quaternion.Euler(90f, 0, 0) * Quaternion.Euler(0, 0, 58f), i == 1 ? "T_SealG2" : "T_SealG4");
                     MeshObj(fb, "SealTail2", AdmMeshKit.Tube("fold_seal2_tail", new[] { P(103f, 122.5f, 48f), P(116f, 124f, 58f), P(131f, 116f, 76f), P(137f, 84f, 92f), P(139f, 52f, 104f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
                     Bounds bb = default; bool any = false; foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) { if (r.name.StartsWith("Seal")) continue; if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
                     var c = hold.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0030f, -c.z);
                     Debug.Log($"ADM Film: мешок в коробке {bb.size * 1000f}");
                 }
             }
+            // банк — ГПБ: пломбы синие, «Банк ГПБ(АО) ОПЕЧАТАНО»
+            foreach (var r in _root.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial == Mat("SealRed")) r.sharedMaterial = Mat("SealBlue");
+            var fullBag = FindIn(_root, "bag"); if (fullBag != null) foreach (var r in fullBag.GetComponentsInChildren<Renderer>(true)) if (r.name == "SealPrint") r.sharedMaterial = TexMat(r.transform.parent.name == "SealTag" ? "T_SealG1" : "T_SealG2", false, 0.5f);
             // --- терминал приезжает в своей коробке: поверх коробок с мешками, полоска с адресом спереди
             {
                 var b = Group(_root, "fp_tbox"); b.localPosition = new Vector3(0, -3f, 0);
@@ -4157,7 +4166,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     {
                         var pl2 = am.ConvertAll(v => new Vector2(v.x * sx, v.y)); if (sx < 0) pl2.Reverse(); var arm = AdmMeshKit.Plate(sx < 0 ? "fp_latch_armL" : "fp_latch_armR", pl2.ToArray(), 0.0011f, 'y');
                         MeshObj(g, "Arm", arm, new Vector3(0, 0.0134f, 0), ident, "Zinc", false); MeshObj(g, "Arm", arm, new Vector3(0, 0.0046f, 0), ident, "Zinc", false);
-                        Cyl(g, "Roller", new Vector3(sx * Rp.x, 0.0090f, Rp.y), new Vector3(0.0086f, 0.0037f, 0.0086f), "White"); MeshObj(g, "Axle", dome, new Vector3(sx * Rp.x, 0.0139f, Rp.y), ax, "Chrome", false);
+                        Cyl(g, "Roller", new Vector3(sx * Rp.x, 0.0090f, Rp.y), new Vector3(0.0092f, 0.0076f, 0.0092f), "White"); MeshObj(g, "Axle", dome, new Vector3(sx * Rp.x, 0.0139f, Rp.y), ax, "Chrome", false);
                     }
                 }
                 var sp = new List<Vector3>(); for (int k = 0; k <= 60; k++) { float q = k / 10f * 2f * Mathf.PI; sp.Add(new Vector3(-0.0052f + k / 60f * 0.0104f, 0.0075f + Mathf.Cos(q) * 0.0018f, -0.0015f + Mathf.Sin(q) * 0.0018f)); }
@@ -4650,6 +4659,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "BagPlastic": c = new Color(0.165f, 0.165f, 0.165f); smooth = 0.42f; break;      // рама мешка: тёмно-серый сатиновый пластик
                 case "BagGreen": c = new Color(0.07f, 0.50f, 0.31f); smooth = 0.42f; break;
                 case "BagGreenDark": c = new Color(0.045f, 0.40f, 0.24f); smooth = 0.42f; break;
+                case "SealBlue": c = new Color(17 / 255f, 92 / 255f, 178 / 255f); smooth = 0.55f; break;
                 case "SealRed": c = new Color(0.86f, 0.07f, 0.08f); smooth = 0.6f; break;
                 case "BagRedDark": c = new Color(0.46f, 0.04f, 0.05f); smooth = 0.4f; break;
                 case "BagRed": c = new Color(0.66f, 0.10f, 0.12f); smooth = 0.42f; break;
