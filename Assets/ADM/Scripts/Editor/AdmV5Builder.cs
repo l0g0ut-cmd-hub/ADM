@@ -3918,7 +3918,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
                 new Vector3(hw + 0.05f, 0.01f, rjZ + 0.16f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
-            if (Film) { var ll = new List<Vector3>(lan); ll.RemoveRange(ll.Count - 3, 3); ll.Add(new Vector3(0.62f, 0.05f, wall - 0.050f)); ll.Add(new Vector3(0.62f, 0.20f, wall - 0.078f)); ll.Add(new Vector3(0.62f, 0.282f, wall - 0.092f)); ll.Add(new Vector3(0.62f, 0.312f, wall - 0.084f)); ll.Add(new Vector3(0.62f, 0.320f, wall - 0.064f)); lan = ll.ToArray(); }
+            if (Film) { var ll = new List<Vector3>(lan); ll.RemoveRange(ll.Count - 3, 3); ll.Add(new Vector3(0.62f, 0.05f, wall - 0.050f)); ll.Add(new Vector3(0.62f, 0.20f, wall - 0.078f)); ll.Add(new Vector3(0.62f, 0.282f, wall - 0.092f)); ll.Add(new Vector3(0.62f, 0.312f, wall - 0.084f)); ll.Add(new Vector3(0.62f, 0.3195f, wall - 0.066f)); ll.Add(new Vector3(0.62f, 0.320f, wall - 0.048f)); lan = ll.ToArray(); }
             MeshObj(g, "LanCable", AdmMeshKit.Tube(Film ? "lanfilm" : "lan", OnFloor(lan, 0.0028f), 0.0028f), Vector3.zero, Quaternion.identity, "White", false);   // видео/фото 22.12: снаружи у паза белые кабели и чёрный витой, синего нет
             Box(g, "LanWallJack", new Vector3(0.62f, 0.32f, wall - 0.004f), new Vector3(0.07f, 0.07f, 0.018f), "White", false, 0.004f);
             Box(g, "LanPlug", new Vector3(0.62f, 0.31f, wall - 0.018f), new Vector3(0.014f, 0.016f, 0.024f), "PlasticClear", false, 0.002f);
@@ -4627,7 +4627,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 // iCT220 (видео 26.12): тёмно-серый корпус, чёрный глянец, светящиеся кромки клавиш, серебристые F1–F4
                 case "IctBody": c = new Color(0.105f, 0.112f, 0.128f); smooth = 0.52f; break;
                 // реквизит видеоинструкции
-                case "FilmGlove": c = new Color(0.60f, 0.64f, 0.69f); smooth = 0.22f; bump = "T_PowderCoat_N"; bumpScale = 0.35f; tiling = new Vector2(3, 3); break;
+                case "FilmGlove": c = new Color(0.86f, 0.47f, 0.09f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.9f; tiling = new Vector2(6, 6); break;   // рабочая перчатка: вязаный верх
+                case "FilmDip": c = new Color(0.085f, 0.09f, 0.10f); smooth = 0.34f; bump = "T_PowderCoat_N"; bumpScale = 0.5f; tiling = new Vector2(4, 4); break;   // пальцы в латексном обливе
                 case "FilmSleeve": c = new Color(0.055f, 0.095f, 0.20f); smooth = 0.10f; bump = "T_PowderCoat_N"; bumpScale = 0.8f; tiling = new Vector2(3, 3); break;
                 case "FilmOrange": c = new Color(0.90f, 0.33f, 0.04f); smooth = 0.55f; break;
                 case "FilmMark": c = new Color(1f, 0.45f, 0.05f); smooth = 0.3f; emit = new Color(1.7f, 0.62f, 0.05f); break;

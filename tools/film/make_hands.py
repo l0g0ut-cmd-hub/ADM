@@ -52,10 +52,12 @@ def pinch(P):
     d = su(d, chain(P, [((-14, -4, -122), 14), ((-27, -13, -82), 12), ((-20, -15, -44), 10.6), ((-6, -10.5, -12), 9.8), ((1, -8.6, 4), 8.8)]), 8)
     return np.maximum(su(d, chain(P, [((13, 3, -138), 25), ((14, 4, -204), 25)]), 14), -198 - P[..., 2])
 def sleeve(P, x, y, z0, z1, r0, r1, bend=0.0):       # рукав куртки: труба с подвёрнутым краем
-    q = P - np.float32((x, y, 0)); q[..., 1] -= bend * np.maximum(z0 - q[..., 2], 0) ** 2; t = np.clip((q[..., 2] - z0) / (z1 - z0), 0, 1); u = np.arctan2(q[..., 1], q[..., 0]); r = r0 + (r1 - r0) * t + .9 * np.sin(q[..., 2] * .13 + 2.1 * np.sin(u * 2 + .7)) + .6 * np.sin(q[..., 2] * .071 - 1.6 * np.sin(u + 1.1)); R = np.hypot(q[..., 0], q[..., 1] * 1.12)
+    q = P - np.float32((x, y, 0)); g = np.maximum(z0 - q[..., 2], 0); q[..., 1] -= bend * np.where(g < 180, g * g, 360 * g - 32400); t = np.clip((q[..., 2] - z0) / (z1 - z0), 0, 1); u = np.arctan2(q[..., 1], q[..., 0]); r = r0 + (r1 - r0) * t + .9 * np.sin(q[..., 2] * .13 + 2.1 * np.sin(u * 2 + .7)) + .6 * np.sin(q[..., 2] * .071 - 1.6 * np.sin(u + 1.1)); R = np.hypot(q[..., 0], q[..., 1] * 1.12)
     d = np.abs(R - r) - 2.2; return np.maximum(d, np.maximum(q[..., 2] - max(z0, z1), min(z0, z1) - q[..., 2]))
 if __name__ == '__main__':
     os.makedirs(O, exist_ok=True)
+    import sys
+    if len(sys.argv) > 1: mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -800, 32, 62, .0011), (-70, -32, -804), (70, 350, -80), 3.0); sys.exit()
     mesh('hand_flat', flat, (-92, -4, -102), (62, 52, 134)); mesh('hand_point', point, (-28, -54, -230), (76, 24, 4))
-    mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -440, 32, 50, .0013), (-60, -32, -444), (60, 250, -80), 2.6); mesh('sleeve_point', lambda P: sleeve(P, 31, -8, -212, -560, 32, 50, .0004), (-30, -66, -564), (92, 100, -208), 2.6)
+    mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -800, 32, 62, .0011), (-70, -32, -804), (70, 350, -80), 3.0); mesh('sleeve_point', lambda P: sleeve(P, 31, -8, -212, -560, 32, 50, .0004), (-30, -66, -564), (92, 100, -208), 2.6)
     mesh('hand_pinch', pinch, (-46, -34, -202), (60, 40, 18)); mesh('sleeve_pinch', lambda P: sleeve(P, 14, 4, -184, -530, 32, 50, .0004), (-46, -54, -534), (76, 110, -180), 2.6)

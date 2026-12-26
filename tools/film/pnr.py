@@ -36,7 +36,7 @@ NEW = '''0 do ups PowerOff
 0 by UZO_Lever 0 -0.010 0 0 0 0 0.01
 0 by UZO_LeverSlot 0 -0.010 0 0 0 0 0.01'''
 BOX1, BOX2, TBOX = '0.0620 0.1574 0.470 0 -2.5 0', '0.0420 0.0394 0.482 0 2 0', '0.0700 0.2756 0.440 0 2.5 0'      # стопка: снизу вторая коробка, на ней первая, сверху терминал
-RING26 = '0.04 ring 26 0.01'       # дверь закрыта, болт вкручен
+RING26 = '0.04 ring 33 0.01'       # дверь закрыта, болт вкручен
 INSAFE = f'''0 put fp_box1 {BOX1}
 0 put fp_box2 {BOX2}
 0 vis terminal 0
@@ -311,10 +311,10 @@ sens('b', 'meshok', 'sens_bag', 'BagSwitchTip 0 0 0.003 0 0 0 0.12', finger(1.7,
 sens('c', 'stvorka', 'sens_bag_shutter', '', finger(1.7, -0.2690, 0.4765, -0.1070, 6, 288, hold=1.4, travel=0.003) + '1.70 sens sens_bag_shutter 1\n1.70 by DoorSwitchPin 0 0 0.003 0 0 0 0.12\n', """
 0   0.04 0.66 -0.50  -0.260 0.468 -0.110 31
 4.6 0.00 0.64 -0.46  -0.262 0.470 -0.110 28""")
-shot('21d_zamok', 6.0, SENS, '0.8 bail open 0.4\n1.3 ring 26 1.1\n3.4 ring open 1.1\n5.0 bail close 0.4\n', """
-0   -0.86 0.52 -0.46  -0.318 0.300 -0.050 30
-6.0 -0.84 0.50 -0.44  -0.318 0.295 -0.050 28""", 0.4)
-lshot('21d_zamok_ekran', 5.2, SENS, '0.9 ring 26 1.0\n1.6 sens sens_lock 1\n2.9 ring open 1.0\n3.5 sens sens_lock free\n', LCDS, 26, 25)
+shot('21d_zamok', 6.0, SENS, '0.8 bail open 0.4\n1.3 ring 33 1.1\n3.9 ring open 1.0\n5.1 bail close 0.4\n', """
+0   -1.00 0.42 -0.22  -0.318 0.290 -0.050 19
+6.0 -0.98 0.41 -0.21  -0.318 0.288 -0.050 17""", 0.4)
+lshot('21d_zamok_ekran', 5.2, SENS, '0.9 ring 33 1.0\n1.6 sens sens_lock 1\n2.9 ring open 1.0\n3.5 sens sens_lock free\n', LCDS, 26, 25)
 # ------------------------------------------------------------------ анкеры
 SAFEIN = ON + [DOOR, NOBAG, OPENSD, '0 spot Fill 0.00 0.560 0.240  0.00 0.02 0.50  1.0 130 3.4  1.0 0.98 0.95  0']
 ACAM = '0.02 0.46 -0.14  0.000 0.030 0.480'

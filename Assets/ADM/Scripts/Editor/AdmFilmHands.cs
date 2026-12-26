@@ -17,7 +17,20 @@ namespace Adm.EditorTools
             for (int i = 0; i < nv; i++) n[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             for (int i = 0; i < nt * 3; i++) t[i] = r.ReadInt32();
             for (int i = 0; i < nv; i++) u[i] = new Vector2(v[i].x + v[i].y, v[i].z) * 14f;
-            var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = v, normals = n, uv = u, triangles = t }; return AdmMeshKit.Save("fp_" + name, m);
+            var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = v, normals = n, uv = u, triangles = t }; if (name.StartsWith("hand_")) Dip(m, name); return AdmMeshKit.Save("fp_" + name, m);
+        }
+
+        /// <summary>Перчатка двухцветная: пальцы (от костяшек) — в обливе, вторая часть сетки.</summary>
+        static void Dip(Mesh m, string name)
+        {
+            var v = m.vertices; var t = m.triangles; var a = new List<int>(); var b = new List<int>();
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                var c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f * 1000f; float w = 2.5f * Mathf.Sin(c.x * 0.21f);
+                bool dip = name == "hand_flat" ? c.z > 60f + w || (c.x < -54f && c.z > 6f + w) : name == "hand_point" ? c.z > -74f + w || c.y < -30f + w : c.z > -44f + w;
+                var o = dip ? b : a; o.Add(t[i]); o.Add(t[i + 1]); o.Add(t[i + 2]);
+            }
+            m.subMeshCount = 2; m.SetTriangles(a, 0); m.SetTriangles(b, 1);
         }
 
         static void BuildFilmHands()
@@ -26,7 +39,7 @@ namespace Adm.EditorTools
             foreach (var (nm, mesh, mir) in new[] { ("fp_handR", "flat", false), ("fp_handL", "flat", true), ("fp_finger", "point", false), ("fp_pinchR", "pinch", false), ("fp_pinchL", "pinch", true) })
             {
                 var g = Group(_root, nm); var k = Group(g, "Mir"); if (mir) k.localScale = new Vector3(-1, 1, 1);
-                MeshObj(k, "Glove", BinMesh("hand_" + mesh), Vector3.zero, id, "FilmGlove", false); MeshObj(k, "Sleeve", BinMesh("sleeve_" + mesh), Vector3.zero, id, "FilmSleeve", false); g.localPosition = far;
+                MeshObj(k, "Glove", BinMesh("hand_" + mesh), Vector3.zero, id, "FilmGlove", false).GetComponent<Renderer>().sharedMaterials = new[] { Mat("FilmGlove"), Mat("FilmDip") }; MeshObj(k, "Sleeve", BinMesh("sleeve_" + mesh), Vector3.zero, id, "FilmSleeve", false); g.localPosition = far;
             }
             // отвёртка: остриё в начале, стержень по +y
             var d = Group(_root, "fp_driver"); var up = Quaternion.Euler(-90, 0, 0);
