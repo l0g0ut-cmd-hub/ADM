@@ -65,7 +65,13 @@ namespace Adm.EditorTools
             MeshObj(cv, "Out", IcGrid("ict_tcover", G(0.05f), null, false, IP(0, 60f, 137f)), o, id, "IctBody", false); MeshObj(cv, "In", IcGrid("ict_tcover_in", G(1.4f), null, false, IP(0, -60f, 137f)), o, id, "IctBody", false);
             foreach (float k in new[] { -1f, 1f }) { var e = new Vector3[nc + 1, 2]; for (int i = 0; i <= nc; i++) { e[i, 0] = IP(k * X, IB(S(i)) + 0.05f, S(i)); e[i, 1] = IP(k * X, IB(S(i)) + 1.4f, S(i)); } MeshObj(cv, "Edge", IcGrid(k < 0 ? "ict_tcover_el" : "ict_tcover_er", e, null, false, IP(0, 5f, 137f)), o, id, "IctBody", false); }
             foreach (float s in new[] { A, Z }) Box(cv, "End", IP(0, IB(s) + 0.72f, s), new Vector3(2f * X, 1.35f, 0.4f) * 0.001f, "IctBody", false, 0f);
-            foreach (float k in new[] { -1f, 1f }) { Box(cv, "Slot", IP(k * 19f, IB(99f) - 0.02f, 99f), new Vector3(0.0125f, 0.0003f, 0.0026f), "Rubber", false, 0f); Cyl(cv, "Pad", IP(k * 26.5f, IB(160f) + 0.05f, 160f), new Vector3(0.0070f, 0.0003f, 0.0070f), "Rubber"); }
+// у края со стороны середины терминала две прорези под ногти, на валу две круглые серые ножки
+            foreach (float k in new[] { -1f, 1f })
+            {
+                var sl = Group(cv, "Slot"); sl.localPosition = IP(k * 18.5f, IB(98.4f) - 0.02f, 98.4f); sl.localRotation = Quaternion.Euler(0, 0, 180f);
+                MeshObj(sl, "Rim", Slab("ict_slot_rim", RRect(14.6f, 4.6f, 2.2f), -0.2f, 0.45f, 0.35f), o, id, "IctBody", false); MeshObj(sl, "Hole", Slab("ict_slot_hole", RRect(12.4f, 2.6f, 1.25f), -0.2f, 0.50f, 0f), o, id, "Void", false);
+                Cyl(cv, "Pad", IP(k * 26.0f, IB(160f) - 0.35f, 160f), new Vector3(0.0082f, 0.0008f, 0.0082f), "TermGrey");
+            }
             if (Film) BuildMboxTail(tt);
         }
 
