@@ -4130,6 +4130,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             foreach (var r in _root.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial == Mat("SealRed")) r.sharedMaterial = Mat("SealBlue");
             var fullBag = FindIn(_root, "bag"); if (fullBag != null) foreach (var r in fullBag.GetComponentsInChildren<Renderer>(true)) if (r.name == "SealPrint") r.sharedMaterial = TexMat(r.transform.parent.name == "SealTag" ? "T_SealG3" : "T_SealG4", false, 0.5f);
             if (fullBag != null) NewBagLabel(fullBag, "T_BagSn2");   // в сейф ставим второй мешок
+            // --- замятая купюра (условная, учебная): три сгиба «гармошкой»; начало — середина, длина вдоль z
+            {
+                var g = Group(_root, "fp_note"); g.localPosition = new Vector3(0, -3f, 0); const int nz = 36, nx = 6; var vv = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();
+                for (int sd = 0; sd < 2; sd++) for (int i = 0; i <= nz; i++) for (int j = 0; j <= nx; j++) { float a = i / (float)nz, b = j / (float)nx; vv.Add(new Vector3((b - 0.5f) * 0.065f, 0.0060f * Mathf.Abs(Mathf.Sin(a * 9.4f + b * 0.9f)) + 0.0020f * Mathf.Sin(b * 5f + a * 4f) + (sd == 0 ? 0.0001f : 0f), (a - 0.5f) * 0.118f)); uv.Add(new Vector2(a, b)); }
+                int off = (nz + 1) * (nx + 1); for (int i = 0; i < nz; i++) for (int j = 0; j < nx; j++) { int q = i * (nx + 1) + j, w = q + nx + 1; tr.AddRange(new[] { q, w, q + 1, q + 1, w, w + 1, off + q, off + q + 1, off + w, off + q + 1, off + w + 1, off + w }); }
+                var me = new Mesh(); me.SetVertices(vv); me.SetUVs(0, uv); me.SetTriangles(tr, 0); me.RecalculateNormals(); MeshObj(g, "Note", AdmMeshKit.Save("fp_note", me), Vector3.zero, ident, "White", false).GetComponent<Renderer>().sharedMaterial = TexMat("T_TrainNote", false, 0.15f);
+            }
             // --- терминал приезжает в своей коробке: поверх коробок с мешками, полоска с адресом спереди
             {
                 var b = Group(_root, "fp_tbox"); b.localPosition = new Vector3(0, -3f, 0);

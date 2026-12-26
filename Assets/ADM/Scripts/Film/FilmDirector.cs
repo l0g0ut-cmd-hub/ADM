@@ -286,6 +286,7 @@ namespace Adm
                 {
                     var se = _m.Get(a[2]).GetComponent<AdmSensor>(); if (a[3] == "free") se.ClearFault(); else se.SetStuck((int)F(a[3])); _m.Evaluate(); break;
                 }
+                case "over": _m.SetOverride(a[2], a[3]); _m.Evaluate(); break;   // over ключ значение — например validator_state -2: замятие
                 case "line": _m.SetLine(a[2], (LineState)Enum.Parse(typeof(LineState), a[3])); _m.Evaluate(); break;
                 case "sets": { var fi = typeof(AdmMachine).GetField(a[2], BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance); fi.SetValue(_m, Convert.ChangeType(a[3], fi.FieldType, CultureInfo.InvariantCulture)); break; }
                 case "phone":             // phone x y z  цель x y z  длительность: телефон плавно встаёт в точку и смотрит на цель; phone off

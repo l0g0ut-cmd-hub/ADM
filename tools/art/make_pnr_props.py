@@ -104,3 +104,9 @@ def bagsn(n, name):                                  # табличка свер
     a = Image.new('L', (2400, 500), 0); ImageDraw.Draw(a).text((20, 20), n, font=f, fill=255); a = a.crop(a.getbbox()).resize((84 * q, int(15.4 * q)), Image.LANCZOS); im.paste((44, 45, 48), (35 * q, int(12.4 * q)), a); im.save(f'{TX}/{name}.png')
 bagsn('2600121', 'T_BagSn1'); bagsn('2600122', 'T_BagSn2'); cashbag(); termlabel(); seal('0100201', 'T_SealA'); seal('0100202', 'T_SealB'); ict()
 for i, n in enumerate(('0540101', '0540102', '0540103', '0540104')): sealgpb(n, f'T_SealG{i + 1}')
+
+def note():                                          # условная учебная купюра 150×65 мм
+    W, H = 1200, 520; im = Image.new('RGB', (W, H), (198, 188, 214)); d = ImageDraw.Draw(im)
+    for i in range(90): a = i / 90 * 6.28; d.ellipse((430 + 90 * math.cos(a * 3), 60 + 40 * math.sin(a * 2), 770 + 90 * math.cos(a * 3), 460 + 40 * math.sin(a * 2)), outline=(150, 132, 182))
+    d.rectangle((24, 24, W - 24, H - 24), outline=(120, 98, 158), width=8); d.text((60, 40), '500', font=FN(130), fill=(92, 66, 138)); d.text((W - 60, H - 40), '500', font=FN(130), fill=(92, 66, 138), anchor='rs'); d.text((600, 262), 'УЧЕБНАЯ', font=FN(92), fill=(92, 66, 138), anchor='mm'); im.save(f'{TX}/T_TrainNote.png')
+note()
