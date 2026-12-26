@@ -1154,6 +1154,10 @@ namespace Adm.EditorTools
             Decal(l, "Keyboard", new Vector3(0, Hb + 0.0004f, 0.025f), new Vector2(0.29f, 0.11f), "T_LaptopKeys", Quaternion.Euler(90, 0, 0));
             Box(l, "Touchpad", new Vector3(0, Hb + 0.0002f, -0.065f), new Vector3(0.105f, 0.0006f, 0.065f), "PlasticDark", false, 0.003f);
             Box(l, "Feet", new Vector3(0, 0.0005f, 0), new Vector3(W - 0.04f, 0.001f, D - 0.04f), "Rubber", false);
+            // порт USB-A на правом боку: сюда входит кабель к АДМ (MaiCables.LapPort)
+            Box(l, "UsbRim", new Vector3(W / 2f, 0.0090f, -0.030f), new Vector3(0.0006f, 0.0066f, 0.0146f), "Zinc", false, 0f);
+            Box(l, "UsbHole", new Vector3(W / 2f + 0.0001f, 0.0090f, -0.030f), new Vector3(0.0006f, 0.0052f, 0.0130f), "Void", false, 0f);
+            Box(l, "UsbTongue", new Vector3(W / 2f + 0.0002f, 0.0101f, -0.030f), new Vector3(0.0006f, 0.0014f, 0.0108f), "PlasticBlack", false, 0f);
             var lid = Group(l, "Lid");
             lid.localPosition = new Vector3(0, Hb, D / 2f);
             lid.localRotation = Quaternion.Euler(110f, 0, 0); // открыт на 110°

@@ -195,7 +195,7 @@ namespace Adm
                 Transform t = _usbTo == 1 ? Find("usb_ext") : Find("validator");
                 if (t == null) return;
                 var lr = Laptop().right;                       // порт на правом боку ноутбука: штекер A входит по −right
-                var aEnd = a + lr * 0.05f;                     // провод выходит из корпуса штекера
+                var aEnd = a + lr * 0.0405f;                   // провод выходит из корпуса штекера
                 const float edgeX = -0.485f, topY = 0.7545f;   // правый край стола и столешница (провод лежит на ней, а не проходит сквозь)
                 Vector3 b, bDir, bEnd; var ctrl = new List<Vector3> { aEnd, aEnd + lr * 0.03f };
                 if (_usbTo == 1)
