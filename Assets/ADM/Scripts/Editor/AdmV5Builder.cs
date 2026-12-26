@@ -4056,6 +4056,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     var fb = UnityEngine.Object.Instantiate(spare.gameObject, b).transform; fb.name = "fp_fold" + i; fb.localPosition = Vector3.zero; fb.localRotation = spare.localRotation; fb.localScale = spare.localScale;
                     Bounds bb = default; bool any = false; foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) { if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
                     var c = b.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0050f, -c.z);
+                    // у нового мешка стоят обе пломбы: стяжка через штырь затвора такая же, как у установленного
+                    var full = FindIn(_root, "bag"); var fsh = full != null ? FindIn(full, "bag_shutter") : null;
+                    if (fsh != null) foreach (var sn in new[] { "SealPin", "SealLoop", "SealLock", "SealFlag", "SealTail" }) { var src = FindIn(fsh, sn); if (src == null) continue; var c2 = UnityEngine.Object.Instantiate(src.gameObject, fb).transform; c2.name = sn; var loc = full.InverseTransformPoint(src.position); c2.localPosition = loc; c2.localRotation = Quaternion.Inverse(full.rotation) * src.rotation; }
                     Debug.Log($"ADM Film: сложенный мешок {bb.size * 1000f}");
                 }
             }
