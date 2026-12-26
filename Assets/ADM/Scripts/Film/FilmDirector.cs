@@ -423,7 +423,7 @@ namespace Adm
             if (_pc != null) return;
             var ph = Obj("fp_phone"); _prt = Rt(560, 1212); var g = new GameObject("PhoneCam"); g.transform.SetParent(ph, false); g.transform.localPosition = new Vector3(0, 0, 0.0060f);
             _pc = g.AddComponent<Camera>(); _pc.CopyFrom(_c); g.transform.localPosition = new Vector3(0, 0, 0.0060f); g.transform.localRotation = Quaternion.identity; _pc.targetTexture = _prt; _pc.enabled = false; _pc.nearClipPlane = 0.015f; _pc.fieldOfView = 58f; _pc.aspect = 560f / 1212f; _pc.depthTextureMode = DepthTextureMode.None; _pc.RemoveAllCommandBuffers();
-            foreach (var r in Obj("fp_phonescreen").GetComponentsInChildren<Renderer>(true)) { _pm = r.material; _pm.color = Color.black; _pm.EnableKeyword("_EMISSION"); _pm.SetTexture("_EmissionMap", _prt); _pm.SetColor("_EmissionColor", Color.white * 0.95f); }
+            foreach (var r in Obj("fp_phonescreen").GetComponentsInChildren<Renderer>(true)) { _pm = r.material; _pm.color = Color.black; _pm.SetFloat("_Glossiness", 0f); _pm.SetFloat("_SpecularHighlights", 0f); _pm.SetFloat("_GlossyReflections", 0f); _pm.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); _pm.EnableKeyword("_GLOSSYREFLECTIONS_OFF"); _pm.EnableKeyword("_EMISSION"); _pm.SetTexture("_EmissionMap", _prt); _pm.SetColor("_EmissionColor", Color.white * 0.95f); }
             var l = new GameObject("PhoneFlash"); l.transform.SetParent(g.transform, false); _pl = l.AddComponent<Light>(); _pl.type = LightType.Spot; _pl.spotAngle = 95f; _pl.range = 1.6f; _pl.intensity = 0f; _pl.color = new Color(1f, 0.98f, 0.94f); _pl.renderMode = LightRenderMode.ForcePixel; _pl.shadows = LightShadows.None;
         }
         void PhoneTick()

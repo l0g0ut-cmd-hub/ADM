@@ -82,7 +82,7 @@ shot('04_dostaem', 17.0, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 5.4 go fp_box1 {FB1} 0.8
 5.6 go fp_coil -0.080 0.1600 0.080 0 0 40 0.9
 6.5 go fp_coil 0.130 0.0040 -0.420 0 -20 0 1.2
-8.0 by fp_tflap 104 0 0 0 0 0 0.9
+8.0 by fp_tflap 0 0 0 108 0 0 0.9
 8.8 put terminal 0.900 0.0140 -0.260 0 -14 0
 8.85 vis terminal 1
 9.0 go terminal 0.900 0.2300 -0.300 0 -10 0 1.0

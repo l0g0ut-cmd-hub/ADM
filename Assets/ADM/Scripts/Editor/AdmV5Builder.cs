@@ -4095,7 +4095,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var spare = FindIn(_root, "SpareBag");
             for (int i = 1; i <= 2; i++)
             {
-                const float W = 0.2380f, H = 0.1180f, D = 0.3260f, th = 0.0028f; var b = Group(_root, "fp_box" + i);
+                const float W = 0.2380f, H = 0.1180f, D = 0.3400f, th = 0.0028f; var b = Group(_root, "fp_box" + i);
                 Mailer(b, "fp_flap" + i, W, H, D, th, "KraftBag", f => { var q = Decal(f, "Print", new Vector3(0, -H / 2f, -D - 0.00025f), new Vector2(W - 0.0010f, H - 0.0010f), "T_CashBag"); q.GetComponent<Renderer>().sharedMaterial = TexMat("T_CashBag", false, 0.08f); });
                 if (spare != null)
                 {
@@ -4106,14 +4106,14 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     // пломба створки: отведена вправо, чтобы был виден серийный номер
                     Cyl(fb, "SealPin", P(0, 103.2f, 1.5f), new Vector3(0.0067f, 0.0080f, 0.0067f), "Chrome", Quaternion.Euler(90, 0, 0));
                     MeshObj(fb, "SealLoop", AdmMeshKit.Tube("fold_seal1_loop", new[] { P(38f, 77f, -2f), P(21f, 93f, -1.5f), P(6f, 105f, 0f), P(0, 106.6f, 0f), P(-5f, 102f, 0f), P(1f, 88f, -1f), P(18f, 76f, -2f), P(36f, 71f, -2.5f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
-                    SealTag(fb, "SealTag", P(40f, 72f, -8f), Quaternion.Euler(0, 0, 38f) * Quaternion.Euler(0, 8f, 0), i == 1 ? "T_SealG1" : "T_SealG3");
-                    MeshObj(fb, "SealTail", AdmMeshKit.Tube("fold_seal1_tail", new[] { P(40f, 74f, -5f), P(60f, 84f, -8f), P(88f, 94f, -11f), P(116f, 98f, -12f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
+                    SealTag(fb, "SealTag", P(40f, 72f, -4.5f), Quaternion.Euler(0, 0, 38f), i == 1 ? "T_SealG1" : "T_SealG3");
+                    MeshObj(fb, "SealTail", AdmMeshKit.Tube("fold_seal1_tail", new[] { P(40f, 74f, -5f), P(60f, 84f, -7f), P(84f, 92f, -8f), P(106f, 94f, -8f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
                     // пломба молнии: петля из-под рамы справа, флажок для снимка лежит на раме сверху
-                    MeshObj(fb, "SealLoop2", AdmMeshKit.Tube("fold_seal2_loop", new[] { P(112f, 20f, 60f), P(124f, 12f, 62f), P(129f, 40f, 62f), P(128f, 92f, 60f), P(121f, 118f, 56f), P(107f, 122.5f, 50f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
-                    SealTag(fb, "SealTag2", P(103f, 121.6f, 48f), Quaternion.Euler(90f, 0, 0) * Quaternion.Euler(0, 0, 58f), i == 1 ? "T_SealG2" : "T_SealG4");
-                    MeshObj(fb, "SealTail2", AdmMeshKit.Tube("fold_seal2_tail", new[] { P(103f, 122.5f, 48f), P(116f, 124f, 58f), P(131f, 116f, 76f), P(137f, 84f, 92f), P(139f, 52f, 104f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
+                    MeshObj(fb, "SealLoop2", AdmMeshKit.Tube("fold_seal2_loop", new[] { P(108f, 20f, 60f), P(118f, 14f, 62f), P(121.6f, 40f, 62f), P(121.6f, 92f, 60f), P(119f, 118f, 56f), P(107f, 121.5f, 50f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
+                    SealTag(fb, "SealTag2", P(103f, 120.6f, 48f), Quaternion.Euler(90f, 0, 0) * Quaternion.Euler(0, 0, 58f), i == 1 ? "T_SealG2" : "T_SealG4");
+                    MeshObj(fb, "SealTail2", AdmMeshKit.Tube("fold_seal2_tail", new[] { P(103f, 121.5f, 48f), P(112f, 122.5f, 60f), P(119f, 120f, 78f), P(121.4f, 100f, 96f), P(121.4f, 66f, 108f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
                     Bounds bb = default; bool any = false; foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) { if (r.name.StartsWith("Seal")) continue; if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
-                    var c = hold.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0030f, -c.z);
+                    var c = hold.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0030f, -c.z + 0.0040f);
                     Debug.Log($"ADM Film: мешок в коробке {bb.size * 1000f}");
                 }
             }
@@ -4546,7 +4546,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "Tile": c = Color.white; smooth = 0.55f; albedo = "T_FloorTile"; tiling = new Vector2(1f / 6f, 1f / 6f); break;
                 case "Wall": c = new Color(0.86f, 0.86f, 0.84f); smooth = 0.1f; break;
                 case "KraftBag": c = new Color(190 / 255f, 156 / 255f, 116 / 255f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3f, 3f); break;
-                case "KraftTerm": c = new Color(0.60f, 0.43f, 0.33f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3f, 3f); break;
+                case "KraftTerm": c = new Color(0.55f, 0.415f, 0.305f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.15f; tiling = new Vector2(3f, 3f); break;
                 case "BrassDark": c = new Color(0.42f, 0.33f, 0.12f); smooth = 0.5f; metal = 0.6f; break;
                 case "Cardboard": c = new Color(0.60f, 0.44f, 0.28f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.35f; tiling = new Vector2(3f, 3f); break;
                 case "PackTape": c = new Color(0.70f, 0.55f, 0.36f); smooth = 0.75f; break;
