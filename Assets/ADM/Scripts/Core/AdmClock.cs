@@ -11,7 +11,7 @@ namespace Adm
     {
         public static bool Film;
         public static float FilmNow, FilmDt;
-        static readonly DateTime FilmStart = new DateTime(2026, 12, 24, 10, 30, 0);
+        static readonly DateTime FilmStart = new DateTime(2026, 12, 26, 12, 30, 0);
 
         public static float Now => Film ? FilmNow : Time.unscaledTime;
         public static float Dt => Film ? FilmDt : Time.unscaledDeltaTime;

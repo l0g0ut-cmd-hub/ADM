@@ -23,7 +23,7 @@ namespace Adm.EditorTools
         static void BuildFilmHands()
         {
             var id = Quaternion.identity; var far = new Vector3(0, -3f, 0);
-            foreach (var (nm, mesh, mir) in new[] { ("fp_handR", "flat", false), ("fp_handL", "flat", true), ("fp_finger", "point", false) })
+            foreach (var (nm, mesh, mir) in new[] { ("fp_handR", "flat", false), ("fp_handL", "flat", true), ("fp_finger", "point", false), ("fp_pinchR", "pinch", false), ("fp_pinchL", "pinch", true) })
             {
                 var g = Group(_root, nm); var k = Group(g, "Mir"); if (mir) k.localScale = new Vector3(-1, 1, 1);
                 MeshObj(k, "Glove", BinMesh("hand_" + mesh), Vector3.zero, id, "FilmGlove", false); MeshObj(k, "Sleeve", BinMesh("sleeve_" + mesh), Vector3.zero, id, "FilmSleeve", false); g.localPosition = far;
