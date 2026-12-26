@@ -3946,7 +3946,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
 
         // ------------------------------------------------------------------ реквизит для видеоинструкции (только программа съёмки)
         /// <summary>Детали, которые в съёмке двигаются по отдельности: в общую сетку их не сливаем.</summary>
-        static readonly string[] FilmKeep = { "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "Cloth", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket" };
+        static readonly string[] FilmKeep = { "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "Cloth", "Piping", "PipingUpper", "LabelPocket", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket" };
 
         static Transform FindIn(Transform root, string name) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
 
@@ -4125,7 +4125,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Cyl(g, "FlashLed", new Vector3(0.0125f, 0.0600f, 0.0056f), new Vector3(0.0040f, 0.0006f, 0.0040f), "Capron", ax);
                 g.localPosition = new Vector3(0, -3f, 0);
             }
-            foreach (var n in new[] { "fp_coil", "fp_key", "fp_tie", "fp_box1", "fp_box2" }) Debug.Log("ADM Film: реквизит " + n + " " + (FindIn(_root, n) != null));
+            BuildFilmHands();
+            foreach (var n in new[] { "fp_coil", "fp_key", "fp_tie", "fp_box1", "fp_box2", "fp_handR", "fp_finger", "fp_driver", "fp_mark" }) Debug.Log("ADM Film: реквизит " + n + " " + (FindIn(_root, n) != null));
         }
 
         static void AddScreen(Transform parent, Renderer backlight)
@@ -4516,6 +4517,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
                 // iCT220 (видео 26.12): тёмно-серый корпус, чёрный глянец, светящиеся кромки клавиш, серебристые F1–F4
                 case "IctBody": c = new Color(0.105f, 0.112f, 0.128f); smooth = 0.52f; break;
+                // реквизит видеоинструкции
+                case "FilmGlove": c = new Color(0.60f, 0.64f, 0.69f); smooth = 0.22f; bump = "T_PowderCoat_N"; bumpScale = 0.35f; tiling = new Vector2(3, 3); break;
+                case "FilmSleeve": c = new Color(0.055f, 0.095f, 0.20f); smooth = 0.10f; bump = "T_PowderCoat_N"; bumpScale = 0.8f; tiling = new Vector2(3, 3); break;
+                case "FilmOrange": c = new Color(0.90f, 0.33f, 0.04f); smooth = 0.55f; break;
+                case "FilmMark": c = new Color(1f, 0.45f, 0.05f); smooth = 0.3f; emit = new Color(1.7f, 0.62f, 0.05f); break;
                 case "IctGloss": c = new Color(0.022f, 0.022f, 0.026f); smooth = 0.86f; break;
                 case "IctTear": c = new Color(0.62f, 0.64f, 0.66f); metal = 0.4f; smooth = 0.85f; break;
                 case "IctGlow": c = new Color(0.60f, 0.64f, 0.80f); smooth = 0.5f; emit = new Color(0.46f, 0.50f, 0.68f); break;

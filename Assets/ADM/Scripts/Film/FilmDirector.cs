@@ -194,6 +194,7 @@ namespace Adm
                 if (u >= 1f) { _moves.RemoveAt(i); v.done?.Invoke(); }
             }
             PhoneTick();
+            for (int i = _glows.Count - 1; i >= 0; i--) { var v = _glows[i]; float u = (_now - v.at) / v.per; bool end = u >= v.n; v.m.SetColor("_EmissionColor", end ? v.e0 : v.e0 + v.c * (0.5f - 0.5f * Mathf.Cos(u * 2f * Mathf.PI))); if (end) _glows.RemoveAt(i); }
             if (_ring != null) { _ringAng = Mathf.Lerp(_ring.a0, _ring.a1, Ease((_now - _ring.at) / _ring.dur)); _rd.Drive(_ringAng); }
             for (int i = _taps.Count - 1; i >= 0; i--)
             {
@@ -205,6 +206,9 @@ namespace Adm
             if (_cur.Count > 0) _curPos = CursorAt(_now);
             if (_mai != null) Pointer();
         }
+
+        sealed class Glow { public Material m; public Color c, e0; public float at, per; public int n; }
+        readonly List<Glow> _glows = new List<Glow>();
 
         Vector2 CursorAt(float t)
         {
@@ -274,6 +278,9 @@ namespace Adm
                 case "vis": foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = a[3] == "0"; break;
                 case "col":               // col объект r g b свечение — лампочки ИБП и т. п.
                     foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { var m = r.material; var c = new Color(F(a[3]), F(a[4]), F(a[5])); m.color = c; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * F(a[6])); }
+                    break;
+                case "flash":             // flash объект r g b период раз — болт или деталь мигает мягким свечением
+                    foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { var m = r.material; m.EnableKeyword("_EMISSION"); _glows.Add(new Glow { m = m, c = new Color(F(a[3]), F(a[4]), F(a[5])), e0 = m.GetColor("_EmissionColor"), at = _now, per = F(a[6]), n = (int)F(a[7]) }); }
                     break;
                 case "sens":              // sens датчик 0|1|free — палец на концевике: прошивка видит нажатие
                 {
