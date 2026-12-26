@@ -683,7 +683,7 @@ shot('46l_qr_menyu', 7.0, FIN, """
 def photo(name, dur, st, tgt, frm, cam0, cam1, f0=30, f1=28):
     x, y, z = tgt; d = [frm[i] - tgt[i] for i in range(3)]; P = lambda k: ' '.join(f'{tgt[i] + d[i] * k:.4f}' for i in range(3)); T = f'{x} {y} {z}'
     shot(name, dur, FIN + st, f'0.0 phone {P(1.6)} {T} 0\n0.3 phone {P(1)} {T} 0.9\n{dur * .5:.1f} snap\n', f'\n0 {cam0} {f0}\n{dur} {cam1} {f1}', 0.4)
-photo('47a_foto_sn_adm', 4.0, [], (0.160, 0.677, 0.352), (0.165, 0.850, 0.262), '0.260 1.080 0.020  0.170 0.720 0.300', '0.255 1.060 0.040  0.170 0.720 0.300')
+photo('47a_foto_sn_adm', 4.0, [], (0.186, 0.677, 0.366), (0.188, 0.862, 0.290), '0.260 1.080 0.020  0.170 0.720 0.300', '0.255 1.060 0.040  0.170 0.720 0.300')
 shot('47b_foto_sn_terminala', 6.4, FIN + ['0 vis TerminalCable 0\n0 put terminal 0.065 0.790 0.420 -63 -13 180'], """
 0.7 by ict_backcover 0 -0.010 -0.016 -6 0 0 0.6
 1.35 by ict_backcover 0.020 -0.060 -0.140 -20 0 0 0.8

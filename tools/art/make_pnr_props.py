@@ -110,3 +110,11 @@ def note():                                          # условная учеб
     for i in range(90): a = i / 90 * 6.28; d.ellipse((430 + 90 * math.cos(a * 3), 60 + 40 * math.sin(a * 2), 770 + 90 * math.cos(a * 3), 460 + 40 * math.sin(a * 2)), outline=(150, 132, 182))
     d.rectangle((24, 24, W - 24, H - 24), outline=(120, 98, 158), width=8); d.text((60, 40), '500', font=FN(130), fill=(92, 66, 138)); d.text((W - 60, H - 40), '500', font=FN(130), fill=(92, 66, 138), anchor='rs'); d.text((600, 262), 'УЧЕБНАЯ', font=FN(92), fill=(92, 66, 138), anchor='mm'); im.save(f'{TX}/T_TrainNote.png')
 note()
+
+def phoneui():                                       # экран камеры 70×151 мм: чёрный фон, окно снимка пустое (его закрывает живая картинка), сверху значки, снизу режимы и кнопка съёмки
+    q = 12; W, H = 70 * q, 151 * q; im = Image.new('RGB', (W, H), (6, 6, 8)); d = ImageDraw.Draw(im); w = (240, 240, 242); D = lambda x, y, r, **k: d.ellipse(((x - r) * q, (y - r) * q, (x + r) * q, (y + r) * q), **k)
+    d.text((6 * q, 4.4 * q), '12:30', font=FN(3.2 * q), fill=w, anchor='lm'); d.rounded_rectangle((57 * q, 3 * q, 63 * q, 5.8 * q), 8, outline=w, width=4); d.rectangle((57.8 * q, 3.7 * q, 61.4 * q, 5.1 * q), fill=w); D(35, 4.4, 2.0, fill=(0, 0, 0), outline=(26, 28, 34), width=5)
+    d.polygon([(x * q, y * q) for x, y in ((9, 9), (6.6, 13), (8.6, 13), (7.6, 16), (10.6, 11.8), (8.6, 11.8))], fill=(255, 205, 60)); D(61, 12.4, 2.3, outline=w, width=5); D(61, 12.4, .8, fill=w)
+    for x, t, c in ((14, 'ВИДЕО', (170, 170, 176)), (35, 'ФОТО', (255, 205, 60)), (57, 'ПОРТРЕТ', (170, 170, 176))): d.text((x * q, 118.5 * q), t, font=FN(3.0 * q), fill=c, anchor='mm')
+    D(35, 133, 8.6, outline=w, width=14); D(35, 133, 7.2, fill=w); D(12, 133, 5, fill=(96, 104, 112)); d.rectangle((9 * q, 131 * q, 15 * q, 135 * q), fill=(150, 156, 160)); D(58, 133, 5, fill=(44, 44, 50)); d.arc((55.6 * q, 130.6 * q, 60.4 * q, 135.4 * q), 40, 330, fill=w, width=7); d.rounded_rectangle((24 * q, 147 * q, 46 * q, 148 * q), 6, fill=(200, 200, 204)); im.save(f'{TX}/T_PhoneUi.png')
+phoneui()

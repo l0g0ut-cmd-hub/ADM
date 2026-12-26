@@ -4211,8 +4211,14 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             // --- телефон инженера: экраном к себе (−z), камера смотрит в +z; картинку на экран даёт FilmDirector
             {
                 var g = Group(_root, "fp_phone");
-                Box(g, "Body", Vector3.zero, new Vector3(0.0745f, 0.1560f, 0.0080f), "PlasticBlack", false, 0.0038f);
-                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "fp_phonescreen"; UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); q.transform.SetParent(g, false); q.transform.localPosition = new Vector3(0, 0, -0.0041f); q.transform.localScale = new Vector3(0.0700f, 0.1515f, 1f);
+                // скруглённый корпус в металлической рамке, чёрное стекло, экран камеры; живая картинка — в окне снимка
+                Vector2[] RR(float w, float h, float r) { var o = new List<Vector2>(); for (int c = 0; c < 4; c++) for (int k = 0; k <= 10; k++) { float a = (c * 90f + k * 9f) * Mathf.Deg2Rad; o.Add(new Vector2((c == 0 || c == 3 ? 1 : -1) * (w / 2f - r) + Mathf.Cos(a) * r, (c < 2 ? 1 : -1) * (h / 2f - r) + Mathf.Sin(a) * r)); } return o.ToArray(); }
+                MeshObj(g, "Body", AdmMeshKit.Plate("fp_ph_body", RR(0.0750f, 0.1560f, 0.0118f), 0.0064f, 'z'), Vector3.zero, ident, "Chrome", false);
+                MeshObj(g, "Edge", AdmMeshKit.Plate("fp_ph_edge", RR(0.0738f, 0.1548f, 0.0112f), 0.0076f, 'z'), Vector3.zero, ident, "ChromeDark", false);
+                MeshObj(g, "Glass", AdmMeshKit.Plate("fp_ph_glass", RR(0.0730f, 0.1540f, 0.0108f), 0.0080f, 'z'), Vector3.zero, ident, "PlasticBlack", false);
+                var ui = Decal(g, "Ui", new Vector3(0, 0, -0.00408f), new Vector2(0.0690f, 0.1400f), "T_PhoneUi"); { var um = new Material(TexMat("T_PhoneUi", false, 0.1f)); um.EnableKeyword("_EMISSION"); um.SetTexture("_EmissionMap", Tex("T_PhoneUi")); um.SetColor("_EmissionColor", Color.white * 0.75f); um.color = Color.black; AssetDatabase.CreateAsset(um, $"{MatDir}/M_PhoneUiLit.mat"); ui.GetComponent<Renderer>().sharedMaterial = um; }
+                foreach (float by in new[] { 0.0260f, 0.0120f }) Box(g, "SideKey", new Vector3(0.0378f, by, 0), new Vector3(0.0009f, 0.0100f, 0.0026f), "ChromeDark", false, 0.0003f);
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "fp_phonescreen"; UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); q.transform.SetParent(g, false); q.transform.localPosition = new Vector3(0, 0.0121f, -0.0042f); q.transform.localScale = new Vector3(0.0690f, 0.0875f, 1f);
                 q.GetComponent<Renderer>().sharedMaterial = Mat("PhoneScreen"); q.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 Box(g, "CamBump", new Vector3(0.0215f, 0.0595f, 0.0046f), new Vector3(0.0240f, 0.0280f, 0.0018f), "PlasticBlack", false, 0.0008f);
                 foreach (float cy in new[] { 0.0530f, 0.0660f }) Cyl(g, "Lens", new Vector3(0.0215f, cy, 0.0057f), new Vector3(0.0095f, 0.0008f, 0.0095f), "Void", ax);
