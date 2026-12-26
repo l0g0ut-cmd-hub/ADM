@@ -23,6 +23,9 @@ namespace Adm.EditorTools
             AssetDatabase.CreateFolder("Assets/ADM", "Meshes");
         }
 
+        /// <summary>Уже созданный меш или null: повторное сохранение под тем же именем уничтожило бы прежний.</summary>
+        public static Mesh Get(string key) => Cache.TryGetValue(key, out var m) ? m : null;
+
         public static Mesh Save(string key, Mesh m)
         {
             m.name = key;

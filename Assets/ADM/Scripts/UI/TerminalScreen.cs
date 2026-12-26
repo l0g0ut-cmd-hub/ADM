@@ -40,6 +40,7 @@ namespace Adm
         void Back() { if (_menu.Count > 0) _menu.Pop(); if (_menu.Count > 0) _st = St.Menu; else Home(); _dirty = true; }
 
         public void AdminMenu() => AskPassword(OpenSettings);
+        public void CashPassword() => AskPassword(CashAsk);
         public void OpenSettings() => Open("Настройки:", true, Settings, i =>
         {
             if (Settings[i] == "Пин-пад") Open("Пин-пад:", true, PinPad, k => { if (k == 2) Print("keys"); else if (k == 3) Print("pan"); }, null);

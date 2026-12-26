@@ -68,7 +68,7 @@ namespace Adm.EditorTools
             {
                 probe.Append("PROBE|build|fatal " + e + "\n");
                 File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
-                Debug.LogError("ADM: исключение в сборке: " + e);
+                Debug.LogError("ADM: исключение в сборке: " + e.ToString().Replace("\n", " | "));
                 EditorApplication.Exit(1);
             }
         }
@@ -116,7 +116,7 @@ namespace Adm.EditorTools
             {
                 probe.Append("PROBE|build|fatal " + e + "\n");
                 File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
-                Debug.LogError("ADM: исключение в сборке Windows: " + e);
+                Debug.LogError("ADM: исключение в сборке Windows: " + e.ToString().Replace("\n", " | "));
                 EditorApplication.Exit(1);
             }
         }
@@ -164,7 +164,7 @@ namespace Adm.EditorTools
             {
                 probe.Append("PROBE|build|fatal " + e + "\n");
                 File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
-                Debug.LogError("ADM: исключение в сборке для ролика: " + e);
+                Debug.LogError("ADM: исключение в сборке для ролика: " + e.ToString().Replace("\n", " | "));
                 EditorApplication.Exit(1);
             }
         }
@@ -215,7 +215,7 @@ namespace Adm.EditorTools
             {
                 probe.Append("PROBE|build|fatal " + e + "\n");
                 File.WriteAllText(Path.Combine(buildDir, "probe.txt"), probe.ToString());
-                Debug.LogError("ADM: исключение в сборке WebGL: " + e);
+                Debug.LogError("ADM: исключение в сборке WebGL: " + e.ToString().Replace("\n", " | "));
                 EditorApplication.Exit(1);
             }
         }

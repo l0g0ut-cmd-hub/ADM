@@ -89,6 +89,7 @@ namespace Adm.EditorTools
         /// <summary>Клавиша: выпуклый контур (мм, x–z) от y0 до y1 с фаской bev сверху; uv — по контуру через map.</summary>
         static Mesh Slab(string key, Vector2[] c, float y0, float y1, float bev, Func<Vector2, Vector2> map = null)
         {
+            var had = AdmMeshKit.Get(key); if (had != null) return had;
             int n = c.Length; var ctr = Vector2.zero; foreach (var q in c) ctr += q; ctr /= n;
             Vector2 In(Vector2 q) { var d = q - ctr; return ctr + d * (1f - bev / Mathf.Max(d.magnitude, 0.01f)); }
             var v = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>(); Vector2 U(Vector2 q) => map != null ? map(q) : q * 0.05f; Vector3 V(Vector2 q, float y) => new Vector3(q.x, y, q.y) * 0.001f;
