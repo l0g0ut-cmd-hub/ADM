@@ -43,10 +43,10 @@ def point(P):
     d = su(d, ix, 1.8); p = su(rbox(P, (29, -8, -132), (39, 14, 43), 13, -4), ell(P, (30, -1, -128), (37, 13, 48)), 10); d = su(d, p, 9)
     d = su(d, chain(P, [((4, -17, -146), 14), ((-9, -25, -112), 11.5), ((2, -31, -86), 10.2), ((17, -35, -72), 9)], 5), 6)
     return np.maximum(su(d, chain(P, [((30, -9, -166), 25), ((31, -8, -232), 25)], 4), 14), -226 - P[..., 2])
-def sleeve(P, x, y, z0, z1, r0, r1):       # рукав куртки: труба с подвёрнутым краем
-    q = P - np.float32((x, y, 0)); t = np.clip((q[..., 2] - z0) / (z1 - z0), 0, 1); u = np.arctan2(q[..., 1], q[..., 0]); r = r0 + (r1 - r0) * t + .9 * np.sin(q[..., 2] * .13 + 2.1 * np.sin(u * 2 + .7)) + .6 * np.sin(q[..., 2] * .071 - 1.6 * np.sin(u + 1.1)); R = np.hypot(q[..., 0], q[..., 1] * 1.12)
+def sleeve(P, x, y, z0, z1, r0, r1, bend=0.0):       # рукав куртки: труба с подвёрнутым краем
+    q = P - np.float32((x, y, 0)); q[..., 1] -= bend * np.maximum(z0 - q[..., 2], 0) ** 2; t = np.clip((q[..., 2] - z0) / (z1 - z0), 0, 1); u = np.arctan2(q[..., 1], q[..., 0]); r = r0 + (r1 - r0) * t + .9 * np.sin(q[..., 2] * .13 + 2.1 * np.sin(u * 2 + .7)) + .6 * np.sin(q[..., 2] * .071 - 1.6 * np.sin(u + 1.1)); R = np.hypot(q[..., 0], q[..., 1] * 1.12)
     d = np.abs(R - r) - 2.2; return np.maximum(d, np.maximum(q[..., 2] - max(z0, z1), min(z0, z1) - q[..., 2]))
 if __name__ == '__main__':
     os.makedirs(O, exist_ok=True)
     mesh('hand_flat', flat, (-92, -4, -102), (62, 52, 134)); mesh('hand_point', point, (-28, -54, -230), (76, 24, 4))
-    mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -232, 32, 42), (-52, -28, -236), (52, 68, -80), 2.2); mesh('sleeve_point', lambda P: sleeve(P, 31, -8, -212, -372, 32, 42), (-20, -58, -376), (82, 42, -208), 2.2)
+    mesh('sleeve_flat', lambda P: sleeve(P, 0, 20, -84, -440, 32, 50, .0013), (-60, -32, -444), (60, 250, -80), 2.6); mesh('sleeve_point', lambda P: sleeve(P, 31, -8, -212, -560, 32, 50, .0004), (-30, -66, -564), (92, 100, -208), 2.6)
