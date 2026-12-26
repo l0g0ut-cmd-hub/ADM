@@ -16,7 +16,7 @@ namespace Adm
         public string Pass = "";          // пароль меню; пусто — подходит любой из шести цифр
         public Action<string> OnPrint;    // имя напечатанного чека
 
-        enum St { Off, Logo, PressF, Idle, Password, Menu, Msg, Pin, Entry }
+        enum St { Off, Logo, PressF, Idle, Password, Menu, Msg, Pin, Entry, Insert }
         St _st = St.Off; float _until; Action _after, _enter; string _in = "", _title = "", _hint = ""; float _typed = -9f; int _max;
         sealed class Mn { public string title; public bool center; public string[] items; public int top, sel; public Action<int> act; public Action back; }
         readonly Stack<Mn> _menu = new Stack<Mn>(); bool _dirty = true; bool _power = true; int _lastSec = -1;
@@ -43,10 +43,12 @@ namespace Adm
         public void CashPassword() => AskPassword(CashAsk);
         public void OpenSettings() => Open("Настройки:", true, Settings, i =>
         {
-            if (Settings[i] == "Пин-пад") Open("Пин-пад:", true, PinPad, k => { if (k == 2) Print("keys"); else if (k == 3) Print("pan"); }, null);
+            if (Settings[i] == "Пин-пад") Open("Пин-пад:", true, PinPad, k => { if (k == 2) Print("keys"); else if (k == 3) Say("Подождите...", 2.4f, () => { _st = St.Menu; _dirty = true; Print("pan"); }); }, null);
             else if (Settings[i] == "Инфо терминала") Print("info");
             else if (Settings[i] == "Arcus2 Настройки") CashAsk();
         }, null);
+        /// <summary>Чтение криптограммы: карту не вставляют, жёлтая — ввод номера и срока действия руками.</summary>
+        public void Crypto() { _menu.Clear(); _st = St.Insert; _dirty = true; }
         void CashAsk() => Open("Работа с кассой?", false, new[] { "Да", "Нет" }, i =>
         {
             if (i == 1) { Cash = false; Home(); return; }
@@ -64,13 +66,14 @@ namespace Adm
             if (k == "dot") _dotAt = now;
             switch (_st)
             {
+                case St.Insert: if (k == "Y") Ask("Номер карты:", 16, () => Ask("Срок ММГГ:", 4, () => Say("Подождите...", 2.4f, Home))); else if (k == "R") Home(); break;
                 case St.PressF: if (k == "F") AskPassword(CashAsk); break;
                 case St.Idle: if (!Cash && k == "5") AdminMenu(); break;
                 case St.Password: case St.Pin: case St.Entry:
                     if (k.Length == 1 && char.IsDigit(k[0])) { if (_in.Length < _max) { _in += k; _typed = now; } }
                     else if (k == "Y") { if (_in.Length > 0) _in = _in.Substring(0, _in.Length - 1); _typed = -9f; }
                     else if (k == "R") { Back(); return; }
-                    else if (k == "G" && _in.Length >= (_st == St.Password ? 6 : 4) && (_st != St.Password || Pass == "" || Pass == _in)) { var e = _enter; _enter = null; e?.Invoke(); }
+                    else if (k == "G" && _in.Length >= (_st == St.Password ? 6 : _st == St.Entry ? _max : 4) && (_st != St.Password || Pass == "" || Pass == _in)) { var e = _enter; _enter = null; e?.Invoke(); }
                     break;
                 case St.Menu:
                     var m = _menu.Peek(); int n = m.items.Length;
@@ -144,6 +147,7 @@ namespace Adm
                 case St.Logo: Center(1, "ingenico"); break;
                 case St.PressF: Center(0, "Для настройки"); Center(1, "Работы с кассой"); Center(2, "Нажмите 'F'"); break;
                 case St.Idle: Icon(6, 4, Plug); Icon(20, 4, Net); Center(1, Cash ? "Готов  к  работе" : "Вставьте  карту"); Small(36, 7, AdmClock.Date.ToString("HH:mm:ss") + " " + AdmClock.Date.ToString("dd'/'MM'/'yyyy")); break;
+                case St.Insert: Center(1, "Вставьте  карту"); break;
                 case St.Password: case St.Pin: case St.Entry:
                 {
                     Bar(0); Text(0, 0, _st == St.Password ? "Введите пароль:" : _st == St.Pin ? "Введите ПИН:" : _title, true); bool show = _typed > 0; string v = _st == St.Entry ? _in : new string('*', Mathf.Max(0, _in.Length - (show ? 1 : 0))) + (show ? _in.Substring(_in.Length - 1) : "");

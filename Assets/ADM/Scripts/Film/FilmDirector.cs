@@ -303,7 +303,7 @@ namespace Adm
                     switch (a[2])
                     {
                         case "off": ts.Power(false); break; case "on": ts.Power(true); break; case "boot": ts.Boot(); break; case "home": ts.Home(); break; case "cash": ts.Cash = v == "1"; ts.Home(); break;
-                        case "admin": ts.AdminMenu(); break; case "settings": ts.OpenSettings(); break; case "cashpass": ts.CashPassword(); break; case "pin": ts.AskPin(ts.Home); break; case "ask": ts.Ask(v, 16, ts.Home); break; case "say": ts.Say(v, 0, null); break;
+                        case "admin": ts.AdminMenu(); break; case "settings": ts.OpenSettings(); break; case "cashpass": ts.CashPassword(); break; case "crypto": ts.Crypto(); break; case "pin": ts.AskPin(ts.Home); break; case "ask": ts.Ask(v, 16, ts.Home); break; case "say": ts.Say(v, 0, null); break;
                     }
                     break;
                 }

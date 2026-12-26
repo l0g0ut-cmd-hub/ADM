@@ -2235,7 +2235,7 @@ namespace Adm.EditorTools
                 Box(pf, "Face", Vector3.zero, new Vector3(0.0812f, 0.0808f, 0.0012f), "PlasticBlack", true, 0.0005f);
                 Decal(pf, "FaceDetails", new Vector3(0, 0, -0.0008f), new Vector2(0.0810f, 0.0806f), "T_PrinterFace");
                 Cyl(pf, "LedRing", new Vector3(0.0346f, 0.0341f, -0.0010f), new Vector3(0.0074f, 0.0012f, 0.0074f), "Rubber", Quaternion.Euler(90, 0, 0));
-                Cyl(pf, "Led", new Vector3(0.0346f, 0.0341f, -0.0014f), new Vector3(0.0048f, 0.0014f, 0.0048f), "LedGreen", Quaternion.Euler(90, 0, 0));
+                Cyl(pf, "PrnLed", new Vector3(0.0346f, 0.0341f, -0.0014f), new Vector3(0.0048f, 0.0014f, 0.0048f), "LedGreen", Quaternion.Euler(90, 0, 0));
                 foreach (float ex in new[] { -0.0462f, 0.0462f })
                     Box(pf, "Ear", new Vector3(ex, -0.0040f, 0.0085f), new Vector3(0.0056f, 0.0335f, 0.011f), "Panel", false, 0.002f);
             }
@@ -3946,7 +3946,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
 
         // ------------------------------------------------------------------ реквизит для видеоинструкции (только программа съёмки)
         /// <summary>Детали, которые в съёмке двигаются по отдельности: в общую сетку их не сливаем.</summary>
-        static readonly string[] FilmKeep = { "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "Cloth", "Piping", "PipingUpper", "LabelPocket", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket" };
+        static readonly string[] FilmKeep = { "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "PrnLed", "Cloth", "Piping", "PipingUpper", "LabelPocket", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket" };
 
         static Transform FindIn(Transform root, string name) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
 
@@ -4031,7 +4031,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 Cyl(g, "Hole", new Vector3(0, 0, -0.0215f), new Vector3(0.0050f, 0.0021f, 0.0050f), "Void", Quaternion.Euler(0, 0, 90));
                 MeshObj(g, "Ring", AdmMeshKit.Torus(0.0120f, 0.0007f), new Vector3(0, -0.0110f, -0.0225f), Quaternion.Euler(0, 0, 0), "Chrome", false);
                 // стяжка, которой ключ пристёгнут к направляющей мешка: белая петля через полку и кольцо
-                var t = Group(_root, "fp_tie"); t.localPosition = new Vector3(BagX + 0.0960f, 0.4750f, -0.2250f);
+                var t = Group(_root, "fp_tie"); t.localPosition = new Vector3(BagX - 0.0960f, 0.4750f, -0.2250f); t.localRotation = Quaternion.Euler(0, 180f, 0);   // левая направляющая (заказчик, 26.12)
                 var lp2 = new List<Vector3>(); for (int k = 0; k <= 24; k++) { float q = k / 24f * 2f * Mathf.PI; lp2.Add(new Vector3(Mathf.Sin(q) * 0.0100f, -0.0060f + Mathf.Cos(q) * 0.0150f, 0)); }
                 MeshObj(t, "Loop", AdmMeshKit.Tube("fp_tie", lp2.ToArray(), 0.0011f, 8, 2), Vector3.zero, ident, "Capron", false);
                 Box(t, "Head", new Vector3(0.0100f, -0.0060f, 0), new Vector3(0.0044f, 0.0052f, 0.0050f), "Capron", false, 0.0006f); Box(t, "Tail", new Vector3(0.0190f, -0.0100f, 0), new Vector3(0.0200f, 0.0010f, 0.0024f), "Capron", false, 0f).transform.localRotation = Quaternion.Euler(0, 0, -28f);
@@ -4058,6 +4058,20 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     var c = b.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0050f, -c.z);
                     Debug.Log($"ADM Film: сложенный мешок {bb.size * 1000f}");
                 }
+            }
+            // --- терминал тоже приезжает в коробке: 215×110×95 мм, створки сверху
+            {
+                const float W = 0.1100f, H = 0.0950f, D = 0.2150f, th = 0.0025f; var b = Group(_root, "fp_tbox"); b.localPosition = new Vector3(0, -3f, 0);
+                Box(b, "Bottom", new Vector3(0, th / 2f, 0), new Vector3(W, th, D), "Cardboard", false, 0f);
+                foreach (float sx in new[] { -1f, 1f }) Box(b, "Side", new Vector3(sx * (W - th) / 2f, H / 2f, 0), new Vector3(th, H, D), "Cardboard", false, 0.0004f);
+                foreach (float sz in new[] { -1f, 1f }) Box(b, "End", new Vector3(0, H / 2f, sz * (D - th) / 2f), new Vector3(W - 0.0004f, H, th), "Cardboard", false, 0.0004f);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    var f = Group(b, "fp_tflap" + (sx < 0 ? "L" : "R")); f.localPosition = new Vector3(sx * W / 2f, H, 0);
+                    Box(f, "Flap", new Vector3(-sx * (W / 4f - 0.0003f), 0.0011f, 0), new Vector3(W / 2f - 0.0008f, 0.0022f, D - 0.0006f), "Cardboard", false, 0.0004f);
+                }
+                var tp = Group(b, "fp_ttape"); Box(tp, "Tape", new Vector3(0, H + 0.0024f, 0), new Vector3(0.0480f, 0.0002f, D + 0.0004f), "PackTape", false, 0f);
+                foreach (float sz in new[] { -1f, 1f }) Box(tp, "TapeEnd", new Vector3(0, H - 0.0180f, sz * (D / 2f + 0.0002f)), new Vector3(0.0480f, 0.0400f, 0.0002f), "PackTape", false, 0f);
             }
             // --- анкеры под заглушками: болт М12 с шайбой, притянут к полу
             for (int i = 1; i <= 4; i++)
