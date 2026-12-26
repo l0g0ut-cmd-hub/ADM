@@ -77,7 +77,7 @@ float cy = PortY + 3.4f; B("ComPcb", -25.2f, 123.1f, 10.2f, 8.0f, 0.5f, "PcbGree
                 MeshObj(sl, "Rim", Slab("ict_slot_rim", RRect(14.6f, 4.6f, 2.2f), -0.2f, 0.45f, 0.35f), o, id, "IctBody", false); MeshObj(sl, "Hole", Slab("ict_slot_hole", RRect(12.4f, 2.6f, 1.25f), -0.2f, 0.50f, 0f), o, id, "Void", false);
                 Cyl(cv, "Pad", IP(k * 26.0f, IB(160f) - 0.35f, 160f), new Vector3(0.0082f, 0.0008f, 0.0082f), "TermGrey");
             }
-            if (Film) BuildMboxTail(tt);
+            BuildMboxTail(tt);
         }
 
         /// <summary>Конец меджикбокса: блок с гребёнкой, хвостовик и четыре вывода (каждый — своя группа с осью в месте выхода из блока).</summary>

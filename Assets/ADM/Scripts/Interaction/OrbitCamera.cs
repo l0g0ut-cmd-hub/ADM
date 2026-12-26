@@ -123,6 +123,13 @@ namespace Adm
             _pan = Vector3.ClampMagnitude(_pan, 2.5f);
         }
 
+        /// <summary>Встать в заданную точку и крутиться вокруг того, что в focus метрах перед камерой.</summary>
+        public void SetPose(Vector3 pos, float yw, float pt, float focus)
+        {
+            yaw = yw; pitch = pt; distance = Mathf.Clamp(focus, minDistance, maxDistance);
+            _pan = pos + Quaternion.Euler(pt, yw, 0f) * Vector3.forward * distance - (target != null ? target.position : Vector3.zero) - targetOffset;
+        }
+
         public void ResetView()
         {
             _pan = Vector3.zero;

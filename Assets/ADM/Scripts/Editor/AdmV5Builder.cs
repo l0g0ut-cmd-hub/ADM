@@ -582,8 +582,8 @@ namespace Adm.EditorTools
             foreach (var l in root.GetComponentsInChildren<Light>(true)) bounds.Add(l.transform);
             foreach (var ec in root.GetComponentsInChildren<EnergyChain>(true)) foreach (Transform link in ec.transform) bounds.Add(link);   // цепь расставляет звенья сама, по порядку детей
             // ролик: клавиши замка сейфа нажимаются по одной
-            if (Film) foreach (var kp in root.GetComponentsInChildren<AdmComponent>(true)) if (kp.Id == "safe_keypad") foreach (Transform t in kp.transform) if (t.name.StartsWith("Key") || t.name.StartsWith("Led_")) bounds.Add(t);
-            if (Film) foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fp_") || Array.IndexOf(FilmKeep, t.name) >= 0) bounds.Add(t);
+            foreach (var kp in root.GetComponentsInChildren<AdmComponent>(true)) if (kp.Id == "safe_keypad") foreach (Transform t in kp.transform) if (t.name.StartsWith("Key") || t.name.StartsWith("Led_")) bounds.Add(t);
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fp_") || Array.IndexOf(FilmKeep, t.name) >= 0) bounds.Add(t);
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("TKey") || t.name == "TermLcd" || t.name == "TermPaper") bounds.Add(t);   // клавиши и экран терминала живые
             foreach (var n in MergeKeep) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) bounds.Add(t); }
             var groups = new Dictionary<(Transform, Material, bool), List<MeshRenderer>>();
@@ -906,7 +906,7 @@ namespace Adm.EditorTools
                 if (c.name != "uzo" && !c.name.StartsWith("WallScrew") && !c.name.StartsWith("HeadFloor")) { c.localPosition += new Vector3(0, 0, SafeShift); SafeParts.Add(c); }
             BuildHead();
             BuildTerminal();
-            if (Film) BuildFilmProps();
+            BuildFilmProps();   // реквизит нужен и ролику, и режиму «ПНР ГПБ»; в обычном режиме PnrMode его прячет
             return adm;
         }
 
@@ -3912,8 +3912,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 new Vector3(hw + 0.024f, y0 - 0.03f, iecZ + 0.058f), new Vector3(hw + 0.045f, 0.25f, iecZ + 0.1f), new Vector3(hw + 0.055f, 0.012f, iecZ + 0.22f),
                 new Vector3(0.36f, 0.007f, 0.42f), new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f),
                 new Vector3(0.45f, 0.297f, wall - 0.02f) };
-            if (Film) { int q = power.Length; power[q - 3] = new Vector3(0.45f, 0.05f, wall - 0.030f); power[q - 2] = new Vector3(0.45f, 0.20f, wall - 0.041f); power[q - 1] = new Vector3(0.45f, 0.280f, wall - 0.0455f); }
-            MeshObj(g, "PowerCable", AdmMeshKit.Tube(Film ? "power220film" : "power220", OnFloor(power, 0.0035f), 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
+            { int q = power.Length; power[q - 3] = new Vector3(0.45f, 0.05f, wall - 0.030f); power[q - 2] = new Vector3(0.45f, 0.20f, wall - 0.041f); power[q - 1] = new Vector3(0.45f, 0.280f, wall - 0.0455f); }
+            MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220film", OnFloor(power, 0.0035f), 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
             _cablesGroup = g;   // шнур терминала — BuildTerminalCord
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
@@ -3922,8 +3922,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
                 new Vector3(hw + 0.05f, 0.01f, rjZ + 0.16f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
-            if (Film) { var ll = new List<Vector3>(lan); ll.RemoveRange(ll.Count - 3, 3); ll.Add(new Vector3(0.62f, 0.05f, wall - 0.050f)); ll.Add(new Vector3(0.62f, 0.20f, wall - 0.078f)); ll.Add(new Vector3(0.62f, 0.282f, wall - 0.092f)); ll.Add(new Vector3(0.62f, 0.312f, wall - 0.084f)); ll.Add(new Vector3(0.62f, 0.3195f, wall - 0.066f)); ll.Add(new Vector3(0.62f, 0.320f, wall - 0.048f)); lan = ll.ToArray(); }
-            MeshObj(g, "LanCable", AdmMeshKit.Tube(Film ? "lanfilm" : "lan", OnFloor(lan, 0.0028f), 0.0028f), Vector3.zero, Quaternion.identity, "White", false);   // видео/фото 22.12: снаружи у паза белые кабели и чёрный витой, синего нет
+            { var ll = new List<Vector3>(lan); ll.RemoveRange(ll.Count - 3, 3); ll.Add(new Vector3(0.62f, 0.05f, wall - 0.050f)); ll.Add(new Vector3(0.62f, 0.20f, wall - 0.078f)); ll.Add(new Vector3(0.62f, 0.282f, wall - 0.092f)); ll.Add(new Vector3(0.62f, 0.312f, wall - 0.084f)); ll.Add(new Vector3(0.62f, 0.3195f, wall - 0.066f)); ll.Add(new Vector3(0.62f, 0.320f, wall - 0.048f)); lan = ll.ToArray(); }
+            MeshObj(g, "LanCable", AdmMeshKit.Tube("lanfilm", OnFloor(lan, 0.0028f), 0.0028f), Vector3.zero, Quaternion.identity, "White", false);   // видео/фото 22.12: снаружи у паза белые кабели и чёрный витой, синего нет
             Box(g, "LanWallJack", new Vector3(0.62f, 0.32f, wall - 0.004f), new Vector3(0.07f, 0.07f, 0.018f), "White", false, 0.004f);
             Box(g, "LanPlug", new Vector3(0.62f, 0.31f, wall - 0.018f), new Vector3(0.014f, 0.016f, 0.024f), "PlasticClear", false, 0.002f);
         }

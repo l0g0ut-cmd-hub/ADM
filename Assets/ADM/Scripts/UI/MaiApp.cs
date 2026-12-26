@@ -358,6 +358,13 @@ namespace Adm
 
         void Awake() { Instance = this; }
 
+        /// <summary>Кабель USB уже воткнут в контроллер (режим «ПНР ГПБ»).</summary>
+        internal static void PlugBoard()
+        {
+            if (Instance == null) Instance = new GameObject("MAI").AddComponent<MaiApp>();
+            Instance._usb = Usb.Board; MaiCables.SetUsb(1);
+        }
+
         public static void Open()
         {
             if (Instance == null)
@@ -1040,10 +1047,13 @@ namespace Adm
             Dlg("Ошибка выполнения процесса", e + "\n\nПовторить попытку выполнения?\nДа - повторить выполнение шага\nНет - продолжить выполнение сценария\nОтмена - прервать выполнение сценария", 2, b => { if (b == 0) again(); else if (b == 1) next(); }, "Да", "Нет", "Отмена");
         }
 
+        /// <summary>Сколько сценариев загружено до конца (режим «ПНР ГПБ» ждёт этого).</summary>
+        public static int ScenarioDone { get; private set; }
+
         void RunScenario()
         {
             var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)]; string fw = machine != null ? machine.firmwareVersion : "", vv = machine != null ? machine.validatorVersion : "";
-            void End() { Dlg("", $"Сценарий \"{sc.Name.Replace(".yaml", "")}\" успешно завершён.", 0, null, "ОК"); }
+            void End() { Dlg("", $"Сценарий \"{sc.Name.Replace(".yaml", "")}\" успешно завершён.", 0, null, "ОК"); ScenarioDone++; }
             void Tail()
             {
                 _t0 = AdmClock.Now;

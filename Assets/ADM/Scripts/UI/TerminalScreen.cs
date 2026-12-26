@@ -56,6 +56,7 @@ namespace Adm
             if (i == 1) { Cash = false; Home(); return; }
             Say("Параметры кассы|загружены", 1.6f, () => { _menu.Clear(); Open("Касса", true, new[] { "Настройки", "Сохранить" }, k => { if (k == 1) { Cash = true; Home(); } }, null); });
         }, null);
+        public bool Idle => _st == St.Idle; public bool InMenu => _st == St.Menu || _st == St.Password;
         void Print(string what) { OnPrint?.Invoke(what); }
 
         // ------------------------------------------------------------------ клавиши

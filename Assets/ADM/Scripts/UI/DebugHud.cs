@@ -171,6 +171,7 @@ namespace Adm
             if (Event.current.type == EventType.Layout) _rects.Clear();
 
             float y = DrawLcd();
+            if (PnrMode.Active) { DrawPnr(w, h); return; }
             DrawComponent(y + 6, h);
             DrawTopButtons(w);
             if (_showList || (session != null && session.InProgress)) DrawRightPanel(w, h);
@@ -243,6 +244,49 @@ namespace Adm
             if (FitButton(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
             if (FitButton(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), "Журнал", _showLog ? _topOn : _btnTop)) _showLog = !_showLog;
             DrawCashierButton(r.x);
+            if (!inSession && PnrMode.Instance != null)
+            {
+                var q = Panel(new Rect(r.x - 4 - 128, 46, 128, 34));
+                if (FitButton(new Rect(q.x, q.y, q.width, 24), "Режим ПНР ГПБ", _btnTop)) { _showList = _showLog = false; selector.Select(null); PnrMode.Instance.Enter(); }
+            }
+        }
+
+        bool _pnrList;
+        /// <summary>Панель режима «ПНР ГПБ»: что делать сейчас, кнопка действия и переход по шагам.</summary>
+        void DrawPnr(float w, float h)
+        {
+            var p = PnrMode.Instance; const float W = 236f; float cw = W - Pad * 2;
+            float th = _text.CalcHeight(new GUIContent(p.Text), cw), nh = p.Note == "" ? 0f : _small.CalcHeight(new GUIContent(p.Note), cw) + 2f;
+            float bh = p.Label == "" ? 0f : Mathf.Max(32f, _btnTop.CalcHeight(new GUIContent(p.Label), cw) + 4f);
+            float H = _pnrList ? h - 16f : 34f + th + nh + (bh > 0 ? bh + 6f : 0f) + 60f;
+            var a = Panel(new Rect(w - W - 8, 8, W, H)); float y = a.y;
+            string t = "ПНР ГПБ · " + p.Section; GUI.Label(new Rect(a.x, y, cw, 16), t, Fit(_title, t, cw, 16)); y += 15f;
+            GUI.Label(new Rect(a.x, y, cw, 14), $"Действие {p.Index + 1} из {p.Count}" + (p.Mistakes > 0 ? $" · ошибок {p.Mistakes}" : ""), _small); y += 16f;
+            if (_pnrList)
+            {
+                GUILayout.BeginArea(new Rect(a.x, y, cw, a.yMax - y - 30f)); _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+                foreach (var s in p.Sections) if (Btn(s.Item1, cw - 14)) { p.Go(s.Item2); _pnrList = false; }
+                GUILayout.EndScrollView(); GUILayout.EndArea();
+            }
+            else
+            {
+                GUI.Label(new Rect(a.x, y, cw, th), p.Text, _text); y += th + 2f;
+                if (nh > 0f) { GUI.Label(new Rect(a.x, y, cw, nh), p.Note, _small); y += nh; }
+                if (bh > 0f) { y += 2f; if (GUI.Button(new Rect(a.x, y, cw, bh), p.Label, _topOn)) p.Do(null); }
+            }
+            float b = (cw - 12f) / 4f, by = a.yMax - 24f; if (!_pnrList) { if (FitButton(new Rect(a.x, by - 27f, cw, 23f), p.Hint ? "Подсказка: рамка включена" : "Подсказка: рамка выключена", _tab)) p.Hint = !p.Hint; }
+            if (FitButton(new Rect(a.x, by, b, 24f), "Назад", _btnTop)) p.Go(p.Index - 1);
+            if (FitButton(new Rect(a.x + b + 4f, by, b, 24f), "Дальше", _btnTop)) p.Go(p.Index + 1);
+            if (FitButton(new Rect(a.x + 2 * (b + 4f), by, b, 24f), "Разделы", _pnrList ? _topOn : _btnTop)) _pnrList = !_pnrList;
+            if (FitButton(new Rect(a.x + 3 * (b + 4f), by, b, 24f), "Выйти", _btnTop)) { _pnrList = false; p.Exit(); }
+            // рамка вокруг того, что нужно нажать
+            if (p.Hint && !_pnrList && p.Frame(out var f))
+            {
+                f = new Rect(f.x / _scale, f.y / _scale, f.width / _scale, f.height / _scale); float k = Mathf.Min(f.width, f.height) * 0.3f, q = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f); var c = new Color(1f, 0.62f, 0.12f, q);
+                void L(float x, float yy, float ww, float hh) => GUI.DrawTexture(new Rect(x, yy, ww, hh), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, 0);
+                foreach (float x in new[] { f.x, f.xMax - k }) foreach (float yy in new[] { f.y, f.yMax - 2f }) L(x, yy, k, 2f);
+                foreach (float x in new[] { f.x, f.xMax - 2f }) foreach (float yy in new[] { f.y, f.yMax - k }) L(x, yy, 2f, k);
+            }
         }
 
         /// <summary>Кассир: «Вызвать кассира» — идёт из соседнего кабинета и встаёт у сейфа; «Кассир уходит» — обратно.</summary>

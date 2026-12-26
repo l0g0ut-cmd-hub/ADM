@@ -45,6 +45,7 @@ namespace Adm
                 released = Input.GetMouseButtonUp(0);
             }
 
+            if (PnrMode.Active) { _down = false; return; }   // в режиме ПНР нажатия разбирает он сам
             if (pressed) { _down = true; _downPos = pos; _downTime = Time.unscaledTime; }
             if (released && _down)
             {
@@ -58,6 +59,7 @@ namespace Adm
         {
             var ray = cam.ScreenPointToRay(screenPos);
             AdmComponent hit = null;
+            if (TerminalLink.Tap(ray)) return;   // клавиши терминала и чек в щели
             var hits = Physics.RaycastAll(ray, 20f);
             if (hits.Length > 0)
             {
