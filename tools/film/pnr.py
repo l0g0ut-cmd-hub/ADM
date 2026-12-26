@@ -650,11 +650,11 @@ shot('46a_kassir', 6.0, FIN, """
 3.0 -1.52 1.32 -2.06   0.84 0.86 -0.16  40
 6.0 -1.20 1.24 -1.70   0.60 0.80  0.05  40""", 0.5)
 lshot('46b_vnesenie', 5.0, FIN, '1.0 key play\n2.4 key play\n')
-shot('46c_kupyura', 7.0, FIN + ['0.30 key play\n0.42 key play', f'0 put {BILL} 0.082 0.700 0.060 -8 0 0'], f"""
+shot('46c_kupyura', 7.0, FIN + ['0.30 key play\n0.42 key play', f'0 put {BILL} 0.0745 0.700 0.060 -8 0 0'], f"""
 0 where InsertArrow
 0 where BanknoteSlot
-0.6 go {BILL} 0.082 0.650 0.170 6 0 0 1.3
-2.2 go {BILL} 0.082 0.6365 0.330 2 0 0 1.6
+0.6 go {BILL} 0.0745 0.650 0.170 6 0 0 1.3
+2.2 go {BILL} 0.0745 0.6365 0.405 0 0 0 1.8
 3.3 do validator_drawer InsertBanknote
 """, """
 0   0.27 0.92 -0.12  0.090 0.650 0.220 32
