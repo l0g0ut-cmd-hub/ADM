@@ -223,7 +223,7 @@ shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
 0    {camz(25.5, 480, 300)}
 7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
-shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.3 scale fp_row 1.25 1 1.6 0.01\n2.5 putat fp_row TermPaper -0.0055 0.0757 0.0837 -65.0 0 0\n2.5 scale fp_row 1 1 1 0.5\n', """
+shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.3 scale fp_row 1.25 1 1.6 0.01\n2.5 putat fp_row TermPaper -0.0055 0.0762 0.0839 -65.0 0 0\n2.5 scale fp_row 1 1 1 0.5\n', """
 0   0.150 1.030 0.350  0.126 0.752 0.660 30
 2.0 0.140 1.000 0.440  0.122 0.785 0.720 17
 6.0 0.140 0.998 0.443  0.122 0.784 0.720 15""", 0.4)
@@ -546,7 +546,7 @@ shot('32_foto_plomby_pedestala', 5.4, CL + OFF, """
 LCAM = """
 0   0.075 0.860 0.330  0.034 0.602 0.576 24
 %s  0.068 0.840 0.360  0.034 0.602 0.576 20"""
-shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 2.0, 2) + '0.8 flash fp_latch 0.5 0.2 0.02 0.55 4\n3.0 vis fp_mark 0\n' + """
+shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.007, 2.8, 2.15, 2) + '0.8 flash fp_latch 0.5 0.2 0.02 0.55 4\n3.0 vis fp_mark 0\n' + """
 3.2 put fp_driver 0.0220 0.700 0.5767 0 0 0
 3.3 go fp_driver 0.0220 0.6020 0.5767 0 0 0 0.6
 4.0 screw fp_driver y 0.0010 -540 0.6
