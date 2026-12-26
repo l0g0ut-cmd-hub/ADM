@@ -73,7 +73,7 @@ shot('03_dver_seifa', 7.4, [NEW, INSAFE, RING26], '''
 4.4 0.36 0.70 -1.02  0.00 0.29 0.34 37
 7.4 0.20 0.56 -0.76  0.01 0.26 0.40 37''', 0.45)
 FB2, FB1 = '0.470 0.0 -0.120 0 10 0', '0.470 0.1182 -0.125 0 6 0'     # коробки на полу справа, одна на другой
-shot('04_dostaem', 17.0, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
+shot('04_dostaem', 20.2, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 0.4 go fp_tbox 0.070 0.2900 0.100 0 2 0 1.0
 1.4 go fp_tbox 0.900 0.0010 -0.260 0 -14 0 1.4
 2.2 go fp_box1 0.050 0.1700 0.060 0 -1 0 1.0
@@ -87,19 +87,25 @@ shot('04_dostaem', 17.0, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 8.0 by fp_tflap 0 0 0 108 0 0 0.9
 7.8 put terminal 0.900 0.0140 -0.260 0 -14 0
 7.85 vis terminal 1
+7.85 sheet chek keys 0.900 0.0100 -0.260 90 -14 0
 9.0 go terminal 0.900 0.2300 -0.300 0 -10 0 1.0
 10.0 go terminal 0.700 0.4200 -0.420 -34 -14 0 0.9
-13.4 vis fp_tie 0
-13.4 go fp_key -0.010 0.4300 0.180 60 -110 0 0.8
-14.3 go fp_key 0.050 0.4550 -0.120 10 -70 0 1.2''', '''
+11.0 go chek 0.880 0.2600 -0.420 40 -28 0 1.2
+13.9 vis terminal 0
+15.6 sheet chek keys 0 -3 0 0 0 0
+16.6 vis fp_tie 0
+16.6 go fp_key -0.010 0.4300 0.180 60 -110 0 0.8
+17.5 go fp_key 0.050 0.4550 -0.120 10 -70 0 1.2''', '''
 0   0.62 0.88 -1.24  0.16 0.27 0.12 39
 4.4 0.86 0.92 -1.30  0.36 0.24 0.02 39
 7.2 0.94 0.94 -1.34  0.44 0.20 -0.08 39
 8.6 1.18 0.86 -1.10  0.84 0.12 -0.24 34
-11.4 1.10 0.88 -1.12  0.70 0.30 -0.32 34
-12.9 0.16 0.58 -0.30  0.00 0.430 0.330 33
-14.2 0.15 0.57 -0.32  0.00 0.430 0.280 31
-17.0 0.16 0.60 -0.46  0.03 0.450 0.00 30''', 0.45)
+10.9 1.10 0.88 -1.12  0.74 0.30 -0.32 34
+12.4 1.00 0.52 -0.66  0.880 0.262 -0.420 26
+14.7 0.995 0.51 -0.65  0.880 0.262 -0.420 24
+16.1 0.16 0.58 -0.30  0.00 0.430 0.330 33
+17.4 0.15 0.57 -0.32  0.00 0.430 0.280 31
+20.2 0.16 0.60 -0.46  0.03 0.450 0.00 30''', 0.45)
 shot('05_servisnaya_zona', 9.0, [NEW, AWAY, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
 0.3 go fp_key -0.0899 0.5960 0.1985 0 0 0 1.2
 2.0 go fp_key -0.0899 0.5960 0.1995 0 0 0 0.45
@@ -195,7 +201,10 @@ shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
 0    {camz(25.5, 480, 300)}
 7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
-shot('14_arkus', 7.4, ON + [SC, GPB, '0.1 maiset _ask 2'], t, f"""
+shot('14a_chek_09', 5.0, ON + ['0 sheet chek keys 0.02 0.905 0.30 38 0 0'], '1.4 putat fp_mark chek -0.004 -0.0123 -0.0022 90 0 0\n1.4 scale fp_mark 2.6 1 0.32 0.01\n', """
+0   0.02 1.060 0.085  0.02 0.905 0.300 26
+5.0 0.02 1.045 0.110  0.02 0.903 0.301 22""", 0.4)
+shot('14b_arkus', 7.4, ON + [SC, GPB, '0.1 maiset _ask 2'], t, f"""
 0    {camz(25.5, 480, 262)}
 7.4  {camz(25, 480, 262)}""", 0.4)
 m = Mouse(720, 237); t = ''; T0 = 0.8
@@ -330,14 +339,18 @@ shot('22e_zaglushki_obratno', 5.0, SAFEIN + [CAPOFF], onc, f'\n0 {ACAM} 38\n5.0 
 # ------------------------------------------------------------------ мешки
 B1, B2 = '0.740 0 -0.020', '0.420 0 -0.080'
 OPENBOX = '0 by fp_flap1 112 0 0 0 0 0 0.01\n0 by fp_flap2 112 0 0 0 0 0 0.01'.replace(' 112 0 0 0 0 0', ' 0 0 0 112 0 0')
-BOXES = f'0 vis fp_box1 1\n0 vis fp_box2 1\n0 put fp_box2 {B2} 0 8 0\n0 put fp_box1 {B1} 0 -5 0'
+BOXES = f'0 vis fp_box1 1\n0 vis fp_box2 1\n0 put fp_box2 {B2} 0 8 0\n0 put fp_box1 {B1} 0 -5 0\n0.02 vis fp_side1 0\n0.02 vis fp_side2 0'
 BASE = ON + [DOOR, NOBAG, OPENSD, BOXES]
 UP2 = '0.05 by fp_fold2 -0.020 0 -0.420 0 0 0 0.01'; UP1 = '0.05 by fp_fold1 0.020 0 -0.420 0 0 0 0.01'
 shot('23a_dostaem_meshki', 8.6, BASE, """
 0.6 by fp_flap2 0 0 0 112 0 0 0.9
 1.0 by fp_flap1 0 0 0 112 0 0 0.9
-2.75 vis fp_side2 1
-5.25 vis fp_side1 1
+0 scale fp_side2 0.25 0.25 0.25 0.01
+0 scale fp_side1 0.25 0.25 0.25 0.01
+3.35 vis fp_side2 1
+3.35 scale fp_side2 1 1 1 0.8
+5.85 vis fp_side1 1
+5.85 scale fp_side1 1 1 1 0.8
 2.0 by fp_fold2 0 0.250 0 0 0 0 1.0
 3.0 by fp_fold2 -0.020 0 -0.420 0 0 0 1.1
 4.0 by fp_fold2 0 -0.250 0 0 0 0 0.9
@@ -348,14 +361,18 @@ shot('23a_dostaem_meshki', 8.6, BASE, """
 8.6 1.06 0.98 -1.48  0.56 0.10 -0.28 37""", 0.4)
 TWO = BASE + [OPENBOX, UP1, UP2, '0.05 vis fp_side1 1\n0.05 vis fp_side2 1']
 for k, x, z in ((1, 0.342, -0.493), (2, 0.797, -0.436)):
-    shot(f'23b_foto_plomby_{k}', 4.6, TWO, f"""
+    shot(f'23b_foto_plomby_{k}', 6.8, TWO, f"""
 0.0 phone {x + .03:.3f} 0.400 {z - .50:.3f}  {x + .03:.3f} 0.085 {z - .12:.3f} 0
 0.3 phone {x + .03:.3f} 0.310 {z - .345:.3f}  {x + .03:.3f} 0.075 {z - .125:.3f} 0.9
-2.6 snap""", f"""
+2.4 snap
+3.3 phone {x + .165:.3f} 0.255 {z - .285:.3f}  {x + .138:.3f} 0.035 {z - .115:.3f} 1.0
+5.6 snap""", f"""
 0   {x + .10:.3f} 0.440 {z - .50:.3f}  {x + .03:.3f} 0.075 {z - .13:.3f} 30
 1.0 {x + .10:.3f} 0.440 {z - .50:.3f}  {x + .03:.3f} 0.075 {z - .13:.3f} 30
 2.0 {x + .13:.3f} 0.560 {z - .74:.3f}  {x + .03:.3f} 0.190 {z - .22:.3f} 31
-4.6 {x + .12:.3f} 0.550 {z - .72:.3f}  {x + .03:.3f} 0.190 {z - .22:.3f} 29""", 0.3)
+3.2 {x + .12:.3f} 0.550 {z - .72:.3f}  {x + .03:.3f} 0.190 {z - .22:.3f} 30
+4.5 {x + .30:.3f} 0.500 {z - .66:.3f}  {x + .19:.3f} 0.150 {z - .18:.3f} 29
+6.8 {x + .30:.3f} 0.495 {z - .655:.3f}  {x + .19:.3f} 0.150 {z - .18:.3f} 28""", 0.3)
     ph, cams = (f'{x:.3f} 0.470 {z + .02:.3f}  {x:.3f} 0.107 {z + .10:.3f}', f'{x:.3f} 0.300 {z + .06:.3f}  {x:.3f} 0.107 {z + .115:.3f}'), f"""
 0   {x + .02:.3f} 0.420 {z - .160:.3f}  {x:.3f} 0.107 {z + .100:.3f} 28
 1.4 {x + .01:.3f} 0.390 {z - .100:.3f}  {x:.3f} 0.107 {z + .110:.3f} 24
@@ -391,20 +408,21 @@ INST = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1', DOOR, OPENSD]
 PK = '0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.440 0 -0.360 0 4 0\n0 by fp_flap1 0 0 0 112 0 0 0.01\n0.05 by fp_fold1 -0.02 0.300 -0.10 0 0 0 0.01'
 shot('25a_zapasnoy_v_korobku', 6.0, INST + [PK], """
 0 vis fp_side1 1
-1.75 vis fp_side1 0
+0.2 scale fp_side1 0.25 0.25 0.25 0.8
+1.02 vis fp_side1 0
 0.5 by fp_fold1 0.02 -0.020 0.10 0 0 0 1.2
 1.8 by fp_fold1 0 -0.280 0 0 0 0 1.5
 3.7 by fp_flap1 0 0 0 -112 0 0 1.2""", """
 0   1.06 0.92 -1.30  0.42 0.20 -0.30 37
 6.0 0.96 0.84 -1.30  0.42 0.12 -0.32 36""", 0.4)
 BOXL = '-0.0750 0.1590 0.480 0 0 90'         # коробка на ребре слева от мешка
-shot('25b_korobka_sleva', 5.8, INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.440 0 -0.480 0 4 0', IN1], f"""
+shot('25b_korobka_sleva', 5.8, INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.440 0 -0.480 0 4 0\n0.02 vis fp_side1 0', IN1], f"""
 0.3 go fp_box1 0.220 0.2200 -0.440 0 2 45 1.2
 1.5 go fp_box1 -0.0600 0.1800 -0.060 0 0 90 1.4
 3.0 go fp_box1 {BOXL} 1.7""", """
 0   0.58 0.86 -1.24  0.10 0.22 -0.06 39
 5.8 0.34 0.64 -0.92  0.00 0.24 0.26 36""", 0.4)
-FULL = INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 -0.0750 0.1590 0.480 0 0 90', IN1]
+FULL = INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 -0.0750 0.1590 0.480 0 0 90\n0.02 vis fp_side1 0', IN1]
 def pull(t, k): return bagscale(t, 1.0, k, 0.4, 1.0) + f'{t:.2f} by fp_pinchL 0 {-.330 * (k - 1):.4f} -0.012 0 0 0 0.4\n{t:.2f} by fp_pinchR 0 {-.330 * (k - 1):.4f} -0.012 0 0 0 0.4\n' + bagscale(t + .55, k, 1.0, 0.4, 1.0) + f'{t + .55:.2f} by fp_pinchL 0 {.330 * (k - 1):.4f} 0.012 0 0 0 0.4\n{t + .55:.2f} by fp_pinchR 0 {.330 * (k - 1):.4f} 0.012 0 0 0 0.4\n'
 shot('26_esche_raz_raspravit', 7.2, FULL, f"""
 0.05 put fp_pinchL -0.040 0.260 0.080 34 10 0
@@ -423,11 +441,8 @@ WINT = """
 %s -0.08 0.40 -0.56  -0.310 0.277 -0.182 22"""
 shot('27a_transportirovochnyy_vint', 5.4, FULL, mark(1.6, 'fp_stopscrew', 0.0045, 1.7, 0.85, 5) + '1.6 flash fp_stopscrew 0.9 0.35 0.02 0.55 6\n', WINT % 5.4, 0.4)
 shot('27b_vykrutit_vint', 7.4, FULL, """
-0.1 putat fp_driver fp_stopscrew 0 0.1100 0 0 0 0
-0.5 by fp_driver 0.0327 0 0.1006 0 0 0 0.01
-0.12 putat fp_driver fp_stopscrew 0 0.1100 0 0 0 0
-0.6 putat fp_driver fp_stopscrew 0 0.0700 0 0 0 0
-0.9 screw fp_driver y -0.0662 0 0.8
+0 putat fp_driver fp_stopscrew 0 0.2600 0 0 0 0
+0.2 screw fp_driver y -0.2562 0 1.65
 2.0 screw fp_driver y 0.0330 -2520 3.0
 2.0 screw fp_stopscrew y 0.0330 -2520 3.0
 5.3 screw fp_driver y 0.1200 0 0.9
@@ -461,7 +476,7 @@ shot('30a_vinty_kryshki', 6.6, CL + [VF], marks3 + mark(1.2, 'fp_lidscrew0', 0, 
 4.0 0.06 0.88 -0.10  -0.04 0.660 0.300 28
 6.6 -0.18 0.88 -0.10  -0.22 0.660 0.300 28""", 0.5)
 def unscrew(t, k):
-    x, z = LS[k]; return f'{t:.2f} put fp_driver {x} 0.6590 {z - .075:.4f} -90 0 0\n{t + .02:.2f} go fp_driver {x} 0.6590 {z - .0035:.4f} -90 0 0 0.5\n{t + .6:.2f} screw fp_driver y 0.0130 -1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z -0.0130 -1440 1.1\n{t + 1.75:.2f} screw fp_driver y 0.0900 0 0.5\n{t + 1.8:.2f} screw fp_lidscrew{k} z -0.0700 0 0.5\n{t + 2.3:.2f} vis fp_lidscrew{k} 0\n'
+    x, z = LS[k]; return f'{t - .35:.2f} put fp_driver {x} 0.6590 {z - .260:.4f} -90 0 0\n{t - .34:.2f} go fp_driver {x} 0.6590 {z - .0035:.4f} -90 0 0 0.88\n{t + .6:.2f} screw fp_driver y 0.0130 -1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z -0.0130 -1440 1.1\n{t + 1.75:.2f} screw fp_driver y 0.0900 0 0.5\n{t + 1.8:.2f} screw fp_lidscrew{k} z -0.0700 0 0.5\n{t + 2.3:.2f} vis fp_lidscrew{k} 0\n'
 shot('30b_otkrutit_vinty', 8.2, CL + [VF], unscrew(0.4, 0) + unscrew(3.0, 1) + unscrew(5.6, 2), """
 0   0.44 0.88 0.02  0.215 0.655 0.270 30
 2.4 0.43 0.88 0.03  0.215 0.655 0.270 30
@@ -539,8 +554,8 @@ shot('33b_fiksator_snyat', 7.0, CL + OFF, """
 4.9 by fp_latch 0 0.060 -0.010 0 0 0 0.7
 5.6 by fp_latch 0.04 0.180 -0.120 0 0 0 0.9""", LCAM % 7.0, 0.4)
 def screwin(t, k):
-    x, z = LS[k]; return f'{t:.2f} vis fp_lidscrew{k} 1\n{t:.2f} put fp_driver {x} 0.6590 {z - .0900:.4f} -90 0 0\n{t + .02:.2f} go fp_driver {x} 0.6590 {z - .0165:.4f} -90 0 0 0.5\n{t + .02:.2f} by fp_lidscrew{k} 0 0 0.0735 0 0 0 0.5\n{t + .6:.2f} screw fp_driver y -0.0130 1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z 0.0130 1440 1.1\n{t + 1.8:.2f} screw fp_driver y 0.0900 0 0.5\n'
-SCROUT = '\n'.join(f'0 by fp_lidscrew{k} 0 0 -0.0865 0 0 0 0.01' for k in range(3))
+    x, z = LS[k]; return f'{t - .35:.2f} vis fp_lidscrew{k} 1\n{t - .35:.2f} put fp_driver {x} 0.6590 {z - .2900:.4f} -90 0 0\n{t - .34:.2f} go fp_driver {x} 0.6590 {z - .0165:.4f} -90 0 0 0.9\n{t - .34:.2f} by fp_lidscrew{k} 0 0 0.2735 0 0 0 0.9\n{t + .6:.2f} screw fp_driver y -0.0130 1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z 0.0130 1440 1.1\n{t + 1.8:.2f} screw fp_driver y 0.0900 0 0.5\n'
+SCROUT = '\n'.join(f'0 by fp_lidscrew{k} 0 0 -0.2865 0 0 0 0.01' for k in range(3))
 shot('34a_kryshka_na_mesto', 6.0, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0.360 -0.620 -14 0 0 0.01'], f"""
 0.0 put fp_handR 0.236 1.024 -0.220 -14 -14 -84
 0.0 put fp_handL -0.236 1.024 -0.220 -14 14 84
