@@ -28,7 +28,7 @@ namespace Adm
         public const string SerialNumber = "2600000123456"; // учебный номер, как в примере инструкции MAI; настоящих С/Н в программе нет
         /// <summary>Пароль клиентского меню — последние 6 цифр С/Н, как на реальной АДМ.</summary>
         public const string MenuPassword = "123456";
-        public const string Tid = "00XXXXXX"; // маска: реальный ТИД не показываем
+        public const string Tid = "46000123"; // учебный ТИД, он же на чеках терминала; полностью в ГПБ — 12 цифр с нулями впереди (000046000123)
         static readonly int[] Notes = { 100, 200, 500, 1000, 2000, 5000 };
 
         public Page Current { get; private set; } = Page.Ready;

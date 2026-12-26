@@ -740,12 +740,20 @@ namespace Adm
         }
 
         void Px(Rect q, Color c) => GUI.DrawTexture(q, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, 0);
-        GUIStyle _bare;
+        GUIStyle _bare; string _caret = "";
+        /// <summary>Съёмка: параметры уже введены, сразу ход загрузки.</summary>
+        void FilmRun() { _sn1 = _sn2 = ClientMenu.SerialNumber; _arcus = TrainKey; _tf1 = "192.168.1.50"; _tf2 = "255.255.255.0"; _tf3 = "192.168.1.1"; _tf4 = _tf5 = "0.0.0.0"; _t0 = AdmClock.Now; AskFrom(4); }
         /// <summary>Поле ввода MAI: розовое с красной рамкой, пока значение не подходит, потом белое.</summary>
         string Fld(Rect q, string v, string id, bool ok)
         {
             Px(q, ok ? new Color(0.55f, 0.72f, 0.86f) : new Color(0.86f, 0.22f, 0.28f)); Px(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), ok ? Color.white : new Color(1f, 0.79f, 0.85f));
             _bare ??= new GUIStyle(_txt) { wordWrap = false, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(3, 3, 0, 0), margin = new RectOffset() };
+            if (AdmClock.Film)   // съёмка: текст «печатается» сценарием, каретка в конце набранного
+            {
+                if (GUI.Button(q, GUIContent.none, GUIStyle.none)) _caret = id; GUI.Label(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), v ?? "", _bare);
+                if (_caret == id && Mathf.Repeat(AdmClock.Now, 1.06f) < 0.6f) Px(new Rect(q.x + 5 + (string.IsNullOrEmpty(v) ? 0 : _bare.CalcSize(new GUIContent(v)).x - 6), q.y + 4, 1, q.height - 8), new Color(0.1f, 0.1f, 0.12f));
+                return v ?? "";
+            }
             return WebText.Field(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), v ?? "", _bare, id);
         }
         /// <summary>Рамка дочернего окна с заголовком; возвращает нажатие на крестик.</summary>
@@ -954,7 +962,7 @@ namespace Adm
                     if (!ValidatorLink(out err)) { Fail(err); return; }
                     Log("Считывание информации о валидаторе…");
                     LaterLog(0.8f, $"VAL SOFT: {machine.validatorVersion}");
-                    LaterLog(0.1f, "VAL DATA: Validator_prog_Data34");
+                    LaterLog(0.1f, "VAL DATA: Validator_prog_Data39");
                     LaterLog(0.1f, "VAL LOADER ID: L19, CRC 150038AA");
                     LaterLog(0.1f, $"PWM: {(machine.Get(AdmMachine.ValidatorId)?.Condition == ComponentCondition.Jammed ? 2260 : 1840)}  (норма 1500…2100)");
                     LaterLog(0.1f, "Calibration version: 91");
@@ -1204,7 +1212,7 @@ namespace Adm
                 case Cmd.Scenario: return Scenarios;
                 case Cmd.Bootloader: return new[] { "Bootloader контроллера" };
                 case Cmd.Controller: return new[] { "ПО главной платы АДМ " + (machine != null ? machine.firmwareVersion : "") };
-                case Cmd.Validator: case Cmd.ValFwDirect: return new[] { "ПО валидатора " + (machine != null ? machine.validatorVersion : ""), "Validator_prog_Data34.bin", "Validator_prog_Loader_L19_150038AA" };
+                case Cmd.Validator: case Cmd.ValFwDirect: return new[] { "ПО валидатора " + (machine != null ? machine.validatorVersion : ""), "Validator_prog_Data39.bin", "Validator_prog_Loader_L19_150038AA" };
                 case Cmd.Display: return new[] { "ПО ADM DISPLAY 3" };
                 case Cmd.WriteSn: return new[] { "ADM Moniron 6 с мониторингом", "ADM Moniron 6 без мониторинга" }; // модели из config.yml MAI
                 case Cmd.Config: return ConfigFiles;
@@ -1327,7 +1335,7 @@ namespace Adm
             _btnDis = new GUIStyle(_btn) { normal = { background = Px(new Color(0.93f, 0.93f, 0.93f)), textColor = new Color(0.6f, 0.6f, 0.6f) } };
             _field = new GUIStyle(GUI.skin.textField) { fontSize = 12, normal = { background = Px(new Color(0.98f, 0.98f, 0.98f)), textColor = ink }, focused = { background = Px(Color.white), textColor = ink } };
             _outBox = new GUIStyle { normal = { background = Px(new Color(0.94f, 0.94f, 0.94f)) } };
-            _mono = new GUIStyle(_txtSmall) { wordWrap = true };
+            _mono = new GUIStyle(_txtSmall) { margin = new RectOffset(), padding = new RectOffset(2, 0, 0, 0), wordWrap = true };
         }
 
         void OnGUI() { if (!AdmClock.Film) Draw(); }
@@ -1663,11 +1671,7 @@ namespace Adm
                 GUI.DrawTexture(new Rect(cr.x + 1, cr.y + 1, cr.width - 2, cr.height - 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.925f, 0.925f, 0.93f), 0, 0);
                 if (_sel >= 0) GUI.Label(new Rect(cr.x + 5, cr.y + 2, cr.width - 30, cr.height - 2), files[Mathf.Min(_sel, files.Length - 1)], _title);
                 GUI.DrawTexture(new Rect(cr.xMax - 20, cr.y + 4, 14, 14), _gChevDown);
-                if (Event.current.type == EventType.Repaint)
-                {
-                    var p0 = GUIUtility.GUIToScreenPoint(new Vector2(cr.x, cr.y)); var p1 = GUIUtility.GUIToScreenPoint(new Vector2(cr.xMax, cr.yMax));
-                    _dropRect = Rect.MinMaxRect(p0.x / _s, p0.y / _s, p1.x / _s, p1.y / _s);   // в координатах окна (масштаб _s)
-                }
+                if (Event.current.type == EventType.Repaint) _dropRect = new Rect(r.x + cr.x, r.y + cr.y - _descScroll.y, cr.width, cr.height);   // в координатах окна
                 if (GUI.Button(cr, GUIContent.none, GUIStyle.none) && !Busy) { _dropOpen = !_dropOpen; _dropScroll = Mathf.Max(0, _sel - 3) * 20f; }
             }
             switch (_cmd)

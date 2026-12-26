@@ -132,26 +132,45 @@ shot('10_ibp_vkl', 5.0, PLUGGED + [UZON, '0 force service_drawer open 0.01'], ''
 5.0 -0.08 0.80 -0.12  -0.153 0.660 0.062 20''', 0.4)
 
 ON = [NEW.replace('0 do ups PowerOff\n0 col Led0 0.03 0.07 0.04 0\n0 col Led1 0.10 0.07 0.03 0\n', ''), AWAY, TERM, C1, C2, UZON]
-def typ(t, field, text, step=0.11): return ''.join(f'{t + i * step:.2f} maiset {field} {text[:i + 1]}\n' for i in range(len(text)))
-MAICAM = """
-0    -0.925 0.985 0.790  -0.879 0.876 1.088  35
-4    -0.905 0.955 0.850  -0.881 0.874 1.088  33
-38   -0.898 0.945 0.862  -0.881 0.874 1.088  32"""
-shot('12_mai', 38.0, ON + ['0 force service_drawer open 0.01', '0 usb 1', '0 mai'], """
--0.05 cursor 420 330
-0.4 cursor 420 330
-1.0 cursor 46 296
-1.1 click
-1.35 cursor 46 296
-1.9 maiset _running true
-2.0 cursor 46 296
-2.5 cursor 38 32
-2.6 click
-2.9 cursor 38 32
-3.3 cursor 60 52
-3.45 click
-3.8 cursor 60 52
-38 cursor 60 52""", MAICAM, 0.4)
+def typ(t, field, text, step=0.13): return ''.join(f'{t + i * step:.2f} maiset {field} {text[:i + 1]}\n' for i in range(len(text)))
+def mv(t0, t1, x0, y0, x1, y1): return f'{t0:.2f} cursor {x0} {y0}\n{t1:.2f} cursor {x1} {y1}\n'
+class Mouse:                      # указатель: go(время прихода, x, y) и нажатие; держит точку между движениями
+    def __init__(s, x, y): s.x, s.y, s.o = x, y, [f'0 cursor {x} {y}']
+    def go(s, t, x, y, move=0.55, click=True):
+        s.o.append(f'{t - move:.2f} cursor {s.x} {s.y}'); s.o.append(f'{t:.2f} cursor {x} {y}'); s.x, s.y = x, y
+        if click: s.o.append(f'{t + 0.18:.2f} click')
+    def text(s): return '\n'.join(s.o) + '\n'
+SC = '0 force service_drawer open 0.01\n0.3 usb 1\n0 mai'
+GPB = '0.05 maiset _running true\n0.05 maiset _cmd Scenario\n0.05 maiset _sel 10'
+CAMW = "-0.952 0.995 0.748  -0.879 0.876 1.088"      # экран ноутбука во весь кадр
+shot('11_usb', 6.0, ON + ['0 force service_drawer open 0.01', '0.3 usb 1\n0.4 by USB_Line 0 0 -0.060 0 0 0 0.01'], """
+0.7 by USB_Line 0 0 0.060 0 0 0 1.6""", """
+0   -0.60 0.98 -0.42  -0.250 0.600 0.020 32
+3.0 -0.44 0.82 -0.26  -0.222 0.565 0.075 26
+6.0 -0.42 0.80 -0.22  -0.222 0.562 0.085 24""", 0.4)
+m = Mouse(420, 330); m.go(1.0, 46, 296); m.go(3.6, 38, 32); m.go(4.7, 60, 52); m.go(6.0, 480, 243); m.go(7.6, 300, 485, 0.9); m.go(9.0, 47, 268); m.go(12.2, 605, 360, 0.9); m.go(14.6, 505, 323, 0.7)
+shot('12_mai_scenariy', 16.0, ON + [SC], m.text(), f"""
+0    -0.975 1.020 0.690  -0.879 0.876 1.088  36
+3    {CAMW} 30.5
+16   {CAMW} 29.8""", 0.4)
+m = Mouse(505, 323); m.go(0.9, 420, 362); t = m.text() + typ(1.4, '_sn1', '123456'); m.o = []; m.go(3.4, 420, 418); t += m.text() + typ(3.9, '_sn2', '123456'); m.o = []; m.go(6.2, 603, 470, 0.7); t += m.text()
+shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
+0    {CAMW} 30.5
+7.6  {CAMW} 29.8""", 0.4)
+m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
+shot('14_arkus', 7.4, ON + [SC, GPB, '0.1 maiset _ask 2'], t, f"""
+0    {CAMW} 30.5
+7.4  {CAMW} 29.8""", 0.4)
+m = Mouse(720, 237); t = ''; T0 = 0.8
+for y, f, v in ((229, '_tf1', '192.168.1.50'), (277, '_tf2', '255.255.255.0'), (325, '_tf3', '192.168.1.1'), (373, '_tf4', '0.0.0.0'), (421, '_tf5', '0.0.0.0')): m.go(T0, 330, y, 0.4); t += typ(T0 + 0.35, f, v, 0.085); T0 += 0.95 + 0.085 * len(v)
+m.go(T0 + 0.5, 640, 470, 0.7); t += m.text()
+shot('15_set', round(T0 + 1.6, 1), ON + [SC, GPB, '0.1 maiset _ask 3'], t, f"""
+0    {CAMW} 30.5
+{T0 + 1.6:.1f}  {CAMW} 29.8""", 0.4)
+m = Mouse(640, 470); m.go(18.2, 560, 330, 1.0)
+shot('16_uspeshno', 20.0, ON + [SC, GPB, '0.1 maicall FilmRun'], m.text(), f"""
+0    {CAMW} 30.5
+20   {CAMW} 29.8""", 0.4)
 
 def build():
     names = []
