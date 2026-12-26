@@ -334,9 +334,6 @@ PH = lambda t: f'0.2 phone 0.060 0.330 -0.120  0.000 0.040 0.470 0\n0.3 phone 0.
 shot('22c_foto_ankery_est', 4.2, SAFEIN + [CAPOFF], PH(2.0), """
 0   0.02 0.52 -0.26  0.005 0.180 0.300 36
 4.2 0.02 0.51 -0.24  0.005 0.190 0.300 34""", 0.4)
-shot('22d_foto_ankerov_net', 4.2, SAFEIN + [CAPOFF, NOANC], PH(2.0), """
-0   0.02 0.52 -0.26  0.005 0.180 0.300 36
-4.2 0.02 0.51 -0.24  0.005 0.190 0.300 34""", 0.4)
 onc = ''.join(f'{.1 + i * .55:.2f} put anchor_plug_{i + 1} {x * .5:.3f} 0.230 -0.260 -30 0 0\n{.12 + i * .55:.2f} vis anchor_plug_{i + 1} 1\n{.15 + i * .55:.2f} go anchor_plug_{i + 1} {x:.3f} 0.090 {z - .02:.3f} -10 0 0 0.8\n{1.0 + i * .55:.2f} go anchor_plug_{i + 1} {x:.3f} 0.0390 {z:.3f} 0 0 0 0.45\n' for i, (x, z) in enumerate(CAPS))
 shot('22e_zaglushki_obratno', 5.0, SAFEIN + [CAPOFF], onc, f'\n0 {ACAM} 38\n5.0 0.05 0.60 -0.46  0.000 0.060 0.440 37', 0.4)
 
