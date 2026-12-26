@@ -290,5 +290,47 @@ namespace Adm
                 if (u >= 1f) { v.t.localPosition = v.home; _taps.RemoveAt(i); }
             }
         }
+
+        /// <summary>Прямоугольник на кадре W×H вокруг предметов (верх кадра — 0). «LCD:строка,с,по» — знаки на экране АДМ.</summary>
+        protected bool Project(string[] names, float W, float H, out float x0, out float y0, out float x1, out float y1)
+        {
+            float ax = 1e9f, ay = 1e9f, bx = -1e9f, by = -1e9f; float ty = Mathf.Tan(_c.fieldOfView * Mathf.Deg2Rad / 2f), tx = ty * W / H; var ct = _c.transform;
+            void Pt(Vector3 w)
+            {
+                var s = ct.InverseTransformPoint(w); if (s.z < 0.02f) return; float X = (s.x / s.z / tx + 1f) * W / 2f, Y = (1f - s.y / s.z / ty) * H / 2f;
+                ax = Mathf.Min(ax, X); bx = Mathf.Max(bx, X); ay = Mathf.Min(ay, Y); by = Mathf.Max(by, Y);
+            }
+            foreach (var n0 in names)
+            {
+                string n = n0; float u0 = 0, u1 = 1, v0 = 0, v1 = 1; bool part = n.StartsWith("LCD:");
+                if (part) { var a = n.Substring(4).Split('_'); u0 = F(a[1]) / 21f; u1 = (F(a[2]) + 1) / 21f; v1 = 1f - F(a[0]) / 8f; v0 = v1 - 1f / 8f; n = "LCD"; }
+                foreach (var t in Targets(n))
+                    foreach (var q in t.GetComponentsInChildren<Renderer>())
+                    {
+                        if (q.forceRenderingOff || !q.enabled) continue; var b = q.localBounds; var mt = q.transform;
+                        if (part) { if (q.transform != t) continue; for (int i = 0; i < 4; i++) Pt(mt.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3(((i & 1) == 0 ? u0 : u1) * 2 - 1, ((i & 2) == 0 ? v0 : v1) * 2 - 1, 0)))); continue; }
+                        for (int i = 0; i < 8; i++) Pt(mt.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+                    }
+            }
+            x0 = ax; y0 = ay; x1 = bx; y1 = by; return bx > ax;
+        }
+
+        protected IEnumerable<Transform> Targets(string n)
+        {
+            if (n.StartsWith("key:")) { foreach (var b in _m.GetComponentsInChildren<PanelButton>()) if (b.key == n.Substring(4)) yield return b.cap != null ? b.cap : b.transform; yield break; }
+            if (n == "TKey_*") { foreach (Transform t in TerminalScreen.Instance.transform) if (t.name.Length == 6 && t.name.StartsWith("TKey_") && char.IsDigit(t.name[5])) yield return t; yield break; }
+            if (n == "TKey_f2" || n == "TKey_f3") n = "TKey_f23";
+            if (n == "LCD") { if (DisplayScreen.Instance != null) yield return DisplayScreen.Instance.transform; yield break; }
+            // штекеры кабеля USB: A — у ноутбука, B — у контроллера
+            if (n == "USB_A" || n == "USB_B")
+            {
+                var u = GameObject.Find("USB_Line"); if (u == null) yield break;
+                foreach (var q in u.GetComponentsInChildren<Renderer>()) if (q.gameObject != u && (q.bounds.center.x < -0.5f) == (n == "USB_A")) yield return q.transform;
+                yield break;
+            }
+            var c = _m.Get(n); if (c != null) { yield return c.transform; yield break; }
+            List<Transform> l = null; try { l = All(n); } catch (Exception) { }
+            if (l != null) foreach (var t in l) if (t != null) yield return t;
+        }
     }
 }

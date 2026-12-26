@@ -169,10 +169,21 @@ namespace Adm
             var l = _cur[_cur.Count - 1]; return new Vector2(l.v[0], l.v[1]);
         }
 
+        // ------------------------------------------------------------------ координаты предметов на кадре: -track список -trackout файл
+        string[] _trk; StreamWriter _tw;
+        void Track()
+        {
+            if (_trk == null) { var a = Arg("-track"); _trk = a == null ? new string[0] : File.ReadAllLines(a); if (_trk.Length > 0) _tw = new StreamWriter(Arg("-trackout")); }
+            foreach (var l in _trk)
+                if (l.Length > 0 && Project(l.Split(','), 1920f, 1080f, out var x0, out var y0, out var x1, out var y1)) _tw.WriteLine(FormattableString.Invariant($"{_f}|{l}|{x0:0}|{y0:0}|{x1:0}|{y1:0}"));
+            if (_f == _to - 1) _tw?.Flush();
+        }
+
         void LateUpdate()
         {
             var r = _path[Mathf.Clamp(_f, 0, _path.Length - 1)];
             _c.transform.SetPositionAndRotation(new Vector3(r[0], r[1], r[2]), Quaternion.Euler(r[4], r[3], 0f)); _c.fieldOfView = r[5];
+            if (_f >= 0 && _f < _to) Track();
         }
 
         // ------------------------------------------------------------------ команды

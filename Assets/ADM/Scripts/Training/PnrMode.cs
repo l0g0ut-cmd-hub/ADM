@@ -218,40 +218,11 @@ namespace Adm
         /// <summary>Прямоугольник на экране (точки GUI, верх — 0) вокруг того, что нужно нажать.</summary>
         public bool Frame(out Rect r)
         {
-            r = default; if (_phase != Ph.Wait) return false; float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
-            foreach (var n in Cur.gates[_g].on)
-                foreach (var t in Targets(n))
-                    foreach (var q in t.GetComponentsInChildren<Renderer>())
-                    {
-                        if (q.forceRenderingOff || !q.enabled) continue; var b = q.localBounds; var mt = q.transform;
-                        for (int i = 0; i < 8; i++)
-                        {
-                            var w = mt.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); var s = _c.WorldToScreenPoint(w); if (s.z < 0.02f) continue;
-                            x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x); y0 = Mathf.Min(y0, Screen.height - s.y); y1 = Mathf.Max(y1, Screen.height - s.y);
-                        }
-                    }
-            if (x1 < x0) return false; float e = Screen.height * 0.012f, mn = Screen.height * 0.07f; x0 -= e; x1 += e; y0 -= e; y1 += e;
+            r = default; if (_phase != Ph.Wait || !Project(Cur.gates[_g].on, Screen.width, Screen.height, out float x0, out float y0, out float x1, out float y1)) return false;
+            float e = Screen.height * 0.012f, mn = Screen.height * 0.07f; x0 -= e; x1 += e; y0 -= e; y1 += e;
             if (x1 - x0 < mn) { float c = (x0 + x1) / 2f; x0 = c - mn / 2f; x1 = c + mn / 2f; } if (y1 - y0 < mn) { float c = (y0 + y1) / 2f; y0 = c - mn / 2f; y1 = c + mn / 2f; }
             x0 = Mathf.Max(x0, 2f); y0 = Mathf.Max(y0, 2f); x1 = Mathf.Min(x1, Screen.width - 2f); y1 = Mathf.Min(y1, Screen.height - 2f); if (x1 - x0 < 8f || y1 - y0 < 8f) return false;
             r = Rect.MinMaxRect(x0, y0, x1, y1); return true;
-        }
-
-        IEnumerable<Transform> Targets(string n)
-        {
-            if (n.StartsWith("key:")) { foreach (var b in _m.GetComponentsInChildren<PanelButton>()) if (b.key == n.Substring(4)) yield return b.cap != null ? b.cap : b.transform; yield break; }
-            if (n == "TKey_*") { foreach (Transform t in TerminalScreen.Instance.transform) if (t.name.Length == 6 && t.name.StartsWith("TKey_") && char.IsDigit(t.name[5])) yield return t; yield break; }
-            if (n == "TKey_f2" || n == "TKey_f3") n = "TKey_f23";
-            if (n == "LCD") { if (DisplayScreen.Instance != null) yield return DisplayScreen.Instance.transform; yield break; }
-            // штекеры кабеля USB: A — у ноутбука, B — у контроллера
-            if (n == "USB_A" || n == "USB_B")
-            {
-                var u = GameObject.Find("USB_Line"); if (u == null) yield break;
-                foreach (var q in u.GetComponentsInChildren<Renderer>()) if (q.gameObject != u && (q.bounds.center.x < -0.5f) == (n == "USB_A")) yield return q.transform;
-                yield break;
-            }
-            var c = _m.Get(n); if (c != null) { yield return c.transform; yield break; }
-            List<Transform> l = null; try { l = All(n); } catch (Exception) { }
-            if (l != null) foreach (var t in l) if (t != null) yield return t;
         }
 
         void OnGUI()
