@@ -1047,19 +1047,32 @@ namespace Adm.EditorTools
                 Cyl(kt, "BagSwitchPlunger", new Vector3(0.0044f, 0, -0.0069f), new Vector3(0.0064f, 0.0058f, 0.0064f), "White", Quaternion.Euler(90, 0, 0));
                 MeshObj(kt, "BagSwitchTip", AdmMeshKit.Lathe("vps_tip128", new[] { new Vector2(0.0032f, 0f), new Vector2(0.0030f, -0.0010f), new Vector2(0.0022f, -0.0019f), new Vector2(0.0010f, -0.0024f), new Vector2(0.00001f, -0.0025f) }, 20), new Vector3(0.0044f, 0, -0.0097f), Quaternion.identity, "White", false);
                 // кронштейн: полка под потолком на трёх винтах и загнутая вниз щека, в неё вставлен концевик
-                var bk = Group(_root, "BagSensorBracket"); bk.localPosition = kt.localPosition; const float ceil = 0.0252f;
+                var bk = Group(_root, "BagSensorBracket"); bk.localPosition = kt.localPosition; const float ceil = 0.0127f;   // полка датчика лежит на верхней полке направляющих, не на потолке сейфа
                 MeshObj(bk, "BagSensorShelf", AdmMeshKit.Plate("bag_kdn_shelf212", new[] { K(-26f, 2.4f), K(26f, 2.4f), K(26f, 6f), K(18f, 7.5f), K(18f, 51f), K(16.5f, 52.5f), K(-24.5f, 52.5f), K(-26f, 51f) }, 0.0015f, 'y'), new Vector3(0, ceil - 0.0008f, 0), Quaternion.identity, "SteelHammer", false);
-                Box(bk, "BagSensorFlange", new Vector3(0, (ceil - 0.0125f) / 2f, 0.0024f), new Vector3(0.0520f, ceil + 0.0125f, 0.0015f), "SteelHammer", false, 0.0004f);
+                MeshObj(bk, "BagSensorFlange", AdmMeshKit.Plate("bag_kdn_flange215", new[] { K(-20.5f, -12.9f), K(23f, -12.9f), K(26f, -10f), K(26f, 12.7f), K(-26f, 12.7f), K(-26f, -6.5f) }, 0.0015f, 'z'), new Vector3(0, 0, 0.0024f), Quaternion.identity, "SteelHammer", false);
+                // верхняя полка направляющих за проёмом для купюр: передняя кромка отогнута вверх, посередине отгиб до потолка, под датчиком язык между двумя вырезами,
+                // задние углы скруглены (Manual_I020: im-002 — с земли в проём, im-003 — снизу; высота та же, что у передней части BracketDeep). Начало координат — ось датчика
+                {
+                    var gr = Group(_root, "BagGuideRear"); gr.localPosition = new Vector3(BagX, 0.5162f + 0.0006f, 0f);
+                    var co = new List<Vector2>();
+                    void Arc(float cx, float cz, float r, float a0, float a1) { for (int k = 0; k <= 5; k++) { float a = Mathf.Lerp(a0, a1, k / 5f) * Mathf.Deg2Rad; co.Add(K(cx + r * Mathf.Cos(a), cz + r * Mathf.Sin(a))); } }
+                    co.Add(K(-103f, 103f)); co.Add(K(-88f, 103f)); Arc(-85f, 145f, 3f, 180f, 90f); Arc(-22f, 145f, 3f, 90f, 0f); co.Add(K(-19f, 103f));
+                    co.Add(K(19f, 103f)); Arc(22f, 145f, 3f, 180f, 90f); Arc(85f, 145f, 3f, 90f, 0f); co.Add(K(88f, 103f)); co.Add(K(103f, 103f));
+                    Arc(97f, 195f, 6f, 0f, 90f); Arc(-97f, 195f, 6f, 90f, 180f);
+                    MeshObj(gr, "GuideRearPlate", AdmMeshKit.Plate("bag_guide_rear215", co.ToArray(), 0.0012f, 'y'), Vector3.zero, Quaternion.identity, "SteelInSafe", true);
+                    Box(gr, "GuideRearFront", new Vector3(0, 0, 0.1000f), new Vector3(0.2060f, 0.0012f, 0.0060f), "SteelInSafe", false, 0f);
+                    MeshObj(gr, "GuideRearLip", AdmMeshKit.Plate("bag_guide_lip215", new[] { K(-103f, -0.6f), K(103f, -0.6f), K(103f, 7.6f), K(58f, 7.6f), K(55f, 12.4f), K(-40f, 12.4f), K(-43f, 7.6f), K(-103f, 7.6f) }, 0.0012f, 'z'), new Vector3(0, 0, 0.0964f), Quaternion.identity, "SteelInSafe", false);
+                }
                 foreach (var (wx, wz2, wa) in new[] { (-21.9f, 22.4f, 20f), (14.6f, 26.4f, 65f), (-3.4f, 47f, 40f) }) PanScrew(bk, "BagSensorScrew", new Vector3(wx * 0.001f, ceil - 0.0015f, wz2 * 0.001f), 0.0062f, wa, Quaternion.Euler(180, 0, 0));
-                // две красные клеммы и чёрный кабель с белой биркой: петлёй вниз и за датчиком вверх, в потолок
+                // две красные клеммы и чёрный кабель с белой биркой: петлёй вниз и вверх за задней кромкой полки, в потолок
                 for (int k = 0; k < 2; k++)
                 {
                     float lz = k == 0 ? 0.0087f : 0.0150f; var along = Quaternion.Euler(0, 0, 90);
                     Cyl(bk, "BagSensorLug", new Vector3(-0.0236f, 0, lz), new Vector3(0.0055f, 0.0136f, 0.0055f), "LugRed", along); Cyl(bk, "BagSensorLugNeck", new Vector3(-0.0362f, 0, lz), new Vector3(0.0042f, 0.0120f, 0.0042f), "LugRed", along);
                     MeshObj(bk, "BagSensorWire", AdmMeshKit.Tube("bag_kdn_wire212_" + k, new[] { new Vector3(-0.0415f, 0, lz), new Vector3(-0.0465f, -0.0006f, Mathf.Lerp(lz, 0.0120f, 0.4f)), new Vector3(-0.0505f, -0.0042f, 0.0120f), new Vector3(-0.0525f, -0.0090f, 0.0122f) }, 0.0010f, 6, 6), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
                 }
-                MeshObj(bk, "BagSensorCable", AdmMeshKit.Tube("bag_kdn_cable212", new[] { new Vector3(-0.0502f, -0.0040f, 0.0120f), new Vector3(-0.0530f, -0.0110f, 0.0122f), new Vector3(-0.0538f, -0.0220f, 0.0130f), new Vector3(-0.0525f, -0.0340f, 0.0146f), new Vector3(-0.0482f, -0.0432f, 0.0172f),
-                    new Vector3(-0.0428f, -0.0418f, 0.0212f), new Vector3(-0.0396f, -0.0280f, 0.0250f), new Vector3(-0.0382f, -0.0090f, 0.0282f), new Vector3(-0.0376f, 0.0110f, 0.0300f), new Vector3(-0.0375f, ceil + 0.0010f, 0.0306f) }, 0.0021f, 10, 8), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+                MeshObj(bk, "BagSensorCable", AdmMeshKit.Tube("bag_kdn_cable215", new[] { new Vector3(-0.0502f, -0.0040f, 0.0120f), new Vector3(-0.0530f, -0.0110f, 0.0122f), new Vector3(-0.0538f, -0.0220f, 0.0130f), new Vector3(-0.0525f, -0.0340f, 0.0146f), new Vector3(-0.0482f, -0.0432f, 0.0172f),
+                    new Vector3(-0.0430f, -0.0432f, 0.0238f), new Vector3(-0.0400f, -0.0310f, 0.0345f), new Vector3(-0.0385f, -0.0110f, 0.0435f), new Vector3(-0.0378f, 0.0090f, 0.0482f), new Vector3(-0.0375f, 0.0262f, 0.0490f) }, 0.0021f, 10, 8), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
                 MeshObj(bk, "BagSensorTag", AdmMeshKit.Tube("bag_kdn_tag212", new[] { new Vector3(-0.0531f, -0.0116f, 0.0122f), new Vector3(-0.0538f, -0.0200f, 0.0128f), new Vector3(-0.0533f, -0.0284f, 0.0138f) }, 0.0026f, 12, 6), Vector3.zero, Quaternion.identity, "Capron", false);
             }
             Sensor(sBag, 5, "bag", SensorWatch.Installed, "XP1.3-4");
