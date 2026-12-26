@@ -123,7 +123,7 @@ def qr_ver5():
     for a in range(n):
         for b in range(n):
             if g[a, b]: d.rectangle((qx + b * c, qy + a * c, qx + (b + 1) * c, qy + (a + 1) * c), fill=ink)
-    ctext(d, W / 2, 47.6 * k, "2600000XXXXXX", F(int(2.7 * k), False), ink)
+    ctext(d, W / 2, 47.6 * k, "2600000123456", F(int(2.7 * k), False), ink)
     ctext(d, W / 2, 55.6 * k, "серийный номер", F(int(2.3 * k), False), (130, 128, 124, 255))
     d.text((6.4 * k, 61.5 * k), "Ver. 5", font=F(int(3.2 * k)), fill=ink)
     for i, t in enumerate(("Для создания", "заявки в сервис", "отсканируйте", "QR-код")): d.text((6.4 * k, (72.0 + i * 4.7) * k), t, font=F(int(3.05 * k)), fill=(48, 40, 44, 255))

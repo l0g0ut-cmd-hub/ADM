@@ -217,7 +217,7 @@ def nameplate_top():
     rnd = random.Random(11)
     while x < 34 * k:
         w = rnd.choice((3, 3, 5, 8)); d.rectangle((x, 18 * k, x + w - 1, 30.5 * k), fill=(52, 54, 58, 255)); x += w + rnd.choice((3, 5, 5, 8))
-    T(6.5, 31.2, "2 600000 XXXXXX", fr(2.6), gr)
+    T(6.5, 31.2, "2 600000 123456", fr(2.6), gr)
     d.ellipse((40.5 * k, 9.5 * k, 51 * k, 20 * k), fill=(140, 208, 78, 255))
     d.line([(43.3 * k, 14.6 * k), (45.3 * k, 17 * k), (48.6 * k, 12.4 * k)], fill=(40, 60, 30, 255), width=int(.8 * k))
     d.polygon([(54 * k, 3.4 * k), (57.2 * k, 6.4 * k), (57.2 * k, 9.6 * k), (54 * k, 6.6 * k)], fill=ink); d.polygon([(61.4 * k, 3.4 * k), (58.2 * k, 6.4 * k), (58.2 * k, 9.6 * k), (61.4 * k, 6.6 * k)], fill=ink)

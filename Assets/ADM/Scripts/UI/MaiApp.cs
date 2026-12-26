@@ -693,6 +693,67 @@ namespace Adm
         void Fail(string err) { Log(err); Box("Ошибка", err); }
         void Done(float dt, string code) => Later(dt, () => { Log(code); Box("Moniron ADM Inspector", code); });
 
+        // ---- запросы сценария: 1 — серийный номер, 2 — ключ Arcus, 3 — сетевые настройки
+        int _ask; string _sn1 = "", _sn2 = "", _askErr = "";
+        void AskNext()
+        {
+            var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)]; _askErr = "";
+            if (_ask == 1)
+            {
+                string a = _sn1.Trim(), b = _sn2.Trim();
+                bool ok = a.Length > 0 && System.Linq.Enumerable.All(a, char.IsDigit) && (a.Length <= 11 || a.Length == 13 && a.StartsWith("26"));
+                if (!ok) { _askErr = "Серийный номер: последние значащие цифры (не более 11) или все 13 цифр"; return; }
+                if (a != b) { _askErr = "Серийные номера с левой и правой панели не совпадают"; return; }
+                Log("СН АДМ: " + (a.Length == 13 ? a : "26" + a.PadLeft(11, '0')));
+                _ask = sc.Key != null && sc.Term != null ? 2 : 3;
+            }
+            else if (_ask == 2)
+            {
+                var k = _arcus.Replace(" ", "").Trim();
+                if (k.Length < 6) { _askErr = "Введите контрольную сумму ключа из ячейки [09] полностью"; return; }
+                Log("Arcus ключ: " + k.ToUpperInvariant()); _ask = 3;
+            }
+            else
+            {
+                foreach (var v in new[] { _tf1, _tf2, _tf3, _tf4, _tf5 })
+                {
+                    var o = v.Trim().Split('.'); bool ok = o.Length == 4; foreach (var x in o) if (!int.TryParse(x, out int n) || n < 0 || n > 255) ok = false;
+                    if (!ok) { _askErr = "Адреса вводятся в формате W.X.Y.Z. Для DHCP все параметры 0.0.0.0"; return; }
+                }
+                Log($"Сеть: IP {_tf1}, маска {_tf2}, шлюз {_tf3}, DNS1 {_tf4}, DNS2 {_tf5}"); _ask = 0; GUI.FocusControl(null); RunScenario(); return;
+            }
+            if (_ask == 3 && !(sc.Name.Contains("Универсальный") || sc.Net == Stat)) { _ask = 0; RunScenario(); }
+        }
+
+        void DrawAsk(float W, float H)
+        {
+            GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(1f, 1f, 1f, 0.45f), 0, 0);
+            float w = Mathf.Min(470, W - 40), h = _ask == 1 ? 236 : _ask == 2 ? 182 : 300; var r = new Rect((W - w) / 2, (H - h) / 2, w, h);
+            GUI.DrawTexture(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.45f, 0.45f, 0.48f), 0, 0);
+            GUI.Box(r, GUIContent.none, _win); GUI.Box(new Rect(r.x, r.y, r.width, 22), GUIContent.none, _outBox); Img(new Rect(r.x + 5, r.y + 3, 18, 16), "mai");
+            GUI.Label(new Rect(r.x + 28, r.y + 1, r.width - 36, 20), _ask == 1 ? "Серийный номер АДМ" : _ask == 2 ? "Arcus ключ" : "Сетевые настройки АДМ", _title);
+            float x = r.x + 12, y = r.y + 30, fw = r.width - 24;
+            string F(string label, string v, string id) { GUI.Label(new Rect(x, y, fw, 18), label, _txt); y += 18; v = WebText.Field(new Rect(x, y, fw, 21), v ?? "", _field, id); y += 26; return v; }
+            if (_ask == 1)
+            {
+                _sn1 = F("Введите серийный номер АДМ с левой панели:", _sn1, "mai_sn1"); _sn2 = F("Введите серийный номер АДМ с правой панели:", _sn2, "mai_sn2");
+                GUI.Label(new Rect(x, y, fw, 18), "Тип АДМ:", _txt); y += 18; GUI.Label(new Rect(x, y, fw, 21), "ADM Moniron 6 с мониторингом", _field); y += 26;
+            }
+            else if (_ask == 2)
+            {
+                GUI.Label(new Rect(x, y, fw, 34), "Контрольная сумма ключа в ПО Ingenico находится в ячейке «09» в меню: Настройки - Пин-пад - CD ключей.", _txt); y += 38;
+                _arcus = F("Введите контрольную сумму Arcus ключа:", _arcus, "mai_arcus");
+            }
+            else
+            {
+                _tf1 = F("IP адрес (формат W.X.Y.Z):", _tf1, "mai_n1"); _tf2 = F("Маска подсети (формат W.X.Y.Z):", _tf2, "mai_n2"); _tf3 = F("IP маршрутизатора - Шлюз (формат W.X.Y.Z):", _tf3, "mai_n3");
+                _tf4 = F("DNS 1 (формат W.X.Y.Z):", _tf4, "mai_n4"); _tf5 = F("DNS 2 (формат W.X.Y.Z):", _tf5, "mai_n5");
+            }
+            if (_askErr != "") GUI.Label(new Rect(x, r.yMax - 52, fw, 18), _askErr, new GUIStyle(_txtSmall) { normal = { textColor = new Color(0.75f, 0.1f, 0.1f) } });
+            if (GUI.Button(new Rect(r.xMax - 188, r.yMax - 32, 90, 24), "Выполнить", _btn)) AskNext();
+            if (GUI.Button(new Rect(r.xMax - 90, r.yMax - 32, 78, 24), "Отмена", _btn)) { _ask = 0; Log("Выполнение команды отменено пользователем"); }
+        }
+
         void Cancel()
         {
             if (!Busy && _calStage == 0) return;
@@ -709,7 +770,12 @@ namespace Adm
             {
                 case Cmd.Scenario:
                     if (!BoardLink(out err)) { Fail(err); return; }
-                    RunScenario(); break;
+                    {   // сценарий сначала запрашивает параметры, их вводят руками (заказчик 26.12; инструкция MAI, 1.5.1): СН дважды, ключ, сеть
+                        var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
+                        if (sc.Adm && sc.Kind != "conf_adm") { _sn1 = _sn2 = _arcus = _tf1 = _tf2 = _tf3 = _tf4 = _tf5 = ""; _ask = 1; Log("Сценарий: " + sc.Name); Log("Запрос параметров…"); }
+                        else RunScenario();
+                    }
+                    break;
                 case Cmd.Bootloader:
                     if (!BoardLink(out err)) { Fail(err); return; }
                     Log("Загрузка загрузчика (bootloader) контроллера…");
@@ -761,7 +827,7 @@ namespace Adm
                     break;
                 case Cmd.Arcus:
                     if (!BoardLink(out err)) { Fail(err); return; }
-                    if (_arcus.Trim().Length < 8) { Fail("Error -13. Ошибка загрузки Аркус ключа: введите ключ полностью."); return; }
+                    if (_arcus.Replace(" ", "").Length < 6) { Fail("Error -13. Ошибка загрузки Аркус ключа: введите ключ полностью."); return; }
                     Log("Загрузка Arcus ключа…");
                     Done(1.2f, "Code 6. Успешная загрузка Arcus ключа");
                     break;
@@ -872,7 +938,7 @@ namespace Adm
         void RunScenario()
         {
             var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
-            Log("Сценарий: " + sc.Name);
+            if (sc.Kind == "conf_adm" || !sc.Adm) Log("Сценарий: " + sc.Name);
             string fw = machine != null ? machine.firmwareVersion : "", vv = machine != null ? machine.validatorVersion : "";
             int n = 1;
             if (sc.Adm)
@@ -895,7 +961,7 @@ namespace Adm
             }
             if (sc.Adm && sc.Kind != "conf_adm")
             {
-                LaterLog(0.5f, $"{n++}. Серийный номер АДМ {ClientMenu.SerialNumber} — Code 0. Записываемый СН и СН в плате одинаковые");
+                LaterLog(0.5f, $"{n++}. Серийный номер АДМ {(_sn1.Length == 13 ? _sn1 : "26" + _sn1.PadLeft(11, '0'))} — Code 0. Записываемый СН и СН в плате одинаковые");
                 if (sc.Mon != null) LaterLog(0.5f, $"{n++}. Точка доступа мониторинга {sc.Mon} — Code 0");
                 LaterLog(0.5f, $"{n++}. Конфигурация АДМ ({sc.Kind}" + (sc.Bank != null ? ", " + sc.Bank : "") + (sc.Term != null ? ", " + sc.Term : ", без терминала") + ") — Code 0. Успешная загрузка конфигурации");
             }
@@ -905,10 +971,10 @@ namespace Adm
                 LaterLog(0.5f, $"{n++}. Конфигурация АДМ — выбирается — Code 0. Успешная загрузка конфигурации");
             }
             if (sc.Cards != null) LaterLog(0.5f, $"{n++}. Диапазон карт ({sc.Cards}) — Code 8. Успешная загрузка диапазона с картами");
-            if (sc.Key != null) LaterLog(0.5f, $"{n++}. Ключ АДМ (Arcus): {sc.Key} — Code 6. Успешная загрузка Arcus ключа");
+            if (sc.Key != null) LaterLog(0.5f, $"{n++}. Ключ АДМ (Arcus): {(_arcus != "" ? _arcus.Trim().ToUpperInvariant() : sc.Key)} — Code 6. Успешная загрузка Arcus ключа");
             if (sc.Adm)
             {
-                LaterLog(0.5f, $"{n++}. Сетевые настройки АДМ: " + (sc.Net ?? Dhcp) + " — Code 0");
+                LaterLog(0.5f, $"{n++}. Сетевые настройки АДМ: " + (_tf1 == "" ? sc.Net ?? Dhcp : _tf1 == "0.0.0.0" ? Dhcp : "IP " + _tf1) + " — Code 0");
                 if (sc.Val) LaterLog(0.5f, $"{n++}. Привязка валидатора — Code 0. Успешная привязка валидатора");
             }
             Later(0.5f, () =>
@@ -1258,6 +1324,7 @@ namespace Adm
             if (_cmd != Cmd.None) DrawDrop(H);
             if (_menu >= 0 && Event.current.type == EventType.MouseDown && Event.current.mousePosition.y > 44 && !MenuHit(Event.current.mousePosition)) { _menu = -1; _sub = -1; }
             if (_menu >= 0) DrawMenu(_menu);
+            if (_ask != 0) DrawAsk(W, H);
             if (_msg != null) DrawMsg(W, H);
             DrawToast(W, H);
         }

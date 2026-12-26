@@ -84,7 +84,7 @@ namespace Adm
         }
 
         // ------------------------------------------------------------------ движение узлов
-        class Move { public Transform t; public Vector3 p0, p1; public Quaternion r0, r1; public float at, dur; public Action done; public AdmComponent c; }
+        class Move { public Vector3 spinAxis; public float spin; public bool scale, world; public Transform t; public Vector3 p0, p1; public Quaternion r0, r1; public float at, dur; public Action done; public AdmComponent c; }
         readonly List<Move> _moves = new List<Move>();
         class Turn { public float at, dur, a0, a1; }
         Turn _ring; float _ringAng;
@@ -185,9 +185,15 @@ namespace Adm
             for (int i = _moves.Count - 1; i >= 0; i--)
             {
                 var v = _moves[i]; float u = (_now - v.at) / v.dur, k = Ease(u);
-                v.t.localPosition = Vector3.LerpUnclamped(v.p0, v.p1, k); v.t.localRotation = Quaternion.Slerp(v.r0, v.r1, k);
+                if (v.scale) v.t.localScale = Vector3.LerpUnclamped(v.p0, v.p1, k);
+                else
+                {
+                    v.t.localPosition = Vector3.LerpUnclamped(v.p0, v.p1, k);
+                    v.t.localRotation = v.spin != 0f ? v.r0 * Quaternion.AngleAxis(v.spin * k, v.spinAxis) : Quaternion.Slerp(v.r0, v.r1, k);
+                }
                 if (u >= 1f) { _moves.RemoveAt(i); v.done?.Invoke(); }
             }
+            PhoneTick();
             if (_ring != null) { _ringAng = Mathf.Lerp(_ring.a0, _ring.a1, Ease((_now - _ring.at) / _ring.dur)); _rd.Drive(_ringAng); }
             for (int i = _taps.Count - 1; i >= 0; i--)
             {
@@ -246,6 +252,43 @@ namespace Adm
                     if (a[3] == "open" || a[3] == "close") c.ForceOpen(a[3] == "open"); else c.ForceInstalled(a[3] == "install");
                     StartMove(c, F(a[4])); break;
                 }
+                // --- реквизит: любой предмет сцены по имени
+                case "put": { var t = Obj(a[2]); t.position = new Vector3(F(a[3]), F(a[4]), F(a[5])); t.rotation = Quaternion.Euler(F(a[6]), F(a[7]), F(a[8])); break; }   // место и поворот в мире
+                case "putat": { var t = Obj(a[2]); var o = Obj(a[3]); t.SetPositionAndRotation(o.TransformPoint(new Vector3(F(a[4]), F(a[5]), F(a[6]))), o.rotation * Quaternion.Euler(F(a[7]), F(a[8]), F(a[9]))); break; }
+                case "parent": Obj(a[2]).SetParent(a[3] == "none" ? null : Obj(a[3]), true); break;
+                case "go":                // go имя x y z ex ey ez длительность — плавно в точку мира
+                {
+                    var t = Obj(a[2]); var par = t.parent; Vector3 w = new Vector3(F(a[3]), F(a[4]), F(a[5])); var q0 = Quaternion.Euler(F(a[6]), F(a[7]), F(a[8]));
+                    AddMove(t, par != null ? par.InverseTransformPoint(w) : w, par != null ? Quaternion.Inverse(par.rotation) * q0 : q0, F(a[9])); break;
+                }
+                case "by":                // by имя dx dy dz ex ey ez длительность — сдвиг и доворот в своих осях родителя
+                {
+                    var t = Obj(a[2]); AddMove(t, t.localPosition + new Vector3(F(a[3]), F(a[4]), F(a[5])), t.localRotation * Quaternion.Euler(F(a[6]), F(a[7]), F(a[8])), F(a[9])); break;
+                }
+                case "screw":             // screw имя ось(x|y|z) ход_вдоль_оси градусы длительность — вывернуть или завернуть
+                {
+                    var t = Obj(a[2]); var axv = a[3] == "x" ? Vector3.right : a[3] == "y" ? Vector3.up : Vector3.forward; var m = AddMove(t, t.localPosition + t.localRotation * axv * F(a[4]), t.localRotation, F(a[6])); m.spin = F(a[5]); m.spinAxis = axv; break;
+                }
+                case "scale": { var t = Obj(a[2]); var m = AddMove(t, new Vector3(F(a[3]), F(a[4]), F(a[5])), t.localRotation, F(a[6])); m.scale = true; m.p0 = t.localScale; break; }
+                case "press": { var t = Obj(a[2]); _hold.RemoveAll(h => h.t == t); _hold.Add(new Hold { t = t, home = t.localPosition, d = new Vector3(F(a[3]), F(a[4]), F(a[5])), at = _now, hold = F(a[6]) }); break; }   // нажать и отпустить
+                case "vis": foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = a[3] == "0"; break;
+                case "col":               // col объект r g b свечение — лампочки ИБП и т. п.
+                    foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { var m = r.material; var c = new Color(F(a[3]), F(a[4]), F(a[5])); m.color = c; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * F(a[6])); }
+                    break;
+                case "sens":              // sens датчик 0|1|free — палец на концевике: прошивка видит нажатие
+                {
+                    var se = _m.Get(a[2]).GetComponent<AdmSensor>(); if (a[3] == "free") se.ClearFault(); else se.SetStuck((int)F(a[3])); _m.Evaluate(); break;
+                }
+                case "line": _m.SetLine(a[2], (LineState)Enum.Parse(typeof(LineState), a[3])); _m.Evaluate(); break;
+                case "sets": { var fi = typeof(AdmMachine).GetField(a[2], BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance); fi.SetValue(_m, Convert.ChangeType(a[3], fi.FieldType, CultureInfo.InvariantCulture)); break; }
+                case "phone":             // phone x y z  цель x y z  длительность: телефон плавно встаёт в точку и смотрит на цель; phone off
+                {
+                    var t = Obj("fp_phone"); if (a[2] == "off") { t.position = new Vector3(0, -3f, 0); break; }
+                    var w = new Vector3(F(a[2]), F(a[3]), F(a[4])); var tg = new Vector3(F(a[5]), F(a[6]), F(a[7])); float d = F(a[8]); PhoneOn();
+                    var q0 = Quaternion.LookRotation(tg - w, Mathf.Abs((tg - w).normalized.y) > 0.92f ? Vector3.forward : Vector3.up); var par = t.parent;
+                    if (d <= 0f) t.SetPositionAndRotation(w, q0); else AddMove(t, par.InverseTransformPoint(w), Quaternion.Inverse(par.rotation) * q0, d); break;
+                }
+                case "snap": _flash = _now; break;   // снимок: вспышка телефона и моргание экрана
                 case "offset": _m.Get(a[2]).removedOffset = new Vector3(F(a[3]), F(a[4]), F(a[5])); break;
                 case "shift":             // shift узел x y z длительность — увести снятый узел дальше
                 {
@@ -315,6 +358,44 @@ namespace Adm
                 case "light": foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name.Replace(" ", "") == a[2]) l.intensity = F(a[3]); break;
                 default: throw new Exception("неизвестная команда");
             }
+        }
+
+        // ------------------------------------------------------------------ реквизит
+        class Hold { public Transform t; public Vector3 home, d; public float at, hold; }
+        readonly List<Hold> _hold = new List<Hold>();
+        readonly Dictionary<string, List<Transform>> _names = new Dictionary<string, List<Transform>>();
+        List<Transform> All(string n)
+        {
+            if (_names.TryGetValue(n, out var l)) return l;
+            l = new List<Transform>(); foreach (var t in Resources.FindObjectsOfTypeAll<Transform>()) if (t.name == n && t.gameObject.scene.IsValid()) l.Add(t);
+            if (l.Count == 0) throw new Exception("нет предмета " + n); return _names[n] = l;
+        }
+        Transform Obj(string n) => All(n)[0];
+        Move AddMove(Transform t, Vector3 p, Quaternion r, float dur)
+        {
+            _moves.RemoveAll(x => x.t == t); var m = new Move { t = t, p0 = t.localPosition, r0 = t.localRotation, p1 = p, r1 = r, at = _now, dur = Mathf.Max(dur, 0.001f) }; _moves.Add(m); return m;
+        }
+
+        Camera _pc; RenderTexture _prt; Material _pm; Light _pl; float _flash = -9f;
+        void PhoneOn()
+        {
+            if (_pc != null) return;
+            var ph = Obj("fp_phone"); _prt = Rt(560, 1212); var g = new GameObject("PhoneCam"); g.transform.SetParent(ph, false); g.transform.localPosition = new Vector3(0.0215f, 0.0595f, 0.0075f);
+            _pc = g.AddComponent<Camera>(); _pc.CopyFrom(_c); _pc.targetTexture = _prt; _pc.enabled = false; _pc.nearClipPlane = 0.015f; _pc.fieldOfView = 58f; _pc.aspect = 560f / 1212f; _pc.depthTextureMode = DepthTextureMode.None; _pc.RemoveAllCommandBuffers();
+            foreach (var r in Obj("fp_phonescreen").GetComponentsInChildren<Renderer>(true)) { _pm = r.material; _pm.color = Color.black; _pm.EnableKeyword("_EMISSION"); _pm.SetTexture("_EmissionMap", _prt); _pm.SetColor("_EmissionColor", Color.white * 0.95f); }
+            var l = new GameObject("PhoneFlash"); l.transform.SetParent(g.transform, false); _pl = l.AddComponent<Light>(); _pl.type = LightType.Spot; _pl.spotAngle = 95f; _pl.range = 1.6f; _pl.intensity = 0f; _pl.color = new Color(1f, 0.98f, 0.94f); _pl.renderMode = LightRenderMode.ForcePixel; _pl.shadows = LightShadows.None;
+        }
+        void PhoneTick()
+        {
+            for (int i = _hold.Count - 1; i >= 0; i--)
+            {
+                var h = _hold[i]; float u = _now - h.at, k = u < 0.28f ? Ease(u / 0.28f) : u < 0.28f + h.hold ? 1f : 1f - Ease((u - 0.28f - h.hold) / 0.28f);
+                h.t.localPosition = h.home + h.d * k; if (u >= h.hold + 0.56f) { h.t.localPosition = h.home; _hold.RemoveAt(i); }
+            }
+            if (_pc == null) return;
+            float f = _now - _flash; _pl.intensity = f < 0f || f > 0.30f ? 0f : 3.2f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(f / 0.30f));
+            // затвор: экран на миг белеет и показывает снятый кадр
+            float w = f >= 0f && f < 0.34f ? Mathf.Sin(Mathf.PI * f / 0.34f) : 0f; _pm.SetColor("_EmissionColor", Color.white * (0.95f + 1.6f * w));
         }
 
         void Push(Transform t, float travel) { foreach (var x in _taps) if (x.t == t) return; _taps.Add(new Tap { t = t, home = t.localPosition, at = _now, travel = travel }); }
@@ -403,6 +484,7 @@ namespace Adm
                 if (_lcd != null) _lcd.Refresh();
                 if (_f % _fps == 0) foreach (var w in FindObjectsByType<WomanWalker>(FindObjectsSortMode.None)) Debug.Log(FormattableString.Invariant($"FILM {_now:0} {w.GetType().Name} {w.State} {w.transform.position.x:0.00} {w.transform.position.z:0.00} {w.transform.eulerAngles.y:0}"));
                 if (_f < _from || (_f - _from) % _step != 0) continue;
+                if (_pc != null && _pc.transform.position.y > -1f) _pc.Render();
                 _c.Render(); Graphics.Blit(_rt, _small);
                 RenderTexture.active = _small; _px.ReadPixels(new Rect(0, 0, _w, _h), 0, 0, false);
                 _px.GetRawTextureData<byte>().CopyTo(_buf); _out.Write(_buf, 0, _buf.Length);

@@ -491,6 +491,7 @@ namespace Adm
                 case ActionType.AuthService:
                     if (!Powered || Mode == FirmwareMode.Off || Mode == FirmwareMode.Booting) return ActionResult.Fail("АДМ выключена");
                     if (Block == 6 || Block == 11) Block = 0;
+                    if (Menu.AwaitingEngineer) Menu.Reset();
                     if (ServiceZoneOpen) { SetMode(FirmwareMode.Service); return ActionResult.Ok("Сервисный режим"); }
                     SetMode(FirmwareMode.Deposit); _timer = servicePendingSeconds;
                     return ActionResult.Ok("Карта инженера вставлена в терминал, ПИН введён. ОТКРОЙТЕ ЗОНУ СЕРВИСА (5 с)");

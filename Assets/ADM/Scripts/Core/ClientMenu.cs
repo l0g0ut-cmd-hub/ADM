@@ -22,12 +22,12 @@ namespace Adm
         public enum Sub
         {
             None, CashierAuth, Depositing, Printing, TakeReceipt, Password, PasswordLocked, CommTesting, CommDone, Cancelled,
-            CollectorAuth, CollectorUnlocking, CollectorOpen, NoData, Rebooting
+            CollectorAuth, CollectorUnlocking, CollectorOpen, NoData, Rebooting, EngineerAuth
         }
 
-        public const string SerialNumber = "2600000XXXXXX"; // маска: реальные С/Н не показываем
-        /// <summary>Пароль клиентского меню в тренажёре (на реальной АДМ — последние 6 цифр С/Н).</summary>
-        public const string MenuPassword = "000000";
+        public const string SerialNumber = "2600000123456"; // учебный номер, как в примере инструкции MAI; настоящих С/Н в программе нет
+        /// <summary>Пароль клиентского меню — последние 6 цифр С/Н, как на реальной АДМ.</summary>
+        public const string MenuPassword = "123456";
         public const string Tid = "00XXXXXX"; // маска: реальный ТИД не показываем
         static readonly int[] Notes = { 100, 200, 500, 1000, 2000, 5000 };
 
@@ -48,6 +48,7 @@ namespace Adm
         public bool CollectionViaMenu => State == Sub.CollectorUnlocking || State == Sub.CollectorOpen;
         public bool AwaitingCashier => State == Sub.CashierAuth;
         public bool AwaitingCollector => State == Sub.CollectorAuth;
+        public bool AwaitingEngineer => State == Sub.EngineerAuth;
         /// <summary>Пока на экране «РАЗБЛОКИРОВКА ЗАМКА», вводить ПИН на замке нельзя (п. 5.6).</summary>
         public bool LockStillBlocked => State == Sub.CollectorUnlocking;
         public bool Depositing => State == Sub.Depositing;
@@ -197,7 +198,7 @@ namespace Adm
             if (_timer > 0f) return;
             switch (State)
             {
-                case Sub.CashierAuth: case Sub.CollectorAuth: State = Sub.Cancelled; _timer = 2f; break;   // тайм-аут карты
+                case Sub.CashierAuth: case Sub.CollectorAuth: case Sub.EngineerAuth: State = Sub.Cancelled; _timer = 2f; break;   // тайм-аут карты
                 case Sub.CollectorUnlocking: State = Sub.CollectorOpen; break;  // предчек напечатан, карту забрали
                 case Sub.Printing: State = Sub.TakeReceipt; _timer = 3f; break;
                 case Sub.CommTesting: State = Sub.CommDone; _timer = 4f; break;
@@ -218,7 +219,9 @@ namespace Adm
             {
                 case Sub.CashierAuth:
                 case Sub.CollectorAuth:
+                case Sub.EngineerAuth:
                     if (key == "stop") { State = Sub.Cancelled; _timer = 2f; return "Операция отменена"; }
+                    if (State == Sub.EngineerAuth) return "Терминал просит карту инженера: вставьте карту и введите ПИН-код";
                     return State == Sub.CollectorAuth ? "Вставьте карту инкассатора в терминал и введите ПИН-код"
                                                       : "Следуйте командам на терминале";
                 case Sub.Depositing:
@@ -303,6 +306,10 @@ namespace Adm
                     State = Sub.None; Current = Page.Ready;
                     return m.RebootFromMenu();
                 case Page.Service:
+                {   // с терминалом вход по карте инженера и ПИН (заказчик, 26.12); без терминала — паролем
+                    var tm = m.Get(AdmMachine.TerminalId);
+                    if (tm != null && tm.Installed && tm.Condition != ComponentCondition.Damaged) { State = Sub.EngineerAuth; _timer = 90f; return "Терминал просит карту инженера: вставьте карту и введите ПИН-код"; }
+                }
                     State = Sub.Password; _cursor = 0; for (int i = 0; i < 6; i++) _pwd[i] = '0';
                     return "Ввод пароля инженера (ключ № 1)";
                 default: return "На этом экране ▶ не используется";
@@ -400,7 +407,7 @@ namespace Adm
             {
                 case Sub.CollectorAuth:
                     l[2] = "ВСТАВЬТЕ КАРТУ"; l[6] = "ОТМЕНА ■"; return;
-                case Sub.CashierAuth:
+                case Sub.CashierAuth: case Sub.EngineerAuth:
                     l[2] = "СЛЕДУЙТЕ КОМАНДАМ"; l[3] = "НА ТЕРМИНАЛЕ"; l[6] = "ОТМЕНА ■"; return;
                 case Sub.NoData:
                     l[2] = Title(Current); l[4] = "НЕТ ОПЕРАЦИЙ"; return;

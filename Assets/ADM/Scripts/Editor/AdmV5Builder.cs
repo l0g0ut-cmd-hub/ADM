@@ -583,6 +583,7 @@ namespace Adm.EditorTools
             foreach (var ec in root.GetComponentsInChildren<EnergyChain>(true)) foreach (Transform link in ec.transform) bounds.Add(link);   // цепь расставляет звенья сама, по порядку детей
             // ролик: клавиши замка сейфа нажимаются по одной
             if (Film) foreach (var kp in root.GetComponentsInChildren<AdmComponent>(true)) if (kp.Id == "safe_keypad") foreach (Transform t in kp.transform) if (t.name.StartsWith("Key") || t.name.StartsWith("Led_")) bounds.Add(t);
+            if (Film) foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fp_") || Array.IndexOf(FilmKeep, t.name) >= 0) bounds.Add(t);
             foreach (var n in MergeKeep) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) bounds.Add(t); }
             var groups = new Dictionary<(Transform, Material, bool), List<MeshRenderer>>();
             int before = 0; long tris = 0;
@@ -904,6 +905,7 @@ namespace Adm.EditorTools
                 if (c.name != "uzo" && !c.name.StartsWith("WallScrew") && !c.name.StartsWith("HeadFloor")) { c.localPosition += new Vector3(0, 0, SafeShift); SafeParts.Add(c); }
             BuildHead();
             BuildTerminal();
+            if (Film) BuildFilmProps();
             return adm;
         }
 
@@ -3883,7 +3885,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 new Vector3(hw + 0.024f, y0 - 0.03f, iecZ + 0.058f), new Vector3(hw + 0.045f, 0.25f, iecZ + 0.1f), new Vector3(hw + 0.055f, 0.012f, iecZ + 0.22f),
                 new Vector3(0.36f, 0.007f, 0.42f), new Vector3(0.43f, 0.007f, 0.65f), new Vector3(0.45f, 0.05f, wall - 0.015f), new Vector3(0.45f, 0.2f, wall - 0.016f),
                 new Vector3(0.45f, 0.297f, wall - 0.02f) };
-            MeshObj(g, "PowerCable", AdmMeshKit.Tube("power220", OnFloor(power, 0.0035f), 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
+            if (Film) { int q = power.Length; power[q - 3] = new Vector3(0.45f, 0.05f, wall - 0.030f); power[q - 2] = new Vector3(0.45f, 0.20f, wall - 0.041f); power[q - 1] = new Vector3(0.45f, 0.280f, wall - 0.0455f); }
+            MeshObj(g, "PowerCable", AdmMeshKit.Tube(Film ? "power220film" : "power220", OnFloor(power, 0.0035f), 0.0035f), Vector3.zero, Quaternion.identity, "Rubber", false);
             _cablesGroup = g;   // шнур терминала — BuildTerminalCord
             Box(g, "PowerPlug", new Vector3(0.45f, 0.32f, wall - 0.017f), new Vector3(0.038f, 0.046f, 0.03f), "PlasticBlack", false, 0.008f);
             var lan = new[] {
@@ -3892,7 +3895,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 new Vector3(hw + 0.045f, 0.2f, rjZ + 0.06f),
                 new Vector3(hw + 0.05f, 0.01f, rjZ + 0.16f), new Vector3(0.45f, 0.006f, 0.5f),
                 new Vector3(0.6f, 0.006f, 0.66f), new Vector3(0.62f, 0.05f, wall - 0.012f), new Vector3(0.62f, 0.22f, wall - 0.013f), new Vector3(0.62f, 0.3f, wall - 0.014f) };
-            MeshObj(g, "LanCable", AdmMeshKit.Tube("lan", OnFloor(lan, 0.0028f), 0.0028f), Vector3.zero, Quaternion.identity, "White", false);   // видео/фото 22.12: снаружи у паза белые кабели и чёрный витой, синего нет
+            if (Film) { var ll = new List<Vector3>(lan); ll.RemoveRange(ll.Count - 3, 3); ll.Add(new Vector3(0.62f, 0.05f, wall - 0.050f)); ll.Add(new Vector3(0.62f, 0.20f, wall - 0.078f)); ll.Add(new Vector3(0.62f, 0.282f, wall - 0.092f)); ll.Add(new Vector3(0.62f, 0.312f, wall - 0.084f)); ll.Add(new Vector3(0.62f, 0.320f, wall - 0.064f)); lan = ll.ToArray(); }
+            MeshObj(g, "LanCable", AdmMeshKit.Tube(Film ? "lanfilm" : "lan", OnFloor(lan, 0.0028f), 0.0028f), Vector3.zero, Quaternion.identity, "White", false);   // видео/фото 22.12: снаружи у паза белые кабели и чёрный витой, синего нет
             Box(g, "LanWallJack", new Vector3(0.62f, 0.32f, wall - 0.004f), new Vector3(0.07f, 0.07f, 0.018f), "White", false, 0.004f);
             Box(g, "LanPlug", new Vector3(0.62f, 0.31f, wall - 0.018f), new Vector3(0.014f, 0.016f, 0.024f), "PlasticClear", false, 0.002f);
         }
@@ -3952,6 +3956,190 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 card.SetParent(cover, true);
                 if (_cablesGroup != null) { var tc = _cablesGroup.Find("TerminalCable"); if (tc != null) tc.SetParent(cover, true); }
             }
+        }
+
+        // ------------------------------------------------------------------ реквизит для видеоинструкции (только программа съёмки)
+        /// <summary>Детали, которые в съёмке двигаются по отдельности: в общую сетку их не сливаем.</summary>
+        static readonly string[] FilmKeep = { "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "Cloth", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket" };
+
+        static Transform FindIn(Transform root, string name) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
+
+        /// <summary>Вилка CEE 7/7, угловая: начало координат — донышко гнезда, +z — в розетку, шнур вниз.</summary>
+        static void SchukoPlug(Transform g)
+        {
+            Cyl(g, "Core", new Vector3(0, 0, -0.0085f), new Vector3(0.0385f, 0.0170f, 0.0385f), "PlasticBlack", Quaternion.Euler(90, 0, 0));
+            MeshObj(g, "Cap", AdmMeshKit.Lathe("fp_schuko", new[] { new Vector2(0.0212f, 0f), new Vector2(0.0212f, -0.0120f), new Vector2(0.0200f, -0.0165f), new Vector2(0.0160f, -0.0195f), new Vector2(0.0080f, -0.0206f), new Vector2(0.00001f, -0.0208f) }, 48), new Vector3(0, 0, -0.0172f), Quaternion.identity, "PlasticBlack", false);
+            foreach (float px in new[] { -0.0095f, 0.0095f }) Cyl(g, "Pin", new Vector3(px, 0, 0.0085f), new Vector3(0.0048f, 0.0190f, 0.0048f), "Chrome", Quaternion.Euler(90, 0, 0));
+            foreach (float cy in new[] { -0.0190f, 0.0190f }) Box(g, "Earth", new Vector3(0, cy, -0.0080f), new Vector3(0.0060f, 0.0014f, 0.0150f), "Zinc", false, 0f);
+            MeshObj(g, "Boot", AdmMeshKit.Tube("fp_schuko_boot", new[] { new Vector3(0, -0.0120f, -0.0270f), new Vector3(0, -0.0300f, -0.0280f), new Vector3(0, -0.0440f, -0.0285f) }, 0.0062f, 14, 6), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+        }
+
+        /// <summary>Вилка RJ45: начало координат — торец, +z — в гнездо, шнур назад.</summary>
+        static void Rj45(Transform g)
+        {
+            Box(g, "Body", new Vector3(0, 0, -0.0108f), new Vector3(0.0117f, 0.0081f, 0.0215f), "PlasticClear", false, 0.0006f);
+            for (int k = 0; k < 8; k++) Box(g, "Pin", new Vector3((k - 3.5f) * 0.00102f, 0.0041f, -0.0040f), new Vector3(0.0005f, 0.0004f, 0.0062f), "Brass", false, 0f);
+            Box(g, "Latch", new Vector3(0, -0.0056f, -0.0098f), new Vector3(0.0062f, 0.0012f, 0.0150f), "PlasticClear", false, 0.0003f).transform.localRotation = Quaternion.Euler(-9f, 0, 0);
+            MeshObj(g, "Boot", AdmMeshKit.Lathe("fp_rj_boot", new[] { new Vector2(0.0052f, 0f), new Vector2(0.0050f, -0.0070f), new Vector2(0.0036f, -0.0150f), new Vector2(0.0030f, -0.0160f) }, 24), new Vector3(0, 0, -0.0200f), Quaternion.identity, "White", false);
+        }
+
+        static Vector3[] CoilPath(float R0, int turns, float r)
+        {
+            var o = new List<Vector3> { new Vector3(-R0 - 0.020f, r, -0.060f), new Vector3(-R0 - 0.006f, r, -0.035f) };
+            for (int k = 0; k <= turns * 14; k++)
+            {
+                float a = Mathf.PI + k / 14f * 2f * Mathf.PI, w = k / 14f, q = Mathf.Sin(w * 2.1f);
+                o.Add(new Vector3(Mathf.Cos(a) * (R0 + 0.006f * q), r + r * 1.7f * (Mathf.Floor(w) % 3) + 0.0012f * (1f + q), Mathf.Sin(a) * (R0 * 0.82f + 0.005f * Mathf.Cos(w * 3.3f))));
+            }
+            var e = o[o.Count - 1]; o.Add(e + new Vector3(0.004f, 0.002f, 0.030f)); o.Add(new Vector3(-R0 + 0.030f, r, 0.105f)); o.Add(new Vector3(-R0 + 0.062f, r, 0.125f));
+            return o.ToArray();
+        }
+
+        static void BuildFilmProps()
+        {
+            const float wall = 0.742f; var ident = Quaternion.identity; var ax = Quaternion.Euler(90, 0, 0);
+            // --- розетки: накладные, белые; вместо условных коробочек
+            var sk = GameObject.Find("Socket"); if (sk != null) UnityEngine.Object.DestroyImmediate(sk);
+            foreach (var n in new[] { "PowerPlug", "LanWallJack", "LanPlug" }) { var t = _cablesGroup.Find(n); if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject); }
+            var so = Group(_cablesGroup, "fp_socket220"); so.localPosition = new Vector3(0.45f, 0.32f, wall);
+            MeshObj(so, "Frame", AdmMeshKit.FrameRing("fp_sock", 0.0820f, 0.0820f, 0.0080f, 0.0185f, 0.0185f, 0.0635f, 0.0635f, 0.0010f, 0.0025f, 0.0340f), new Vector3(-0.0410f, -0.0410f, -0.0340f), ident, "White", false);
+            MeshObj(so, "Face", AdmMeshKit.HolePlate("fp_sock_face", 0.0228f, 0.0214f, 0.0160f, 64), new Vector3(0, 0, -0.0336f), Quaternion.Euler(-90, 0, 0), "White", false);
+            Cyl(so, "Bottom", new Vector3(0, 0, -0.0172f), new Vector3(0.0430f, 0.0010f, 0.0430f), "White", ax);
+            foreach (float px in new[] { -0.0095f, 0.0095f }) Cyl(so, "PinHole", new Vector3(px, 0, -0.0178f), new Vector3(0.0054f, 0.0006f, 0.0054f), "Void", ax);
+            foreach (float cy in new[] { -0.0200f, 0.0200f }) Box(so, "Earth", new Vector3(0, cy, -0.0250f), new Vector3(0.0065f, 0.0012f, 0.0130f), "Zinc", false, 0f);
+            var pl = Group(_cablesGroup, "fp_plug220"); pl.localPosition = new Vector3(0.45f, 0.32f, wall - 0.0172f); SchukoPlug(pl);
+            var ln = Group(_cablesGroup, "fp_lanwall"); ln.localPosition = new Vector3(0.62f, 0.32f, wall);
+            MeshObj(ln, "Frame", AdmMeshKit.FrameRing("fp_lanw", 0.0660f, 0.0660f, 0.0060f, 0.0260f, 0.0268f, 0.0400f, 0.0392f, 0.0008f, 0.0020f, 0.0300f), new Vector3(-0.0330f, -0.0330f, -0.0300f), ident, "White", false);
+            Box(ln, "Hole", new Vector3(0, 0, -0.0100f), new Vector3(0.0138f, 0.0122f, 0.0010f), "Void", false, 0f);
+            for (int k = 0; k < 8; k++) Box(ln, "Contact", new Vector3((k - 3.5f) * 0.00102f, 0.0042f, -0.0190f), new Vector3(0.0004f, 0.0005f, 0.0110f), "Brass", false, 0f).transform.localRotation = Quaternion.Euler(-18f, 0, 0);
+            Box(ln, "Label", new Vector3(0, 0.0170f, -0.0301f), new Vector3(0.0260f, 0.0070f, 0.0002f), "Capron", false, 0f);
+            var lp = Group(_cablesGroup, "fp_rj45w"); lp.localPosition = new Vector3(0.62f, 0.32f, wall - 0.0190f); Rj45(lp);
+            // --- со стороны АДМ: вилка RJ45 в переходнике, вилка C13 одним узлом
+            var ep = FindIn(_root, "EthPlug");
+            if (ep != null)
+            {
+                var g = Group(ep.parent, "fp_rj45a"); g.localPosition = ep.localPosition + new Vector3(0, 0.0165f, 0); g.localRotation = Quaternion.Euler(-90, 0, 0); Rj45(g);
+                UnityEngine.Object.DestroyImmediate(ep.gameObject);
+            }
+            var c13 = FindIn(_root, "PlugC13");
+            if (c13 != null)
+            {
+                var g = Group(c13.parent, "fp_c13"); var kids = new List<Transform>(); foreach (Transform t in c13.parent) if (t.name.StartsWith("Plug")) kids.Add(t);
+                foreach (var t in kids) t.SetParent(g, true);
+            }
+            // --- смотанный кабель 220 В, как лежит в сейфе: четыре витка под стяжкой, на концах обе вилки
+            {
+                var g = Group(_root, "fp_coil"); const float r = 0.0035f; var cp = CoilPath(0.0720f, 4, r);
+                MeshObj(g, "Coil", AdmMeshKit.Tube("fp_coil", cp, r, 12, 4), Vector3.zero, ident, "Rubber", false);
+                var a = Group(g, "PlugA"); var d = (cp[0] - cp[1]).normalized; a.localPosition = cp[0] + d * 0.0440f + new Vector3(0, 0.0180f, 0); a.localRotation = Quaternion.LookRotation(Vector3.up, d) * Quaternion.Euler(0, 0, 0); a.localPosition = cp[0] + d * 0.0440f + new Vector3(0, 0.0290f, 0); SchukoPlug(a);
+                var b = Group(g, "PlugB"); int m = cp.Length; var d2 = (cp[m - 1] - cp[m - 2]).normalized; b.localPosition = cp[m - 1]; b.localRotation = Quaternion.LookRotation(d2, Vector3.up);
+                Box(b, "Body", new Vector3(0, 0.0095f, 0.0390f), new Vector3(0.0275f, 0.0205f, 0.0290f), "PlasticBlack", false, 0.0040f); Box(b, "Neck", new Vector3(0, 0.0065f, 0.0200f), new Vector3(0.0130f, 0.0118f, 0.0120f), "PlasticBlack", false, 0.0020f); Cyl(b, "Boot", new Vector3(0, 0.0045f, 0.0060f), new Vector3(0.0090f, 0.0220f, 0.0090f), "PlasticBlack", ax);
+                Box(g, "Tie", new Vector3(0.0720f, 0.0110f, 0), new Vector3(0.0260f, 0.0260f, 0.0036f), "Capron", false, 0.0010f);
+            }
+            // --- ключ сервисной зоны: плоский никелированный, на кольце (v5_printer_key); начало — упор головки, +z — в замок
+            {
+                var g = Group(_root, "fp_key");
+                Box(g, "Blade", new Vector3(0, 0, 0.0125f), new Vector3(0.0019f, 0.0068f, 0.0250f), "Chrome", false, 0.0004f);
+                for (int k = 0; k < 5; k++) Box(g, "Cut", new Vector3(0, 0.0034f, 0.0060f + k * 0.0036f), new Vector3(0.0022f, 0.0010f + 0.0007f * (k % 3), 0.0016f), "Void", false, 0f);
+                MeshObj(g, "Bow", AdmMeshKit.Plate("fp_key_bow", new[] { new Vector2(0.0008f, -0.0052f), new Vector2(-0.0030f, -0.0098f), new Vector2(-0.0090f, -0.0118f), new Vector2(-0.0200f, -0.0118f), new Vector2(-0.0245f, -0.0090f), new Vector2(-0.0262f, -0.0040f), new Vector2(-0.0262f, 0.0040f), new Vector2(-0.0245f, 0.0090f), new Vector2(-0.0200f, 0.0118f), new Vector2(-0.0090f, 0.0118f), new Vector2(-0.0030f, 0.0098f), new Vector2(0.0008f, 0.0052f) }, 0.0019f, 'x'), Vector3.zero, ident, "Chrome", false);
+                Cyl(g, "Hole", new Vector3(0, 0, -0.0215f), new Vector3(0.0050f, 0.0021f, 0.0050f), "Void", Quaternion.Euler(0, 0, 90));
+                MeshObj(g, "Ring", AdmMeshKit.Torus(0.0120f, 0.0007f), new Vector3(0, -0.0110f, -0.0225f), Quaternion.Euler(0, 0, 0), "Chrome", false);
+                // стяжка, которой ключ пристёгнут к направляющей мешка: белая петля через полку и кольцо
+                var t = Group(_root, "fp_tie"); t.localPosition = new Vector3(BagX + 0.0960f, 0.4750f, -0.2250f);
+                var lp2 = new List<Vector3>(); for (int k = 0; k <= 24; k++) { float q = k / 24f * 2f * Mathf.PI; lp2.Add(new Vector3(Mathf.Sin(q) * 0.0100f, -0.0060f + Mathf.Cos(q) * 0.0150f, 0)); }
+                MeshObj(t, "Loop", AdmMeshKit.Tube("fp_tie", lp2.ToArray(), 0.0011f, 8, 2), Vector3.zero, ident, "Capron", false);
+                Box(t, "Head", new Vector3(0.0100f, -0.0060f, 0), new Vector3(0.0044f, 0.0052f, 0.0050f), "Capron", false, 0.0006f); Box(t, "Tail", new Vector3(0.0190f, -0.0100f, 0), new Vector3(0.0200f, 0.0010f, 0.0024f), "Capron", false, 0f).transform.localRotation = Quaternion.Euler(0, 0, -28f);
+            }
+            // --- коробки с мешками: гофрокартон, скотч по шву, внутри сложенный мешок
+            var spare = FindIn(_root, "SpareBag");
+            for (int i = 1; i <= 2; i++)
+            {
+                const float W = 0.1240f, H = 0.2360f, D = 0.3000f, th = 0.0030f; var b = Group(_root, "fp_box" + i);
+                Box(b, "Bottom", new Vector3(0, th / 2f, 0), new Vector3(W, th, D), "Cardboard", false, 0f);
+                foreach (float sx in new[] { -1f, 1f }) Box(b, "Side", new Vector3(sx * (W - th) / 2f, H / 2f, 0), new Vector3(th, H, D), "Cardboard", false, 0.0004f);
+                foreach (float sz in new[] { -1f, 1f }) Box(b, "End", new Vector3(0, H / 2f, sz * (D - th) / 2f), new Vector3(W - 0.0004f, H, th), "Cardboard", false, 0.0004f);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    var f = Group(b, "fp_flap" + i + (sx < 0 ? "L" : "R")); f.localPosition = new Vector3(sx * W / 2f, H, 0);
+                    Box(f, "Flap", new Vector3(-sx * (W / 4f - 0.0003f), 0.0013f, 0), new Vector3(W / 2f - 0.0008f, 0.0026f, D - 0.0006f), "Cardboard", false, 0.0004f);
+                }
+                var tp = Group(b, "fp_tape" + i); Box(tp, "Tape", new Vector3(0, H + 0.0028f, 0), new Vector3(0.0480f, 0.0002f, D + 0.0004f), "PackTape", false, 0f);
+                foreach (float sz in new[] { -1f, 1f }) Box(tp, "TapeEnd", new Vector3(0, H - 0.0260f, sz * (D / 2f + 0.0002f)), new Vector3(0.0480f, 0.0570f, 0.0002f), "PackTape", false, 0f);
+                if (spare != null)
+                {
+                    var fb = UnityEngine.Object.Instantiate(spare.gameObject, b).transform; fb.name = "fp_fold" + i; fb.localPosition = Vector3.zero; fb.localRotation = spare.localRotation; fb.localScale = spare.localScale;
+                    Bounds bb = default; bool any = false; foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) { if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
+                    var c = b.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0050f, -c.z);
+                    Debug.Log($"ADM Film: сложенный мешок {bb.size * 1000f}");
+                }
+            }
+            // --- анкеры под заглушками: болт М12 с шайбой, притянут к полу
+            for (int i = 1; i <= 4; i++)
+            {
+                var pg = FindIn(_root, "anchor_plug_" + i); if (pg == null) continue;
+                var g = Group(pg.parent, "fp_anchor" + i); g.localPosition = pg.localPosition;
+                Cyl(g, "Washer", new Vector3(0, -0.0118f, 0), new Vector3(0.0300f, 0.0024f, 0.0300f), "Zinc"); Cyl(g, "WasherHole", new Vector3(0, -0.0105f, 0), new Vector3(0.0215f, 0.0003f, 0.0215f), "Zinc");
+                var hx = MeshObj(g, "Hex", AdmMeshKit.UnitCyl(6), new Vector3(0, -0.0068f, 0), Quaternion.Euler(0, 17f + i * 23f, 0), "Zinc", false); hx.transform.localScale = new Vector3(0.0215f, 0.0037f, 0.0215f);
+                Cyl(g, "HexTop", new Vector3(0, -0.0030f, 0), new Vector3(0.0165f, 0.0006f, 0.0165f), "Zinc");
+            }
+            // --- транспортировочный (стопорный) винт М4×35 DIN 967 в торце двери: +y — наружу
+            var sh = FindIn(_root, "StopHole");
+            if (sh != null)
+            {
+                var g = Group(sh.parent, "fp_stopscrew"); g.localPosition = sh.localPosition; g.localRotation = Quaternion.Euler(0, 0, -90);
+                Cyl(g, "Shank", new Vector3(0, -0.0170f, 0), new Vector3(0.0040f, 0.0350f, 0.0040f), "Zinc"); for (int k = 0; k < 24; k++) Cyl(g, "Thread", new Vector3(0, -0.0020f - k * 0.0014f, 0), new Vector3(0.0045f, 0.0005f, 0.0045f), "Zinc");
+                Cyl(g, "Collar", new Vector3(0, 0.0009f, 0), new Vector3(0.0098f, 0.0011f, 0.0098f), "Zinc");
+                MeshObj(g, "Head", AdmMeshKit.Lathe("fp_stop_head", new[] { new Vector2(0.0038f, 0f), new Vector2(0.0038f, -0.0012f), new Vector2(0.0031f, -0.0021f), new Vector2(0.0018f, -0.0026f), new Vector2(0.00001f, -0.0028f) }, 32), new Vector3(0, 0.0014f, 0), ax, "Zinc", false);
+                foreach (float qa in new[] { 45f, 135f }) Box(g, "Slot", new Vector3(0, 0.0041f, 0), new Vector3(0.0036f, 0.0005f, 0.0008f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
+            }
+            // --- роликовый фиксатор зоны валидатора (v5_validator_sensor_latch_pedestal): оцинкованная скоба с двумя белыми роликами рядом с концевиком
+            var vs = FindIn(_root, "sens_validator_pos");
+            if (vs != null)
+            {
+                var g = Group(vs, "fp_latch"); g.localPosition = new Vector3(0.0475f, -0.0118f, 0.0030f);
+                Box(g, "Base", new Vector3(0, 0.0006f, 0), new Vector3(0.0300f, 0.0011f, 0.0125f), "Zinc", false, 0.0003f);
+                foreach (float sx in new[] { -0.0112f, 0.0112f })
+                {
+                    Box(g, "BaseSlot", new Vector3(sx, 0.0012f, -0.0010f), new Vector3(0.0036f, 0.0002f, 0.0088f), "Void", false, 0f);
+                    var sg = Group(g, "fp_latchscrew" + (sx < 0 ? "L" : "R")); sg.localPosition = new Vector3(sx, 0.0012f, -0.0012f);
+                    MeshObj(sg, "Head", AdmMeshKit.Lathe("fp_latch_head", new[] { new Vector2(0.0033f, 0f), new Vector2(0.0031f, -0.0012f), new Vector2(0.0018f, -0.0021f), new Vector2(0.00001f, -0.0024f) }, 28), Vector3.zero, ax, "Zinc", false);
+                    foreach (float qa in new[] { 30f, 120f }) Box(sg, "Slot", new Vector3(0, 0.0023f, 0), new Vector3(0.0032f, 0.0005f, 0.0007f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
+                }
+                Box(g, "Back", new Vector3(0, 0.0078f, 0.0052f), new Vector3(0.0165f, 0.0150f, 0.0010f), "Zinc", false, 0.0002f);
+                Box(g, "Top", new Vector3(0, 0.0153f, -0.0005f), new Vector3(0.0165f, 0.0010f, 0.0122f), "Zinc", false, 0.0002f); Cyl(g, "TopRivet", new Vector3(0, 0.0161f, 0.0010f), new Vector3(0.0036f, 0.0008f, 0.0036f), "Zinc");
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    Box(g, "Arm", new Vector3(sx * 0.0046f, 0.0128f, -0.0036f), new Vector3(0.0062f, 0.0012f, 0.0120f), "Zinc", false, 0.0003f); Box(g, "Arm", new Vector3(sx * 0.0046f, 0.0022f, -0.0036f), new Vector3(0.0062f, 0.0012f, 0.0120f), "Zinc", false, 0.0003f);
+                    Cyl(g, "Roller", new Vector3(sx * 0.0037f, 0.0075f, -0.0090f), new Vector3(0.0070f, 0.0092f, 0.0070f), "White"); Cyl(g, "Axle", new Vector3(sx * 0.0037f, 0.0075f, -0.0090f), new Vector3(0.0022f, 0.0116f, 0.0022f), "Zinc");
+                }
+                var sp = new List<Vector3>(); for (int k = 0; k <= 60; k++) { float q = k / 10f * 2f * Mathf.PI; sp.Add(new Vector3(-0.0052f + k / 60f * 0.0104f, 0.0075f + Mathf.Cos(q) * 0.0018f, -0.0015f + Mathf.Sin(q) * 0.0018f)); }
+                MeshObj(g, "Spring", AdmMeshKit.Tube("fp_latch_spring", sp.ToArray(), 0.0003f, 6, 1), Vector3.zero, ident, "Chrome", false);
+            }
+            // --- винты крышки АДМ: каждый одним узлом
+            var tc = FindIn(_root, "top_cover");
+            if (tc != null)
+            {
+                var ws = new List<Transform>(); foreach (Transform t in tc) if (t.name == "LidScrewWasher") ws.Add(t);
+                for (int i = 0; i < ws.Count; i++)
+                {
+                    var g = Group(tc, "fp_lidscrew" + i); g.localPosition = ws[i].localPosition; var kids = new List<Transform>();
+                    foreach (Transform t in tc) if (t.name.StartsWith("LidScrew") && Mathf.Abs(t.localPosition.x - g.localPosition.x) < 0.006f) kids.Add(t);
+                    foreach (var t in kids) t.SetParent(g, true);
+                    Cyl(g, "Shank", new Vector3(0, 0, 0.0050f), new Vector3(0.0029f, 0.0100f, 0.0029f), "Zinc", ax);
+                }
+            }
+            // --- телефон инженера: экраном к себе (−z), камера смотрит в +z; картинку на экран даёт FilmDirector
+            {
+                var g = Group(_root, "fp_phone");
+                Box(g, "Body", Vector3.zero, new Vector3(0.0745f, 0.1560f, 0.0080f), "PlasticBlack", false, 0.0038f);
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "fp_phonescreen"; UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); q.transform.SetParent(g, false); q.transform.localPosition = new Vector3(0, 0, -0.0041f); q.transform.localScale = new Vector3(0.0700f, 0.1515f, 1f);
+                q.GetComponent<Renderer>().sharedMaterial = Mat("PhoneScreen"); q.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Box(g, "CamBump", new Vector3(0.0215f, 0.0595f, 0.0046f), new Vector3(0.0240f, 0.0280f, 0.0018f), "PlasticBlack", false, 0.0008f);
+                foreach (float cy in new[] { 0.0530f, 0.0660f }) Cyl(g, "Lens", new Vector3(0.0215f, cy, 0.0057f), new Vector3(0.0095f, 0.0008f, 0.0095f), "Void", ax);
+                Cyl(g, "FlashLed", new Vector3(0.0125f, 0.0600f, 0.0056f), new Vector3(0.0040f, 0.0006f, 0.0040f), "Capron", ax);
+                g.localPosition = new Vector3(0, -3f, 0);
+            }
+            foreach (var n in new[] { "fp_coil", "fp_key", "fp_tie", "fp_box1", "fp_box2" }) Debug.Log("ADM Film: реквизит " + n + " " + (FindIn(_root, n) != null));
         }
 
         static void AddScreen(Transform parent, Renderer backlight)
@@ -4292,6 +4480,9 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "GiftRibbonWhite": c = new Color(0.95f, 0.95f, 0.94f); smooth = 0.75f; metal = 0.2f; break;
                 case "Tile": c = Color.white; smooth = 0.55f; albedo = "T_FloorTile"; tiling = new Vector2(1f / 6f, 1f / 6f); break;
                 case "Wall": c = new Color(0.86f, 0.86f, 0.84f); smooth = 0.1f; break;
+                case "Cardboard": c = new Color(0.60f, 0.44f, 0.28f); smooth = 0.08f; bump = "T_PowderCoat_N"; bumpScale = 0.35f; tiling = new Vector2(3f, 3f); break;
+                case "PackTape": c = new Color(0.70f, 0.55f, 0.36f); smooth = 0.75f; break;
+                case "PhoneScreen": c = new Color(0.02f, 0.02f, 0.02f); smooth = 0.6f; emit = new Color(1f, 1f, 1f); break;
                 case "Ceiling": c = new Color(0.93f, 0.93f, 0.92f); smooth = 0.05f; break;
                 case "Lamp": c = Color.white; emit = new Color(1.4f, 1.38f, 1.32f); break;
                 case "WindowPvc": c = new Color(0.93f, 0.93f, 0.92f); smooth = 0.5f; break;
