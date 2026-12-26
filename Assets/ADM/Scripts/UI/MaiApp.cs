@@ -688,7 +688,8 @@ namespace Adm
 
         void Log(string s) { _out.Add(s); if (_out.Count > 500) _out.RemoveRange(0, _out.Count - 500); _outScroll.y = 1e6f; }
         void Head(string s) { Log("======"); Log(s); Log("======"); Log(""); }
-        void Later(float dt, Action a) { _t0 = Mathf.Max(_t0, AdmClock.Now) + dt; _queue.Enqueue((_t0, a)); }
+        float _rate = 1f;                   // съёмка: загрузка идёт быстрее
+        void Later(float dt, Action a) { _t0 = Mathf.Max(_t0, AdmClock.Now) + dt * _rate; _queue.Enqueue((_t0, a)); }
         void LaterLog(float dt, string s) => Later(dt, () => Log(s));
         void Box(string title, string text) => Dlg(title, text, 0, null, "ОК");
         /// <summary>Сообщение Windows: icon 0 — нет, 1 — «i», 2 — ошибка; кнопки слева направо, act получает номер нажатой.</summary>
@@ -742,7 +743,7 @@ namespace Adm
         void Px(Rect q, Color c) => GUI.DrawTexture(q, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, 0);
         GUIStyle _bare; string _caret = "";
         /// <summary>Съёмка: параметры уже введены, сразу ход загрузки.</summary>
-        void FilmRun() { _sn1 = _sn2 = ClientMenu.SerialNumber; _arcus = TrainKey; _tf1 = "192.168.1.50"; _tf2 = "255.255.255.0"; _tf3 = "192.168.1.1"; _tf4 = _tf5 = "0.0.0.0"; _t0 = AdmClock.Now; AskFrom(4); }
+        void FilmRun() { _sn1 = _sn2 = ClientMenu.SerialNumber; _arcus = TrainKey; _tf1 = "192.168.1.50"; _tf2 = "255.255.255.0"; _tf3 = "192.168.1.1"; _tf4 = _tf5 = "0.0.0.0"; _t0 = AdmClock.Now; _rate = 0.5f; AskFrom(4); }
         /// <summary>Поле ввода MAI: розовое с красной рамкой, пока значение не подходит, потом белое.</summary>
         string Fld(Rect q, string v, string id, bool ok)
         {
@@ -1025,8 +1026,11 @@ namespace Adm
                     Later(1f, () => { Log("ERROR connect ADM"); StepError("Error -4. Ошибка передачи данных.\nПереподключите кабель USB, перезагрузите АДМ и ПК.\nПопробуйте снова.", () => FileStep(file, what, blocks, dur, done, next, bad), next); }); return;
                 }
                 string e = bad?.Invoke(); if (e != null) { StepError(e, () => FileStep(file, what, blocks, dur, done, next, bad), next); return; }
+                // шапка обмена, как в журнале программы (фото заказчика 26.12)
+                string vv = machine != null ? machine.validatorVersion : "97.78"; LaterLog(0.1f, "Open USB - O'k"); LaterLog(0.02f, "ADM KEY ID    = 1000A5C3"); LaterLog(0.02f, "ADM LOADER ID = 0B69FEDA"); LaterLog(0.02f, "VAL LOADER ID = 150038AA");
+                LaterLog(0.02f, "ADM CRC32 = 0x474E6A95  ver = 33.103  CRC32 cards/ingenico = 0x856082A8/0x5B7E1C04"); LaterLog(0.02f, $"Validator CRC32 = 0x5302674F  ver = {vv}  data ver = 39");
                 for (int i = 1; i <= blocks; i++) LaterLog(dur / blocks, "Download block: " + i.ToString("0000"));
-                Later(0.4f, () => { Code(done); next(); });
+                LaterLog(0.2f, what.Split(',')[0].Replace("...", "") + " - O'k"); Later(0.4f, () => { Code(done); next(); });
             });
         }
         void Code(string s) { Log(""); Log("======"); Log(s); Log("======"); Log(""); }

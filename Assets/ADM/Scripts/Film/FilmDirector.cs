@@ -326,7 +326,7 @@ namespace Adm
                         { var m = t.material; bool on = a[3] == "1"; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", !on ? Color.black : a[2] == "G" ? new Color(0.1f, 1.6f, 0.25f) : new Color(1.8f, 0.1f, 0.05f)); if (on) m.color = a[2] == "G" ? new Color(0.3f, 1f, 0.4f) : new Color(1f, 0.3f, 0.25f); }
                     break;
                 case "bail": { var c = _m.Get("safe_handle"); c.ForceOpen(a[2] == "open"); StartMove(c, F(a[3])); break; }
-                case "ring": _ring = new Turn { at = _now, dur = F(a[3]), a0 = _ringAng, a1 = a[2] == "open" ? _rd.ringOpen : 0f }; break;
+                case "ring": _ring = new Turn { at = _now, dur = F(a[3]), a0 = _ringAng, a1 = a[2] == "open" ? _rd.ringOpen : a[2] == "close" ? 0f : -F(a[2]) }; break;   // ring open|close|градусы от «заперто» (26 — упёрлась в вкрученный транспортный болт)
                 case "walk":              // walk cashier|collector come|leave
                 {
                     var w = Who(a[2]);

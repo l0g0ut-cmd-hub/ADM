@@ -38,6 +38,8 @@ namespace Adm.EditorTools
             float w = IW(s), r = IR(s), ax = Mathf.Abs(x), h = IH(s) + 0.5f * (1 - (x / w) * (x / w)); if (ax <= w - r) return h;
             float d = Mathf.Min(ax - (w - r), r); return h - (r - Mathf.Sqrt(Mathf.Max(0, r * r - d * d)));
         }
+        /// <summary>Дно ниши под нижней крышкой: площадка наклейки, полка, отсек SIM; 0 — ниши нет.</summary>
+        static float BayY(float s) => s < 7f || s > 71f ? IB(s) : s < 44f ? 4.6f + (s - 7f) * 0.19f : s < 49.5f ? IB(s) + 2.6f : IB(s) + 7.4f;
         static Vector3 IP(float x, float y, float s) => new Vector3(x, y, s - 92.5f) * 0.001f;
 
         /// <summary>Сетка вершин [ряд, столбец] лицевой стороной к out0 (направление от поверхности в вершине 0).</summary>
@@ -108,11 +110,11 @@ namespace Adm.EditorTools
         {
             var no = Quaternion.identity; var o = Vector3.zero;
             // корпус
-            var ss = new List<float> { 0, 0.6f, 1.4f, 2.6f, 4, 6, 8, 10, 12.5f, 15, 18 }; for (float s = 22; s <= 168; s += 4) ss.Add(s); ss.AddRange(new[] { 170f, 172, 174, 176, 178, 180, 181.5f, 183, 184, 184.6f, 185 });
-            var ring = new List<Vector3[]>();
+            var ss = new List<float> { 0, 0.6f, 1.4f, 2.6f, 4, 6, 8, 10, 12.5f, 15, 18 }; for (float s = 22; s <= 168; s += 4) ss.Add(s); ss.AddRange(new[] { 6.99f, 7.01f, 43.99f, 44.01f, 49.49f, 49.51f, 70.99f, 71.01f }); ss.AddRange(new[] { 170f, 172, 174, 176, 178, 180, 181.5f, 183, 184, 184.6f, 185 });
+            ss.Sort(); var ring = new List<Vector3[]>();
             foreach (var s in ss)
             {
-                float h = IH(s), b = IB(s), w = IW(s), r = IR(s), wl = w - 2.4f, rl = Mathf.Min(4f, (h - b) * 0.3f); var q = new List<Vector2> { new Vector2(0, b), new Vector2((wl - rl) * 0.5f, b), new Vector2(wl - rl, b) };
+                float h = IH(s), b = IB(s), w = IW(s), r = IR(s), wl = w - 2.4f, rl = Mathf.Min(4f, (h - b) * 0.3f), bx = Mathf.Min(29.5f, wl - rl - 0.06f); var q = new List<Vector2> { new Vector2(0, BayY(s)), new Vector2(bx, BayY(s)), new Vector2(bx + 0.02f, b), new Vector2(wl - rl, b) };
                 for (int k = 1; k <= 5; k++) { float a = (-90f + 18f * k) * Mathf.Deg2Rad; q.Add(new Vector2(wl - rl + Mathf.Cos(a) * rl, b + rl + Mathf.Sin(a) * rl)); }
                 for (int k = 1; k <= 3; k++) { float f = k / 4f; q.Add(new Vector2(Mathf.Lerp(wl, w, Mathf.Sin(f * Mathf.PI / 2f)), Mathf.Lerp(b + rl, h - r, f))); }
                 for (int k = 0; k <= 9; k++) { float a = 10f * k * Mathf.Deg2Rad, x = w - r + Mathf.Cos(a) * r; q.Add(new Vector2(x, ITop(x, s))); }
@@ -147,6 +149,22 @@ namespace Adm.EditorTools
             MeshObj(tt, "SwipeFloor", IcGrid("ict_railf", Rail(-1f, 2.2f, 17f, 24.6f), null, true, IP(40, 30, 92), true), o, no, "Rubber", false);
             // щель для чиповой карты в переднем торце
             Box(tt, "ChipSlot", IP(0, 13.2f, 1.0f), new Vector3(0.0585f, 0.0026f, 0.0030f), "Rubber", false, 0.0006f); Box(tt, "ChipLip", IP(0, 11.2f, 0.6f), new Vector3(0.0600f, 0.0012f, 0.0030f), "IctGloss", false, 0.0005f);
+
+            // --- под нижней крышкой (фото заказчика 26.12): наклейка с серийным номером, выше полка microSD/GPRS и отсек SIM-карт
+            Box(tt, "BayScrewL", IP(32.4f, IB(27f) + 0.2f, 27f), new Vector3(0.0036f, 0.0012f, 0.0036f), "Zinc", false, 0.0004f); Box(tt, "BayScrewR", IP(-32.4f, IB(27f) + 0.2f, 27f), new Vector3(0.0036f, 0.0012f, 0.0036f), "Zinc", false, 0.0004f);
+            {
+                var lb = Decal(tt, "SnLabel", IP(4.8f, BayY(25.4f) - 0.25f, 25.4f), new Vector2(0.0430f, 0.0350f), "T_IctLabel", Quaternion.LookRotation(new Vector3(0, 1f, -(BayY(40f) - BayY(10f)) / 30f), new Vector3(0, (BayY(40f) - BayY(10f)) / 30f, 1f))); lb.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Box(tt, "SimLatch", IP(-16f, BayY(66f) - 2.2f, 66.6f), new Vector3(0.0220f, 0.0036f, 0.0044f), "TermGrey", false, 0.0005f); Box(tt, "SimSquare", IP(1.8f, BayY(58f) - 0.5f, 58f), new Vector3(0.0062f, 0.0012f, 0.0064f), "IctBody", false, 0.0006f); Box(tt, "Warranty", IP(10.4f, BayY(56f) - 0.2f, 56f), new Vector3(0.0068f, 0.0003f, 0.0098f), "PcbBlack", false, 0.0006f);
+                for (int i = 0; i < 3; i++) { Box(tt, "SimPin", IP(16.4f, BayY(57f) - 0.8f, 54.6f + i * 2.5f), new Vector3(0.0022f, 0.0014f, 0.0013f), "Brass", false, 0.0003f); Box(tt, "SimPin", IP(-12.4f, BayY(60f) - 0.8f, 57.2f + i * 2.5f), new Vector3(0.0022f, 0.0014f, 0.0013f), "Brass", false, 0.0003f); }
+                Cyl(tt, "SimScrew", IP(-10.2f, BayY(53f) - 0.7f, 53f), new Vector3(0.0038f, 0.0007f, 0.0038f), "Zinc");
+                // глянцевая панель над отсеком и сама крышка заподлицо с дном
+                Mesh Low(string key, float X, float s0, float s1, float dy, int nx, int ns) { var q = new Vector3[ns + 1, nx + 1]; for (int i = 0; i <= ns; i++) for (int j = 0; j <= nx; j++) { float s = Mathf.Lerp(s0, s1, i / (float)ns); q[i, j] = IP(Mathf.Lerp(-X, X, j / (float)nx), IB(s) + dy, s); } return IcGrid(key, q, null, false, IP(0, 60f, (s0 + s1) / 2f)); }
+                MeshObj(tt, "UnderPanel", Low("ict_under", 33f, 72.6f, 103f, -0.15f, 4, 24), o, no, "IctGloss", false);
+                var cv = Group(tt, "ict_backcover"); MeshObj(cv, "Out", Low("ict_cover", 29.3f, 7.2f, 70.8f, 0.05f, 4, 40), o, no, "IctBody", false);
+                var ci = new Vector3[41, 5]; for (int i = 0; i <= 40; i++) for (int j = 0; j <= 4; j++) { float s = Mathf.Lerp(7.2f, 70.8f, i / 40f); ci[i, j] = IP(Mathf.Lerp(-29.3f, 29.3f, j / 4f), IB(s) + 1.3f, s); } MeshObj(cv, "In", IcGrid("ict_cover_in", ci, null, false, IP(0, -60f, 39f)), o, no, "IctBody", false);
+                foreach (float sx in new[] { -1f, 1f }) { var ce = new Vector3[41, 2]; for (int i = 0; i <= 40; i++) { float s = Mathf.Lerp(7.2f, 70.8f, i / 40f); ce[i, 0] = IP(sx * 29.3f, IB(s) + 0.05f, s); ce[i, 1] = IP(sx * 29.3f, IB(s) + 1.3f, s); } MeshObj(cv, "Edge", IcGrid(sx < 0 ? "ict_cover_el" : "ict_cover_er", ce, null, false, IP(0, 5f, 39f)), o, no, "IctBody", false); }
+                foreach (float s in new[] { 7.2f, 70.8f }) Box(cv, "End", IP(0, IB(s) + 0.68f, s), new Vector3(0.0586f, 0.00125f, 0.0004f), "IctBody", false, 0f);
+            }
 
             // клавиши
             Transform Key(string name, float x, float s, float ang)
