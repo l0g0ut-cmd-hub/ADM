@@ -3972,7 +3972,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
 
         // ------------------------------------------------------------------ реквизит для видеоинструкции (только программа съёмки)
         /// <summary>Детали, которые в съёмке двигаются по отдельности: в общую сетку их не сливаем.</summary>
-        static readonly string[] FilmKeep = { "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "PrnLed", "KeyCylinder", "KeyFace", "KeyNumber", "zone_pawl", "InsertArrow", "Cloth", "Piping", "PipingUpper", "LabelPocket", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket", "SealTag", "SealTag2", "SealTail2", "ict_backcover" };
+        static readonly string[] FilmKeep = { "ict_topcover", "mb_l1", "mb_l2", "mb_l3", "mb_l4", "UZO_Lever", "UZO_LeverSlot", "PowerCable", "PowerButton", "Led0", "Led1", "Led2", "PrnLed", "KeyCylinder", "KeyFace", "KeyNumber", "zone_pawl", "InsertArrow", "Cloth", "Piping", "PipingUpper", "LabelPocket", "Plunger", "BagSwitchPlunger", "BagSwitchTip", "DoorSwitchPin", "SW2Cap", "SW3Cap", "SW4Cap", "StopScrewStored", "StopScrewSocket", "SealTag", "SealTag2", "SealTail2", "ict_backcover" };
 
         static Transform FindIn(Transform root, string name) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
 
