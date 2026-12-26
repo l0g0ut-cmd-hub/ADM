@@ -183,10 +183,10 @@ def camz(fov, px, py):                       # камера напротив т�
     c, t = (-0.952, 0.995, 0.748), (-0.879, 0.876, 1.088); f = [t[i] - c[i] for i in range(3)]; n = math.sqrt(sum(v * v for v in f)); f = [v / n for v in f]
     r = (f[2], 0, -f[0]); q = math.hypot(r[0], r[2]); r = [v / q for v in r]; u = (f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]); k = 0.000335; a, b = (px - 462) * k, (260 - py) * k
     d = [r[i] * a + u[i] * b for i in range(3)]; return ' '.join(f'{c[i] + d[i]:.4f}' for i in range(3)) + '  ' + ' '.join(f'{t[i] + d[i]:.4f}' for i in range(3)) + f' {fov}'
-LR, LP = (0.0, 0, 0.0), (0, 0, 0)
-shot('11a_usb_noutbuk', 4.6, ON + [KP, '0 force service_drawer open 0.01', '0.3 usb 1'], '0 where Laptop\n', """
-0   -0.60 1.04 0.50  -0.70 0.76 0.90 30
-4.6 -0.60 1.04 0.50  -0.70 0.76 0.90 30""", 0.4)
+shot('11a_usb_noutbuk', 4.6, ON + [KP, '0 force service_drawer open 0.01', '0.3 usb 1\n0.4 by USB_Line 0.0587 0 -0.0125 0 0 0 0.01'], '0.9 by USB_Line -0.0587 0 0.0125 0 0 0 1.4\n', """
+0   -0.590 0.945 0.640  -0.722 0.757 0.868 28
+2.6 -0.600 0.925 0.665  -0.738 0.757 0.872 21
+4.6 -0.602 0.922 0.668  -0.740 0.757 0.873 20""", 0.4)
 shot('11b_usb', 6.0, ON + [KP, '0.06 force safe_door open 0.01', '0 force service_drawer open 0.01', '0.3 usb 1\n0.4 by USB_Line 0 0 -0.060 0 0 0 0.01'], """
 0.7 by USB_Line 0 0 0.060 0 0 0 1.6""", """
 0   -0.60 1.04 -0.46  -0.230 0.640 -0.020 34
