@@ -4096,7 +4096,11 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     var hold = Group(b, "fp_fold" + i); var fb = UnityEngine.Object.Instantiate(spare.gameObject, hold).transform; fb.name = "Fold"; fb.localPosition = Vector3.zero; fb.localRotation = ident; fb.localScale = spare.localScale;
                     foreach (var cn in new[] { "SpareCloth", "SpareStrap" }) { var ct = FindIn(fb, cn); if (ct != null) ct.localPosition += new Vector3(0, 0.0170f, 0); }   // ткань заправлена в раму
                     float H2 = BagFrameH, zf2 = -BagFrameD / 2f; Vector3 P(float px, float py, float pz) => new Vector3(px * 0.001f, py * 0.001f - H2 / 2f, zf2 + pz * 0.001f);
-                    if (i == 2) { var sn = FindIn(fb, "BagSn"); if (sn != null) sn.GetComponent<Renderer>().sharedMaterial = TexMat("T_BagSn2", false); }
+                    if (i == 2)
+                    {   // второй вариант: номер не на планке, а на табличке сверху рамы (заказчик, 26.12)
+                        var sn = FindIn(fb, "BagSn"); if (sn != null) UnityEngine.Object.DestroyImmediate(sn.gameObject);
+                        foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial == TexMat("T_BagInstall", false) && r.name != "ArrowSilver") r.sharedMaterial = TexMat("T_BagInstallSn", false);
+                    }
                     // пломба створки: отведена вправо, чтобы был виден серийный номер
                     Cyl(fb, "SealPin", P(0, 103.2f, 1.5f), new Vector3(0.0067f, 0.0080f, 0.0067f), "Chrome", Quaternion.Euler(90, 0, 0));
                     MeshObj(fb, "SealLoop", AdmMeshKit.Tube("fold_seal1_loop", new[] { P(38f, 77f, -2f), P(21f, 93f, -1.5f), P(6f, 105f, 0f), P(0, 106.6f, 0f), P(-5f, 102f, 0f), P(1f, 88f, -1f), P(18f, 76f, -2f), P(36f, 71f, -2.5f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);

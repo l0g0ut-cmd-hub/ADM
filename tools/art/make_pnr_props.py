@@ -101,6 +101,14 @@ def sealgpb(n, name):                                # синяя пломба �
 def bagsn(n, name):                                  # серийный номер мешка: наклейка 50×12 мм на красной планке, края под шайбами винтов
     q = 24; W, H = 50 * q, 12 * q; im = Image.new('RGB', (W, H), (224, 222, 216)); d = ImageDraw.Draw(im); d.rectangle((3, 3, W - 4, H - 4), outline=(90, 88, 86), width=4)
     barh(d, 11.6 * q, 1.4 * q, 27 * q, 4.6 * q, n, (26, 25, 28)); d.text((25 * q, 8.6 * q), n, font=FN(4.9 * q, 'Regular'), fill=(26, 25, 28), anchor='mm'); im.save(f'{TX}/{name}.png')
-cashbag(); termlabel(); seal('0100201', 'T_SealA'); seal('0100202', 'T_SealB'); ict()
+def install2(n):                                     # табличка сверху рамы, вариант с серийным номером (фото заказчика 26.12): слева рисунок и галочка, справа текст, внизу штрихкод
+    q = 14; W, H = 124 * q, 43 * q; YY = 43 / 33; im = Image.new('RGB', (W, H), (232, 233, 231)); d = ImageDraw.Draw(im); k = (92, 94, 98); P = lambda *p: [(x * q, (y + 3) * q) for x, y in p]
+    d.text((61 * q, 2.6 * q), 'УСТАНОВКА МЕШКА В АДМ:', font=FN(3.9 * q), fill=k)
+    for y, t in ((7.6, 'УСТАНАВЛИВАТЬ МЕШОК ТОЛЬКО'), (10.8, 'В ОТКРЫТОМ ВИДЕ'), (15.4, 'ПЕРЕД УСТАНОВКОЙ РАСПРАВИТЬ'), (18.6, 'ТКАНЬ МЕШКА')): d.text((61 * q, y * YY * q), t, font=FN(3.3 * q, 'Regular'), fill=k)
+    d.polygon(P((3, 17), (28, 5), (42, 11.5), (17, 25)), fill=(84, 86, 90)); d.polygon(P((3, 17), (17, 25), (17, 30), (3, 22)), fill=(112, 114, 118)); d.polygon(P((17, 25), (42, 11.5), (42, 15), (20, 27)), fill=(98, 100, 104))
+    d.polygon(P((7, 16.6), (17.5, 11.6), (28, 16.8), (17.6, 22)), fill=(104, 190, 70)); d.polygon(P((19.6, 10.8), (26, 7.8), (36, 12.6), (29.6, 15.8)), fill=(232, 233, 231), outline=(190, 40, 48)); d.line(P((13, 14.4), (23.5, 19.4)), fill=(60, 120, 44), width=4)
+    d.line(P((36, 23), (40, 27), (49, 17.6)), fill=(112, 188, 64), width=int(2.4 * q), joint='curve'); d.text((25 * q, 36.5 * q), 'МЕШОК ОТКРЫТ', font=FN(2.8 * q), fill=k); d.text((59 * q, 35.0 * q), 'СЕРИЙНЫЙ НОМЕР', font=FN(2.8 * q), fill=k)
+    barh(d, 90 * q, 28.6 * q, 24 * q, 6.0 * q, n, (60, 61, 64)); d.text((102 * q, 37.8 * q), n, font=FN(5.2 * q), fill=(66, 67, 70), anchor='mm'); im.save(f'{TX}/T_BagInstallSn.png')
+install2('2300122'); cashbag(); termlabel(); seal('0100201', 'T_SealA'); seal('0100202', 'T_SealB'); ict()
 for i, n in enumerate(('0540101', '0540102', '0540103', '0540104')): sealgpb(n, f'T_SealG{i + 1}')
-bagsn('1900121', 'T_BagSn1'); bagsn('1900122', 'T_BagSn2')
+bagsn('1900121', 'T_BagSn1')
