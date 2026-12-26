@@ -253,7 +253,7 @@ namespace Adm
                 case "force":             // force узел open|close|remove|install длительность — только движение, без проверок прошивки
                 {
                     var c = _m.Get(a[2]) ?? throw new Exception("нет узла " + a[2]);
-                    if (a[3] == "open" || a[3] == "close") c.ForceOpen(a[3] == "open"); else c.ForceInstalled(a[3] == "install");
+                    if (a[3] == "open" || a[3] == "close") c.ForceOpen(a[3] == "open"); else if (a[3] == "lock" || a[3] == "unlock") { c.ForceLocked(a[3] == "lock"); break; } else c.ForceInstalled(a[3] == "install");
                     StartMove(c, F(a[4])); break;
                 }
                 // --- реквизит: любой предмет сцены по имени

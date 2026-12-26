@@ -270,7 +270,7 @@ tshot('19g_vernut_kassu', 17.6, ['0 term cash 0'], '0.80 tkey dot\n0.84 tkey Y\n
 # ------------------------------------------------------------------ вход в сервис
 LCD = '0.168 0.836 0.072  0.194 0.650 0.243'
 def lshot(name, dur, st, cues, cam=LCD, f=32, f2=31): shot(name, dur, st, cues, f'\n0 {cam} {f}\n{dur} {cam} {f2}', 0.4)
-lshot('20a_punkt_servis', 5.6, ON + [DOOR, NOBAG], '1.2 key right\n3.2 key play\n')
+lshot('20a_punkt_servis', 6.2, ON + [DOOR, NOBAG], '1.15 sens sens_safe_door 1\n1.15 sens sens_lock 1\n1.15 sens sens_bag 1\n1.15 sens sens_bag_shutter 0\n1.2 key right\n1.9 key right\n2.6 key right\n4.0 key play\n')
 CARDIN = '0.1386 0.6872 0.5516 0 82 0'
 shot('20b_karta_pin', 9.6, TERMON + ['0 vis EngineerCard 1', '0 put EngineerCard 0.1580 0.7000 0.4100 0 82 0', '0 term insert'], f"""
 0.7 go EngineerCard {CARDIN} 1.5
@@ -437,7 +437,7 @@ shot('28b_rukoyatka', 4.8, CLOSED, '0.6 bail open 0.5\n1.3 ring close 1.5\n3.2 b
 0   0.20 0.42 -0.26  0.058 0.272 0.250 32
 4.8 0.17 0.39 -0.20  0.058 0.272 0.250 30""", 0.4)
 # ------------------------------------------------------------------ зона валидатора, крышка, пломба, фиксатор
-CL = [x for x in CLOSED if not x.startswith('0 spot') and x != '0 ring open 0.01'] + ['0 do terminal AuthService', '0.05 ring close 0.01\n0.05 force safe_door lock 0']
+CL = [x for x in CLOSED if not x.startswith('0 spot') and x != '0 ring open 0.01'] + ['0 do terminal AuthService', '0.05 ring close 0.01\n0.15 sens sens_lock 1']
 shot('29a_zona_validatora', 4.0, CL, '0.6 force validator_drawer open 1.9\n', """
 0   0.62 1.10 -1.06  0.08 0.62 0.10 38
 4.0 0.52 1.10 -0.98  0.08 0.62 0.06 37""", 0.4)
@@ -561,7 +561,7 @@ shot('35_zona_validatora_nazad', 4.0, CL + [VF], '0.6 force validator_drawer clo
 
 
 # ------------------------------------------------------------------ PAN-ключ, инфо терминала, криптограмма
-READY = ON + ['0.05 ring close 0.01\n0.05 force safe_door lock 0', '0.02 force bag install 0.01\n0.02 vis bag 1', '0.1 do terminal AuthService', OPENSD]
+READY = ON + ['0.05 ring close 0.01\n0.15 sens sens_lock 1', '0.02 force bag install 0.01\n0.02 vis bag 1', '0.1 do terminal AuthService', OPENSD]
 SW = dict(plus=(-.1552, .5786, .2120), minus=(-.1552, .5786, .2033), set=(-.1552, .5786, .1946)); PSU = '0.05 force psu open 0.01'
 SWCAM = """
 0   -0.135 0.900 0.150  -0.130 0.580 0.215 30
@@ -615,9 +615,9 @@ sheet('43c_chek_nastroek', 7.0, 'settings', 221)
 shot('44a_zona_servisa_zakryt', 5.0, READY + [PSU], '0.5 force psu close 1.3\n1.9 force service_drawer close 2.2\n', """
 0   0.44 1.16 -1.10  -0.02 0.58 0.10 38
 5.0 0.50 1.12 -1.14  0.00 0.58 0.18 37""", 0.4)
-FIN = ON + ['0.05 ring close 0.01\n0.05 force safe_door lock 0', '0.02 force bag install 0.01\n0.02 vis bag 1']
+FIN = ON + ['0.05 ring close 0.01\n0.15 sens sens_lock 1', '0.02 force bag install 0.01\n0.02 vis bag 1']
 lshot('44b_gotov_k_rabote', 8.4, READY, '0.2 force service_drawer close 0.01\n')
-lshot('45a_test_svyazi', 8.6, FIN, '1.0 key right\n1.8 key right\n2.6 key right\n3.8 key play\n')
+lshot('45a_test_svyazi', 8.6, FIN, '0.8 key right\n1.4 key right\n2.0 key right\n2.6 key right\n3.2 key right\n4.5 key play\n')
 shot('45b_chek_testa_svyazi', 6.0, FIN, '0.8 paper comm 118 3.6\n', PRN % 6.0, 0.4)
 sheet('45c_chek_svyazi', 5.6, 'comm', 130)
 shot('46a_kassir', 6.0, FIN, """
@@ -629,10 +629,10 @@ shot('46a_kassir', 6.0, FIN, """
 3.0 -1.52 1.32 -2.06   0.84 0.86 -0.16  40
 6.0 -1.20 1.24 -1.70   0.60 0.80  0.05  40""", 0.5)
 lshot('46b_vnesenie', 5.0, FIN, '1.0 key play\n2.4 key play\n')
-shot('46c_kupyura', 5.4, FIN + ['-0.3 key play\n-0.2 key play'], '1.4 do validator_drawer InsertBanknote\n', """
+shot('46c_kupyura', 5.4, FIN + ['0.30 key play\n0.42 key play'], '1.4 do validator_drawer InsertBanknote\n', """
 0   0.32 0.98 -0.20  0.120 0.650 0.230 32
 5.4 0.30 0.94 -0.14  0.130 0.650 0.230 30""", 0.4)
-lshot('46d_zavershit', 6.4, FIN + ['-0.3 key play\n-0.2 key play\n-0.1 do validator_drawer InsertBanknote'], '1.4 key stop\n')
+lshot('46d_zavershit', 6.4, FIN + ['0.30 key play\n0.42 key play\n0.62 do validator_drawer InsertBanknote'], '1.4 key stop\n')
 shot('46e_chek_vneseniya', 6.0, FIN, '0.8 paper deposit 118 3.8\n', PRN % 6.0, 0.4)
 sheet('46f_chek', 6.0, 'deposit', 142)
 # ------------------------------------------------------------------ фото и акт
