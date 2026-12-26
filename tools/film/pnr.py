@@ -641,6 +641,11 @@ shot('46c_kupyura', 5.4, FIN + ['0.30 key play\n0.42 key play'], '1.4 do validat
 lshot('46d_zavershit', 6.4, FIN + ['0.30 key play\n0.42 key play\n0.62 do validator_drawer InsertBanknote'], '1.4 key stop\n')
 shot('46e_chek_vneseniya', 6.0, FIN, '0.8 paper deposit 118 3.8\n', PRN % 6.0, 0.4)
 sheet('46f_chek', 6.0, 'deposit', 142)
+shot('46g_kassir_obuchenie', 8.0, FIN, """
+-0.8 pace cashier 0.86 0.92 160
+-0.8 warp cashier 0.92 -0.16 285""", """
+0   -1.05 1.30 -1.55   0.52 0.90  0.00  38
+8.0 -0.80 1.32 -1.62   0.54 0.92  0.00  36""", 0.5)
 # ------------------------------------------------------------------ фото и акт
 def photo(name, dur, st, tgt, frm, cam0, cam1, f0=30, f1=28):
     x, y, z = tgt; d = [frm[i] - tgt[i] for i in range(3)]; P = lambda k: ' '.join(f'{tgt[i] + d[i] * k:.4f}' for i in range(3)); T = f'{x} {y} {z}'
