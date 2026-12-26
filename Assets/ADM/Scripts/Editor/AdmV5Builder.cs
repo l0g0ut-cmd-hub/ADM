@@ -4182,7 +4182,7 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             var vs = FindIn(_root, "sens_validator_pos");
             if (vs != null)
             {
-                var g = Group(vs, "fp_latch"); g.localPosition = new Vector3(0.0475f, -0.0118f, 0.0030f);
+                var g = Group(vs, "fp_latch"); g.localPosition = new Vector3(-0.0428f, -0.0118f, -0.0011f);   // на двух резьбовых втулках площадки, с другой стороны от красных наконечников (фото и заказчик 26.12)
                 // снятый фиксатор в руке (фото заказчика 26.12): основание с двумя пазами, винты М3 под шестигранник с шайбами, короб с заклёпкой, две пары лап с роликами Ø9
                 Box(g, "Base", new Vector3(0, 0.0006f, 0), new Vector3(0.0340f, 0.0011f, 0.0140f), "Zinc", false, 0.0005f);
                 foreach (float sx in new[] { -0.0112f, 0.0112f })

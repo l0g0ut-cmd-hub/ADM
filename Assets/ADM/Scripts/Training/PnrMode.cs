@@ -20,7 +20,7 @@ namespace Adm
         sealed class Step { public string name, section, text; public readonly List<Cue> setup = new List<Cue>(), cues = new List<Cue>(); public readonly List<Gate> gates = new List<Gate>(); public readonly List<float[]> cam = new List<float[]>(); public float end; }
         const float CamHz = 10f;
         readonly List<Step> _steps = new List<Step>();
-        static readonly string[] Props = { "fp_coil", "fp_key", "fp_tie", "fp_box1", "fp_box2", "fp_tbox", "fp_handR", "fp_handL", "fp_pinchR", "fp_pinchL", "fp_finger", "fp_driver", "fp_mark", "fp_phone", "fp_bill", "fp_note", "fp_stopscrew" };
+        static readonly string[] Props = { "fp_coil", "fp_key", "fp_tie", "fp_box1", "fp_box2", "fp_tbox", "fp_handR", "fp_handL", "fp_pinchR", "fp_pinchL", "fp_finger", "fp_driver", "fp_mark", "fp_row", "fp_phone", "fp_bill", "fp_note", "fp_stopscrew" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { Active = false; if (!AdmClock.Film && Resources.Load<TextAsset>("Pnr/steps") != null) new GameObject("PnrMode").AddComponent<PnrMode>(); }

@@ -223,7 +223,7 @@ shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
 0    {camz(25.5, 480, 300)}
 7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
-shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.4 putat fp_mark TermPaper 0.001 0.0753 0.0831 -66.0 3.4 -3.1\n2.4 scale fp_mark 2.6 1 0.32 0.01\n', """
+shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.3 scale fp_row 1.25 1 1.6 0.01\n2.5 putat fp_row TermPaper -0.0055 0.0757 0.0837 -65.0 0 0\n2.5 scale fp_row 1 1 1 0.5\n', """
 0   0.150 1.030 0.350  0.126 0.752 0.660 30
 2.0 0.140 1.000 0.440  0.122 0.785 0.720 17
 6.0 0.140 0.998 0.443  0.122 0.784 0.720 15""", 0.4)
@@ -298,7 +298,7 @@ shot('19e_cd_klyuchey', 8.4, TERMON + ['0 term cash 0', '0 term settings'], '0.8
 3.4 {TCAM} 29
 5.0 0.150 1.030 0.350  0.126 0.752 0.660 31
 8.4 0.148 0.975 0.420  0.124 0.775 0.695 27""", 0.4)
-shot('19f_klyuch_09', 5.0, TERMON + ['0 sheet chek keys 0.02 0.905 0.30 38 0 0'], '1.6 putat fp_mark chek -0.004 -0.0123 -0.0022 90 0 0\n1.6 scale fp_mark 2.6 1 0.32 0.01\n', """
+shot('19f_klyuch_09', 5.0, TERMON + ['0 sheet chek keys 0.02 0.905 0.30 38 0 0'], '1.5 scale fp_row 1.25 1 1.6 0.01\n1.6 putat fp_row chek -0.0055 -0.0124 -0.0022 90 0 0\n1.6 scale fp_row 1 1 1 0.5\n', """
 0   0.02 1.060 0.085  0.02 0.905 0.300 26
 5.0 0.02 1.045 0.110  0.02 0.903 0.301 22""", 0.4)
 tshot('19g_vernut_kassu', 17.6, ['0 term cash 0'], '0.80 tkey dot\n0.84 tkey Y\n3.6 tkey F\n' + keys(4.6, PW, 0.38) + '7.4 tkey G\n9.0 tkey G\n12.0 tkey f2\n13.2 tkey G\n')
@@ -408,14 +408,13 @@ def bagscale(t, s0, s1, d, wx=1.0):            # ткань раскрывает
 S0 = 0.42; steps = [S0, 0.52, 0.62, 0.73, 0.84, 0.93, 1.0]; pat = ''
 for i in range(6):
     t = 2.4 + i * 0.85; sx = 0.030 if i % 2 else -0.030; hy = BY - 0.055 - 0.022 * i
-    pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .045:.3f} 84 {8 if i % 2 else -8} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
+    pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .010:.3f} 74 {186 if i % 2 else 174} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
 shot('24a_raspravit_meshok', 9.6, BASE[:-1] + ['0.02 vis bag 1', f'0.20 put bag {BX} {BY} {BZ} 0 0 0', '\n'.join('0.30 ' + l.split(' ', 1)[1] for l in bagscale(0, 1, S0, 0.01).strip().splitlines()), '0 spot Fill 0.75 1.25 -1.60  0.12 0.35 -0.50  3.0 40 1.4  1.0 0.98 0.95  0'], f"""
-0.2 put fp_handR {BX + .02} 0.900 {BZ - .02:.3f} 84 0 0
-0.0 put fp_pinchL {BX - .108:.3f} {BY + .010:.3f} {BZ - .030:.3f} 14 72 0
-0.9 go fp_handR {BX} {BY + .010:.3f} {BZ + .045:.3f} 84 0 0 1.3
-{pat}7.9 go fp_handR {BX + .02} 1.000 {BZ - .05:.3f} 80 0 0 1.2""", f"""
-0   0.62 1.02 -1.28  {BX} 0.42 {BZ} 40
-9.6 0.52 0.98 -1.34  {BX} 0.38 {BZ} 40""", 0.4)
+0.05 put fp_handR {BX} {BY + .010:.3f} {BZ + .010:.3f} 74 180 0
+0.0 put fp_pinchL {BX + .118:.3f} {BY + .012:.3f} {BZ + .020:.3f} 46 205 0
+{pat}""", f"""
+0   -0.12 0.94 -1.16  {BX} 0.42 {BZ} 38
+9.6 -0.08 0.92 -1.17  {BX} 0.40 {BZ} 38""", 0.4)
 BAGIN = '0.02 vis bag 1\n'
 shot('24b_ustanovit_meshok', 7.0, BASE[:-1] + [BAGIN + '0.20 put bag 0.0783 0.4551 -0.260 0 0 0', IN1], """
 0.5 go bag 0.0783 0.4551 0.180 0 0 0 1.8
@@ -485,7 +484,7 @@ shot('29a_zona_validatora', 4.0, CL, '0.6 force validator_drawer open 1.9\n', ""
 0   0.62 1.10 -1.06  0.08 0.62 0.10 38
 4.0 0.52 1.10 -0.98  0.08 0.62 0.06 37""", 0.4)
 VO = '0 force validator_drawer open 0.01'
-shot('29b_lapka_upor', 5.6, CL + [VO], finger(1.8, -0.0300, 0.6300, 0.2250, -58, 0, hold=2.4, travel=0.030, come=0.7) + '1.8 force zone_pawl open 0.45\n2.5 force validator_drawer open 1.6\n', """
+shot('29b_lapka_upor', 5.6, CL + [VO], '0.40 put fp_pinchR 0.060 0.740 0.215 50 -80 0\n0.45 go fp_pinchR -0.0270 0.6340 0.2230 50 -80 0 1.15\n1.7 parent fp_pinchR zone_pawl\n4.3 parent fp_pinchR none\n4.32 by fp_pinchR 0.10 0.120 0 0 0 0 0.9\n' + '1.8 force zone_pawl open 0.45\n2.5 force validator_drawer open 1.6\n', """
 0   -0.30 0.92 -0.02  -0.028 0.650 0.255 27
 2.4 -0.28 0.91 -0.02  -0.028 0.650 0.250 27
 5.6 0.30 1.16 -0.70  0.04 0.63 0.12 38""", 0.4)
@@ -546,11 +545,11 @@ shot('32_foto_plomby_pedestala', 5.4, CL + OFF, """
 2.8 0.130 1.120 0.080  0.056 0.690 0.390 27
 5.4 0.125 1.110 0.090  0.056 0.690 0.390 25""", 0.4)
 LCAM = """
-0   0.250 0.780 0.330  0.123 0.602 0.578 24
-%s  0.235 0.760 0.360  0.123 0.602 0.578 20"""
+0   0.075 0.860 0.330  0.034 0.602 0.576 24
+%s  0.068 0.840 0.360  0.034 0.602 0.576 20"""
 shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 2.0, 2) + '0.8 flash fp_latch 0.5 0.2 0.02 0.55 4\n3.0 vis fp_mark 0\n' + """
-3.2 put fp_driver 0.1123 0.700 0.5808 0 0 0
-3.3 go fp_driver 0.1123 0.6020 0.5808 0 0 0 0.6
+3.2 put fp_driver 0.0220 0.700 0.5767 0 0 0
+3.3 go fp_driver 0.0220 0.6020 0.5767 0 0 0 0.6
 4.0 screw fp_driver y 0.0010 -540 0.6
 4.0 screw fp_latchscrewL y 0.0010 -540 0.6
 4.8 by fp_latch 0 0 -0.0040 0 0 0 1.1
@@ -559,15 +558,15 @@ shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 
 6.3 screw fp_latchscrewL y -0.0010 540 0.6
 7.2 screw fp_driver y 0.1400 0 0.8""", LCAM % 8.6, 0.4)
 shot('33b_fiksator_snyat', 7.0, CL + OFF, """
-0.3 put fp_driver 0.1123 0.700 0.5808 0 0 0
-0.4 go fp_driver 0.1123 0.6020 0.5808 0 0 0 0.5
+0.3 put fp_driver 0.0220 0.700 0.5767 0 0 0
+0.4 go fp_driver 0.0220 0.6020 0.5767 0 0 0 0.5
 1.0 screw fp_driver y 0.0090 -1440 1.0
 1.0 screw fp_latchscrewL y 0.0090 -1440 1.0
 2.1 screw fp_driver y 0.0800 0 0.4
 2.1 screw fp_latchscrewL y 0.0800 0 0.4
 2.5 vis fp_latchscrewL 0
-2.6 put fp_driver 0.1347 0.680 0.5808 0 0 0
-2.65 go fp_driver 0.1347 0.6020 0.5808 0 0 0 0.45
+2.6 put fp_driver 0.0444 0.680 0.5767 0 0 0
+2.65 go fp_driver 0.0444 0.6020 0.5767 0 0 0 0.45
 3.2 screw fp_driver y 0.0090 -1440 1.0
 3.2 screw fp_latchscrewR y 0.0090 -1440 1.0
 4.3 screw fp_driver y 0.1200 0 0.5

@@ -43,6 +43,10 @@ namespace Adm.EditorTools
             // кольцо-указатель радиусом 10 мм вокруг оси y
             var m = Group(_root, "fp_mark"); var c = new List<Vector3>(); for (int i = 0; i <= 64; i++) { float a = i / 64f * 2f * Mathf.PI; c.Add(new Vector3(Mathf.Cos(a) * 0.010f, 0, Mathf.Sin(a) * 0.010f)); }
             MeshObj(m, "Ring", AdmMeshKit.Tube("fp_mark", c.ToArray(), 0.00075f, 12, 1), Vector3.zero, id, "FilmMark", false).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; m.localPosition = far;
+            // рамка вокруг строки чека: 43×4,4 мм, в плоскости xz
+            var w = Group(_root, "fp_row"); var f = new List<Vector3>(); const float hx = 0.0215f, hz = 0.0022f, rr = 0.0011f;
+            for (int q = 0; q < 4; q++) for (int i = 0; i <= 6; i++) { float a = (q * 90f + i * 15f) * Mathf.Deg2Rad; f.Add(new Vector3((q == 0 || q == 3 ? 1 : -1) * (hx - rr) + Mathf.Cos(a) * rr, 0, (q < 2 ? 1 : -1) * (hz - rr) + Mathf.Sin(a) * rr)); }
+            f.Add(f[0]); MeshObj(w, "Frame", AdmMeshKit.Tube("fp_row", f.ToArray(), 0.00028f, 8, 1), Vector3.zero, id, "FilmMark", false).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; w.localPosition = far;
         }
     }
 }
