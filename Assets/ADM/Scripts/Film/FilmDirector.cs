@@ -270,7 +270,7 @@ namespace Adm
                     var t = Obj(a[2]); var axv = a[3] == "x" ? Vector3.right : a[3] == "y" ? Vector3.up : Vector3.forward; var m = AddMove(t, t.localPosition + t.localRotation * axv * F(a[4]), t.localRotation, F(a[6])); m.spin = F(a[5]); m.spinAxis = axv; break;
                 }
                 case "scale": { var t = Obj(a[2]); var m = AddMove(t, new Vector3(F(a[3]), F(a[4]), F(a[5])), t.localRotation, F(a[6])); m.scale = true; m.p0 = t.localScale; break; }
-                case "press": { var t = All(a[2])[0]; _hold.RemoveAll(h => h.t == t); _hold.Add(new Hold { t = t, home = t.localPosition, d = new Vector3(F(a[3]), F(a[4]), F(a[5])), at = _now, hold = F(a[6]) }); break; }   // нажать и отпустить
+                case "press": foreach (var t in All(a[2])) { _hold.RemoveAll(h => h.t == t); _hold.Add(new Hold { t = t, home = t.localPosition, d = new Vector3(F(a[3]), F(a[4]), F(a[5])), at = _now, hold = F(a[6]) }); break; }   // нажать и отпустить
                 case "vis": foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = a[3] == "0"; break;
                 case "col":               // col объект r g b свечение — лампочки ИБП и т. п.
                     foreach (var t in All(a[2])) foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { var m = r.material; var c = new Color(F(a[3]), F(a[4]), F(a[5])); m.color = c; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * F(a[6])); }
@@ -288,6 +288,7 @@ namespace Adm
                     var q0 = Quaternion.LookRotation(tg - w, Mathf.Abs((tg - w).normalized.y) > 0.92f ? Vector3.forward : Vector3.up); var par = t.parent;
                     if (d <= 0f) t.SetPositionAndRotation(w, q0); else AddMove(t, par.InverseTransformPoint(w), Quaternion.Inverse(par.rotation) * q0, d); break;
                 }
+                case "where": foreach (var t in All(a[2])) Debug.Log(FormattableString.Invariant($"FILM {_now:0.00} где {a[2]}: {t.position.x:0.0000} {t.position.y:0.0000} {t.position.z:0.0000} поворот {t.eulerAngles.x:0.0} {t.eulerAngles.y:0.0} {t.eulerAngles.z:0.0}")); break;
                 case "snap": _flash = _now; break;   // снимок: вспышка телефона и моргание экрана
                 case "offset": _m.Get(a[2]).removedOffset = new Vector3(F(a[3]), F(a[4]), F(a[5])); break;
                 case "shift":             // shift узел x y z длительность — увести снятый узел дальше
@@ -367,7 +368,14 @@ namespace Adm
         List<Transform> All(string n)
         {
             if (_names.TryGetValue(n, out var l)) return l;
-            l = new List<Transform>(); foreach (var t in Resources.FindObjectsOfTypeAll<Transform>()) if (t.name == n && t.gameObject.scene.IsValid()) l.Add(t);
+            // имя или путь «узел/деталь»: деталь ищется внутри узла
+            l = new List<Transform>(); int sl = n.IndexOf('/'); string own = sl < 0 ? null : n.Substring(0, sl), nm = sl < 0 ? n : n.Substring(sl + 1);
+            foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+            {
+                if (t.name != nm || !t.gameObject.scene.IsValid()) continue;
+                if (own != null) { var q = t.parent; while (q != null && q.name != own) q = q.parent; if (q == null) continue; }
+                l.Add(t);
+            }
             if (l.Count == 0) throw new Exception("нет предмета " + n); return _names[n] = l;
         }
         Transform Obj(string n)   // узел АДМ сам держит своё место — в съёмке его ведём мы
