@@ -181,10 +181,11 @@ namespace Adm.EditorTools
                         desc = "Заменить = аварийное извлечение мешка (Manual_Bag_jam)" },
                 new D { id = "sens_safe_door", name = "Датчик двери сейфа (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" },
                         desc = "Вверху левой стенки сейфа, под кожухом на 4 винтах" },
-                new D { id = "sens_bag", name = "Датчик мешка (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR },
-                        desc = "На двери сейфа вверху, в нише кожуха. При закрытой двери толкатель упирается в раму мешка: нет мешка — датчик не нажат" },
+                new D { id = "sens_bag", name = "Датчик мешка (концевик KDN-1)", pn = "T-06174", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" },
+                        desc = "В глубине сейфа под потолком, в конце направляющих мешка, на регулируемом кронштейне. Задвинутый до конца мешок рамой нажимает толкатель" },
                 new D { id = "sens_lock", name = "Датчик замка — микропереключатель SM5-03P-28G-G (в двери под кожухом)", pn = "T-06262", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "door_cover" } },
-                new D { id = "sens_bag_shutter", name = "Датчик шторки мешка (KBM-1, н.з.)", pn = "T-06568", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR }, reqRem = new[] { "bag" } },
+                new D { id = "sens_bag_shutter", name = "Датчик створки мешка (концевик KBM-1, н.з.)", pn = "T-06568", zone = AdmZone.Safe, repl = true, adj = true, meas = true, coll = true, reqOpen = new[] { DOOR },
+                        desc = "На двери сейфа вверху у кромки замка, в нише кожуха. Проверяет, что створка мешка открыта до конца: 0 — открыта, 1 — нет" },
 
                 // Снаружи
                 N("terminal", "Терминал Ingenico ICT220 и карты", "T-06037", AdmZone.Head),
@@ -1033,8 +1034,34 @@ namespace Adm.EditorTools
             Cyl(sDoor.transform, "Plunger", new Vector3(0, 0, -0.0075f), new Vector3(0.0074f, 0.0115f, 0.0074f), "White", Quaternion.Euler(90, 0, 0));
             Sensor(sDoor, 4, AdmMachine.SafeDoorId, SensorWatch.Closed, "XP1.1-2");
 
-            var sBag = Node("sens_bag", _root, new Vector3(0.06f, SafeH - 0.04f, 0.13f));
-            _sensBag = sBag;   // стоит на двери (фото v5), геометрия — в BuildDoor
+            // KDN-1 мешка: в конце направляющих, на кронштейне под потолком, толкателем к двери (Manual_I020, три фото; место подтвердил заказчик 26.12).
+            // Начало координат — лицо белой планки против толкателя; рама мешка (задняя стенка z = 0,146) стоит на его конце
+            var sBag = Node("sens_bag", _root, new Vector3(BagX, 0.5035f, 0.1580f));
+            sBag.GetComponent<AdmComponent>().removedOffset = new Vector3(0, -0.1100f, -0.3600f);
+            {
+                var kt = sBag.transform; Vector2 K(float mx, float mz) => new Vector2(mx * 0.001f, mz * 0.001f);
+                Box(kt, "BagSwitchPlate", new Vector3(0, 0, 0.0008f), new Vector3(0.0420f, 0.0165f, 0.0016f), "White", true, 0.0004f);
+                MeshObj(kt, "BagSwitchBody", AdmMeshKit.Plate("bag_kdn212", new[] { K(-16.8f, 1.5f), K(14.6f, 1.5f), K(12.6f, 16.6f), K(11.4f, 19f), K(9.6f, 20.5f), K(7.6f, 21.4f), K(-16.8f, 21.4f) }, 0.0136f, 'y'), Vector3.zero, Quaternion.identity, "White", true);
+                foreach (var (rx, rz) in new[] { (-14.0f, 5.4f), (-14.0f, 17.2f), (9.6f, 7.4f) }) Cyl(kt, "BagSwitchBoss", new Vector3(rx * 0.001f, -0.0070f, rz * 0.001f), new Vector3(0.0030f, 0.0006f, 0.0030f), "White");
+                Cyl(kt, "BagSwitchCollar", new Vector3(0.0044f, 0, -0.0021f), new Vector3(0.0092f, 0.0042f, 0.0092f), "White", Quaternion.Euler(90, 0, 0));
+                Cyl(kt, "BagSwitchPlunger", new Vector3(0.0044f, 0, -0.0069f), new Vector3(0.0064f, 0.0058f, 0.0064f), "White", Quaternion.Euler(90, 0, 0));
+                MeshObj(kt, "BagSwitchTip", AdmMeshKit.Lathe("vps_tip128", new[] { new Vector2(0.0032f, 0f), new Vector2(0.0030f, -0.0010f), new Vector2(0.0022f, -0.0019f), new Vector2(0.0010f, -0.0024f), new Vector2(0.00001f, -0.0025f) }, 20), new Vector3(0.0044f, 0, -0.0097f), Quaternion.identity, "White", false);
+                // кронштейн: полка под потолком на трёх винтах и загнутая вниз щека, в неё вставлен концевик
+                var bk = Group(_root, "BagSensorBracket"); bk.localPosition = kt.localPosition; const float ceil = 0.0252f;
+                MeshObj(bk, "BagSensorShelf", AdmMeshKit.Plate("bag_kdn_shelf212", new[] { K(-26f, 2.4f), K(26f, 2.4f), K(26f, 6f), K(18f, 7.5f), K(18f, 51f), K(16.5f, 52.5f), K(-24.5f, 52.5f), K(-26f, 51f) }, 0.0015f, 'y'), new Vector3(0, ceil - 0.0008f, 0), Quaternion.identity, "SteelHammer", false);
+                Box(bk, "BagSensorFlange", new Vector3(0, (ceil - 0.0125f) / 2f, 0.0024f), new Vector3(0.0520f, ceil + 0.0125f, 0.0015f), "SteelHammer", false, 0.0004f);
+                foreach (var (wx, wz2, wa) in new[] { (-21.9f, 22.4f, 20f), (14.6f, 26.4f, 65f), (-3.4f, 47f, 40f) }) PanScrew(bk, "BagSensorScrew", new Vector3(wx * 0.001f, ceil - 0.0015f, wz2 * 0.001f), 0.0062f, wa, Quaternion.Euler(180, 0, 0));
+                // две красные клеммы и чёрный кабель с белой биркой: петлёй вниз и за датчиком вверх, в потолок
+                for (int k = 0; k < 2; k++)
+                {
+                    float lz = k == 0 ? 0.0087f : 0.0150f; var along = Quaternion.Euler(0, 0, 90);
+                    Cyl(bk, "BagSensorLug", new Vector3(-0.0236f, 0, lz), new Vector3(0.0055f, 0.0136f, 0.0055f), "LugRed", along); Cyl(bk, "BagSensorLugNeck", new Vector3(-0.0362f, 0, lz), new Vector3(0.0042f, 0.0120f, 0.0042f), "LugRed", along);
+                    MeshObj(bk, "BagSensorWire", AdmMeshKit.Tube("bag_kdn_wire212_" + k, new[] { new Vector3(-0.0415f, 0, lz), new Vector3(-0.0465f, -0.0006f, Mathf.Lerp(lz, 0.0120f, 0.4f)), new Vector3(-0.0505f, -0.0042f, 0.0120f), new Vector3(-0.0525f, -0.0090f, 0.0122f) }, 0.0010f, 6, 6), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+                }
+                MeshObj(bk, "BagSensorCable", AdmMeshKit.Tube("bag_kdn_cable212", new[] { new Vector3(-0.0502f, -0.0040f, 0.0120f), new Vector3(-0.0530f, -0.0110f, 0.0122f), new Vector3(-0.0538f, -0.0220f, 0.0130f), new Vector3(-0.0525f, -0.0340f, 0.0146f), new Vector3(-0.0482f, -0.0432f, 0.0172f),
+                    new Vector3(-0.0428f, -0.0418f, 0.0212f), new Vector3(-0.0396f, -0.0280f, 0.0250f), new Vector3(-0.0382f, -0.0090f, 0.0282f), new Vector3(-0.0376f, 0.0110f, 0.0300f), new Vector3(-0.0375f, ceil + 0.0010f, 0.0306f) }, 0.0021f, 10, 8), Vector3.zero, Quaternion.identity, "PlasticBlack", false);
+                MeshObj(bk, "BagSensorTag", AdmMeshKit.Tube("bag_kdn_tag212", new[] { new Vector3(-0.0531f, -0.0116f, 0.0122f), new Vector3(-0.0538f, -0.0200f, 0.0128f), new Vector3(-0.0533f, -0.0284f, 0.0138f) }, 0.0026f, 12, 6), Vector3.zero, Quaternion.identity, "Capron", false);
+            }
             Sensor(sBag, 5, "bag", SensorWatch.Installed, "XP1.3-4");
 
             // датчик замка — белый концевик в двери под кожухом (фото safe_door_bolts.jpg); в BuildDoor переносится в дверь
@@ -1058,8 +1085,8 @@ namespace Adm.EditorTools
             }
             Sensor(sLock, 9, AdmMachine.SafeDoorId, SensorWatch.Locked, "XP4.1-2");
 
-            var sShutter = Node("sens_bag_shutter", _root, new Vector3(0.21f, SafeH - 0.075f, -0.07f));
-            Box(sShutter.transform, "KBM", Vector3.zero, new Vector3(0.02f, 0.03f, 0.04f), "White");
+            var sShutter = Node("sens_bag_shutter", _root, new Vector3(0.12f, 0.45f, SafeFront + 0.05f));
+            _sensShutter = sShutter;   // стоит на двери (фото v5), геометрия — в BuildDoor
             Sensor(sShutter, 11, "bag_shutter", SensorWatch.Faulty, "XP5.1-2");
 
             // ---- мешок с рамой (под зоной валидатора, правее центра), висит на направляющих
@@ -1672,7 +1699,7 @@ namespace Adm.EditorTools
             }
         }
 
-        static GameObject _sensLock; static GameObject _sensBag;
+        static GameObject _sensLock; static GameObject _sensShutter;
 
         /// <summary>Гофра с кабелем двери (фото v5_safe_bag_box, safe_open_bag): чёрная гофрированная трубка ≈15 мм выходит из левой
         /// стенки сейфа вверху ближе к фронту и дугой уходит в дверь у петель; при открывании двери изгибается (FlexConduit).</summary>
@@ -1910,9 +1937,10 @@ namespace Adm.EditorTools
                 Cyl(ct, "SensorBoltHex", DP(328f, Y1 + 5.45f, bz), new Vector3(0.0032f, 0.0002f, 0.0032f), "Void");
             }
             {
-                // KDN-1 (каталог ЗИП T-06174): фланец 43×16,5 мм, корпус 34 мм, толкатель 18 мм — это датчик мешка
-                _sensBag.transform.SetParent(ct, false); _sensBag.transform.localPosition = DP(330.3f, 439f, FaceZ); _sensBag.transform.localRotation = Quaternion.identity;
-                var sb = _sensBag.transform;
+                // KBM-1 (каталог ЗИП T-06568, с виду как KDN-1): фланец 43×16,5 мм, корпус 34 мм, толкатель 18 мм — это датчик створки мешка
+                _sensShutter.transform.SetParent(ct, false); _sensShutter.transform.localPosition = DP(330.3f, 439f, FaceZ); _sensShutter.transform.localRotation = Quaternion.identity;
+                _sensShutter.GetComponent<AdmComponent>().removedOffset = new Vector3(0, 0, 0.1200f);
+                var sb = _sensShutter.transform;
                 Box(sb, "DoorSwitchPlate", new Vector3(0, 0, -0.0012f), new Vector3(0.0165f, 0.0430f, 0.0016f), "White", true, 0.0004f);
                 Box(sb, "DoorSwitchBody", new Vector3(0, 0, -0.0110f), new Vector3(0.0145f, 0.0340f, 0.0185f), "White", false, 0.0010f);
                 var pin = AdmMeshKit.Lathe("door_switch_pin119", new[] { new Vector2(0.0049f, 0f), new Vector2(0.0049f, -0.0040f), new Vector2(0.0036f, -0.0046f), new Vector2(0.0036f, -0.0150f), new Vector2(0.0030f, -0.0168f), new Vector2(0.0016f, -0.0179f), new Vector2(0.0001f, -0.0182f) }, 28);

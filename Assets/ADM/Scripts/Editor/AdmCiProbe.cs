@@ -497,6 +497,9 @@ namespace Adm.EditorTools
                 C("bag").gameObject.SetActive(true);
             }
             Shot(cam, orbit, dir, "32_rails_no_bag", 20, -5, 0.7f, log, new Vector3(0.03f, 0.42f, -0.05f));
+            // датчик мешка в конце направляющих: как на двух фото Manual_I020 — из проёма и снизу
+            ShotAt(cam, dir, "S8_bag_sensor_front", new Vector3(0.0783f, 0.4350f, -0.2000f), new Vector3(0f, 0.2400f, 0.9708f), new Vector3(0f, 0.9708f, -0.2400f), 42f, 1200, 800, log);
+            ShotAt(cam, dir, "S9_bag_sensor_below", new Vector3(0.0700f, 0.3700f, 0.0560f), new Vector3(0f, 1f, 0f), new Vector3(-1f, 0f, 0f), 50f, 1000, 1000, log);
             C("bag").ForceInstalled(true); Pose();
             C("validator").ForceInstalled(false); C("bag").ForceInstalled(false); C("door_cover").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "10_parts_out", 35, 25, 1.9f, log);
