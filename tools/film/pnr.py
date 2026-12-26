@@ -265,7 +265,7 @@ shot('19e_cd_klyuchey', 8.4, TERMON + ['0 term cash 0', '0 term settings'], '0.8
 3.4 {TCAM} 29
 5.0 0.150 1.030 0.350  0.126 0.752 0.660 31
 8.4 0.148 0.975 0.420  0.124 0.775 0.695 27""", 0.4)
-shot('19f_klyuch_09', 5.0, TERMON + ['0 sheet chek keys 0.02 0.905 0.30 38 0 0'], '1.6 putat fp_mark chek -0.006 -0.0068 -0.0022 90 0 0\n1.6 scale fp_mark 2.6 1 0.32 0.01\n', """
+shot('19f_klyuch_09', 5.0, TERMON + ['0 sheet chek keys 0.02 0.905 0.30 38 0 0'], '1.6 putat fp_mark chek -0.004 -0.0123 -0.0022 90 0 0\n1.6 scale fp_mark 2.6 1 0.32 0.01\n', """
 0   0.02 1.060 0.085  0.02 0.905 0.300 26
 5.0 0.02 1.045 0.110  0.02 0.903 0.301 22""", 0.4)
 tshot('19g_vernut_kassu', 17.6, ['0 term cash 0'], '0.80 tkey dot\n0.84 tkey Y\n3.6 tkey F\n' + keys(4.6, PW, 0.38) + '7.4 tkey G\n9.0 tkey G\n12.0 tkey f2\n13.2 tkey G\n')
@@ -499,11 +499,12 @@ shot('31b_kryshka_snyat', 4.6, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0 -0.0
 OFF = [VF, NOSCR, NOTERM, '0 force top_cover remove 0.01\n0 vis top_cover 0', '0 spot Fill 0.30 1.40 -0.10  0.06 0.55 0.46  2.4 44 1.6  1.0 0.98 0.95  0']
 shot('32_foto_plomby_pedestala', 5.4, CL + OFF, """
 0.2 phone 0.140 0.980 0.120  0.049 0.565 0.440 0
-1.9 phone 0.062 0.740 0.360  0.049 0.565 0.440 0.9
+2.3 phone 0.062 0.740 0.360  0.049 0.565 0.440 0.9
 3.7 snap""", """
 0   0.090 0.900 0.240  0.049 0.566 0.440 24
 1.7 0.075 0.850 0.300  0.049 0.566 0.440 20
-2.6 0.130 1.120 0.080  0.056 0.690 0.390 27
+2.2 0.085 0.960 0.240  0.052 0.620 0.420 22
+2.8 0.130 1.120 0.080  0.056 0.690 0.390 27
 5.4 0.125 1.110 0.090  0.056 0.690 0.390 25""", 0.4)
 LCAM = """
 0   0.250 0.780 0.330  0.123 0.602 0.578 24
@@ -682,7 +683,7 @@ shot('46l_qr_menyu', 7.0, FIN, """
 def photo(name, dur, st, tgt, frm, cam0, cam1, f0=30, f1=28):
     x, y, z = tgt; d = [frm[i] - tgt[i] for i in range(3)]; P = lambda k: ' '.join(f'{tgt[i] + d[i] * k:.4f}' for i in range(3)); T = f'{x} {y} {z}'
     shot(name, dur, FIN + st, f'0.0 phone {P(1.6)} {T} 0\n0.3 phone {P(1)} {T} 0.9\n{dur * .5:.1f} snap\n', f'\n0 {cam0} {f0}\n{dur} {cam1} {f1}', 0.4)
-photo('47a_foto_sn_adm', 4.0, [], (0.180, 0.676, 0.300), (0.190, 0.860, 0.190), '0.250 1.080 0.000  0.185 0.720 0.260', '0.245 1.060 0.020  0.185 0.720 0.260')
+photo('47a_foto_sn_adm', 4.0, [], (0.160, 0.677, 0.352), (0.165, 0.850, 0.262), '0.260 1.080 0.020  0.170 0.720 0.300', '0.255 1.060 0.040  0.170 0.720 0.300')
 shot('47b_foto_sn_terminala', 6.4, FIN + ['0 vis TerminalCable 0\n0 put terminal 0.065 0.790 0.420 -63 -13 180'], """
 0.7 by ict_backcover 0 -0.010 -0.016 -6 0 0 0.6
 1.35 by ict_backcover 0.020 -0.060 -0.140 -20 0 0 0.8
