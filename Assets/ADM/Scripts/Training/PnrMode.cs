@@ -258,16 +258,22 @@ namespace Adm
         static int Arg(string n, int d) { var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == n) return int.Parse(a[i + 1]); return d; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void TestBoot() { if (TestDir() != null && Instance != null) Instance.StartCoroutine(Instance.Test(TestDir())); }
+        static IEnumerator Shot(string path)
+        {
+            yield return new WaitForEndOfFrame(); int w = Screen.width, h = Screen.height; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+            var b = t.GetRawTextureData(); using (var f = System.IO.File.Create(path)) { var hd = System.Text.Encoding.ASCII.GetBytes($"P6 {w} {h} 255\n"); f.Write(hd, 0, hd.Length); for (int y = h - 1; y >= 0; y--) f.Write(b, y * w * 3, w * 3); }
+            Destroy(t);
+        }
         IEnumerator Test(string dir)
         {
             Application.runInBackground = true; QualitySettings.vSyncCount = 0; Time.captureDeltaTime = 0.1f; int from = Arg("-pnrfrom", 0), to = Mathf.Min(Arg("-pnrto", 999), Count - 1); bool pics = Arg("-pics", 1) == 1;
-            while (!_snapped) yield return null; yield return null; if (from == 0 && pics) ScreenCapture.CaptureScreenshot(dir + "/std.png"); yield return null; yield return null; Enter(); if (from > 0) Go(from); int last = -1, lg = -1, guard = 0;
+            while (!_snapped) yield return null; yield return null; if (from == 0 && pics) yield return Shot(dir + "/std.ppm"); yield return null; yield return null; Enter(); if (from > 0) Go(from); int last = -1, lg = -1, guard = 0;
             while (Index <= to && guard++ < 60000)
             {
                 yield return null; if (_phase != Ph.Wait || !_free) { if (_phase == Ph.End) break; if (guard > 3000) { Debug.LogError("PNR завис на " + Cur.name + " " + _phase); break; } continue; }
                 guard = 0; var g = Cur.gates[_g];
                 if (g.on.Length > 0 && !Frame(out _)) Debug.LogWarning($"PNR {Index} {Cur.name}: предмет «{string.Join(",", g.on)}» не виден на остановке {_g}");
-                if (pics && !(g.kind == "digit" && last == Index && lg == _g - 1)) { for (int i = 0; i < 2; i++) yield return null; ScreenCapture.CaptureScreenshot($"{dir}/{Index:00}_{_g}_{Cur.name}.png"); yield return null; yield return null; }
+                if (pics && !(g.kind == "digit" && last == Index && lg == _g - 1)) { for (int i = 0; i < 2; i++) yield return null; yield return Shot($"{dir}/{Index:00}_{_g}_{Cur.name}.ppm"); }
                 last = Index; lg = _g; if (g.kind == "mai" || g.kind == "act") Pass(); else Do(null);
             }
             Debug.Log($"PNR проверка закончена: {(_bad ? "БЫЛИ ОШИБКИ" : "без ошибок")}"); Application.Quit();
