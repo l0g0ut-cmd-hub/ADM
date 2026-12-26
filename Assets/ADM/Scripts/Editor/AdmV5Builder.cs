@@ -2092,12 +2092,11 @@ namespace Adm.EditorTools
             // пластина — на всю высоту головы, до крышки: между её верхом и крышкой зазора нет (замечание заказчика 23.12 к сборке 110:
             // при высоте 122 мм сверху оставалась щель 11 мм, через которую было видно внутрь головы)
             Box(conn, "Plate", new Vector3(cx, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz), new Vector3(nd - 0.002f, HeadH - 0.0104f, 0.003f), "Steel", true, 0.001f);
-            Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.0104f, 0.008f), "Steel", false, 0.001f);
+            Box(conn, "FlangeOuter", new Vector3(hw - 0.0052f, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.0104f, 0.008f), "Steel", false, 0.001f);   // отбортовка за боковым листом: вровень с ним она рябила на ребре
             // вверху стенку держит винт с чёрной пластиковой рукояткой — её снимают руками (заказчик 26.12; отверстие — изометрия PNR_mestov5)
             {
                 var kn = Group(conn, "PanelKnob"); kn.localPosition = new Vector3(0.2255f, y0 + 0.0985f, cpz - 0.0015f); var fw = Quaternion.Euler(90, 0, 0);
-                Cyl(kn, "KnobWasher", new Vector3(0, 0, -0.0005f), new Vector3(0.0092f, 0.0010f, 0.0092f), "Zinc", fw);
-                Cyl(kn, "KnobNeck", new Vector3(0, 0, -0.0030f), new Vector3(0.0078f, 0.0042f, 0.0078f), "PlasticBlack", fw);
+                Cyl(kn, "KnobNeck", new Vector3(0, 0, -0.0025f), new Vector3(0.0078f, 0.0052f, 0.0078f), "PlasticBlack", fw);
                 Cyl(kn, "KnobHead", new Vector3(0, 0, -0.0094f), new Vector3(0.0126f, 0.0088f, 0.0126f), "PlasticBlack", fw);
                 Cyl(kn, "KnobCap", new Vector3(0, 0, -0.0095f), new Vector3(0.0112f, 0.0102f, 0.0112f), "PlasticBlack", fw);
                 for (int k = 0; k < 16; k++) { float a = k * Mathf.PI / 8f; Cyl(kn, "KnobRib", new Vector3(Mathf.Cos(a) * 0.0061f, Mathf.Sin(a) * 0.0061f, -0.0094f), new Vector3(0.0018f, 0.0080f, 0.0018f), "PlasticBlack", fw); }
