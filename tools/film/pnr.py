@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Видеоинструкция «ПНР АДМ с терминалом Ingenico (ГПБ)»: планы строго по пунктам документа.
 # pnr.py [папка] — пишет по сценарию на каждый план: NN.film и NN.film.path. Координаты мировые, метры; АДМ: лицо z 0,19, верх 0,68, пол 0.
-import os, sys, subprocess, math
+import os, re, sys, subprocess, math
 D = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(D, 'pnr'); os.makedirs(OUT, exist_ok=True)
 
 LIGHT = '''0 ambient 0.98
@@ -798,7 +798,8 @@ def build():
         for block in setup:
             for l in block.splitlines():
                 t, r = l.split(' ', 1); L.append(f'{-0.8 + float(t):.2f} {r}')
-        for l in cues.strip().splitlines(): L.append(l)
+        for l in cues.strip().splitlines():
+            if not re.search(r' (fp_mark|fp_row)\b| flash ', l): L.append(l)        # обводки и подсветку рисует монтажёр, в чистом видео их нет
         for l in cams.strip().splitlines(): t, r = l.split(None, 1); L.append(f'{t} cam {r}')
         L.append(f'{dur} end'); p = os.path.join(OUT, name + '.film'); open(p, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
         subprocess.check_call([sys.executable, os.path.join(D, 'path.py'), p], env=dict(os.environ, FPS='30')); names.append((name, dur))

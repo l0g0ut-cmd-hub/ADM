@@ -302,6 +302,17 @@ namespace Adm
             }
             foreach (var n0 in names)
             {
+                if (n0.StartsWith("ROW:"))   // ROW:лента_с_по_слева_справа — кусок чека в долях от верха и левого края
+                {
+                    var a = n0.Substring(4).Split('/'); var mf = All(a[0])[0].GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null || !mf.gameObject.activeInHierarchy) continue; var vs = mf.sharedMesh.vertices; var uv = mf.sharedMesh.uv;
+                    foreach (var v in new[] { 1f - F(a[1]), 1f - (F(a[1]) + F(a[2])) / 2f, 1f - F(a[2]) })
+                        for (int i = 0; i + 5 < vs.Length; i += 4)
+                        {
+                            float p = uv[i].y, q = uv[i + 4].y; if ((v - p) * (v - q) > 0f || p == q) continue; float k = (v - p) / (q - p); Vector3 l = Vector3.Lerp(vs[i], vs[i + 4], k), r = Vector3.Lerp(vs[i + 1], vs[i + 5], k);
+                            Pt(mf.transform.TransformPoint(Vector3.Lerp(l, r, F(a[3])))); Pt(mf.transform.TransformPoint(Vector3.Lerp(l, r, F(a[4])))); break;
+                        }
+                    continue;
+                }
                 string n = n0; float u0 = 0, u1 = 1, v0 = 0, v1 = 1; bool part = n.StartsWith("LCD:");
                 if (part) { var a = n.Substring(4).Split('_'); u0 = F(a[1]) / 21f; u1 = (F(a[2]) + 1) / 21f; v1 = 1f - F(a[0]) / 8f; v0 = v1 - 1f / 8f; n = "LCD"; }
                 foreach (var t in Targets(n))
