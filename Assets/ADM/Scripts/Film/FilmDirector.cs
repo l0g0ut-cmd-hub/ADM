@@ -289,6 +289,20 @@ namespace Adm
                     if (d <= 0f) t.SetPositionAndRotation(w, q0); else AddMove(t, par.InverseTransformPoint(w), Quaternion.Inverse(par.rotation) * q0, d); break;
                 }
                 case "where": foreach (var t in All(a[2])) Debug.Log(FormattableString.Invariant($"FILM {_now:0.00} где {a[2]}: {t.position.x:0.0000} {t.position.y:0.0000} {t.position.z:0.0000} поворот {t.eulerAngles.x:0.0} {t.eulerAngles.y:0.0} {t.eulerAngles.z:0.0}")); break;
+                case "tkey": TerminalScreen.Instance.Press(a[2]); break;    // tkey клавиша — нажать клавишу терминала
+                case "term":              // term off|on|boot|home|cash 0/1|admin|settings|pin|ask заголовок|say текст — экран терминала
+                {
+                    var ts = TerminalScreen.Instance; string v = a.Length > 3 ? q.rest.Substring(a[2].Length).Trim() : "";
+                    switch (a[2])
+                    {
+                        case "off": ts.Power(false); break; case "on": ts.Power(true); break; case "boot": ts.Boot(); break; case "home": ts.Home(); break; case "cash": ts.Cash = v == "1"; ts.Home(); break;
+                        case "admin": ts.AdminMenu(); break; case "settings": ts.OpenSettings(); break; case "pin": ts.AskPin(ts.Home); break; case "ask": ts.Ask(v, 16, ts.Home); break; case "say": ts.Say(v, 0, null); break;
+                    }
+                    break;
+                }
+                case "paper":             // paper чек мм секунды | paper off — печать чека терминалом
+                    if (a[2] == "off") TerminalPaper.For(TerminalScreen.Instance).Tear(); else TerminalPaper.For(TerminalScreen.Instance).Print(a[2], F(a[3]), F(a[4])); break;
+                case "sheet": Sheet(a[2], a[3], F(a[4]), F(a[5]), F(a[6]), F(a[7]), F(a[8]), F(a[9])); break;   // sheet имя чек x y z ex ey ez — оторванный чек в кадре
                 case "snap": _flash = _now; break;   // снимок: вспышка телефона и моргание экрана
                 case "offset": _m.Get(a[2]).removedOffset = new Vector3(F(a[3]), F(a[4]), F(a[5])); break;
                 case "shift":             // shift узел x y z длительность — увести снятый узел дальше
@@ -377,6 +391,15 @@ namespace Adm
                 l.Add(t);
             }
             if (l.Count == 0) throw new Exception("нет предмета " + n); return _names[n] = l;
+        }
+        /// <summary>Оторванный чек: ширина по X, верх чека по +Y, лицом в −Z, слегка выгнут после рулона.</summary>
+        void Sheet(string name, string what, float x, float y, float z, float ex, float ey, float ez)
+        {
+            var g = new GameObject(name); g.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(ex, ey, ez)); var mat = TerminalPaper.Sheet(what, out float mm); const int N = 40; float L = mm * 0.001f, w = 0.0285f, c = 0.10f * L;
+            var v = new Vector3[(N + 1) * 4]; var uv = new Vector2[v.Length]; var t = new int[N * 12];
+            for (int i = 0; i <= N; i++) { float f = i / (float)N, h = f - 0.5f; for (int k = 0; k < 4; k++) { v[i * 4 + k] = new Vector3(k % 2 == 0 ? -w : w, h * L, -c * (0.25f - h * h)); uv[i * 4 + k] = k < 2 ? new Vector2(k, f) : new Vector2(0.01f, 0.5f); } }
+            for (int i = 0; i < N; i++) { int b = i * 4, o = i * 12; t[o] = b; t[o + 1] = b + 4; t[o + 2] = b + 1; t[o + 3] = b + 1; t[o + 4] = b + 4; t[o + 5] = b + 5; t[o + 6] = b + 2; t[o + 7] = b + 3; t[o + 8] = b + 6; t[o + 9] = b + 3; t[o + 10] = b + 7; t[o + 11] = b + 6; }
+            var m = new Mesh { vertices = v, uv = uv, triangles = t }; m.RecalculateNormals(); g.AddComponent<MeshFilter>().sharedMesh = m; g.AddComponent<MeshRenderer>().sharedMaterial = mat;
         }
         Transform Obj(string n)   // узел АДМ сам держит своё место — в съёмке его ведём мы
         {

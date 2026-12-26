@@ -14,7 +14,7 @@ namespace Adm.EditorTools
     /// профили лицевых панелей по фото, наклейки и клавиатуры — текстуры из tools/art/make_textures.py.
     /// Оси: X вправо, Y вверх, фронт машины смотрит в −Z. 1 unit = 1 м.
     /// </summary>
-    public static class AdmV5Builder
+    public static partial class AdmV5Builder
     {
         public const string ScenePath = "Assets/ADM/Scenes/Main.unity";
         const string DefDir = "Assets/ADM/Data/Components";
@@ -584,6 +584,7 @@ namespace Adm.EditorTools
             // ролик: клавиши замка сейфа нажимаются по одной
             if (Film) foreach (var kp in root.GetComponentsInChildren<AdmComponent>(true)) if (kp.Id == "safe_keypad") foreach (Transform t in kp.transform) if (t.name.StartsWith("Key") || t.name.StartsWith("Led_")) bounds.Add(t);
             if (Film) foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fp_") || Array.IndexOf(FilmKeep, t.name) >= 0) bounds.Add(t);
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("TKey") || t.name == "TermLcd" || t.name == "TermPaper") bounds.Add(t);   // клавиши и экран терминала живые
             foreach (var n in MergeKeep) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) bounds.Add(t); }
             var groups = new Dictionary<(Transform, Material, bool), List<MeshRenderer>>();
             int before = 0; long tris = 0;
@@ -3907,28 +3908,13 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             float top = LidTop;
             var term = Node("terminal", _root, new Vector3(0.126f, top, 0.041f));
             var tt = term.transform;   // поворот −8° — после установки модели: размер меряется по осям
-            // модель Ingenico iCT220 из Meshy (по двум фото заказчика); нет файла — процедурная
-            // модель Meshy смотрит клавиатурой в +Z (к стене) — разворот на 180°: клавиатура к пользователю, принтер к стене
-            var ing = PlaceModel("ingenico_ict220", tt, Vector3.zero, Quaternion.Euler(0, 180f, 0), 0.185f, 2);   // iCT220 — 185 мм; раньше в габарит входил шнур, и сам терминал выходил 138 мм
+            // iCT220 по видео заказчика 26.12 и фото ЗИП T-06037 (AdmIct220.cs): клавиатура к пользователю, принтер к стене
+            BuildIct220(tt);
             term.transform.localRotation = Quaternion.Euler(0, -8f, 0);
-            if (ing != null)
-            {
-                MatteModel(ing, "ingenico", 0.22f); // реальный iCT220 — матовый пластик, не блестит
-                BuildTerminalCord(ing, tt);
-                var hit = new GameObject("Hitbox"); hit.transform.SetParent(tt, false);
-                hit.transform.localPosition = new Vector3(0, 0.03f, 0);
-                hit.AddComponent<BoxCollider>().size = new Vector3(0.085f, 0.06f, 0.19f);
-            }
-            else
-            {
-            Box(tt, "Body", new Vector3(0, 0.016f, 0), new Vector3(0.082f, 0.032f, 0.19f), "TermBody", true, 0.009f);
-            Box(tt, "PrinterHump", new Vector3(0, 0.028f, 0.06f), new Vector3(0.082f, 0.056f, 0.075f), "TermBody", true, 0.012f);
-            Box(tt, "PaperCover", new Vector3(0, 0.0565f, 0.062f), new Vector3(0.068f, 0.002f, 0.06f), "PlasticBlack", false, 0.0008f);
-            Box(tt, "Paper", new Vector3(0, 0.0575f, 0.03f), new Vector3(0.056f, 0.002f, 0.012f), "Paper", false, 0.0004f);
-            Decal(tt, "Face", new Vector3(0, 0.0322f, -0.03f), new Vector2(0.07f, 0.125f), "T_TerminalTop", Quaternion.Euler(90, 0, 0));
-            Box(tt, "CardSlot", new Vector3(0, 0.012f, -0.0952f), new Vector3(0.06f, 0.004f, 0.001f), "PlasticBlack", false, 0.0005f);
-            Cyl(tt, "Cable", new Vector3(0, 0.02f, 0.1f), new Vector3(0.008f, 0.03f, 0.008f), "Rubber", Quaternion.Euler(90, 0, 0));
-            }
+            BuildTerminalCord(tt.gameObject, tt);
+            var hit = new GameObject("Hitbox"); hit.transform.SetParent(tt, false);
+            hit.transform.localPosition = new Vector3(0, 0.03f, 0);
+            hit.AddComponent<BoxCollider>().size = new Vector3(0.085f, 0.06f, 0.19f);
             // сервисная карта инженера (ID-1 85.6×54×0.76 мм) лежит на крышке рядом с терминалом, как на фото: чип и магнитная полоса
             var card = Group(_root, "EngineerCard");
             card.localPosition = new Vector3(0.02f, top + 0.0004f, -0.019f);
@@ -4528,6 +4514,15 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 case "GreyLip": c = new Color(0.56f, 0.57f, 0.6f); smooth = 0.3f; break;
                 case "CisGlass": c = new Color(0.62f, 0.66f, 0.7f); smooth = 0.85f; break;
                 case "TermBody": c = new Color(0.17f, 0.18f, 0.19f); smooth = 0.45f; break;
+                // iCT220 (видео 26.12): тёмно-серый корпус, чёрный глянец, светящиеся кромки клавиш, серебристые F1–F4
+                case "IctBody": c = new Color(0.105f, 0.112f, 0.128f); smooth = 0.52f; break;
+                case "IctGloss": c = new Color(0.022f, 0.022f, 0.026f); smooth = 0.86f; break;
+                case "IctTear": c = new Color(0.62f, 0.64f, 0.66f); metal = 0.4f; smooth = 0.85f; break;
+                case "IctGlow": c = new Color(0.60f, 0.64f, 0.80f); smooth = 0.5f; emit = new Color(0.46f, 0.50f, 0.68f); break;
+                case "IctGlowC": c = new Color(0.62f, 0.60f, 0.58f); smooth = 0.6f; emit = new Color(0.30f, 0.29f, 0.28f); break;
+                case "IctSilver": c = new Color(0.58f, 0.60f, 0.63f); smooth = 0.55f; emit = new Color(0.10f, 0.105f, 0.115f); break;
+                case "IctSilverLt": c = new Color(0.68f, 0.70f, 0.73f); smooth = 0.55f; emit = new Color(0.13f, 0.135f, 0.145f); break;
+                case "IctMark": c = new Color(0.04f, 0.042f, 0.05f); smooth = 0.4f; break;
                 case "Paper": c = new Color(0.95f, 0.95f, 0.93f); smooth = 0.1f; break;
                 case "Chrome": c = new Color(0.9f, 0.9f, 0.92f); metal = 1f; smooth = 0.92f; break;
                 case "RailGroove": c = new Color(0.055f, 0.065f, 0.080f); smooth = 0.5f; break;
