@@ -13,12 +13,14 @@ namespace Adm.EditorTools
     {
         const float TcA = 94.6f, TcB = 179f, TcW = 32f, PortY = 26f, BulgeS = 139f;      // проём под верхней крышкой и дно с портами
 
+        const float ComX0 = -30.4f, ComX1 = -20.0f, ComS0 = 119.0f, ComS1 = 127.2f;
+
         static float Smooth01(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 
         /// <summary>Высота поверхности под верхней крышкой: площадка портов, вал с пазом слева и тремя канавками справа.</summary>
         static float TopBay(float x, float s)
         {
-            if (s < BulgeS) return PortY;
+            if (s < BulgeS) return x > ComX0 && x < ComX1 && s > ComS0 && s < ComS1 ? PortY + 3.4f : PortY;   // окно COM: в глубине плата
             float r = 24f, y = 4f + r - Mathf.Sqrt(Mathf.Max(0, r * r - (s - 159f) * (s - 159f)));
             foreach (float gx in new[] { -10.0f, -17.6f, -25.2f })
             {
@@ -32,8 +34,8 @@ namespace Adm.EditorTools
         {
             var id = Quaternion.identity; var o = Vector3.zero; var up = Quaternion.LookRotation(Vector3.up, Vector3.forward);
             // дно проёма
-            var sx = new List<float>(); for (float x = -TcW; x <= TcW + 0.01f; x += 0.8f) sx.Add(x); sx.AddRange(new[] { -6.21f, -6.19f, 24.79f, 24.81f }); sx.Sort();
-            var ss = new List<float>(); for (float s = TcA; s <= TcB; s += 1.1f) ss.Add(s); ss.AddRange(new[] { TcB, BulgeS - 0.01f, BulgeS + 0.01f, 140.19f, 140.21f, 178.39f, 178.41f }); ss.Sort();
+            var sx = new List<float>(); for (float x = -TcW; x <= TcW + 0.01f; x += 0.8f) sx.Add(x); sx.AddRange(new[] { -6.21f, -6.19f, 24.79f, 24.81f, ComX0 - 0.01f, ComX0 + 0.01f, ComX1 - 0.01f, ComX1 + 0.01f }); sx.Sort();
+            var ss = new List<float>(); for (float s = TcA; s <= TcB; s += 1.1f) ss.Add(s); ss.AddRange(new[] { TcB, BulgeS - 0.01f, BulgeS + 0.01f, 140.19f, 140.21f, 178.39f, 178.41f, ComS0 - 0.01f, ComS0 + 0.01f, ComS1 - 0.01f, ComS1 + 0.01f }); ss.Sort();
             var p = new Vector3[ss.Count, sx.Count]; for (int i = 0; i < ss.Count; i++) for (int j = 0; j < sx.Count; j++) p[i, j] = IP(sx[j], TopBay(sx[j], ss[i]), ss[i]);
             MeshObj(tt, "TopBay", IcGrid("ict_topbay", p, null, false, IP(0, 70f, 137f)), o, id, "IctBody", false);
             // коробочка на дне: h мм над дном к зрителю
@@ -49,7 +51,8 @@ namespace Adm.EditorTools
             // USB SLAVE (B), USB HOST (A), COM (mini-USB на зелёной плате), COM 2 под заглушкой
             B("UsbB", -4.4f, 110f, 10.8f, 11.6f, 0.8f, "Zinc", PortY, 0.2f); B("UsbB1", -4.4f, 110f, 8.2f, 8.4f, 0.85f, "Void"); B("UsbB2", -4.4f, 110f, 3.0f, 5.4f, 0.95f, "PlasticBlack");
             B("UsbA", -16.0f, 107.8f, 6.8f, 14f, 0.8f, "Zinc", PortY, 0.2f); B("UsbA1", -16.0f, 107.8f, 5.2f, 12.2f, 0.85f, "Void"); B("UsbA2", -15.4f, 107.8f, 2.4f, 11.4f, 0.95f, "White");
-            B("ComWin", -25.2f, 123.4f, 10.6f, 7.8f, 0.3f, "Void"); B("ComPcb", -26.2f, 124.6f, 8.2f, 5.0f, 0.4f, "PcbGreen"); B("ComUsb", -25.0f, 122.2f, 8.0f, 4.0f, 0.9f, "Zinc", PortY, 0.2f); B("ComUsb1", -25.0f, 122.2f, 6.8f, 2.9f, 0.95f, "Void"); B("ComUsb2", -25.0f, 122.4f, 5.0f, 0.8f, 1.0f, "PlasticBlack");
+float cy = PortY + 3.4f; B("ComPcb", -25.2f, 123.1f, 10.2f, 8.0f, 0.5f, "PcbGreen", cy); for (int k = 0; k < 6; k++) B("ComPad", -22.6f - k * 1.0f, 126.0f, 0.5f, 0.9f, 0.6f, "Zinc", cy);
+            B("ComUsb", -25.2f, 122.0f, 7.9f, 4.0f, 3.2f, "Zinc", cy, 0.3f); B("ComUsb1", -25.2f, 122.0f, 6.9f, 3.0f, 3.25f, "Void", cy); B("ComUsb2", -25.2f, 122.2f, 5.0f, 0.8f, 3.3f, "PlasticBlack", cy);
             B("Com2", 1.4f, 100.2f, 12.6f, 5.4f, 0.5f, "Rubber", PortY, 0.2f); B("Com2Lid", 1.4f, 100.0f, 10.4f, 3.8f, 0.9f, "IctBody", PortY, 0.3f);
             // чёрный глянцевый валик над портами
             B("Roller", -2f, 129f, 29.6f, 13.4f, 6.5f, "IctGloss", PortY, 3.2f);
@@ -95,7 +98,7 @@ namespace Adm.EditorTools
             const int turns = 26, per = 18; for (int k = 0; k <= turns * per; k++) { float a = k / (float)per * 2f * Mathf.PI, s = 240f + k / (float)per * 5.2f, sag = 0.0016f * (s - 240f) * (s - 240f); path.Add(IP(5.2f + 4.8f * Mathf.Sin(a), 10f + sag + 4.8f * (1 - Mathf.Cos(a)), s)); }
             MeshObj(g, "Cord", AdmMeshKit.Tube("mb_cord", path.ToArray(), 0.0024f, 10, 1), Vector3.zero, id, M, false);
             // выводы: 1 — телефонный, 2 — 8V, 3 — Ethernet, 4 — COM
-            Lead(g, 1, 19.5f, 23.6f, 108.6f, 1f, "rj"); Lead(g, 2, 12.6f, 12.4f, 109f, 0f, "dc"); Lead(g, 3, 5.8f, -25.6f, 109f, 3.4f, "rj"); Lead(g, 4, -1.4f, -25.0f, 122.2f, 0f, "mini");
+            Lead(g, 1, 19.5f, 23.6f, 108.6f, 1f, "rj"); Lead(g, 2, 12.6f, 12.4f, 109f, 0f, "dc"); Lead(g, 3, 5.8f, -25.6f, 109f, 3.4f, "rj"); Lead(g, 4, -1.4f, -25.2f, 122.0f, 0f, "mini");
         }
 
         static void Lead(Transform g, int k, float xe, float xt, float st, float low, string kind)
@@ -115,7 +118,7 @@ namespace Adm.EditorTools
                 Cyl(pv, "DcBody", c + new Vector3(0, 0.0215f, 0), new Vector3(0.0088f, 0.0070f, 0.0088f), "PlasticBlack"); for (int i = 0; i < 3; i++) Cyl(pv, "DcRib", c + new Vector3(0, 0.0172f + i * 0.0019f, 0), new Vector3(0.0066f + i * 0.0010f, 0.0010f, 0.0066f + i * 0.0010f), "PlasticBlack");
                 Cyl(pv, "DcTip", c + new Vector3(0, 0.0300f, 0), new Vector3(0.0054f, 0.0095f, 0.0054f), "Chrome"); Cyl(pv, "DcTipHole", c + new Vector3(0, 0.03480f, 0), new Vector3(0.0026f, 0.0002f, 0.0026f), "Void");
             }
-            else { P("MiniBody", 17.2f, 25.2f, 9.4f, 6.4f, "PlasticBlack", 0.8f); P("MiniStep", 16.0f, 17.4f, 6.4f, 5.0f, "PlasticBlack", 0.5f); P("MiniTip", 25.0f, 31.4f, 6.6f, 2.9f, "Zinc", 0.3f); }
+            else { P("MiniBody", 18.2f, 26.0f, 9.0f, 5.4f, "PlasticBlack", 0.7f); P("MiniStep", 16.8f, 18.4f, 6.2f, 4.4f, "PlasticBlack", 0.5f); P("MiniTip", 25.8f, 32.4f, 6.6f, 2.8f, "Zinc", 0.3f); }
         }
     }
 }

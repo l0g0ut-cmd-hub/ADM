@@ -39,7 +39,7 @@ namespace Adm.EditorTools
             float d = Mathf.Min(ax - (w - r), r); return h - (r - Mathf.Sqrt(Mathf.Max(0, r * r - d * d)));
         }
         /// <summary>Дно ниши под нижней крышкой: площадка наклейки, полка, отсек SIM; 0 — ниши нет.</summary>
-        static float BayY(float s) => s > TcA && s < TcB ? (s < BulgeS ? PortY + 0.6f : 21f) : s < 7f || s > 71f ? IB(s) : s < 44f ? 4.6f + (s - 7f) * 0.19f : s < 49.5f ? IB(s) + 2.6f : IB(s) + 7.4f;
+        static float BayY(float s) => s > TcA && s < TcB ? (s < BulgeS ? PortY + 4.5f : 21f) : s < 7f || s > 71f ? IB(s) : s < 44f ? 4.6f + (s - 7f) * 0.19f : s < 49.5f ? IB(s) + 2.6f : IB(s) + 7.4f;
         static Vector3 IP(float x, float y, float s) => new Vector3(x, y, s - 92.5f) * 0.001f;
 
         /// <summary>Сетка вершин [ряд, столбец] лицевой стороной к out0 (направление от поверхности в вершине 0).</summary>
