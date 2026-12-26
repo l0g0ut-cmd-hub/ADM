@@ -118,3 +118,14 @@ def phoneui():                                       # экран камеры 7
     for x, t, c in ((14, 'ВИДЕО', (170, 170, 176)), (35, 'ФОТО', (255, 205, 60)), (57, 'ПОРТРЕТ', (170, 170, 176))): d.text((x * q, 118.5 * q), t, font=FN(3.0 * q), fill=c, anchor='mm')
     D(35, 133, 8.6, outline=w, width=14); D(35, 133, 7.2, fill=w); D(12, 133, 5, fill=(96, 104, 112)); d.rectangle((9 * q, 131 * q, 15 * q, 135 * q), fill=(150, 156, 160)); D(58, 133, 5, fill=(44, 44, 50)); d.arc((55.6 * q, 130.6 * q, 60.4 * q, 135.4 * q), 40, 330, fill=w, width=7); d.rounded_rectangle((24 * q, 147 * q, 46 * q, 148 * q), 6, fill=(200, 200, 204)); im.save(f'{TX}/T_PhoneUi.png')
 phoneui()
+
+def ports():                                         # выдавленные подписи портов iCT220 (фото заказчика 26.12), 64×34 мм; слева — телефонный порт
+    q = 24; W, H = 64 * q, 34 * q; im = Image.new('RGBA', (W, H), (70, 74, 82, 0)); d = ImageDraw.Draw(im); c = (92, 97, 106, 255); X = lambda x: (32 - x) * q; Y = lambda s: (129 - s) * q
+    f = lambda k: ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', int(k * q))
+    for t, x, s, k in (('8V', 13.6, 119.4, 2.6), ('USB SLAVE', -4.4, 117.2, 1.9), ('USB', -15.6, 118.6, 1.9), ('HOST', -15.6, 116.6, 1.9), ('COM', -25.4, 117.0, 1.9), ('ETHERNET', -25.4, 99.4, 1.9), ('COM 2', 4.6, 103.8, 1.9)): d.text((X(x), Y(s)), t, font=f(k), fill=c, anchor='mm')
+    d.line((X(11.0), Y(119.9), X(9.0), Y(119.9)), fill=c, width=5); d.line((X(11.0), Y(119.0), X(9.0), Y(119.0)), fill=c, width=5)
+    for x, m in ((16.8, '-'), (8.0, '+')): d.polygon([(X(x), Y(118.0)), (X(x - 1.6), Y(116.4)), (X(x), Y(114.8)), (X(x + 1.6), Y(116.4))], outline=c, width=5); d.text((X(x), Y(116.4)), m, font=f(1.8), fill=c, anchor='mm')
+    d.ellipse((X(12.4) - 1.2 * q, Y(116.4) - 1.2 * q, X(12.4) + 1.2 * q, Y(116.4) + 1.2 * q), outline=c, width=5); d.line((X(15.2), Y(116.4), X(9.6), Y(116.4)), fill=c, width=4)
+    d.arc((X(28.5), Y(121.5), X(20.5), Y(114.5)), 110, 200, fill=c, width=14)
+    im.save(f'{TX}/T_IctPorts.png')
+ports()

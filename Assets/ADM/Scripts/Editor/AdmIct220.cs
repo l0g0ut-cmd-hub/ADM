@@ -39,7 +39,7 @@ namespace Adm.EditorTools
             float d = Mathf.Min(ax - (w - r), r); return h - (r - Mathf.Sqrt(Mathf.Max(0, r * r - d * d)));
         }
         /// <summary>Дно ниши под нижней крышкой: площадка наклейки, полка, отсек SIM; 0 — ниши нет.</summary>
-        static float BayY(float s) => s < 7f || s > 71f ? IB(s) : s < 44f ? 4.6f + (s - 7f) * 0.19f : s < 49.5f ? IB(s) + 2.6f : IB(s) + 7.4f;
+        static float BayY(float s) => s > TcA && s < TcB ? (s < BulgeS ? PortY + 0.6f : 21f) : s < 7f || s > 71f ? IB(s) : s < 44f ? 4.6f + (s - 7f) * 0.19f : s < 49.5f ? IB(s) + 2.6f : IB(s) + 7.4f;
         static Vector3 IP(float x, float y, float s) => new Vector3(x, y, s - 92.5f) * 0.001f;
 
         /// <summary>Сетка вершин [ряд, столбец] лицевой стороной к out0 (направление от поверхности в вершине 0).</summary>
@@ -110,11 +110,11 @@ namespace Adm.EditorTools
         {
             var no = Quaternion.identity; var o = Vector3.zero;
             // корпус
-            var ss = new List<float> { 0, 0.6f, 1.4f, 2.6f, 4, 6, 8, 10, 12.5f, 15, 18 }; for (float s = 22; s <= 168; s += 4) ss.Add(s); ss.AddRange(new[] { 6.99f, 7.01f, 43.99f, 44.01f, 49.49f, 49.51f, 70.99f, 71.01f }); ss.AddRange(new[] { 170f, 172, 174, 176, 178, 180, 181.5f, 183, 184, 184.6f, 185 });
+            var ss = new List<float> { 0, 0.6f, 1.4f, 2.6f, 4, 6, 8, 10, 12.5f, 15, 18 }; for (float s = 22; s <= 168; s += 4) ss.Add(s); ss.AddRange(new[] { 6.99f, 7.01f, 43.99f, 44.01f, 49.49f, 49.51f, 70.99f, 71.01f, TcA - 0.01f, TcA + 0.01f, BulgeS - 0.02f, BulgeS + 0.02f, TcB - 0.01f, TcB + 0.01f }); ss.AddRange(new[] { 170f, 172, 174, 176, 178, 180, 181.5f, 183, 184, 184.6f, 185 });
             ss.Sort(); var ring = new List<Vector3[]>();
             foreach (var s in ss)
             {
-                float h = IH(s), b = IB(s), w = IW(s), r = IR(s), wl = w - 2.4f, rl = Mathf.Min(4f, (h - b) * 0.3f), bx = Mathf.Min(29.5f, wl - rl - 0.06f); var q = new List<Vector2> { new Vector2(0, BayY(s)), new Vector2(bx, BayY(s)), new Vector2(bx + 0.02f, b), new Vector2(wl - rl, b) };
+                float h = IH(s), b = IB(s), w = IW(s), r = IR(s), wl = w - 2.4f, rl = Mathf.Min(4f, (h - b) * 0.3f), bx = Mathf.Min(s > 90f ? TcW : 29.5f, wl - rl - 0.06f); var q = new List<Vector2> { new Vector2(0, BayY(s)), new Vector2(bx, BayY(s)), new Vector2(bx + 0.02f, b), new Vector2(wl - rl, b) };
                 for (int k = 1; k <= 5; k++) { float a = (-90f + 18f * k) * Mathf.Deg2Rad; q.Add(new Vector2(wl - rl + Mathf.Cos(a) * rl, b + rl + Mathf.Sin(a) * rl)); }
                 for (int k = 1; k <= 3; k++) { float f = k / 4f; q.Add(new Vector2(Mathf.Lerp(wl, w, Mathf.Sin(f * Mathf.PI / 2f)), Mathf.Lerp(b + rl, h - r, f))); }
                 for (int k = 0; k <= 9; k++) { float a = 10f * k * Mathf.Deg2Rad, x = w - r + Mathf.Cos(a) * r; q.Add(new Vector2(x, ITop(x, s))); }
@@ -165,6 +165,8 @@ namespace Adm.EditorTools
                 foreach (float sx in new[] { -1f, 1f }) { var ce = new Vector3[41, 2]; for (int i = 0; i <= 40; i++) { float s = Mathf.Lerp(7.2f, 70.8f, i / 40f); ce[i, 0] = IP(sx * 29.3f, IB(s) + 0.05f, s); ce[i, 1] = IP(sx * 29.3f, IB(s) + 1.3f, s); } MeshObj(cv, "Edge", IcGrid(sx < 0 ? "ict_cover_el" : "ict_cover_er", ce, null, false, IP(0, 5f, 39f)), o, no, "IctBody", false); }
                 foreach (float s in new[] { 7.2f, 70.8f }) Box(cv, "End", IP(0, IB(s) + 0.68f, s), new Vector3(0.0586f, 0.00125f, 0.0004f), "IctBody", false, 0f);
             }
+
+            BuildIctPorts(tt);
 
             // клавиши
             Transform Key(string name, float x, float s, float ang)

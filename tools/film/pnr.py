@@ -123,7 +123,26 @@ shot('05_servisnaya_zona', 9.0, [NEW, AWAY, '0 vis fp_key 1\n0.06 force safe_doo
 9.0 0.40 1.18 -1.20  -0.02 0.52 0.08 36''', 0.4)
 TERM = '0 vis terminal 1\n0 vis TerminalCable 1'
 KP = '0.05 paper keys 0 0.01'          # чек с ключами торчит из терминала с самого начала
-shot('06_terminal_k_medzhikboksu', 5.5, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, '0 put terminal 0.150 0.830 0.420 0 -8 0'], '''
+MB = '0 vis TerminalCable 0\n0 put terminal 0.065 0.800 0.420 -63 -13 180\n0.05 by fp_mb4 0 3 0 0 0 0 0.01\n0.05 by mb_l1 0 0 0 -22 0 0 0.01\n0.05 by mb_l2 0 0 0 -22 0 0 0.01\n0.05 by mb_l3 0 0 0 -22 0 0 0.01\n0.05 by mb_l4 0 0 0 -28 0 0 0.01\n0.10 by fp_mb4 0 -0.070 0.090 0 0 0 0.01'
+shot('06a_provoda_terminala', 13.0, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, MB], """
+0.6 by ict_topcover 0 -0.012 -0.010 0 0 0 0.6
+1.25 by ict_topcover 0.03 -0.110 -0.130 -25 0 0 0.9
+2.2 vis ict_topcover 0
+2.3 by fp_mb4 0 0.062 -0.090 0 0 0 1.2
+3.6 by fp_mb4 0 0.008 0 0 0 0 0.45
+4.7 by mb_l1 0 0 0 22 0 0 0.55
+5.8 by mb_l2 0 0 0 22 0 0 0.55
+6.9 by mb_l3 0 0 0 22 0 0 0.55
+8.0 by mb_l4 0 0 0 28 0 0 0.55
+9.6 vis ict_topcover 1
+9.7 by ict_topcover -0.03 0.110 0.130 25 0 0 1.0
+10.9 by ict_topcover 0 0.012 0.010 0 0 0 0.5""", """
+0   0.120 0.940 0.130  0.070 0.800 0.430 34
+2.2 0.115 0.930 0.150  0.072 0.812 0.440 30
+4.2 0.105 0.915 0.215  0.072 0.812 0.440 24
+9.0 0.100 0.912 0.220  0.072 0.812 0.440 23
+13  0.120 0.940 0.150  0.072 0.808 0.436 30""", 0.3)
+shot('06b_terminal_na_adm', 5.5, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, '0 put terminal 0.150 0.830 0.420 0 -8 0'], '''
 0.4 go terminal 0.1343 0.6745 0.5817 0 -8 0 1.6
 2.3 go terminal 0.1260 0.6740 0.6410 0 -8 0 1.0''', '''
 0   0.60 1.04 0.30  0.13 0.70 0.62 35
