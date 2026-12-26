@@ -242,6 +242,13 @@ namespace Adm
             if (n == "TKey_*") { foreach (Transform t in TerminalScreen.Instance.transform) if (t.name.Length == 6 && t.name.StartsWith("TKey_") && char.IsDigit(t.name[5])) yield return t; yield break; }
             if (n == "TKey_f2" || n == "TKey_f3") n = "TKey_f23";
             if (n == "LCD") { if (DisplayScreen.Instance != null) yield return DisplayScreen.Instance.transform; yield break; }
+            // штекеры кабеля USB: A — у ноутбука, B — у контроллера
+            if (n == "USB_A" || n == "USB_B")
+            {
+                var u = GameObject.Find("USB_Line"); if (u == null) yield break;
+                foreach (var q in u.GetComponentsInChildren<Renderer>()) if (q.gameObject != u && (q.bounds.center.x < -0.5f) == (n == "USB_A")) yield return q.transform;
+                yield break;
+            }
             var c = _m.Get(n); if (c != null) { yield return c.transform; yield break; }
             List<Transform> l = null; try { l = All(n); } catch (Exception) { }
             if (l != null) foreach (var t in l) if (t != null) yield return t;
@@ -269,9 +276,9 @@ namespace Adm
         {
             Application.runInBackground = true; QualitySettings.vSyncCount = 0; Time.captureDeltaTime = 0.1f; int from = Arg("-pnrfrom", 0), to = Mathf.Min(Arg("-pnrto", 999), Count - 1); bool pics = Arg("-pics", 1) == 1;
             while (!_snapped) yield return null; yield return null; if (from == 0 && pics) yield return Shot(dir + "/std.ppm"); yield return null; yield return null; Enter(); if (from > 0) Go(from); int last = -1, lg = -1, guard = 0;
-            while (Index <= to && guard++ < 60000)
+            while (Index <= to && guard++ < 2000000)
             {
-                yield return null; _c.enabled = _phase == Ph.Wait && _free || _phase == Ph.Outside; if (_phase != Ph.Wait || !_free) { if (_phase == Ph.End) break; if (guard > 3000) { Debug.LogError("PNR завис на " + Cur.name + " " + _phase); break; } continue; }
+                yield return null; _c.enabled = _phase == Ph.Wait && _free || _phase == Ph.Outside; if (_phase != Ph.Wait || !_free) { if (_phase == Ph.End) break; if (guard > 200000) { Debug.LogError("PNR завис на " + Cur.name + " " + _phase); break; } continue; }
                 guard = 0; var g = Cur.gates[_g];
                 if (g.on.Length > 0 && !Frame(out _)) Debug.LogWarning($"PNR {Index} {Cur.name}: предмет «{string.Join(",", g.on)}» не виден на остановке {_g}");
                 if (pics && !(g.kind == "digit" && last == Index && lg == _g - 1)) { for (int i = 0; i < 2; i++) yield return null; yield return Shot($"{dir}/{Index:00}_{_g}_{Cur.name}.ppm"); }

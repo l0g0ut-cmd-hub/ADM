@@ -30,7 +30,7 @@ namespace Adm
 
         // ------------------------------------------------------------------ состояния
         public void Power(bool on) { if (_power == on) return; _power = on; _menu.Clear(); if (on) Boot(); else { _st = St.Off; _dirty = true; } }
-        public void Boot() { _menu.Clear(); Wait(St.Logo, 1.6f, () => Wait(St.PressF, 2.6f, Home)); }
+        public void Boot() { _menu.Clear(); Wait(St.Logo, 1.6f, () => Wait(St.PressF, PnrMode.Active ? 1e6f : 2.6f, Home)); }
         public void Home() { _menu.Clear(); _st = St.Idle; _dirty = true; }
         void Wait(St s, float sec, Action then) { _st = s; _until = AdmClock.Now + sec; _after = then; _dirty = true; }
         public void AskPassword(Action ok) { _in = ""; _st = St.Password; _enter = ok; _max = 6; _dirty = true; }
