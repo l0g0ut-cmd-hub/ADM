@@ -2080,10 +2080,20 @@ namespace Adm.EditorTools
             // при высоте 122 мм сверху оставалась щель 11 мм, через которую было видно внутрь головы)
             Box(conn, "Plate", new Vector3(cx, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz), new Vector3(nd - 0.002f, HeadH - 0.0104f, 0.003f), "Steel", true, 0.001f);
             Box(conn, "FlangeOuter", new Vector3(hw - 0.002f, y0 + 0.002f + (HeadH - 0.0104f) / 2f, cpz + 0.004f), new Vector3(0.004f, HeadH - 0.0104f, 0.008f), "Steel", false, 0.001f);
-            foreach (float sy in new[] { 0.014f, 0.07f, HeadH - 0.014f })
-                Cyl(conn, "Screw", new Vector3(cx - 0.004f, y0 + sy, cpz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
+            // вверху стенку держит винт с чёрной пластиковой рукояткой — её снимают руками (заказчик 26.12; отверстие — изометрия PNR_mestov5)
+            {
+                var kn = Group(conn, "PanelKnob"); kn.localPosition = new Vector3(0.2255f, y0 + 0.0985f, cpz - 0.0015f); var fw = Quaternion.Euler(90, 0, 0);
+                Cyl(kn, "KnobWasher", new Vector3(0, 0, -0.0005f), new Vector3(0.0092f, 0.0010f, 0.0092f), "Zinc", fw);
+                Cyl(kn, "KnobNeck", new Vector3(0, 0, -0.0030f), new Vector3(0.0078f, 0.0042f, 0.0078f), "PlasticBlack", fw);
+                Cyl(kn, "KnobHead", new Vector3(0, 0, -0.0094f), new Vector3(0.0126f, 0.0088f, 0.0126f), "PlasticBlack", fw);
+                Cyl(kn, "KnobCap", new Vector3(0, 0, -0.0095f), new Vector3(0.0112f, 0.0102f, 0.0112f), "PlasticBlack", fw);
+                for (int k = 0; k < 16; k++) { float a = k * Mathf.PI / 8f; Cyl(kn, "KnobRib", new Vector3(Mathf.Cos(a) * 0.0061f, Mathf.Sin(a) * 0.0061f, -0.0094f), new Vector3(0.0018f, 0.0080f, 0.0018f), "PlasticBlack", fw); }
+            }
+            // два винта — вплотную над окном сетевого разъёма и под ним (та же изометрия)
+            foreach (float sy in new[] { -0.0145f, 0.0145f })
+                Cyl(conn, "Screw", new Vector3(0.2255f, y0 + 0.048f + sy, cpz - 0.0016f), new Vector3(0.004f, 0.001f, 0.004f), "Zinc", Quaternion.Euler(90, 0, 0));
             // круглое отверстие (выше) — провод к терминалу
-            float tmY = y0 + 0.088f, rjY = y0 + 0.048f;
+            float tmY = y0 + 0.082f, rjY = y0 + 0.048f;   // шнур терминала входит в середину отверстия
             Cyl(conn, "TermGrommet", new Vector3(0.2255f, tmY, cpz - 0.002f), new Vector3(0.015f, 0.003f, 0.015f), "Rubber", Quaternion.Euler(90, 0, 0));
             // прямоугольное отверстие (ниже) — провод Ethernet с «мамой» RJ45 на конце
             Box(conn, "EthWindow", new Vector3(0.2255f, rjY, cpz - 0.0018f), new Vector3(0.012f, 0.02f, 0.001f), "Rubber", false, 0.001f);
@@ -3577,9 +3587,12 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         new Vector3(xl + hl * 0.45f, y - 0.004f, zA + 0.0060f), new Vector3(xl + hl, hyy, zA - 0.0120f), new Vector3(xl + hl + 0.0012f, hyy, ze + 0.0080f), new Vector3(xm - 0.0095f + hl * 0.35f, hyy, ze + hb + 0.0024f), new Vector3(xm, hyy, ze + hb),
                         new Vector3(xm + 0.0080f + hrt * 0.45f, hyy, ze + hb + 0.0026f), new Vector3(xr + hrt - 0.0012f, hyy, ze + 0.0080f), new Vector3(xr + hrt, hyy, zA - 0.0120f), new Vector3(xr + hrt * 0.45f, y - 0.004f, zA + 0.0060f) }, hr, 10, 7), Vector3.zero, Quaternion.identity, "Cloth", false);
                 }
-                // в петле между жгутами видны жёлтый и белый провода (видео 4,5; 6,5; 11 и 14,5 с — четыре ракурса)
+                // в петле между жгутами серпом выглядывают жёлтый и белый провода (видео 4,5; 6,5; 11 и 14,5 с — четыре ракурса): концы уходят в толщу
+                // чёрных жгутов, снаружи обрезов нет (скрин заказчика 26.12)
+                var lw = new[] { new Vector4(-0.0551f, 0.0616f, -0.0930f, 0f), new Vector4(-0.0546f, 0.0617f, -0.0985f, 0f), new Vector4(-0.0522f, 0.0622f, -0.1040f, 0.3f), new Vector4(-0.0478f, 0.0637f, -0.1084f, 0.8f), new Vector4(-0.0412f, 0.0648f, -0.1106f, 1f),
+                    new Vector4(-0.0351f, 0.0650f, -0.1112f, 1f), new Vector4(-0.0294f, 0.0648f, -0.1106f, 1f), new Vector4(-0.0240f, 0.0637f, -0.1090f, 0.8f), new Vector4(-0.0192f, 0.0622f, -0.1048f, 0.3f), new Vector4(-0.0164f, 0.0617f, -0.0990f, 0f), new Vector4(-0.0158f, 0.0616f, -0.0930f, 0f) };
                 foreach (var (wn, wm, wz, wh, wr) in new[] { ("a", "WireYellow", -0.0010f, 0f, 0.0011f), ("b", "White", 0.0012f, 0.0006f, 0.0010f) })
-                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop209w" + wn, new[] { new Vector3(-0.0459f, y0 + 0.0700f + wh, -0.1059f + wz), new Vector3(-0.0412f, y0 + 0.0665f + wh, -0.1085f + wz), new Vector3(-0.0351f, y0 + 0.0642f + wh, -0.1100f + wz), new Vector3(-0.0294f, y0 + 0.0645f + wh, -0.1094f + wz), new Vector3(-0.0253f, y0 + 0.0655f + wh, -0.1076f + wz) }, wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
+                    MeshObj(_root, name + "_LoopWire", AdmMeshKit.Tube("chain_loop213w" + wn, System.Array.ConvertAll(lw, q => new Vector3(q.x, y0 + q.y + wh * q.w, q.z + wz * q.w)), wr, 8, 6), Vector3.zero, Quaternion.identity, wm, false);
             }
             // подвижный концевик — на зоне: продолжает ветвь вперёд; под ним кронштейн, жгут в оплётке — вниз в зону
             float dx = x2 - drawer.localPosition.x, dz = zB - drawer.localPosition.z, yl = y - y0;

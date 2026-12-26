@@ -455,6 +455,9 @@ namespace Adm.EditorTools
                 }
                 ChainLog("задвинуты");
                 Shot(cam, orbit, dir, "51_chains_closed", 0, 72, 0.9f, log, new Vector3(0f, 0.68f, -0.03f));
+                Shot(cam, orbit, dir, "S10_chain_loop", 8, 38, 0.20f, log, new Vector3(-0.034f, 0.626f, -0.105f));   // петля проводов у концевиков, ракурс скрина заказчика 26.12
+                Shot(cam, orbit, dir, "S12_niche_plate", -28, 26, 0.26f, log, new Vector3(0.2185f, 0.640f, 0.075f));   // стенка ниши с винтом-рукояткой
+                Shot(cam, orbit, dir, "S11_chain_loop_low", -20, 20, 0.18f, log, new Vector3(-0.034f, 0.626f, -0.105f));
                 C("service_drawer").ForceOpen(true); Pose(); ChainLog("сервисная выдвинута");
                 Shot(cam, orbit, dir, "52_chains_service_open", 0, 72, 1.05f, log, new Vector3(0f, 0.68f, -0.12f));
                 C("service_drawer").ForceOpen(false); C("validator_drawer").ForceOpen(true); Pose(); ChainLog("валидатор выдвинут");
