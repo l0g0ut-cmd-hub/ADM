@@ -222,7 +222,7 @@ namespace Adm
                 foreach (var t in Targets(n))
                     foreach (var q in t.GetComponentsInChildren<Renderer>())
                     {
-                        if (q.forceRenderingOff || !q.enabled || q is ParticleSystemRenderer) continue; var b = q.localBounds; var mt = q.transform;
+                        if (q.forceRenderingOff || !q.enabled) continue; var b = q.localBounds; var mt = q.transform;
                         for (int i = 0; i < 8; i++)
                         {
                             var w = mt.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); var s = _c.WorldToScreenPoint(w); if (s.z < 0.02f) continue;
