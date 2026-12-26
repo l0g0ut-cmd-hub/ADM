@@ -4108,11 +4108,20 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                     MeshObj(fb, "SealLoop", AdmMeshKit.Tube("fold_seal1_loop", new[] { P(38f, 77f, -2f), P(21f, 93f, -1.5f), P(6f, 105f, 0f), P(0, 106.6f, 0f), P(-5f, 102f, 0f), P(1f, 88f, -1f), P(18f, 76f, -2f), P(36f, 71f, -2.5f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
                     SealTag(fb, "SealTag", P(40f, 72f, -4.5f), Quaternion.Euler(0, 0, 38f), i == 1 ? "T_SealG1" : "T_SealG3");
                     MeshObj(fb, "SealTail", AdmMeshKit.Tube("fold_seal1_tail", new[] { P(40f, 74f, -5f), P(60f, 84f, -7f), P(84f, 92f, -8f), P(106f, 94f, -8f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
-                    // пломба молнии: петля из-под рамы справа, флажок для снимка лежит на раме сверху
-                    MeshObj(fb, "SealLoop2", AdmMeshKit.Tube("fold_seal2_loop", new[] { P(108f, 20f, 60f), P(118f, 14f, 62f), P(121.6f, 40f, 62f), P(121.6f, 92f, 60f), P(119f, 118f, 56f), P(107f, 121.5f, 50f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
-                    SealTag(fb, "SealTag2", P(103f, 120.6f, 48f), Quaternion.Euler(90f, 0, 0) * Quaternion.Euler(0, 0, 58f), i == 1 ? "T_SealG2" : "T_SealG4");
-                    MeshObj(fb, "SealTail2", AdmMeshKit.Tube("fold_seal2_tail", new[] { P(103f, 121.5f, 48f), P(112f, 122.5f, 60f), P(119f, 120f, 78f), P(121.4f, 100f, 96f), P(121.4f, 66f, 108f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
-                    Bounds bb = default; bool any = false; foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) { if (r.name.StartsWith("Seal")) continue; if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
+                    // бок мешка выбился из-под рамы справа, на нём молния с собачкой и второй пломбой (заказчик, 26.12: пломба на ткани, не на раме); в коробке скрыт
+                    var side = Group(fb, "fp_side" + i); var sc = FindIn(fb, "SpareCloth");
+                    if (sc != null)
+                    {
+                        var cl = UnityEngine.Object.Instantiate(sc.gameObject, side).transform; cl.name = "SideCloth"; cl.localRotation = ident; cl.localScale = new Vector3(0.80f, 0.62f, 0.95f); cl.localPosition = Vector3.zero;
+                        var mb = cl.GetComponent<MeshFilter>().sharedMesh.bounds; var cc = Vector3.Scale(mb.center, cl.localScale); var ce = Vector3.Scale(mb.extents, cl.localScale);
+                        var at = P(118f, 0f, 118f); cl.localPosition = new Vector3(at.x, at.y + ce.y - 0.004f, at.z) - cc; float ty = ce.y * 2f * 1000f - 5f;
+                        var zp = new Vector3[9]; for (int k = 0; k < 9; k++) zp[k] = P(158f + 6f * Mathf.Sin(k * 0.7f), ty - 6f - 1.2f * Mathf.Abs(k - 4), 48f + k * 16f); MeshObj(side, "Zip", AdmMeshKit.Tube("fold_zip", zp, 0.0021f, 8, 4), Vector3.zero, ident, "BagPiping", false);
+                        Box(side, "ZipPull", P(159f, ty - 3f, 62f), new Vector3(0.0070f, 0.0040f, 0.0150f), "Chrome", false, 0.0008f);
+                        MeshObj(side, "SealLoop2", AdmMeshKit.Tube("fold_seal2_loop2", new[] { P(166f, ty - 2f, 40f), P(156f, ty + 3f, 52f), P(156f, ty + 1f, 64f), P(164f, ty + 3f, 62f), P(168f, ty - 1f, 42f) }, 0.0014f, 8, 6), Vector3.zero, ident, "SealRed", false);
+                        SealTag(side, "SealTag2", P(168f, ty - 1f, 36f), Quaternion.Euler(0, -24f, 0) * Quaternion.Euler(68f, 0, 0), i == 1 ? "T_SealG2" : "T_SealG4");
+                        MeshObj(side, "SealTail2", AdmMeshKit.Tube("fold_seal2_tail2", new[] { P(168f, ty, 38f), P(182f, ty - 4f, 60f), P(196f, ty * 0.5f, 86f), P(204f, 3f, 112f) }, 0.0012f, 8, 6), Vector3.zero, ident, "SealRed", false);
+                    }
+                    Bounds bb = default; bool any = false; foreach (var r in fb.GetComponentsInChildren<Renderer>(true)) { if (r.name.StartsWith("Seal") || r.transform.IsChildOf(side)) continue; if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
                     var c = hold.InverseTransformPoint(bb.center); fb.localPosition = new Vector3(-c.x, -c.y + bb.extents.y + 0.0030f, -c.z + 0.0040f);
                     Debug.Log($"ADM Film: мешок в коробке {bb.size * 1000f}");
                 }

@@ -21,6 +21,8 @@ NEW = '''0 do ups PowerOff
 0.02 ring open 0.01
 0 force bag remove 0.01
 0 vis bag 0
+0 vis fp_side1 0
+0 vis fp_side2 0
 0 vis PowerCable 0
 0 term off
 0 col PrnLed 0.03 0.07 0.04 0
@@ -334,6 +336,8 @@ UP2 = '0.05 by fp_fold2 -0.020 0 -0.420 0 0 0 0.01'; UP1 = '0.05 by fp_fold1 0.0
 shot('23a_dostaem_meshki', 8.6, BASE, """
 0.6 by fp_flap2 0 0 0 112 0 0 0.9
 1.0 by fp_flap1 0 0 0 112 0 0 0.9
+2.75 vis fp_side2 1
+5.25 vis fp_side1 1
 2.0 by fp_fold2 0 0.250 0 0 0 0 1.0
 3.0 by fp_fold2 -0.020 0 -0.420 0 0 0 1.1
 4.0 by fp_fold2 0 -0.250 0 0 0 0 0.9
@@ -342,7 +346,7 @@ shot('23a_dostaem_meshki', 8.6, BASE, """
 6.5 by fp_fold1 0 -0.250 0 0 0 0 0.9""", """
 0   1.16 1.00 -1.40  0.56 0.14 -0.20 38
 8.6 1.06 0.98 -1.48  0.56 0.10 -0.28 37""", 0.4)
-TWO = BASE + [OPENBOX, UP1, UP2]
+TWO = BASE + [OPENBOX, UP1, UP2, '0.05 vis fp_side1 1\n0.05 vis fp_side2 1']
 for k, x, z in ((1, 0.342, -0.493), (2, 0.797, -0.436)):
     shot(f'23b_foto_plomby_{k}', 4.6, TWO, f"""
 0.0 phone {x + .03:.3f} 0.400 {z - .50:.3f}  {x + .03:.3f} 0.085 {z - .12:.3f} 0
@@ -386,6 +390,8 @@ IN = '0 force bag install 0.01\n0 vis bag 1'
 INST = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1', DOOR, OPENSD]
 PK = '0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.440 0 -0.360 0 4 0\n0 by fp_flap1 0 0 0 112 0 0 0.01\n0.05 by fp_fold1 -0.02 0.300 -0.10 0 0 0 0.01'
 shot('25a_zapasnoy_v_korobku', 6.0, INST + [PK], """
+0 vis fp_side1 1
+1.75 vis fp_side1 0
 0.5 by fp_fold1 0.02 -0.020 0.10 0 0 0 1.2
 1.8 by fp_fold1 0 -0.280 0 0 0 0 1.5
 3.7 by fp_flap1 0 0 0 -112 0 0 1.2""", """
