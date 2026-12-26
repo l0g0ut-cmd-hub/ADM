@@ -87,7 +87,12 @@ float cy = PortY + 3.4f; B("ComPcb", -25.2f, 123.1f, 10.2f, 8.0f, 0.5f, "PcbGree
             var c = RoundPoly(new[] { new Vector2(-14.6f, -16.6f), new Vector2(14.6f, -16.6f), new Vector2(14.2f, -9f), new Vector2(12.8f, 1f), new Vector2(13.2f, 17.6f), new Vector2(-13.2f, 17.6f), new Vector2(-12.6f, 1f), new Vector2(-14.0f, -9f) }, new[] { 1.4f, 1.4f, 4f, 5f, 1.6f, 1.6f, 5f, 4f }, 5);
             MeshObj(bl, "Body", Slab("mb_block", c, -12.4f, -4.0f, 1.3f), Vector3.zero, id, M, false);
             foreach (var q in new[] { new Vector2(-9f, -11f), new Vector2(0f, -12f), new Vector2(9f, -11f) }) Cyl(bl, "Dimple", new Vector3(q.x, -3.98f, q.y) * 0.001f, new Vector3(0.0016f, 0.0002f, 0.0016f), "Void");
-            Box(bl, "Mark", new Vector3(8.5f, -3.98f, 11.5f) * 0.001f, new Vector3(0.0052f, 0.0003f, 0.0024f), "Void", false, 0f);
+// два ушка у хвостовика: прорези, которыми блок держится за язычки в пазу
+            foreach (float k in new[] { -1f, 1f })
+            {
+                MeshObj(bl, "EarRim", Slab("mb_ear_rim", RRect(4.4f, 8.4f, 1.0f), -0.6f, 0.45f, 0.3f), new Vector3(k * 9.4f, -4.0f, 11.6f) * 0.001f, id, M, false); MeshObj(bl, "Ear", Slab("mb_ear", RRect(2.4f, 6.2f, 0.5f), -0.6f, 0.50f, 0f), new Vector3(k * 9.4f, -4.0f, 11.6f) * 0.001f, id, "Void", false);
+                Box(bl, "EarTab", new Vector3(k * 9.4f, -3.9f, 10.2f) * 0.001f, new Vector3(0.0018f, 0.0012f, 0.0022f), "White", false, 0.0002f);
+            }
             // гребёнка: три прутка и две перемычки
             int n = 0; foreach (float gx in new[] { -10.0f, -17.6f, -25.2f }) MeshObj(g, "Bar", AdmMeshKit.Tube("mb_bar" + n++, new[] { IP(gx, 5.6f, 147.6f), IP(gx, 4.6f, 149f), IP(gx, 4.2f, 158f), IP(gx, 4.9f, 167f), IP(gx, 6.1f, 169f) }, 0.0024f, 14, 6), Vector3.zero, id, M, false);
             foreach (float s in new[] { 153.4f, 162.6f }) Box(g, "Strip", IP(-15.4f, 4.4f, s), new Vector3(0.0215f, 0.0021f, 0.0034f), M, false, 0.0005f);
