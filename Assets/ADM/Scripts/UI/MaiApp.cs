@@ -448,7 +448,7 @@ namespace Adm
             _start = false;
             if (_running) return;
             _splashUntil = AdmClock.Now + 1.6f;
-            Later(1.6f, () => { _running = true; Log("MAI запущен"); UpdateLaptopScreen(); });
+            Later(1.6f, () => { _running = true; UpdateLaptopScreen(); });
         }
         void Quit() { _running = false; _menu = -1; _msg = null; UpdateLaptopScreen(); }
 
@@ -686,73 +686,139 @@ namespace Adm
 
         // ------------------------------------------------------------------ выполнение
 
-        void Log(string s) { _out.Add($"{AdmClock.Date:HH:mm:ss}  {s}"); _outScroll.y = 1e6f; }
+        void Log(string s) { _out.Add(s); if (_out.Count > 500) _out.RemoveRange(0, _out.Count - 500); _outScroll.y = 1e6f; }
+        void Head(string s) { Log("======"); Log(s); Log("======"); Log(""); }
         void Later(float dt, Action a) { _t0 = Mathf.Max(_t0, AdmClock.Now) + dt; _queue.Enqueue((_t0, a)); }
         void LaterLog(float dt, string s) => Later(dt, () => Log(s));
-        void Box(string title, string text) { _msgTitle = title; _msg = text; _onOk = null; _onSn = null; _msgAskSn = false; }
-        void AskSn(string title, string text, Action<string> onSn) { _msgTitle = title; _msg = text; _onSn = onSn; _onOk = null; _msgAskSn = true; _snInput = ""; }
+        void Box(string title, string text) => Dlg(title, text, 0, null, "ОК");
+        /// <summary>Сообщение Windows: icon 0 — нет, 1 — «i», 2 — ошибка; кнопки слева направо, act получает номер нажатой.</summary>
+        void Dlg(string title, string text, int icon, Action<int> act, params string[] btns) { _msgTitle = title; _msg = text; _msgIcon = icon; _msgBtns = btns; _onBtn = act; _onOk = null; _onSn = null; _msgAskSn = false; }
+        int _msgIcon; string[] _msgBtns = { "ОК" }; Action<int> _onBtn;
+        void AskSn(string title, string text, Action<string> onSn) { _msgTitle = title; _msg = text; _onSn = onSn; _onOk = null; _onBtn = null; _msgIcon = 0; _msgBtns = new[] { "ОК" }; _msgAskSn = true; _snInput = ""; }
         void Fail(string err) { Log(err); Box("Ошибка", err); }
         void Done(float dt, string code) => Later(dt, () => { Log(code); Box("Moniron ADM Inspector", code); });
 
-        // ---- запросы сценария: 1 — серийный номер, 2 — ключ Arcus, 3 — сетевые настройки
-        int _ask; string _sn1 = "", _sn2 = "", _askErr = "";
+        // ---- окна сценария по видео заказчика 26.12: 1 — серийный номер, 2 — ключ Arcus, 3 — сетевые параметры
+        int _ask, _net = -1; string _sn1 = "", _sn2 = "", _netName = ""; bool _netOpen, _arcOpen; float _arcScroll;
+        const string Res = @"C:\Users\user\AppData\Roaming\Moniron ADM Inspector\resources\firmwares\";
+        const string TrainKey = "204117_5B7E1C.bin";       // учебный ключ: контрольная сумма из ячейки [09] чека терминала
+        static readonly string[] Nets = { "Параметры сети DHCP.yaml", "Параметры сети Proxy мониторинг.yaml", "Параметры сети Интернет с телефона DHCP.yaml", "Параметры сети Магнит.yaml", "Свободные параметры сети.yaml" };
+        static string[] _keys;
+        /// <summary>Файлы ключей: вид имён как в MAI, сами номера и контрольные суммы вымышлены.</summary>
+        static string[] Keys()
+        {
+            if (_keys != null) return _keys;
+            var r = new System.Random(6); var l = new List<string> { TrainKey }; int n = 191000;
+            for (int i = 0; i < 90; i++) { n += r.Next(7, 420); l.Add($"{n}_{r.Next(0x100000, 0xFFFFFF):X6}.bin"); }
+            l.Sort(StringComparer.Ordinal); return _keys = l.ToArray();
+        }
+        static string Sn13(string v) { v = v.Trim(); return v.Length == 13 ? v : "26" + v.PadLeft(11, '0'); }
+        static bool SnOk(string v) { v = v.Trim(); return v.Length > 0 && System.Linq.Enumerable.All(v, char.IsDigit) && (v.Length <= 11 || v.Length == 13 && v.StartsWith("26")); }
+        static bool IpOk(string v) { var o = v.Trim().Split('.'); if (o.Length != 4) return false; foreach (var x in o) if (!int.TryParse(x, out int n) || n < 0 || n > 255) return false; return true; }
+        bool AskOk => _ask == 1 ? SnOk(_sn1) && _sn1.Trim() == _sn2.Trim() : _ask == 2 ? Array.IndexOf(Keys(), _arcus.Trim()) >= 0 : IpOk(_tf1) && IpOk(_tf2) && IpOk(_tf3) && IpOk(_tf4) && IpOk(_tf5);
+
+        void AskFrom(int k)
+        {
+            var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
+            if (k == 2 && !(sc.Bank == "Газпромбанк" && sc.Term == "Ingenico")) k = 3;                    // у остальных банков ключ задан в сценарии
+            if (k == 3 && !(sc.Name.Contains("Универсальный") || sc.Net == Stat || sc.Name.Contains("Ароматный"))) k = 4;
+            _ask = k > 3 ? 0 : k; _arcOpen = _netOpen = false;
+            if (k == 1) Head("set adm serial"); else if (k == 2) Head("Arcus keys"); else if (k == 3) Head("Static IP");
+            else { Log("======"); Log($"STARTED AT {AdmClock.Date:dd.MM.yyyy HH:mm:ss}"); Log("======"); Log(""); RunScenario(); }
+        }
         void AskNext()
         {
-            var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)]; _askErr = "";
-            if (_ask == 1)
-            {
-                string a = _sn1.Trim(), b = _sn2.Trim();
-                bool ok = a.Length > 0 && System.Linq.Enumerable.All(a, char.IsDigit) && (a.Length <= 11 || a.Length == 13 && a.StartsWith("26"));
-                if (!ok) { _askErr = "Серийный номер: последние значащие цифры (не более 11) или все 13 цифр"; return; }
-                if (a != b) { _askErr = "Серийные номера с левой и правой панели не совпадают"; return; }
-                Log("СН АДМ: " + (a.Length == 13 ? a : "26" + a.PadLeft(11, '0')));
-                _ask = sc.Key != null && sc.Term != null ? 2 : 3;
-            }
-            else if (_ask == 2)
-            {
-                var k = _arcus.Replace(" ", "").Trim();
-                if (k.Length < 6) { _askErr = "Введите контрольную сумму ключа из ячейки [09] полностью"; return; }
-                Log("Arcus ключ: " + k.ToUpperInvariant()); _ask = 3;
-            }
+            if (!AskOk) return; GUI.FocusControl(null);
+            if (_ask == 1) { Log("ADM Serial number: " + Sn13(_sn1)); Log("ADM Serial number repeat: " + Sn13(_sn2)); AskFrom(2); }
+            else if (_ask == 2) { Log("Arcus Key binary: " + Res + @"ArcusKeys\" + _arcus.Trim()); AskFrom(3); }
             else
             {
-                foreach (var v in new[] { _tf1, _tf2, _tf3, _tf4, _tf5 })
-                {
-                    var o = v.Trim().Split('.'); bool ok = o.Length == 4; foreach (var x in o) if (!int.TryParse(x, out int n) || n < 0 || n > 255) ok = false;
-                    if (!ok) { _askErr = "Адреса вводятся в формате W.X.Y.Z. Для DHCP все параметры 0.0.0.0"; return; }
-                }
-                Log($"Сеть: IP {_tf1}, маска {_tf2}, шлюз {_tf3}, DNS1 {_tf4}, DNS2 {_tf5}"); _ask = 0; GUI.FocusControl(null); RunScenario(); return;
+                if (_net >= 0) Log($"Predefined values: IP address:{_tf1};mask:{_tf2};IP router:{_tf3};DNS1:{_tf4};DNS2:{_tf5}");
+                foreach (var (a, b) in new[] { ("IP address: //IP", _tf1), ("mask: //mask", _tf2), ("IP router: //router IP", _tf3), ("DNS1: //DNS 1", _tf4), ("DNS2: //DNS 2", _tf5) }) { Log(a); Log(b.Trim()); }
+                AskFrom(4);
             }
-            if (_ask == 3 && !(sc.Name.Contains("Универсальный") || sc.Net == Stat)) { _ask = 0; RunScenario(); }
+        }
+
+        void Px(Rect q, Color c) => GUI.DrawTexture(q, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, 0);
+        GUIStyle _bare;
+        /// <summary>Поле ввода MAI: розовое с красной рамкой, пока значение не подходит, потом белое.</summary>
+        string Fld(Rect q, string v, string id, bool ok)
+        {
+            Px(q, ok ? new Color(0.55f, 0.72f, 0.86f) : new Color(0.86f, 0.22f, 0.28f)); Px(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), ok ? Color.white : new Color(1f, 0.79f, 0.85f));
+            _bare ??= new GUIStyle(_txt) { wordWrap = false, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(3, 3, 0, 0), margin = new RectOffset() };
+            return WebText.Field(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), v ?? "", _bare, id);
+        }
+        /// <summary>Рамка дочернего окна с заголовком; возвращает нажатие на крестик.</summary>
+        bool Child(Rect r, string title)
+        {
+            Px(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0, 0, 0, 0.20f)); Px(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0.42f, 0.42f, 0.45f)); Px(r, Color.white);
+            Img(new Rect(r.x + 5, r.y + 4, 16, 15), "mai"); GUI.BeginClip(new Rect(r.x + 26, r.y + 1, r.width - 128, 22)); GUI.Label(new Rect(0, 1, 900, 20), title, _title); GUI.EndClip();
+            Px(new Rect(r.xMax - 82, r.y + 11.5f, 10, 1), new Color(0.2f, 0.2f, 0.22f)); GUI.DrawTexture(new Rect(r.xMax - 56, r.y + 5, 13, 13), _gBox); GUI.DrawTexture(new Rect(r.xMax - 25, r.y + 4, 15, 15), _gClose);
+            return GUI.Button(new Rect(r.xMax - 32, r.y, 32, 22), GUIContent.none, GUIStyle.none);
+        }
+        /// <summary>Выпадающий список под полем; возвращает выбранную строку или −2.</summary>
+        int PopList(Rect f, string[] it, bool blank, ref float scroll, float H)
+        {
+            const float rh = 18f; int n = it.Length + (blank ? 1 : 0), res = -2; float h = Mathf.Min(n * rh, Mathf.Floor((H - f.yMax - 6) / rh) * rh), max = Mathf.Max(0, n * rh - h); var q = new Rect(f.x, f.yMax, f.width, h + 2);
+            Px(new Rect(q.x + 3, q.y + 4, q.width, q.height), new Color(0, 0, 0, 0.18f)); Px(q, new Color(0.55f, 0.55f, 0.58f)); q = new Rect(q.x + 1, q.y + 1, q.width - 2, h); Px(q, Color.white);
+            if (Event.current.type == EventType.ScrollWheel && q.Contains(Event.current.mousePosition)) { scroll += Event.current.delta.y * rh; Event.current.Use(); }
+            if (Event.current.type == EventType.MouseDrag && q.Contains(Event.current.mousePosition)) scroll -= Event.current.delta.y;
+            scroll = Mathf.Clamp(scroll, 0, max); GUI.BeginClip(q); var mp = Event.current.mousePosition;
+            for (int i = 0; i < n; i++)
+            {
+                var b = new Rect(0, i * rh - scroll, q.width - (max > 0 ? 14 : 0), rh); if (b.yMax < 0 || b.y > h) continue;
+                if (b.Contains(mp)) { Px(b, new Color(0.62f, 0.85f, 0.95f)); Px(new Rect(b.x + 1, b.y + 1, b.width - 2, b.height - 2), new Color(0.85f, 0.94f, 0.98f)); }
+                int k = blank ? i - 1 : i; if (k >= 0) GUI.Label(new Rect(4, b.y - 1, b.width - 6, rh + 2), it[k], _title);
+                if (GUI.Button(b, GUIContent.none, GUIStyle.none)) res = k;
+            }
+            if (max > 0) { Px(new Rect(q.width - 14, 0, 14, h), new Color(0.94f, 0.94f, 0.94f)); float th = Mathf.Max(20, h * h / (n * rh)); Px(new Rect(q.width - 13, (h - th) * scroll / max, 12, th), new Color(0.76f, 0.76f, 0.76f)); }
+            GUI.EndClip(); return res;
         }
 
         void DrawAsk(float W, float H)
         {
-            GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(1f, 1f, 1f, 0.45f), 0, 0);
-            float w = Mathf.Min(470, W - 40), h = _ask == 1 ? 236 : _ask == 2 ? 182 : 300; var r = new Rect((W - w) / 2, (H - h) / 2, w, h);
-            GUI.DrawTexture(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.45f, 0.45f, 0.48f), 0, 0);
-            GUI.Box(r, GUIContent.none, _win); GUI.Box(new Rect(r.x, r.y, r.width, 22), GUIContent.none, _outBox); Img(new Rect(r.x + 5, r.y + 3, 18, 16), "mai");
-            GUI.Label(new Rect(r.x + 28, r.y + 1, r.width - 36, 20), _ask == 1 ? "Серийный номер АДМ" : _ask == 2 ? "Arcus ключ" : "Сетевые настройки АДМ", _title);
-            float x = r.x + 12, y = r.y + 30, fw = r.width - 24;
-            string F(string label, string v, string id) { GUI.Label(new Rect(x, y, fw, 18), label, _txt); y += 18; v = WebText.Field(new Rect(x, y, fw, 21), v ?? "", _field, id); y += 26; return v; }
+            string[] txt = _ask == 1 ? new[] { "Данная команда позволяет записать в плату АДМ серийный номер и выбрать тип АДМ.", "Введите серийный номер, выберите тип АДМ и нажмите кнопку \"Выполнить\"", "ВНИМАНИЕ! Серийный номер считывать с панели следующего образца:" }
+                : _ask == 2 ? new[] { "Данная команда позволяет загрузить ключ АДМ (Arcus).", "Контрольная сумма ключа в ПО Ingenico находится в ячейке \"09\" в меню: Настройки - Пин-пад - CD ключей.", "Контрольная сумма ключа в ПО Inversum находится в ячейке \"ETK\" в меню: Настройки системы - Ключи - Контрольные суммы.", "Контрольная сумма ключа в PAX находится в ячейке \"TEMK\" в меню: Параметры - Контрольные суммы ключей.", "Введите контрольную сумму ключа АДМ (Arcus) и нажмите кнопку \"Выполнить\"" }
+                : new[] { "Данная команда позволяет загрузить сетевые параметры АДМ.", "Параметры сетевых настроек см. в заявке.", "DNS вводятся как \"0.0.0.0\".", "Для запуска нажмите кнопку \"Выполнить\"", "", "Введите (IP, Маску, Шлюз) или выберите предустановленные значения из списка и нажмите кнопку \"Выполнить\"" };
+            var st = new GUIStyle(_txt) { wordWrap = false }; float w = 0; foreach (var l in txt) w = Mathf.Max(w, st.CalcSize(new GUIContent(l)).x); w += 18;
+            float h = _ask == 1 ? 454 : _ask == 2 ? 184 : 454; var r = new Rect(Mathf.Round((W - w) / 2), _ask == 2 ? 70 : Mathf.Round((H - h) / 2), w, h);
+            bool cancel = Child(r, txt[0] + (_ask == 1 ? "" : txt[1])); float x = r.x + 8, y = r.y + 30, fw = r.width - 12;
+            foreach (var l in txt) { GUI.Label(new Rect(x, y, fw, 20), l, st); y += 17; }
+            Rect pop = default;
             if (_ask == 1)
             {
-                _sn1 = F("Введите серийный номер АДМ с левой панели:", _sn1, "mai_sn1"); _sn2 = F("Введите серийный номер АДМ с правой панели:", _sn2, "mai_sn2");
-                GUI.Label(new Rect(x, y, fw, 18), "Тип АДМ:", _txt); y += 18; GUI.Label(new Rect(x, y, fw, 21), "ADM Moniron 6 с мониторингом", _field); y += 26;
+                y += 6; GUI.DrawTexture(new Rect(r.x + (r.width - 390) / 2, y, 390, 200), Ic("mai_plate")); y += 210; bool ok = AskOk;
+                GUI.Label(new Rect(x, y, fw, 20), "Введите серийный номер АДМ с левой панели:", st); _sn1 = Fld(new Rect(r.x + 5, y + 21, r.width - 10, 22), _sn1, "mai_sn1", ok); y += 56;
+                GUI.Label(new Rect(x, y, fw, 20), "Введите серийный номер АДМ с правой панели:", st); _sn2 = Fld(new Rect(r.x + 5, y + 21, r.width - 10, 22), _sn2, "mai_sn2", ok);
             }
             else if (_ask == 2)
             {
-                GUI.Label(new Rect(x, y, fw, 34), "Контрольная сумма ключа в ПО Ingenico находится в ячейке «09» в меню: Настройки - Пин-пад - CD ключей.", _txt); y += 38;
-                _arcus = F("Введите контрольную сумму Arcus ключа:", _arcus, "mai_arcus");
+                y += 8; pop = new Rect(r.x + 5, y, r.width - 10, 23); var was = _arcus; _arcus = Fld(pop, _arcus, "mai_arcus", AskOk);
+                if (was != _arcus) { _arcOpen = _arcus.Trim() != "" && !AskOk; _arcScroll = 0; }
             }
             else
             {
-                _tf1 = F("IP адрес (формат W.X.Y.Z):", _tf1, "mai_n1"); _tf2 = F("Маска подсети (формат W.X.Y.Z):", _tf2, "mai_n2"); _tf3 = F("IP маршрутизатора - Шлюз (формат W.X.Y.Z):", _tf3, "mai_n3");
-                _tf4 = F("DNS 1 (формат W.X.Y.Z):", _tf4, "mai_n4"); _tf5 = F("DNS 2 (формат W.X.Y.Z):", _tf5, "mai_n5");
+                y += 6; pop = new Rect(r.x + 5, y, r.width - 10, 22); Px(pop, new Color(0.62f, 0.64f, 0.68f)); Px(new Rect(pop.x + 1, pop.y + 1, pop.width - 2, 20), new Color(0.925f, 0.925f, 0.93f)); GUI.Label(new Rect(pop.x + 4, pop.y + 1, fw, 20), _net >= 0 ? Nets[_net] : "", _title); GUI.DrawTexture(new Rect(pop.xMax - 17, pop.y + 5, 12, 12), _gChevDown);
+                if (GUI.Button(pop, GUIContent.none, GUIStyle.none)) _netOpen = !_netOpen; y += 27;
+                string N(string label, string v, string id) { GUI.Label(new Rect(x, y, fw, 20), label, st); v = Fld(new Rect(r.x + 5, y + 20, r.width - 10, 22), v, id, IpOk(v ?? "")); y += 48; return v; }
+                _tf1 = N("IP адрес (формат W.X.Y.Z):", _tf1, "mai_n1"); _tf2 = N("Маска подсети (формат W.X.Y.Z):", _tf2, "mai_n2"); _tf3 = N("IP маршрутизатора - Шлюз (формат W.X.Y.Z):", _tf3, "mai_n3"); _tf4 = N("DNS 1 (формат W.X.Y.Z)", _tf4, "mai_n4"); _tf5 = N("DNS 2 (формат W.X.Y.Z):", _tf5, "mai_n5");
             }
-            if (_askErr != "") GUI.Label(new Rect(x, r.yMax - 52, fw, 18), _askErr, new GUIStyle(_txtSmall) { normal = { textColor = new Color(0.75f, 0.1f, 0.1f) } });
-            if (GUI.Button(new Rect(r.xMax - 188, r.yMax - 32, 90, 24), "Выполнить", _btn)) AskNext();
-            if (GUI.Button(new Rect(r.xMax - 90, r.yMax - 32, 78, 24), "Отмена", _btn)) { _ask = 0; Log("Выполнение команды отменено пользователем"); }
+            bool can = AskOk;
+            if (MaiBtn(new Rect(r.xMax - 150, r.yMax - 28, 78, 22), "Выполнить", can)) AskNext();
+            else if (MaiBtn(new Rect(r.xMax - 64, r.yMax - 28, 58, 22), "Отмена", true) || cancel) { _ask = 0; Log("Выполнение прервано пользователем"); }
+            if (_ask == 2 && _arcOpen) { var f = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(Keys(), k => k.IndexOf(_arcus.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)); if (f.Length > 0) { int i = PopList(pop, f, false, ref _arcScroll, H); if (i >= 0) { _arcus = f[i]; _arcOpen = false; GUI.FocusControl(null); } } }
+            if (_ask == 3 && _netOpen)
+            {
+                float z = 0; int i = PopList(pop, Nets, true, ref z, H);
+                if (i > -2) { _net = i; _netOpen = false; GUI.FocusControl(null); if (i == 0 || i == 2) _tf1 = _tf2 = _tf3 = _tf4 = _tf5 = "0.0.0.0"; else if (i == 1) { _tf1 = "1.1.1.1"; _tf2 = _tf3 = _tf4 = _tf5 = "0.0.0.0"; } else { _tf1 = _tf2 = _tf3 = ""; _tf4 = _tf5 = i < 0 ? "" : "0.0.0.0"; } }
+            }
+        }
+        /// <summary>Кнопка MAI: серая с тонкой рамкой, недоступная — бледная.</summary>
+        bool MaiBtn(Rect q, string t, bool on)
+        {
+            bool hot = on && q.Contains(Event.current.mousePosition); Px(q, !on ? new Color(0.78f, 0.80f, 0.82f) : hot ? new Color(0.24f, 0.50f, 0.69f) : new Color(0.44f, 0.44f, 0.47f)); Px(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), !on ? new Color(0.955f, 0.955f, 0.955f) : hot ? new Color(0.75f, 0.90f, 0.99f) : new Color(0.867f, 0.867f, 0.867f));
+            GUI.Label(q, t, new GUIStyle(_title) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset(), normal = { textColor = on ? new Color(0.1f, 0.1f, 0.12f) : new Color(0.56f, 0.56f, 0.58f) } });
+            return GUI.Button(q, GUIContent.none, GUIStyle.none) && on;
         }
 
         void Cancel()
@@ -770,11 +836,13 @@ namespace Adm
             switch (_cmd)
             {
                 case Cmd.Scenario:
-                    if (!BoardLink(out err)) { Fail(err); return; }
-                    {   // сценарий сначала запрашивает параметры, их вводят руками (заказчик 26.12; инструкция MAI, 1.5.1): СН дважды, ключ, сеть
-                        var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
-                        if (sc.Adm && sc.Kind != "conf_adm") { _sn1 = _sn2 = _arcus = _tf1 = _tf2 = _tf3 = _tf4 = _tf5 = ""; _ask = 1; Log("Сценарий: " + sc.Name); Log("Запрос параметров…"); }
-                        else RunScenario();
+                    {   // порядок окон — по видео заказчика 26.12: «Информация» → «Внимание 1» → СН дважды → ключ Arcus → сеть → загрузка
+                        var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)]; _out.Clear();
+                        Head($"Script name is \"{sc.Name.Replace(".yaml", "")}.\""); _sn1 = _sn2 = _arcus = _tf1 = _tf2 = _tf3 = _tf4 = _tf5 = ""; _net = -1;
+                        if (!sc.Adm || sc.Kind == "conf_adm") { RunScenario(); break; }
+                        string info = sc.Bank == "Газпромбанк" && sc.Term == "Ingenico" ? "Сценарий предназначен для АДМ с мониторингом Moniron MOST™ и терминальным ПО Ingenico, обслуживаемых Газпромбанком.\n\nКонфигурация в сценарии поддерживает функционал виртуальной карты. Включать при указании в заявке.\n\nДля включения функционала Отключение печати чека кассира отдельно загрузите нужную конфигурацию."
+                            : "Сценарий предназначен для: " + sc.Name.Replace(".yaml", "") + ".";
+                        Dlg("Информация", info, 1, _ => Dlg("Внимание 1", "СНИМИТЕ ЛОГИ ПЕРЕД НАЧАЛОМ СЦЕНАРИЯ!!!!\n\nНажмите 'OK' для продолжения.\nНажмите 'Отмена' для прекращения сценария.", 1, b => { if (b == 0) AskFrom(1); }, "ОК", "Отмена"), "ОК");
                     }
                     break;
                 case Cmd.Bootloader:
@@ -936,53 +1004,50 @@ namespace Adm
             Log("Для анализа качества приёма купюр нажмите «Качество приёма».");
         }
 
+        /// <summary>Шаг сценария с файлом: чтение, «Download block: …» и код возврата; без связи — «Wait open USB» и Error -4.</summary>
+        void FileStep(string file, string what, int blocks, float dur, string done, Action next, Func<string> bad = null)
+        {
+            _t0 = AdmClock.Now; LaterLog(0.5f, $"Read file '{Res}{file}' - O'k"); LaterLog(0.2f, what);
+            Later(0.6f, () =>
+            {
+                _t0 = AdmClock.Now;
+                if (!BoardLink(out _))
+                {
+                    for (int i = 0; i < 27; i++) LaterLog(1f, "Wait open USB");
+                    Later(1f, () => { Log("ERROR connect ADM"); StepError("Error -4. Ошибка передачи данных.\nПереподключите кабель USB, перезагрузите АДМ и ПК.\nПопробуйте снова.", () => FileStep(file, what, blocks, dur, done, next, bad), next); }); return;
+                }
+                string e = bad?.Invoke(); if (e != null) { StepError(e, () => FileStep(file, what, blocks, dur, done, next, bad), next); return; }
+                for (int i = 1; i <= blocks; i++) LaterLog(dur / blocks, "Download block: " + i.ToString("0000"));
+                Later(0.4f, () => { Code(done); next(); });
+            });
+        }
+        void Code(string s) { Log(""); Log("======"); Log(s); Log("======"); Log(""); }
+        void StepError(string e, Action again, Action next)
+        {
+            Log(""); Log(""); Log("======"); foreach (var l in e.Split('\n')) Log(l); Log(""); Log("======");
+            Dlg("Ошибка выполнения процесса", e + "\n\nПовторить попытку выполнения?\nДа - повторить выполнение шага\nНет - продолжить выполнение сценария\nОтмена - прервать выполнение сценария", 2, b => { if (b == 0) again(); else if (b == 1) next(); }, "Да", "Нет", "Отмена");
+        }
+
         void RunScenario()
         {
-            var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
-            if (sc.Kind == "conf_adm" || !sc.Adm) Log("Сценарий: " + sc.Name);
-            string fw = machine != null ? machine.firmwareVersion : "", vv = machine != null ? machine.validatorVersion : "";
-            int n = 1;
-            if (sc.Adm)
+            var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)]; string fw = machine != null ? machine.firmwareVersion : "", vv = machine != null ? machine.validatorVersion : "";
+            void End() { Dlg("", $"Сценарий \"{sc.Name.Replace(".yaml", "")}\" успешно завершён.", 0, null, "ОК"); }
+            void Tail()
             {
-                LaterLog(0.6f, $"{n++}. Bootloader (загрузчик) контроллера: уже загружен (Error -11) — шаг пропущен");
-                Progress($"{n}. ПО контроллера АДМ {fw} (из базы 1.0.1.475)", 4); n++;
-                LaterLog(0.3f, "   Code 7. Успешная загрузка ПО главной платы АДМ");
+                _t0 = AdmClock.Now;
+                if (sc.Adm && sc.Kind != "conf_adm") { Later(0.5f, () => Code("Code 0. Успешная запись СН. Записываемый СН и СН в плате одинаковые")); if (sc.Mon != null) Later(0.5f, () => Code("Code 0. Успешная загрузка точки доступа мониторинга Moniron MOST™")); }
+                if (sc.Adm) Later(0.5f, () => Code("Code 0. Успешная загрузка конфигурации"));
+                if (sc.Cards != null) Later(0.5f, () => Code("Code 8. Успешная загрузка диапазона с картами"));
+                if (sc.Key != null) Later(0.5f, () => Code("Code 6. Успешная загрузка Arcus ключа"));
+                if (sc.Adm) { Later(0.5f, () => Code("Code 0. Успешная загрузка сетевых параметров АДМ")); if (sc.Val) Later(0.5f, () => Code("Code 0. Успешная привязка валидатора")); }
+                Later(0.5f, End);
             }
-            if (sc.Val)
-            {
-                if (!ValidatorOkForBoard(out var err))
-                {
-                    var step = n;
-                    Later(0.3f, () => { Log($"{step}. " + err); Box("Ошибка выполнения процесса", $"Процесс \"validator_write.exe\" завершился с ошибкой. Код возврата: -9.\n{err}\n\nДа — повторить выполнение шага\nНет — продолжить выполнение сценария\nОтмена — прервать выполнение сценария"); });
-                    return;
-                }
-                Progress($"{n}. ПО валидатора {vv}", 4); n++;
-                LaterLog(0.3f, "   Code 2. Успешная загрузка ПО валидатора");
-                LaterLog(0.5f, "   Code 14. Успешная загрузка компонентов валидатора (файл Data)");
-            }
-            if (sc.Adm && sc.Kind != "conf_adm")
-            {
-                LaterLog(0.5f, $"{n++}. Серийный номер АДМ {(_sn1.Length == 13 ? _sn1 : "26" + _sn1.PadLeft(11, '0'))} — Code 0. Записываемый СН и СН в плате одинаковые");
-                if (sc.Mon != null) LaterLog(0.5f, $"{n++}. Точка доступа мониторинга {sc.Mon} — Code 0");
-                LaterLog(0.5f, $"{n++}. Конфигурация АДМ ({sc.Kind}" + (sc.Bank != null ? ", " + sc.Bank : "") + (sc.Term != null ? ", " + sc.Term : ", без терминала") + ") — Code 0. Успешная загрузка конфигурации");
-            }
-            else if (sc.Kind == "conf_adm")
-            {
-                LaterLog(0.5f, $"{n++}. Точка доступа мониторинга — выбирается — Code 0");
-                LaterLog(0.5f, $"{n++}. Конфигурация АДМ — выбирается — Code 0. Успешная загрузка конфигурации");
-            }
-            if (sc.Cards != null) LaterLog(0.5f, $"{n++}. Диапазон карт ({sc.Cards}) — Code 8. Успешная загрузка диапазона с картами");
-            if (sc.Key != null) LaterLog(0.5f, $"{n++}. Ключ АДМ (Arcus): {(_arcus != "" ? _arcus.Trim().ToUpperInvariant() : sc.Key)} — Code 6. Успешная загрузка Arcus ключа");
-            if (sc.Adm)
-            {
-                LaterLog(0.5f, $"{n++}. Сетевые настройки АДМ: " + (_tf1 == "" ? sc.Net ?? Dhcp : _tf1 == "0.0.0.0" ? Dhcp : "IP " + _tf1) + " — Code 0");
-                if (sc.Val) LaterLog(0.5f, $"{n++}. Привязка валидатора — Code 0. Успешная привязка валидатора");
-            }
-            Later(0.5f, () =>
-            {
-                Log("Сценарий выполнен.");
-                Box("Сценарий", "Сценарий «" + sc.Name + "» выполнен.\n\nРаспечатайте сервисный чек на АДМ и сверьте версии ПО и CRC с данными по сценарию (Инструкции → MAI → Данные по сценариям MAI)." + (sc.Val ? "\nПосле обновления ПО валидатора проведите калибровку." : ""));
-            });
+            string ValBad() => ValidatorOkForBoard(out _) ? null : "Error -9. Ошибка загрузки ПО валидатора.\nПопробуйте снова. Загрузите без сценария.\nПереподключите кабель USB, перезагрузите АДМ и ПК.";
+            void Val2() => FileStep(@"ValidatorFirmware\Validator_prog_Data39.bin", "Download validator data...", 40, 2f, "Code 14. Успешная загрузка компонентов валидатора (файл Data, загрузчика [bootloader])", Tail, ValBad);
+            void Val1() { if (sc.Val) FileStep($@"ValidatorFirmware\Validator_prog_{vv}.bin", "Download validator firmware...", 60, 3f, "Code 2. Успешная загрузка ПО валидатора", Val2, ValBad); else Tail(); }
+            void Ctl() { if (sc.Adm) FileStep($@"ControllerFirmware\ADM_{fw}.bin", "Download adm firmware...", 80, 4f, "Code 7. Успешная загрузка ПО главной платы АДМ", Val1); else Val1(); }
+            Log("Vers.:8.3");
+            if (sc.Adm) FileStep(@"BootLoaderFirmware\ADM_L4_0B69FEDA.bin", "Download adm loader, id = 0B69FEDA...", 24, 1.6f, "Code 7. Успешная загрузка ПО главной платы АДМ", Ctl); else Ctl();
         }
 
         void RunCommTest()
@@ -1291,6 +1356,8 @@ namespace Adm
                 DrawToast(W, H);
                 return;
             }
+            var ev = Event.current; var evT = ev.type; bool modal = _ask != 0 || _msg != null;
+            if (modal && (ev.isMouse || ev.isKey || evT == EventType.ScrollWheel)) ev.type = EventType.Ignore;   // пока открыто окно запроса, нижнее не нажимается
             if (_cmd != Cmd.None) DropInput(H);
             GUI.Box(new Rect(0, 0, W, H), GUIContent.none, _win);
 
@@ -1325,7 +1392,8 @@ namespace Adm
             if (_cmd != Cmd.None) DrawDrop(H);
             if (_menu >= 0 && Event.current.type == EventType.MouseDown && Event.current.mousePosition.y > 44 && !MenuHit(Event.current.mousePosition)) { _menu = -1; _sub = -1; }
             if (_menu >= 0) DrawMenu(_menu);
-            if (_ask != 0) DrawAsk(W, H);
+            if (modal && ev.type == EventType.Ignore) ev.type = evT;
+            if (_ask != 0 && _msg == null) DrawAsk(W, H);
             if (_msg != null) DrawMsg(W, H);
             DrawToast(W, H);
         }
@@ -1513,8 +1581,8 @@ namespace Adm
         {
             if (!_dropOpen) return;
             var files = Files(_cmd); if (files.Length == 0) { _dropOpen = false; return; }
-            var lr = DropListRect(files.Length, H); var e = Event.current;
-            float maxScroll = Mathf.Max(0, files.Length * 20f - (lr.height - 2));
+            var lr = DropListRect(files.Length + 1, H); var e = Event.current;
+            float maxScroll = Mathf.Max(0, (files.Length + 1) * 20f - (lr.height - 2));
             if (e.type == EventType.ScrollWheel && lr.Contains(e.mousePosition)) { _dropScroll = Mathf.Clamp(_dropScroll + e.delta.y * 20f, 0, maxScroll); e.Use(); }
             else if (e.type == EventType.MouseDown)
             {
@@ -1528,7 +1596,7 @@ namespace Adm
                 if (Mathf.Abs(e.mousePosition.y - _dropDragY) < 6 && lr.Contains(e.mousePosition))
                 {
                     int i = Mathf.FloorToInt((e.mousePosition.y - lr.y - 1 + _dropScroll) / 20f);
-                    if (i >= 0 && i < files.Length) { _sel = i; _dropOpen = false; }
+                    if (i >= 0 && i <= files.Length) { _sel = i - 1; _dropOpen = false; }
                 }
                 e.Use();
             }
@@ -1538,28 +1606,28 @@ namespace Adm
         {
             if (!_dropOpen) return;
             var files = Files(_cmd); if (files.Length == 0) return;
-            var lr = DropListRect(files.Length, H);
+            var lr = DropListRect(files.Length + 1, H);
             GUI.DrawTexture(new Rect(lr.x + 2, lr.y + 3, lr.width, lr.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0, 0, 0, 0.18f), 0, 0);
             GUI.DrawTexture(lr, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.48f, 0.48f, 0.48f), 0, 0);
             var inner = new Rect(lr.x + 1, lr.y + 1, lr.width - 2, lr.height - 2);
             GUI.DrawTexture(inner, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, Color.white, 0, 0);
-            float maxScroll = Mathf.Max(0, files.Length * 20f - inner.height);
+            float maxScroll = Mathf.Max(0, (files.Length + 1) * 20f - inner.height);
             _dropScroll = Mathf.Clamp(_dropScroll, 0, maxScroll);
             GUI.BeginClip(inner);
             var mp = Event.current.mousePosition;
-            for (int i = 0; i < files.Length; i++)
+            for (int i = -1; i < files.Length; i++)
             {
-                var r = new Rect(0, i * 20 - _dropScroll, inner.width - (maxScroll > 0 ? 8 : 0), 20);
+                var r = new Rect(0, (i + 1) * 20 - _dropScroll, inner.width - (maxScroll > 0 ? 8 : 0), 20);
                 if (r.yMax < 0 || r.y > inner.height) continue;
                 bool hov = !_dropDrag && r.Contains(mp) && Input.touchCount == 0;
-                if (i == _sel) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.0f, 0.47f, 0.84f), 0, 0);
-                else if (hov) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.9f, 0.94f, 0.99f), 0, 0);
-                var st = new GUIStyle(_title) { normal = { textColor = i == _sel ? Color.white : _title.normal.textColor } };
+                if (i == _sel && !hov) GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.80f, 0.91f, 0.97f), 0, 0);
+                else if (hov) { Px(r, new Color(0.62f, 0.85f, 0.95f)); Px(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), new Color(0.85f, 0.94f, 0.98f)); }
+                if (i < 0) continue; var st = _title;
                 GUI.Label(new Rect(r.x + 4, r.y, r.width - 6, r.height), files[i], st);
             }
             if (maxScroll > 0)   // полоса прокрутки
             {
-                float th = Mathf.Max(18, inner.height * inner.height / (files.Length * 20f));
+                float th = Mathf.Max(18, inner.height * inner.height / ((files.Length + 1) * 20f));
                 float ty = (inner.height - th) * (_dropScroll / maxScroll);
                 GUI.DrawTexture(new Rect(inner.width - 7, 0, 7, inner.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.94f, 0.94f, 0.94f), 0, 0);
                 GUI.DrawTexture(new Rect(inner.width - 6, ty, 5, th), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.65f, 0.65f, 0.65f), 0, 0);
@@ -1592,7 +1660,7 @@ namespace Adm
                 bool hot = cr.Contains(Event.current.mousePosition);
                 var border = _sel < 0 ? new Color(0.85f, 0.25f, 0.25f) : (_dropOpen || hot ? new Color(0.0f, 0.47f, 0.84f) : new Color(0.48f, 0.48f, 0.48f));
                 GUI.DrawTexture(cr, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, border, 0, 0);
-                GUI.DrawTexture(new Rect(cr.x + 1, cr.y + 1, cr.width - 2, cr.height - 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, Color.white, 0, 0);
+                GUI.DrawTexture(new Rect(cr.x + 1, cr.y + 1, cr.width - 2, cr.height - 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.925f, 0.925f, 0.93f), 0, 0);
                 if (_sel >= 0) GUI.Label(new Rect(cr.x + 5, cr.y + 2, cr.width - 30, cr.height - 2), files[Mathf.Min(_sel, files.Length - 1)], _title);
                 GUI.DrawTexture(new Rect(cr.xMax - 20, cr.y + 4, 14, 14), _gChevDown);
                 if (Event.current.type == EventType.Repaint)
@@ -1619,8 +1687,9 @@ namespace Adm
             }
             bool runnable = _cmd != Cmd.None && _cmd != Cmd.About && _cmd != Cmd.Docs && _cmd != Cmd.ValUsbMode && (files.Length == 0 || _sel >= 0);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Выполнить", runnable && !busy ? _btn : _btnDis, GUILayout.Width(90), GUILayout.Height(24)) && runnable && !busy) Execute();
-            if (GUILayout.Button("Отмена", busy ? _btn : _btnDis, GUILayout.Width(70), GUILayout.Height(24))) Cancel();
+            var b1 = GUILayoutUtility.GetRect(78, 24, GUILayout.Width(78)); GUILayout.Space(8); var b2 = GUILayoutUtility.GetRect(58, 24, GUILayout.Width(58));
+            if (MaiBtn(b1, "Выполнить", runnable && !busy)) Execute();
+            if (MaiBtn(b2, "Отмена", busy)) Cancel();
             if (_cmd == Cmd.ReadLogs && GUILayout.Button("Качество приёма", _btn, GUILayout.Width(120), GUILayout.Height(24))) _showQuality = !_showQuality;
             GUILayout.EndHorizontal();
             if (_cmd == Cmd.ValCalibPaper) DrawCalib();
@@ -1730,22 +1799,30 @@ namespace Adm
             if (GUI.Button(new Rect(x, r.y + 4, 190, 22), lanPc ? "LAN клиента → вернуть в АДМ" : "LAN клиента → в ноутбук", _btn)) ToggleLan(lanPc);
         }
 
+        /// <summary>Сообщение в классическом виде Windows: белое поле, серая полоса с объёмными кнопками.</summary>
         void DrawMsg(float W, float H)
         {
-            GUI.Box(new Rect(0, 0, W, H), GUIContent.none, new GUIStyle { normal = { background = Texture2D.blackTexture } });
-            float w = Mathf.Min(420, W - 40), h = _msgAskSn ? 170 : 150;
-            var r = new Rect((W - w) / 2, (H - h) / 2, w, h);
-            GUI.Box(r, GUIContent.none, _win);
-            GUI.Box(new Rect(r.x, r.y, r.width, 22), GUIContent.none, _outBox);
-            GUI.Label(new Rect(r.x + 8, r.y + 1, r.width - 16, 20), _msgTitle, _title);
-            GUI.Label(new Rect(r.x + 10, r.y + 28, r.width - 20, h - 70), _msg, _txt);
-            if (_msgAskSn) _snInput = WebText.Field(new Rect(r.x + 10, r.yMax - 62, r.width - 20, 22), _snInput, _field, "mai_sn");
-            if (GUI.Button(new Rect(r.xMax - 90, r.yMax - 32, 80, 24), "ОК", _btn))
+            var st = new GUIStyle(_txt) { wordWrap = true, fontSize = 11 }; float ix = _msgIcon > 0 ? 48 : 0, tw = 0;
+            foreach (var l in _msg.Split('\n')) tw = Mathf.Max(tw, new GUIStyle(st) { wordWrap = false }.CalcSize(new GUIContent(l)).x);
+            tw = Mathf.Clamp(tw + 2, _msgAskSn ? 300 : 90 * _msgBtns.Length, _msgIcon == 1 ? 300 : 330); float th = st.CalcHeight(new GUIContent(_msg), tw), w = tw + ix + 36, h = 26 + 24 + th + 20 + (_msgAskSn ? 30 : 0) + 42;
+            var r = new Rect(Mathf.Round((W - w) / 2), Mathf.Round((H - h) / 2), w, h);
+            Px(new Rect(r.x + 4, r.y + 5, w, h), new Color(0, 0, 0, 0.22f)); Px(new Rect(r.x - 1, r.y - 1, w + 2, h + 2), new Color(0.35f, 0.35f, 0.38f)); Px(r, Color.white); Px(new Rect(r.x, r.yMax - 42, w, 42), new Color(0.94f, 0.94f, 0.94f));
+            GUI.Label(new Rect(r.x + 5, r.y + 2, w - 34, 20), _msgTitle, _title); GUI.DrawTexture(new Rect(r.xMax - 24, r.y + 5, 15, 15), _gClose);
+            if (_msgIcon > 0) Img(new Rect(r.x + 16, r.y + 44, 32, 32), _msgIcon == 1 ? "dlg_info" : "dlg_err");
+            GUI.Label(new Rect(r.x + 16 + ix, r.y + 46, tw + 4, th + 4), _msg, st);
+            if (_msgAskSn) _snInput = Fld(new Rect(r.x + 16, r.yMax - 76, w - 32, 22), _snInput, "mai_sn", true);
+            int hit = -1; float bw = 74, bx = r.xMax - 12 - _msgBtns.Length * bw - (_msgBtns.Length - 1) * 8, by = r.yMax - 32; int def = _msgBtns.Length == 3 ? 1 : 0;
+            for (int i = 0; i < _msgBtns.Length; i++, bx += bw + 8)
             {
-                var ok = _onOk; var onSn = _onSn; var sn = string.IsNullOrEmpty(_snInput) ? ClientMenu.SerialNumber : _snInput;
-                _msg = null; _onOk = null; _onSn = null;
-                if (onSn != null) onSn(sn); else ok?.Invoke();
+                var q = new Rect(bx, by, bw, 22); var c1 = new Color(0.41f, 0.41f, 0.41f); if (i == def) { Px(q, new Color(0.25f, 0.25f, 0.27f)); q = new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2); }
+                Px(q, c1); Px(new Rect(q.x, q.y, q.width - 1, q.height - 1), Color.white); Px(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), new Color(0.63f, 0.63f, 0.63f)); Px(new Rect(q.x + 1, q.y + 1, q.width - 3, q.height - 3), new Color(0.94f, 0.94f, 0.94f));
+                GUI.Label(q, _msgBtns[i], new GUIStyle(_title) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset(), fontSize = 11 }); if (GUI.Button(q, GUIContent.none, GUIStyle.none)) hit = i;
             }
+            if (GUI.Button(new Rect(r.xMax - 30, r.y, 30, 24), GUIContent.none, GUIStyle.none)) hit = _msgBtns.Length - 1;
+            if (hit < 0) return;
+            var act = _onBtn; var ok = _onOk; var onSn = _onSn; var sn = string.IsNullOrEmpty(_snInput) ? ClientMenu.SerialNumber : _snInput;
+            _msg = null; _onBtn = null; _onOk = null; _onSn = null;
+            if (onSn != null) onSn(sn); else if (act != null) act(hit); else ok?.Invoke();
         }
     }
 }
