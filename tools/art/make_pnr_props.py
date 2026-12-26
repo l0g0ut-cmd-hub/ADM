@@ -106,9 +106,9 @@ bagsn('2600121', 'T_BagSn1'); bagsn('2600122', 'T_BagSn2'); cashbag(); termlabel
 for i, n in enumerate(('0540101', '0540102', '0540103', '0540104')): sealgpb(n, f'T_SealG{i + 1}')
 
 def note():                                          # условная учебная купюра 150×65 мм
-    W, H = 1200, 520; im = Image.new('RGB', (W, H), (198, 188, 214)); d = ImageDraw.Draw(im)
-    for i in range(90): a = i / 90 * 6.28; d.ellipse((430 + 90 * math.cos(a * 3), 60 + 40 * math.sin(a * 2), 770 + 90 * math.cos(a * 3), 460 + 40 * math.sin(a * 2)), outline=(150, 132, 182))
-    d.rectangle((24, 24, W - 24, H - 24), outline=(120, 98, 158), width=8); d.text((60, 40), '500', font=FN(130), fill=(92, 66, 138)); d.text((W - 60, H - 40), '500', font=FN(130), fill=(92, 66, 138), anchor='rs'); d.text((600, 262), 'УЧЕБНАЯ', font=FN(92), fill=(92, 66, 138), anchor='mm'); im.save(f'{TX}/T_TrainNote.png')
+    W, H = 1200, 520; im = Image.new('RGB', (W, H), (236, 208, 188)); d = ImageDraw.Draw(im)
+    for i in range(90): a = i / 90 * 6.28; d.ellipse((430 + 90 * math.cos(a * 3), 60 + 40 * math.sin(a * 2), 770 + 90 * math.cos(a * 3), 460 + 40 * math.sin(a * 2)), outline=(214, 128, 90))
+    d.rectangle((24, 24, W - 24, H - 24), outline=(184, 74, 40), width=8); d.text((60, 40), '500', font=FN(130), fill=(156, 46, 24)); d.text((W - 60, H - 40), '500', font=FN(130), fill=(156, 46, 24), anchor='rs'); d.text((600, 262), 'УЧЕБНАЯ', font=FN(92), fill=(156, 46, 24), anchor='mm'); im.save(f'{TX}/T_TrainNote.png')
 note()
 
 def phoneui():                                       # экран камеры 70×151 мм: чёрный фон, окно снимка пустое (его закрывает живая картинка), сверху значки, снизу режимы и кнопка съёмки

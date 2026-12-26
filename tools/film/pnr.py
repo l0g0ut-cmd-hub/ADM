@@ -87,7 +87,7 @@ shot('04_dostaem', 20.2, [NEW, INSAFE, '0.06 force safe_door open 0.01'], f'''
 8.0 by fp_tflap 0 0 0 108 0 0 0.9
 7.8 put terminal 0.900 0.0140 -0.260 0 -14 0
 7.85 vis terminal 1
-7.85 paper keys 0 0.01
+8.40 paper keys 0 0.01
 9.0 go terminal 0.900 0.2300 -0.300 0 -10 0 1.0
 10.0 go terminal 0.700 0.4200 -0.420 -34 -14 0 0.9
 16.6 vis fp_tie 0
@@ -200,9 +200,10 @@ shot('13_seriynyy_nomer', 7.6, ON + [SC, GPB, '0.1 maiset _ask 1'], t, f"""
 0    {camz(25.5, 480, 300)}
 7.6  {camz(25, 480, 300)}""", 0.4)
 m = Mouse(603, 470); m.go(0.9, 380, 204); t = m.text() + typ(1.5, '_arcus', '5B7E', 0.42).replace('\n1.92', '\n1.51 maiset _arcOpen true\n1.92', 1); m.o = []; m.go(4.4, 300, 225, 0.8); m.go(6.0, 720, 237, 0.8); t += m.text()
-shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '0 where terminal\n', """
-0   0.150 1.030 0.350  0.126 0.752 0.660 31
-6.0 0.148 0.975 0.420  0.124 0.775 0.695 27""", 0.4)
+shot('14a_chek_09', 6.0, ON + ['0.05 paper keys 0 0.01'], '2.4 putat fp_mark TermPaper 0.004 0.0760 0.0834 -66 0 0\n2.4 scale fp_mark 2.6 1 0.32 0.01\n', """
+0   0.150 1.030 0.350  0.126 0.752 0.660 30
+2.0 0.140 1.000 0.440  0.122 0.785 0.720 17
+6.0 0.140 0.998 0.443  0.122 0.784 0.720 15""", 0.4)
 shot('14b_arkus', 7.4, ON + [SC, GPB, '0.1 maiset _ask 2'], t, f"""
 0    {camz(25.5, 480, 262)}
 7.4  {camz(25, 480, 262)}""", 0.4)
@@ -499,7 +500,7 @@ shot('31a_kryshka_ladoni', 8.6, CL + [VF, NOSCR, NOTERM], f"""
 1.95 parent fp_handL top_cover
 2.1 by top_cover 0 -0.0008 0 0 0 0 0.4
 {w}6.1 by top_cover 0 0.0006 -0.020 -0.55 0 0 0.6""", """
-0   0.62 1.32 -0.52  0.00 0.665 0.44 38
+0   0.60 1.24 -0.41  0.00 0.665 0.43 37
 4.4 0.60 1.22 -0.38  0.00 0.665 0.42 37
 8.6 0.66 1.14 -0.30  0.00 0.665 0.40 37""", 0.4)
 shot('31b_kryshka_snyat', 4.6, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0 -0.080 0 0 0 0.01'], f"""
