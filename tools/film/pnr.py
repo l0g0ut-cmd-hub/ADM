@@ -124,7 +124,7 @@ shot('05_servisnaya_zona', 9.0, [NEW, AWAY, '0 vis fp_key 1\n0.06 force safe_doo
 TERM = '0 vis terminal 1\n0 vis TerminalCable 1'
 KP = '0.05 paper keys 0 0.01'          # чек с ключами торчит из терминала с самого начала
 MB = '0 vis TerminalCable 0\n0 put terminal 0.065 0.800 0.420 -63 -13 180\n0.05 by mb_l1 0 0 0 -22 0 0 0.01\n0.05 by mb_l2 0 0 0 -22 0 0 0.01\n0.05 by mb_l3 0 0 0 -22 0 0 0.01\n0.05 by mb_l4 0 0 0 -28 0 0 0.01\n0.05 by fp_mb4 0 2.930 0.090 0 0 0 0.01'
-shot('06a_provoda_terminala', 13.0, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, MB], """
+shot('06a_provoda_terminala', 13.0, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, MB, '0 spot Fill 0.42 1.22 -0.02  0.07 0.82 0.44  1.7 30 1.4  1.0 0.98 0.95  0'], """
 0.8 by ict_topcover 0 -0.0361 0.0102 -25 0 0 0.8
 1.65 by ict_topcover 0.02 -0.150 0.020 -10 0 0 0.7
 2.4 vis ict_topcover 0
