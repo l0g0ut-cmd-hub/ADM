@@ -405,13 +405,13 @@ for k, x, z in ((1, 0.342, -0.493), (2, 0.797, -0.436)):
 BX, BY, BZ = 0.12, 0.560, -0.52
 def bagscale(t, s0, s1, d, wx=1.0):            # ткань раскрывается вниз от рамы; карман едет вместе с ней
     dy = -0.1927 * (s1 - s0); return f'{t:.2f} scale bag/Cloth {wx} {s1} {wx} {d}\n{t:.2f} scale bag/Piping {wx} {s1} {wx} {d}\n{t:.2f} scale bag/PipingUpper {wx} {s1} {wx} {d}\n{t:.2f} scale bag/LabelPocket 1 {s1} 1 {d}\n{t:.2f} by bag/LabelPocket 0 {dy:.4f} 0 0 0 0 {d}\n'
-S0 = 0.42; steps = [S0, 0.52, 0.62, 0.73, 0.84, 0.93, 1.0]; pat = ''
+S0 = 0.60; steps = [S0, 0.68, 0.76, 0.84, 0.91, 0.96, 1.0]; pat = ''
 for i in range(6):
-    t = 2.4 + i * 0.85; sx = 0.030 if i % 2 else -0.030; hy = BY - 0.055 - 0.022 * i
+    t = 2.4 + i * 0.85; sx = 0.030 if i % 2 else -0.030; hy = BY - 0.095 - 0.020 * i
     pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .010:.3f} 74 {186 if i % 2 else 174} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
 shot('24a_raspravit_meshok', 9.6, BASE[:-1] + ['0.02 vis bag 1', f'0.20 put bag {BX} {BY} {BZ} 0 0 0', '\n'.join('0.30 ' + l.split(' ', 1)[1] for l in bagscale(0, 1, S0, 0.01).strip().splitlines()), '0 spot Fill 0.75 1.25 -1.60  0.12 0.35 -0.50  3.0 40 1.4  1.0 0.98 0.95  0'], f"""
-0.05 put fp_handR {BX} {BY + .010:.3f} {BZ + .010:.3f} 74 180 0
-0.0 put fp_pinchL {BX + .118:.3f} {BY + .012:.3f} {BZ + .020:.3f} 46 205 0
+0 put fp_handR {BX} {BY - .085:.3f} {BZ + .010:.3f} 74 180 0
+0 put fp_pinchL {BX + .118:.3f} {BY + .012:.3f} {BZ + .020:.3f} 46 205 0
 {pat}""", f"""
 0   -0.12 0.94 -1.16  {BX} 0.42 {BZ} 38
 9.6 -0.08 0.92 -1.17  {BX} 0.40 {BZ} 38""", 0.4)
@@ -520,20 +520,19 @@ shot('31a_kryshka_ladoni', 8.6, CL + [VF, NOSCR, NOTERM], f"""
 1.95 parent fp_handL top_cover
 2.1 by top_cover 0 -0.0008 0 0 0 0 0.4
 {w}6.1 by top_cover 0 0.0006 -0.020 -0.55 0 0 0.6""", """
-0   0.60 1.24 -0.41  0.00 0.665 0.43 37
-4.4 0.60 1.22 -0.38  0.00 0.665 0.42 37
-6.4 0.61 1.22 -0.38  0.00 0.665 0.42 37
-7.9 0.50 1.36 -0.36  -0.02 0.70 0.42 36
-8.6 0.50 1.36 -0.36  -0.02 0.70 0.42 36""", 0.4)
+0   0.06 1.40 -0.44  0.00 0.655 0.44 42
+4.4 0.02 1.35 -0.40  0.00 0.655 0.44 41
+8.6 0.00 1.36 -0.42  0.00 0.660 0.44 41""", 0.4)
 shot('31b_kryshka_snyat', 4.6, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0 -0.080 0 0 0 0.01'], f"""
-0.0 put fp_handR 0.236 0.664 0.400 0 -14 -84
-0.0 put fp_handL -0.236 0.664 0.400 0 14 84
+0.0 put fp_handR 0.231 0.664 0.310 -6 -5 -84
+0.0 put fp_handL -0.231 0.664 0.310 -6 5 84
 0.05 parent fp_handR top_cover
 0.05 parent fp_handL top_cover
 0.7 by top_cover 0 0.200 -0.060 -10 0 0 1.4
 2.2 by top_cover 0 0.300 -0.700 -20 0 0 1.5""", """
-0   0.50 1.36 -0.36  -0.02 0.70 0.42 36
-4.6 0.52 1.40 -0.44  0.00 0.64 0.38 38""", 0.4)
+0   0.00 1.36 -0.42  0.00 0.660 0.44 41
+2.0 0.01 1.52 -0.78  0.00 0.680 0.38 41
+4.6 0.02 1.66 -1.10  0.00 0.660 0.28 41""", 0.4)
 OFF = [VF, NOSCR, NOTERM, '0 force top_cover remove 0.01\n0 vis top_cover 0', '0 spot Fill 0.30 1.40 -0.10  0.06 0.55 0.46  2.4 44 1.6  1.0 0.98 0.95  0']
 shot('32_foto_plomby_pedestala', 5.4, CL + OFF, """
 0.2 phone 0.140 0.980 0.120  0.049 0.565 0.440 0
@@ -578,8 +577,8 @@ def screwin(t, k):
     x, z = LS[k]; return f'{t - .35:.2f} vis fp_lidscrew{k} 1\n{t - .35:.2f} put fp_driver {x} 0.6590 {z - .2900:.4f} -90 0 0\n{t - .34:.2f} go fp_driver {x} 0.6590 {z - .0165:.4f} -90 0 0 0.9\n{t - .34:.2f} by fp_lidscrew{k} 0 0 0.2735 0 0 0 0.9\n{t + .6:.2f} screw fp_driver y -0.0130 1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z 0.0130 1440 1.1\n{t + 1.8:.2f} screw fp_driver y 0.0900 0 0.5\n'
 SCROUT = '\n'.join(f'0 by fp_lidscrew{k} 0 0 -0.2865 0 0 0 0.01' for k in range(3))
 shot('34a_kryshka_na_mesto', 6.0, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0.360 -0.620 -14 0 0 0.01'], f"""
-0.0 put fp_handR 0.236 1.024 -0.220 -14 -14 -84
-0.0 put fp_handL -0.236 1.024 -0.220 -14 14 84
+0.0 put fp_handR 0.231 1.024 -0.310 -20 -5 -84
+0.0 put fp_handL -0.231 1.024 -0.310 -20 5 84
 0.05 parent fp_handR top_cover
 0.05 parent fp_handL top_cover
 0.4 by top_cover 0 -0.340 0.540 14 0 0 1.9
@@ -589,8 +588,10 @@ shot('34a_kryshka_na_mesto', 6.0, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0.3
 4.6 parent fp_handL none
 4.65 by fp_handR 0.10 0.10 -0.20 0 0 0 0.9
 4.65 by fp_handL -0.10 0.10 -0.20 0 0 0 0.9""", """
-0   0.54 1.40 -0.44  0.00 0.72 0.34 38
-6.0 0.50 1.34 -0.32  -0.02 0.67 0.42 36""", 0.4)
+0   0.02 1.66 -1.10  0.00 0.660 0.28 41
+2.2 0.01 1.52 -0.78  0.00 0.670 0.38 41
+4.4 0.00 1.40 -0.46  0.00 0.660 0.44 41
+6.0 0.00 1.38 -0.44  0.00 0.660 0.44 41""", 0.4)
 shot('34b_zakrutit_vinty', 8.2, CL + [VF, NOSCR, NOTERM, SCROUT], screwin(0.4, 0) + screwin(3.0, 1) + screwin(5.6, 2), """
 0   0.44 0.88 0.02  0.215 0.655 0.270 30
 2.4 0.43 0.88 0.03  0.215 0.655 0.270 30
