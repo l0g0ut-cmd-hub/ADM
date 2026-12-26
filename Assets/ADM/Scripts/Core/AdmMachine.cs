@@ -795,6 +795,8 @@ namespace Adm
                 return l;
             }
             if (SafeError > 0) { l[2] = "ДАТЧИК! И" + SafeError.ToString("000"); return l; }
+            // при открытых зонах « и » всё равно листают клиентское меню: так инженер попадает в «СЕРВИС» с открытым сейфом (инструкция ПНР заказчика)
+            if (StateCode <= -5 && StateCode >= -10 && (Menu.Current != ClientMenu.Page.Ready || Menu.State != ClientMenu.Sub.None)) { Menu.Fill(l, this, null); return l; }
             switch (StateCode)
             {
                 case 1: Menu.Fill(l, this, null); break;
