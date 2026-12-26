@@ -407,8 +407,8 @@ def bagscale(t, s0, s1, d, wx=1.0):            # ткань раскрывает
     dy = -0.1927 * (s1 - s0); return f'{t:.2f} scale bag/Cloth {wx} {s1} {wx} {d}\n{t:.2f} scale bag/Piping {wx} {s1} {wx} {d}\n{t:.2f} scale bag/PipingUpper {wx} {s1} {wx} {d}\n{t:.2f} scale bag/LabelPocket 1 {s1} 1 {d}\n{t:.2f} by bag/LabelPocket 0 {dy:.4f} 0 0 0 0 {d}\n'
 S0 = 0.60; steps = [S0, 0.68, 0.76, 0.84, 0.91, 0.96, 1.0]; pat = ''
 for i in range(6):
-    t = 2.4 + i * 0.85; sx = 0.030 if i % 2 else -0.030; hy = BY - 0.095 - 0.020 * i
-    pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .010:.3f} 74 {186 if i % 2 else 174} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
+    t = 2.4 + i * 0.85; sx = 0.012 if i % 2 else -0.012; hy = BY - 0.095 - 0.020 * i
+    pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .010:.3f} 74 {183 if i % 2 else 177} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
 shot('24a_raspravit_meshok', 9.6, BASE[:-1] + ['0.02 vis bag 1', f'0.20 put bag {BX} {BY} {BZ} 0 0 0', '\n'.join('0.30 ' + l.split(' ', 1)[1] for l in bagscale(0, 1, S0, 0.01).strip().splitlines()), '0 spot Fill 0.75 1.25 -1.60  0.12 0.35 -0.50  3.0 40 1.4  1.0 0.98 0.95  0'], f"""
 0 put fp_handR {BX} {BY - .085:.3f} {BZ + .010:.3f} 74 180 0
 0 put fp_pinchL {BX + .118:.3f} {BY + .012:.3f} {BZ + .020:.3f} 46 205 0
@@ -453,8 +453,8 @@ shot('26_esche_raz_raspravit', 7.2, FULL, f"""
 {pull(1.9, 1.035)}{pull(3.1, 1.045)}{pull(4.3, 1.045)}5.6 go fp_pinchL -0.060 0.240 0.040 34 10 0 1.0
 5.6 go fp_pinchR 0.216 0.240 0.040 34 -10 0 1.0""", """
 0   0.10 0.62 -0.34  0.070 0.18 0.34 42
-1.6 0.09 0.52 -0.12  0.074 0.15 0.36 46
-7.2 0.09 0.51 -0.10  0.074 0.15 0.36 46""", 0.4)
+1.6 0.09 0.52 -0.12  0.074 0.16 0.36 39
+7.2 0.09 0.51 -0.10  0.074 0.16 0.36 38""", 0.4)
 # ------------------------------------------------------------------ транспортировочный винт: где он и как выкрутить
 WINT = """
 0   0.36 0.72 -1.16  -0.22 0.27 -0.05 38
