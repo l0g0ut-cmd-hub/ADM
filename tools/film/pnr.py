@@ -142,12 +142,10 @@ shot('06a_provoda_terminala', 13.0, [KP, NEW, AWAY, '0 force service_drawer open
 4.2 0.105 0.915 0.215  0.072 0.812 0.440 24
 9.0 0.100 0.912 0.220  0.072 0.812 0.440 23
 13  0.120 0.940 0.150  0.072 0.808 0.436 30""", 0.3)
-shot('06b_terminal_na_adm', 5.5, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM, '0 put terminal 0.150 0.830 0.420 0 -8 0'], '''
-0.4 go terminal 0.1343 0.6745 0.5817 0 -8 0 1.6
-2.3 go terminal 0.1260 0.6740 0.6410 0 -8 0 1.0''', '''
-0   0.60 1.04 0.30  0.13 0.70 0.62 35
-2.6 0.50 0.95 0.50  0.14 0.69 0.68 32
-5.5 0.52 0.90 0.72  0.16 0.67 0.68 30''', 0.4)
+shot('06b_terminal_na_adm', 4.6, [KP, NEW, AWAY, '0 force service_drawer open 0.01', TERM], '', '''
+0   0.46 0.90 0.60  0.190 0.672 0.660 26
+2.4 0.42 0.95 0.48  0.150 0.690 0.660 30
+4.6 0.40 0.97 0.44  0.140 0.695 0.655 31''', 0.4)
 C1 = '0 vis PowerCable 1\n0 vis fp_plug220 1\n0 vis fp_c13 1'
 C2 = '0 vis LanCable 1\n0 vis fp_rj45w 1\n0 vis fp_rj45a 1'
 shot('07a_220_rozetka', 3.4, [KP, NEW, AWAY, TERM, C1, '0 by PowerCable 0 0 -0.075 0 0 0 0.01\n0 by fp_plug220 0 0 -0.075 0 0 0 0.01'], '''
@@ -262,7 +260,8 @@ OPENSD = '0 force service_drawer open 0.01'
 TCAM = '0.148 0.968 0.412  0.127 0.724 0.634'
 shot('17_usb_otklyuchit', 4.6, ON + [OPENSD, DOOR, '0.3 usb 1'], """
 0.7 by USB_Line 0 0 -0.060 0 0 0 1.3
-2.4 usb 0""", """
+2.1 by USB_Line -0.200 0.120 -0.320 0 0 0 1.3
+3.6 usb 0""", """
 0   -0.45 0.92 -0.30  -0.255 0.675 -0.045 19
 4.6 -0.47 0.94 -0.32  -0.255 0.672 -0.050 24""", 0.4)
 PBTN = (-0.1636, 0.6632, 0.0150)
