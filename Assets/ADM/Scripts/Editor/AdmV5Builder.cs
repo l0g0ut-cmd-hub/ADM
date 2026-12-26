@@ -4134,20 +4134,31 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
             if (vs != null)
             {
                 var g = Group(vs, "fp_latch"); g.localPosition = new Vector3(0.0475f, -0.0118f, 0.0030f);
-                Box(g, "Base", new Vector3(0, 0.0006f, 0), new Vector3(0.0300f, 0.0011f, 0.0125f), "Zinc", false, 0.0003f);
+                // снятый фиксатор в руке (фото заказчика 26.12): основание с двумя пазами, винты М3 под шестигранник с шайбами, короб с заклёпкой, две пары лап с роликами Ø9
+                Box(g, "Base", new Vector3(0, 0.0006f, 0), new Vector3(0.0340f, 0.0011f, 0.0140f), "Zinc", false, 0.0005f);
                 foreach (float sx in new[] { -0.0112f, 0.0112f })
                 {
-                    Box(g, "BaseSlot", new Vector3(sx, 0.0012f, -0.0010f), new Vector3(0.0036f, 0.0002f, 0.0088f), "Void", false, 0f);
+                    Box(g, "BaseSlot", new Vector3(sx, 0.0012f, -0.0002f), new Vector3(0.0034f, 0.0002f, 0.0092f), "Void", false, 0f);
                     var sg = Group(g, "fp_latchscrew" + (sx < 0 ? "L" : "R")); sg.localPosition = new Vector3(sx, 0.0012f, -0.0012f);
-                    MeshObj(sg, "Head", AdmMeshKit.Lathe("fp_latch_head", new[] { new Vector2(0.0033f, 0f), new Vector2(0.0031f, -0.0012f), new Vector2(0.0018f, -0.0021f), new Vector2(0.00001f, -0.0024f) }, 28), Vector3.zero, ax, "Zinc", false);
-                    foreach (float qa in new[] { 30f, 120f }) Box(sg, "Slot", new Vector3(0, 0.0023f, 0), new Vector3(0.0032f, 0.0005f, 0.0007f), "Void", false, 0f).transform.localRotation = Quaternion.Euler(0, qa, 0);
+                    Cyl(sg, "Washer", new Vector3(0, 0.0003f, 0), new Vector3(0.0068f, 0.0003f, 0.0068f), "Zinc");
+                    MeshObj(sg, "Head", AdmMeshKit.Lathe("fp_latch_cap", new[] { new Vector2(0.00275f, 0f), new Vector2(0.00275f, -0.0026f), new Vector2(0.0024f, -0.0030f), new Vector2(0.00165f, -0.0030f), new Vector2(0.00155f, -0.0028f) }, 28), new Vector3(0, 0.0006f, 0), ax, "Chrome", false);
+                    var hx = MeshObj(sg, "Hex", AdmMeshKit.UnitCyl(6), new Vector3(0, 0.0032f, 0), Quaternion.Euler(0, 15f, 0), "Void", false); hx.transform.localScale = new Vector3(0.0031f, 0.0002f, 0.0031f);
                 }
-                Box(g, "Back", new Vector3(0, 0.0078f, 0.0052f), new Vector3(0.0165f, 0.0150f, 0.0010f), "Zinc", false, 0.0002f);
-                Box(g, "Top", new Vector3(0, 0.0153f, -0.0005f), new Vector3(0.0165f, 0.0010f, 0.0122f), "Zinc", false, 0.0002f); Cyl(g, "TopRivet", new Vector3(0, 0.0161f, 0.0010f), new Vector3(0.0036f, 0.0008f, 0.0036f), "Zinc");
-                foreach (float sx in new[] { -1f, 1f })
+                Box(g, "Back", new Vector3(0, 0.0078f, 0.0060f), new Vector3(0.0176f, 0.0150f, 0.0011f), "Zinc", false, 0.0003f);
+                Box(g, "Top", new Vector3(0, 0.0153f, 0.0008f), new Vector3(0.0176f, 0.0011f, 0.0116f), "Zinc", false, 0.0004f);
+                var dome = AdmMeshKit.Lathe("fp_rivet_dome", new[] { new Vector2(0.0024f, 0f), new Vector2(0.0022f, -0.0006f), new Vector2(0.0014f, -0.0011f), new Vector2(0.00001f, -0.0013f) }, 24);
+                MeshObj(g, "TopRivet", dome, new Vector3(0, 0.0158f, -0.0014f), ax, "Chrome", false);
                 {
-                    Box(g, "Arm", new Vector3(sx * 0.0046f, 0.0128f, -0.0036f), new Vector3(0.0062f, 0.0012f, 0.0120f), "Zinc", false, 0.0003f); Box(g, "Arm", new Vector3(sx * 0.0046f, 0.0022f, -0.0036f), new Vector3(0.0062f, 0.0012f, 0.0120f), "Zinc", false, 0.0003f);
-                    Cyl(g, "Roller", new Vector3(sx * 0.0037f, 0.0075f, -0.0090f), new Vector3(0.0070f, 0.0092f, 0.0070f), "White"); Cyl(g, "Axle", new Vector3(sx * 0.0037f, 0.0075f, -0.0090f), new Vector3(0.0022f, 0.0116f, 0.0022f), "Zinc");
+                    var am = new List<Vector2> { new Vector2(0.0002f, -0.0010f), new Vector2(0.0074f, -0.0010f), new Vector2(0.0086f, -0.0080f) }; Vector2 Rp = new Vector2(0.0043f, -0.0150f);
+                    for (int k = 0; k <= 10; k++) { float q = Mathf.Lerp(10f, -200f, k / 10f) * Mathf.Deg2Rad; am.Add(Rp + new Vector2(Mathf.Cos(q), Mathf.Sin(q)) * 0.0042f); }
+                    am.Add(new Vector2(0.0011f, -0.0122f)); for (int k = 0; k <= 8; k++) { float q = Mathf.Lerp(-68f, 72f, k / 8f) * Mathf.Deg2Rad; am.Add(new Vector2(0f, -0.0078f) + new Vector2(Mathf.Cos(q), Mathf.Sin(q)) * 0.0037f); }
+                    am.Add(new Vector2(0.0002f, -0.0040f));
+                    foreach (float sx in new[] { -1f, 1f })
+                    {
+                        var pl2 = am.ConvertAll(v => new Vector2(v.x * sx, v.y)); if (sx < 0) pl2.Reverse(); var arm = AdmMeshKit.Plate(sx < 0 ? "fp_latch_armL" : "fp_latch_armR", pl2.ToArray(), 0.0011f, 'y');
+                        MeshObj(g, "Arm", arm, new Vector3(0, 0.0134f, 0), ident, "Zinc", false); MeshObj(g, "Arm", arm, new Vector3(0, 0.0046f, 0), ident, "Zinc", false);
+                        Cyl(g, "Roller", new Vector3(sx * Rp.x, 0.0090f, Rp.y), new Vector3(0.0086f, 0.0037f, 0.0086f), "White"); MeshObj(g, "Axle", dome, new Vector3(sx * Rp.x, 0.0139f, Rp.y), ax, "Chrome", false);
+                    }
                 }
                 var sp = new List<Vector3>(); for (int k = 0; k <= 60; k++) { float q = k / 10f * 2f * Mathf.PI; sp.Add(new Vector3(-0.0052f + k / 60f * 0.0104f, 0.0075f + Mathf.Cos(q) * 0.0018f, -0.0015f + Mathf.Sin(q) * 0.0018f)); }
                 MeshObj(g, "Spring", AdmMeshKit.Tube("fp_latch_spring", sp.ToArray(), 0.0003f, 6, 1), Vector3.zero, ident, "Chrome", false);
