@@ -1,6 +1,6 @@
 # Траектория камеры: path.py сценарий.film [show] → сценарий.film.path (x y z курс наклон угол фокус на каждый кадр);
 # show — ещё и таблица: скорость, повороты, расстояния до предметов
-import numpy as np,sys
+import numpy as np,sys,os
 def load(p):
     K=[];C=[]
     for l in open(p,encoding='utf-8'):
@@ -15,7 +15,8 @@ def slopes(t,y):
         a,b=D[i-1],D[i]
         if a*b>0: w1=2*H[i]+H[i-1];w2=H[i]+2*H[i-1];m[i]=(w1+w2)/(w1/a+w2/b)
     m[0]=D[0];m[-1]=D[-1];return m
-def path(K,fps=60,end=None,sig=0.32):
+FPS=int(os.environ.get('FPS',60))   # траектория считается под частоту съёмки
+def path(K,fps=FPS,end=None,sig=0.32):
     from scipy.interpolate import CubicHermiteSpline as CH
     t=np.array([k[0] for k in K]);v=np.array([k[1] for k in K]);d=v[:,3:6]-v[:,:3]
     yaw=np.degrees(np.unwrap(np.arctan2(d[:,0],d[:,2])));pit=-np.degrees(np.arctan2(d[:,1],np.hypot(d[:,0],d[:,2])))

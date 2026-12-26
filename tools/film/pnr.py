@@ -21,6 +21,8 @@ NEW = '''0 do ups PowerOff
 0 force bag remove 0.01
 0 vis bag 0
 0 vis PowerCable 0
+0 term off
+0 col PrnLed 0.03 0.07 0.04 0
 0 vis fp_plug220 0
 0 vis fp_c13 0
 0 vis LanCable 0
@@ -87,16 +89,23 @@ shot('04_dostaem', 14.2, [NEW, INSAFE, '0.06 force safe_door open 0.01'], '''
 10.6 0.40 0.70 -0.70  0.10 0.42 0.20 35
 12.0 0.17 0.60 -0.46  -0.01 0.43 0.28 32
 14.2 0.14 0.59 -0.46  0.01 0.45 0.02 31''', 0.45)
-shot('05_servisnaya_zona', 7.0, [NEW, AWAY, FLOOR, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
-0.3 go fp_key -0.0899 0.5960 0.1985 0 0 0 1.1
-1.5 screw fp_key z 0 -90 0.7
-2.3 parent fp_key service_drawer
-2.4 do service_drawer Unlock
-2.45 force service_drawer open 2.4''', '''
-0   0.045 0.735 -0.13  -0.088 0.597 0.200 31
-2.2 0.030 0.735 -0.11  -0.088 0.597 0.200 31
-4.8 0.46 1.12 -1.22  -0.02 0.52 0.06 37
-7.0 0.40 1.18 -1.20  -0.02 0.52 0.08 36''', 0.4)
+shot('05_servisnaya_zona', 9.0, [NEW, AWAY, FLOOR, '0 vis fp_key 1\n0.06 force safe_door open 0.01\n0 put fp_key -0.0899 0.5960 0.090 0 0 0\n0 vis terminal 0'], '''
+0.3 go fp_key -0.0899 0.5960 0.1985 0 0 0 1.2
+2.0 go fp_key -0.0899 0.5960 0.2010 0 0 0 0.45
+2.0 by KeyCylinder 0 0 0.0025 0 0 0 0.45
+2.0 by KeyFace 0 0 0.0025 0 0 0 0.45
+2.0 by KeyNumber 0 0 0.0025 0 0 0 0.45
+2.9 screw fp_key z 0 -90 0.9
+2.9 by KeyFace 0 0 0 0 -90 0 0.9
+2.9 by KeyNumber 0 0 0 0 0 -90 0.9
+4.2 parent fp_key service_drawer
+4.25 do service_drawer Unlock
+4.3 force service_drawer open 2.4''', '''
+0   0.045 0.735 -0.13  -0.088 0.597 0.200 29
+2.0 -0.010 0.690 0.000  -0.089 0.597 0.200 24
+4.1 -0.014 0.686 0.010  -0.089 0.597 0.200 23
+6.6 0.46 1.12 -1.22  -0.02 0.52 0.06 37
+9.0 0.40 1.18 -1.20  -0.02 0.52 0.08 36''', 0.4)
 TERM = '0 vis terminal 1\n0 vis TerminalCable 1'
 shot('06_terminal_k_medzhikboksu', 5.5, [NEW, AWAY, '0 force service_drawer open 0.01', TERM, '0 put terminal 0.150 0.830 0.420 0 -8 0'], '''
 0.4 go terminal 0.1343 0.6745 0.5817 0 -8 0 1.6
@@ -142,7 +151,7 @@ shot('10_ibp_vkl', 5.0, PLUGGED + [UZON, '0 force service_drawer open 0.01'], ''
 2.8 -0.08 0.81 -0.13  -0.153 0.660 0.062 21
 5.0 -0.08 0.80 -0.12  -0.153 0.660 0.062 20''', 0.4)
 
-ON = [NEW.replace('0 do ups PowerOff\n0 col Led0 0.03 0.07 0.04 0\n0 col Led1 0.10 0.07 0.03 0\n', ''), AWAY, TERM, C1, C2, UZON]
+ON = [NEW.replace('0 term off\n0 col PrnLed 0.03 0.07 0.04 0\n', '').replace('0 do ups PowerOff\n0 col Led0 0.03 0.07 0.04 0\n0 col Led1 0.10 0.07 0.03 0\n', ''), AWAY, TERM, C1, C2, UZON]
 def typ(t, field, text, step=0.13): return ''.join(f'{t + i * step:.2f} maiset {field} {text[:i + 1]}\n' for i in range(len(text)))
 def mv(t0, t1, x0, y0, x1, y1): return f'{t0:.2f} cursor {x0} {y0}\n{t1:.2f} cursor {x1} {y1}\n'
 class Mouse:                      # указатель: go(время прихода, x, y) и нажатие; держит точку между движениями
@@ -188,7 +197,7 @@ shot('16_uspeshno', 20.0, ON + [SC, GPB, '0.1 maicall FilmRun'], m.text(), f"""
 def fdir(pitch, yaw): p, y = math.radians(pitch), math.radians(yaw); return (math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p))
 def finger(t, x, y, z, pitch, yaw, back=0.07, hold=0.5, travel=0.002, come=0.6, roll=0):    # палец подходит, нажимает в точке x y z и отходит
     d = fdir(pitch, yaw); P = lambda k: ' '.join(f'{v:.4f}' for v in (x - d[0] * k, y - d[1] * k, z - d[2] * k)); e = f'{pitch} {yaw} {roll}'
-    return f'{t - come - .02:.2f} put fp_finger {P(back)} {e}\n{t - come:.2f} go fp_finger {P(0)} {e} {come:.2f}\n{t:.2f} go fp_finger {P(-travel)} {e} 0.12\n{t + hold:.2f} go fp_finger {P(0.004)} {e} 0.15\n{t + hold + .16:.2f} go fp_finger {P(back)} {e} {come:.2f}\n'
+    return f'{t - come - .02:.2f} put fp_finger {P(back)} {e}\n{t - come:.2f} go fp_finger {P(0)} {e} {come:.2f}\n{t:.2f} go fp_finger {P(-travel)} {e} 0.12\n{t + hold:.2f} go fp_finger {P(0.004)} {e} 0.15\n{t + hold + .16:.2f} go fp_finger {P(back)} {e} {come:.2f}\n{t + hold + .2 + come:.2f} go fp_finger {P(0.45)} {e} 0.5\n'
 def mark(t, on, dy=0.004, s0=1.7, s1=1.0, n=3, per=0.55):                                  # кольцо стягивается к болту и пульсирует
     o = f'{t:.2f} putat fp_mark {on} 0 {dy} 0 0 0 0\n{t:.2f} scale fp_mark {s0 * 2.2:.2f} {s0 * 2.2:.2f} {s0 * 2.2:.2f} 0.01\n{t + .02:.2f} scale fp_mark {s1} {s1} {s1} 0.45\n'
     for i in range(n): a = t + .5 + i * per; o += f'{a:.2f} scale fp_mark {s1 * 1.22:.3f} {s1 * 1.22:.3f} {s1 * 1.22:.3f} {per / 2 - .02:.2f}\n{a + per / 2:.2f} scale fp_mark {s1} {s1} {s1} {per / 2 - .02:.2f}\n'
@@ -199,7 +208,7 @@ DOOR = '0.06 force safe_door open 0.01'
 NOBAG = '0 force bag remove 0.01\n0 vis bag 0'
 SVC = '0.2 do terminal AuthService'
 OPENSD = '0 force service_drawer open 0.01'
-TCAM = '0.150 0.985 0.395  0.127 0.722 0.640'
+TCAM = '0.148 0.968 0.412  0.127 0.724 0.634'
 shot('17_usb_otklyuchit', 4.6, ON + [OPENSD, DOOR, '0.3 usb 1'], """
 0.7 by USB_Line 0 0 -0.060 0 0 0 1.3
 2.4 usb 0""", """
@@ -257,12 +266,14 @@ shot('20b_karta_pin', 9.6, TERMON + ['0 vis EngineerCard 1', '0 put EngineerCard
 9.6 {TCAM} 29.5""", 0.4)
 lshot('20c_servisnyy_rezhim', 5.0, ON + [DOOR, NOBAG], '-0.2 key right\n-0.1 key play\n1.2 do terminal AuthService\n')
 # ------------------------------------------------------------------ датчики сейфа: палец на датчике, рядом битовая маска на экране
-SENS = ON + [DOOR, NOBAG, SVC, OPENSD]
+IN1 = '0 spot Fill 0.14 0.30 -0.72  0.00 0.29 0.45  2.6 30 2.0  1.0 0.98 0.95  0'
+IN2 = '0 spot Fill2 0.00 0.12 -0.40  0.05 0.50 0.62  2.0 46 3.0  1.0 0.98 0.95  0'
+SENS = ON + [DOOR, NOBAG, SVC, OPENSD, IN1, IN2]
 LCDS = '0.186 0.800 0.108  0.194 0.655 0.240'
 def sens(n, tag, sid, plg, press, cam):
     shot(f'21{n}_{tag}', 4.6, SENS, press + (f'1.70 by {plg}\n1.70 sens {sid} 1\n' if plg else ''), cam, 0.4)
     lshot(f'21{n}_{tag}_ekran', 4.2, SENS, f'1.1 sens {sid} {0 if sid == "sens_lock" and n == "x" else 1}\n2.9 sens {sid} free\n', LCDS, 26, 25)
-sens('a', 'dver', 'sens_safe_door', 'sens_safe_door/Plunger 0 0 0.003 0 0 0 0.12', finger(1.7, -0.1799, 0.4644, 0.3205, 8, 14, hold=1.4, travel=0.003), """
+sens('a', 'dver', 'sens_safe_door', 'sens_safe_door/Plunger 0 0 0.003 0 0 0 0.12', finger(1.7, -0.1799, 0.4644, 0.3205, 8, -10, hold=1.4, travel=0.003), """
 0   0.10 0.60 -0.12  -0.170 0.462 0.330 31
 4.6 0.07 0.57 -0.06  -0.172 0.463 0.330 28""")
 sens('b', 'meshok', 'sens_bag', 'BagSwitchTip 0 0 0.003 0 0 0 0.12', finger(1.7, 0.0814, 0.5095, 0.6318, -14, 6, hold=1.4, travel=0.003), """
@@ -271,12 +282,12 @@ sens('b', 'meshok', 'sens_bag', 'BagSwitchTip 0 0 0.003 0 0 0 0.12', finger(1.7,
 sens('c', 'stvorka', 'sens_bag_shutter', '', finger(1.7, -0.2690, 0.4765, -0.1070, 6, 288, hold=1.4, travel=0.003) + '1.70 sens sens_bag_shutter 1\n1.70 by DoorSwitchPin 0 0 0.003 0 0 0 0.12\n', """
 0   0.04 0.66 -0.50  -0.260 0.468 -0.110 31
 4.6 0.00 0.64 -0.46  -0.262 0.470 -0.110 28""")
-shot('21d_zamok', 5.2, SENS, '0.9 ring close 1.2\n2.9 ring open 1.2\n', """
-0   -0.165 0.560 -0.500  -0.306 0.425 -0.140 34
-5.2 -0.175 0.555 -0.480  -0.306 0.420 -0.140 32""", 0.4)
+shot('21d_zamok', 6.0, SENS, '0.8 bail open 0.4\n1.3 ring close 1.3\n3.4 ring open 1.3\n5.0 bail close 0.4\n', """
+0   -0.86 0.52 -0.46  -0.318 0.300 -0.050 30
+6.0 -0.84 0.50 -0.44  -0.318 0.295 -0.050 28""", 0.4)
 lshot('21d_zamok_ekran', 5.2, SENS, '0.9 ring close 1.2\n1.5 sens sens_lock 1\n2.9 ring open 1.2\n3.5 sens sens_lock free\n', LCDS, 26, 25)
 # ------------------------------------------------------------------ анкеры
-SAFEIN = ON + [DOOR, NOBAG, OPENSD, '0 spot Fill 0.10 0.95 -0.75  0.00 0.10 0.48  2.6 44 1.7  1.0 0.98 0.95  0']
+SAFEIN = ON + [DOOR, NOBAG, OPENSD, '0 spot Fill 0.12 0.86 -0.62  0.00 0.06 0.47  2.6 46 4.6  1.0 0.98 0.95  0', '0 spot Fill2 -0.10 0.44 -0.25  0.05 0.03 0.50  2.0 60 2.2  1.0 0.98 0.95  0']
 ACAM = '0.02 0.46 -0.14  0.000 0.030 0.480'
 CAPS = [(-.152, .364), (.152, .364), (-.152, .619), (.152, .619)]
 offc = ''.join(f'{.8 + i * .55:.2f} go anchor_plug_{i + 1} {x * .9:.3f} 0.110 {z - .08:.3f} -20 0 0 0.6\n{1.42 + i * .55:.2f} go anchor_plug_{i + 1} {x * .5:.3f} 0.230 -0.260 -30 0 0 0.7\n{2.1 + i * .55:.2f} vis anchor_plug_{i + 1} 0\n' for i, (x, z) in enumerate(CAPS))
@@ -295,6 +306,361 @@ shot('22d_foto_ankerov_net', 4.2, SAFEIN + [CAPOFF, NOANC], PH(2.0), """
 onc = ''.join(f'{.1 + i * .55:.2f} put anchor_plug_{i + 1} {x * .5:.3f} 0.230 -0.260 -30 0 0\n{.12 + i * .55:.2f} vis anchor_plug_{i + 1} 1\n{.15 + i * .55:.2f} go anchor_plug_{i + 1} {x:.3f} 0.090 {z - .02:.3f} -10 0 0 0.8\n{1.0 + i * .55:.2f} go anchor_plug_{i + 1} {x:.3f} 0.0390 {z:.3f} 0 0 0 0.45\n' for i, (x, z) in enumerate(CAPS))
 shot('22e_zaglushki_obratno', 5.0, SAFEIN + [CAPOFF], onc, f'\n0 {ACAM} 38\n5.0 0.05 0.60 -0.46  0.000 0.060 0.440 37', 0.4)
 
+
+# ------------------------------------------------------------------ мешки
+B1, B2 = '0.630 0 -0.030', '0.440 0 -0.080'
+OPENBOX = '\n'.join(f'0 vis fp_tape{k} 0\n0 by fp_flap{k}L 0 0 0 0 0 128 0.01\n0 by fp_flap{k}R 0 0 0 0 0 -128 0.01' for k in (1, 2))
+BOXES = f'0 vis fp_box1 1\n0 vis fp_box2 1\n0 put fp_box2 {B2} 0 8 0\n0 put fp_box1 {B1} 0 -5 0'
+BASE = ON + [DOOR, NOBAG, OPENSD, BOXES]
+UP2 = '0.05 by fp_fold2 -0.090 0.075 -0.430 0 0 90 0.01'; UP1 = '0.05 by fp_fold1 0.040 0.075 -0.400 0 0 90 0.01'
+shot('23a_dostaem_meshki', 8.4, BASE, """
+0.5 vis fp_tape2 0
+0.55 by fp_flap2L 0 0 0 0 0 128 0.7
+0.55 by fp_flap2R 0 0 0 0 0 -128 0.7
+0.9 vis fp_tape1 0
+0.95 by fp_flap1L 0 0 0 0 0 128 0.7
+0.95 by fp_flap1R 0 0 0 0 0 -128 0.7
+1.6 by fp_fold2 0 0.330 0 0 0 0 1.1
+2.8 by fp_fold2 -0.090 0.020 -0.430 0 0 90 1.2
+4.1 by fp_fold2 0 -0.275 0 0 0 0 0.8
+4.4 by fp_fold1 0 0.330 0 0 0 0 1.0
+5.5 by fp_fold1 0.040 0.020 -0.400 0 0 90 1.1
+6.7 by fp_fold1 0 -0.275 0 0 0 0 0.8""", """
+0   1.02 0.92 -1.26  0.50 0.22 -0.18 38
+8.4 0.92 0.88 -1.34  0.49 0.20 -0.26 38""", 0.4)
+TWO = BASE + [OPENBOX, UP1, UP2]
+for k, x, z, y in ((1, 0.350, -0.510, 8), (2, 0.672, -0.430, -5)):
+    d = 0.0 if k == 1 else 0.0
+    shot(f'23b_foto_plomby_{k}', 4.4, TWO, f"""
+0.0 phone {x + .02:.3f} 0.330 {z - .42:.3f}  {x:.3f} 0.120 {z - .10:.3f} 0
+0.3 phone {x + .005:.3f} 0.300 {z - .36:.3f}  {x:.3f} 0.115 {z - .10:.3f} 0.9
+2.2 snap""", f"""
+0   {x + .10:.3f} 0.500 {z - .74:.3f}  {x:.3f} 0.160 {z - .16:.3f} 34
+4.4 {x + .07:.3f} 0.480 {z - .70:.3f}  {x:.3f} 0.165 {z - .16:.3f} 31""", 0.4)
+    q = 1 if k == 2 else -1
+    shot(f'23c_foto_sn_{k}', 4.0, TWO, f"""
+0.0 phone {x + q * .40:.3f} 0.260 {z - .02:.3f}  {x + q * .10:.3f} 0.120 {z + .02:.3f} 0
+0.3 phone {x + q * .33:.3f} 0.230 {z - .02:.3f}  {x + q * .10:.3f} 0.120 {z + .02:.3f} 0.9
+2.0 snap""", f"""
+0   {x + q * .70:.3f} 0.450 {z - .10:.3f}  {x + q * .12:.3f} 0.140 {z + .02:.3f} 34
+4.0 {x + q * .66:.3f} 0.430 {z - .09:.3f}  {x + q * .12:.3f} 0.145 {z + .02:.3f} 31""", 0.4)
+# расправить: рука внутри мешка, похлопывания изнутри
+BX, BY, BZ = 0.12, 0.560, -0.52
+def bagscale(t, s0, s1, d, wx=1.0):            # ткань раскрывается вниз от рамы; карман едет вместе с ней
+    dy = -0.1927 * (s1 - s0); return f'{t:.2f} scale bag/Cloth {wx} {s1} {wx} {d}\n{t:.2f} scale bag/Piping {wx} {s1} {wx} {d}\n{t:.2f} scale bag/PipingUpper {wx} {s1} {wx} {d}\n{t:.2f} scale bag/LabelPocket 1 {s1} 1 {d}\n{t:.2f} by bag/LabelPocket 0 {dy:.4f} 0 0 0 0 {d}\n'
+S0 = 0.42; steps = [S0, 0.52, 0.62, 0.73, 0.84, 0.93, 1.0]; pat = ''
+for i in range(6):
+    t = 2.4 + i * 0.85; sx = 0.030 if i % 2 else -0.030; hy = BY - 0.055 - 0.022 * i
+    pat += f'{t:.2f} go fp_handR {BX + sx:.3f} {hy:.3f} {BZ + .045:.3f} 84 {8 if i % 2 else -8} 0 0.34\n' + bagscale(t + .12, steps[i], steps[i + 1], 0.42)
+shot('24a_raspravit_meshok', 9.6, BASE[:-1] + ['0.02 vis bag 1', f'0.20 put bag {BX} {BY} {BZ} 0 0 0', '\n'.join('0.30 ' + l.split(' ', 1)[1] for l in bagscale(0, 1, S0, 0.01).strip().splitlines()), '0 spot Fill 0.75 1.25 -1.60  0.12 0.35 -0.50  3.0 40 1.4  1.0 0.98 0.95  0'], f"""
+0.2 put fp_handR {BX + .02} 0.900 {BZ - .02:.3f} 84 0 0
+0.9 go fp_handR {BX} {BY + .010:.3f} {BZ + .045:.3f} 84 0 0 1.3
+{pat}7.9 go fp_handR {BX + .02} 1.000 {BZ - .05:.3f} 80 0 0 1.2""", f"""
+0   0.62 1.02 -1.28  {BX} 0.42 {BZ} 40
+9.6 0.52 0.98 -1.34  {BX} 0.38 {BZ} 40""", 0.4)
+BAGIN = '0.02 vis bag 1\n'
+shot('24b_ustanovit_meshok', 7.0, BASE[:-1] + [BAGIN + '0.20 put bag 0.0783 0.4551 -0.260 0 0 0', IN1], """
+0.5 go bag 0.0783 0.4551 0.180 0 0 0 1.8
+2.7 go bag 0.0783 0.4551 0.4040 0 0 0 1.7
+4.7 go bag 0.0783 0.4551 0.4125 0 0 0 0.16""", """
+0   0.60 0.86 -1.02  0.070 0.36 0.00 38
+2.6 0.40 0.66 -0.62  0.075 0.42 0.20 36
+4.6 0.26 0.58 -0.34  0.080 0.45 0.30 33
+7.0 0.24 0.57 -0.32  0.080 0.45 0.31 32""", 0.4)
+IN = '0 force bag install 0.01\n0 vis bag 1'
+INST = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1', DOOR, OPENSD]
+PK = '0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.420 0 -0.360 0 0 0\n0 vis fp_tape1 0\n0 by fp_flap1L 0 0 0 0 0 128 0.01\n0 by fp_flap1R 0 0 0 0 0 -128 0.01\n0.05 by fp_fold1 -0.02 0.420 -0.02 0 0 90 0.01'
+shot('25a_zapasnoy_v_korobku', 6.4, INST + [PK], """
+0.4 by fp_fold1 0.02 -0.060 0.02 0 0 -90 1.3
+1.9 by fp_fold1 0 -0.360 0 0 0 0 1.5
+3.7 by fp_flap1L 0 0 0 0 0 -128 0.8
+3.9 by fp_flap1R 0 0 0 0 0 128 0.8
+5.0 vis fp_tape1 1""", """
+0   0.98 0.86 -1.24  0.40 0.26 -0.30 37
+6.4 0.90 0.82 -1.26  0.40 0.22 -0.32 36""", 0.4)
+shot('25b_korobka_sleva', 5.2, INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 0.300 0.0 -0.520 0 0 0', IN1], """
+0.4 go fp_box1 0.020 0.0650 -0.260 0 0 0 1.2
+1.7 go fp_box1 -0.1385 0.0560 0.060 0 0 0 1.2
+3.0 go fp_box1 -0.1385 0.0392 0.480 0 0 0 1.4""", """
+0   0.52 0.82 -1.16  0.03 0.24 0.02 38
+5.2 0.36 0.66 -0.92  0.00 0.24 0.26 36""", 0.4)
+FULL = INST + ['0 vis fp_box1 1\n0 vis fp_box2 0\n0 put fp_box1 -0.1385 0.0392 0.480 0 0 0', IN1]
+def pull(t, k): return bagscale(t, 1.0, k, 0.4, 1.0) + f'{t:.2f} by fp_pinchL 0 {-.330 * (k - 1):.4f} -0.012 0 0 0 0.4\n{t:.2f} by fp_pinchR 0 {-.330 * (k - 1):.4f} -0.012 0 0 0 0.4\n' + bagscale(t + .55, k, 1.0, 0.4, 1.0) + f'{t + .55:.2f} by fp_pinchL 0 {.330 * (k - 1):.4f} 0.012 0 0 0 0.4\n{t + .55:.2f} by fp_pinchR 0 {.330 * (k - 1):.4f} 0.012 0 0 0 0.4\n'
+shot('26_esche_raz_raspravit', 7.2, FULL, f"""
+0.05 put fp_pinchL -0.060 0.200 0.060 30 18 0
+0.05 put fp_pinchR 0.216 0.200 0.060 30 -18 0
+0.6 go fp_pinchL -0.026 0.076 0.290 30 18 0 1.0
+0.6 go fp_pinchR 0.182 0.076 0.290 30 -18 0 1.0
+{pull(1.9, 1.035)}{pull(3.1, 1.045)}{pull(4.3, 1.045)}5.6 go fp_pinchL -0.080 0.160 -0.020 30 18 0 1.0
+5.6 go fp_pinchR 0.236 0.160 -0.020 30 -18 0 1.0""", """
+0   0.078 0.50 -0.46  0.078 0.20 0.32 42
+7.2 0.078 0.46 -0.40  0.078 0.18 0.32 41""", 0.4)
+# ------------------------------------------------------------------ транспортировочный винт: где он и как выкрутить
+WINT = """
+0   0.36 0.72 -1.16  -0.22 0.27 -0.05 38
+2.6 -0.06 0.42 -0.62  -0.306 0.277 -0.178 26
+%s -0.08 0.40 -0.56  -0.310 0.277 -0.182 22"""
+shot('27a_transportirovochnyy_vint', 5.4, FULL, mark(1.6, 'fp_stopscrew', 0.0045, 1.7, 0.85, 5) + '1.6 flash fp_stopscrew 0.9 0.35 0.02 0.55 6\n', WINT % 5.4, 0.4)
+shot('27b_vykrutit_vint', 7.4, FULL, """
+0.1 putat fp_driver fp_stopscrew 0 0.1100 0 0 0 0
+0.5 by fp_driver 0.0327 0 0.1006 0 0 0 0.01
+0.12 putat fp_driver fp_stopscrew 0 0.1100 0 0 0 0
+0.6 putat fp_driver fp_stopscrew 0 0.0700 0 0 0 0
+0.9 screw fp_driver y -0.0662 0 0.8
+2.0 screw fp_driver y 0.0330 -2520 3.0
+2.0 screw fp_stopscrew y 0.0330 -2520 3.0
+5.3 screw fp_driver y 0.1200 0 0.9
+5.6 screw fp_stopscrew y 0.0900 0 1.0
+6.7 vis fp_stopscrew 0""", """
+0   -0.06 0.42 -0.62  -0.320 0.277 -0.215 26
+7.4 -0.04 0.43 -0.64  -0.325 0.277 -0.225 27""", 0.4)
+shot('28a_dver_zakryt', 4.4, FULL + ['0 vis fp_stopscrew 0'], '0.5 force safe_door close 2.6\n', """
+0   0.42 0.82 -1.20  -0.02 0.30 0.10 38
+4.4 0.30 0.70 -1.06  0.00 0.30 0.20 36""", 0.4)
+CLOSED = [x for x in FULL if x != DOOR] + ['0 vis fp_stopscrew 0', '0 ring open 0.01']
+shot('28b_rukoyatka', 4.8, CLOSED, '0.6 bail open 0.5\n1.3 ring close 1.5\n3.2 bail close 0.5\n', """
+0   0.20 0.42 -0.26  0.058 0.272 0.250 32
+4.8 0.17 0.39 -0.20  0.058 0.272 0.250 30""", 0.4)
+# ------------------------------------------------------------------ зона валидатора, крышка, пломба, фиксатор
+CL = [x for x in CLOSED if not x.startswith('0 spot') and x != '0 ring open 0.01'] + ['0 do terminal AuthService']
+shot('29a_zona_validatora', 4.0, CL, '0.6 force validator_drawer open 1.9\n', """
+0   0.62 1.10 -1.06  0.08 0.62 0.10 38
+4.0 0.52 1.10 -0.98  0.08 0.62 0.06 37""", 0.4)
+VO = '0 force validator_drawer open 0.01'
+shot('29b_lapka_upor', 5.6, CL + [VO], finger(1.8, -0.0300, 0.6300, 0.2250, -58, 0, hold=2.4, travel=0.030, come=0.7) + '1.8 force zone_pawl open 0.45\n2.5 force validator_drawer open 1.6\n', """
+0   -0.30 0.92 -0.02  -0.028 0.650 0.255 27
+2.4 -0.28 0.91 -0.02  -0.028 0.650 0.250 27
+5.6 0.30 1.16 -0.70  0.04 0.63 0.12 38""", 0.4)
+VF = VO + '\n0.05 force zone_pawl open 0.01\n0.1 force validator_drawer open 0.01'
+LS = [(.2342, .3031), (-.0430, .3047), (-.2342, .3047)]
+marks3 = '1.4 flash fp_lidscrew0 0.9 0.35 0.02 0.6 5\n1.4 flash fp_lidscrew1 0.9 0.35 0.02 0.6 5\n1.4 flash fp_lidscrew2 0.9 0.35 0.02 0.6 5\n'
+shot('30a_vinty_kryshki', 6.6, CL + [VF], marks3 + mark(1.2, 'fp_lidscrew0', 0, 1.7, 0.9, 1, 0.5).replace('0 0 0 0\n', '-0.0030 90 0 0\n', 1) + mark(2.9, 'fp_lidscrew1', 0, 1.7, 0.9, 1, 0.5).replace('0 0 0 0\n', '-0.0030 90 0 0\n', 1) + mark(4.6, 'fp_lidscrew2', 0, 1.7, 0.9, 2, 0.5).replace('0 0 0 0\n', '-0.0030 90 0 0\n', 1), """
+0   0.36 0.98 -0.36  0.12 0.660 0.300 34
+2.2 0.32 0.88 -0.10  0.20 0.660 0.300 28
+4.0 0.06 0.88 -0.10  -0.04 0.660 0.300 28
+6.6 -0.18 0.88 -0.10  -0.22 0.660 0.300 28""", 0.5)
+def unscrew(t, k):
+    x, z = LS[k]; return f'{t:.2f} put fp_driver {x} 0.6590 {z - .075:.4f} -90 0 0\n{t + .02:.2f} go fp_driver {x} 0.6590 {z - .0035:.4f} -90 0 0 0.5\n{t + .6:.2f} screw fp_driver y 0.0130 -1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z -0.0130 -1440 1.1\n{t + 1.75:.2f} screw fp_driver y 0.0900 0 0.5\n{t + 1.8:.2f} screw fp_lidscrew{k} z -0.0700 0 0.5\n{t + 2.3:.2f} vis fp_lidscrew{k} 0\n'
+shot('30b_otkrutit_vinty', 8.2, CL + [VF], unscrew(0.4, 0) + unscrew(3.0, 1) + unscrew(5.6, 2), """
+0   0.44 0.88 0.02  0.215 0.655 0.270 30
+2.4 0.43 0.88 0.03  0.215 0.655 0.270 30
+3.3 0.13 0.90 0.00  -0.043 0.655 0.265 30
+5.0 0.12 0.90 0.01  -0.043 0.655 0.265 30
+5.9 -0.06 0.90 0.00  -0.225 0.655 0.265 30
+8.2 -0.07 0.90 0.01  -0.225 0.655 0.265 30""", 0.4)
+NOSCR = '\n'.join(f'0 vis fp_lidscrew{k} 0' for k in range(3)); NOTERM = '0 vis terminal 0\n0 vis TerminalCable 0'
+HR, HL = '0.125 0.6805 0.500', '-0.125 0.6805 0.500'
+w = ''; tz = 0
+for i in range(8):                               # волны: чуть давим то ближним, то дальним краем и тянем на себя
+    a = 0.55 if i % 2 else -0.55; first = i == 0
+    w += f'{2.6 + i * .42:.2f} by top_cover 0 {0.0016 if i % 2 else -0.0008} -0.0075 {a if first else 2 * a} 0 0 0.40\n'
+shot('31a_kryshka_ladoni', 8.6, CL + [VF, NOSCR, NOTERM], f"""
+0.1 put fp_handR 0.150 0.820 0.300 -4 -6 0
+0.1 put fp_handL -0.150 0.820 0.300 -4 6 0
+0.6 go fp_handR {HR} 0 -6 0 1.2
+0.6 go fp_handL {HL} 0 6 0 1.2
+1.95 parent fp_handR top_cover
+1.95 parent fp_handL top_cover
+2.1 by top_cover 0 -0.0008 0 0 0 0 0.4
+{w}6.1 by top_cover 0 0.0006 -0.020 -0.55 0 0 0.6""", """
+0   0.62 1.32 -0.52  0.00 0.665 0.44 38
+4.4 0.60 1.22 -0.38  0.00 0.665 0.42 37
+8.6 0.66 1.14 -0.30  0.00 0.665 0.40 37""", 0.4)
+shot('31b_kryshka_snyat', 4.6, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0 -0.080 0 0 0 0.01'], f"""
+0.0 put fp_handR 0.236 0.664 0.400 0 -14 -84
+0.0 put fp_handL -0.236 0.664 0.400 0 14 84
+0.05 parent fp_handR top_cover
+0.05 parent fp_handL top_cover
+0.7 by top_cover 0 0.200 -0.060 -10 0 0 1.4
+2.2 by top_cover 0 0.300 -0.700 -20 0 0 1.5""", """
+0   0.50 1.36 -0.36  -0.02 0.70 0.42 36
+4.6 0.52 1.40 -0.44  0.00 0.64 0.38 38""", 0.4)
+OFF = [VF, NOSCR, NOTERM, '0 force top_cover remove 0.01\n0 vis top_cover 0', '0 spot Fill 0.30 1.40 -0.10  0.06 0.55 0.46  2.4 44 1.6  1.0 0.98 0.95  0']
+shot('32_foto_plomby_pedestala', 5.4, CL + OFF, """
+0.2 phone 0.140 0.980 0.120  0.049 0.565 0.440 0
+1.9 phone 0.062 0.740 0.360  0.049 0.565 0.440 0.9
+3.7 snap""", """
+0   0.090 0.900 0.240  0.049 0.566 0.440 24
+1.7 0.075 0.850 0.300  0.049 0.566 0.440 20
+2.6 0.130 1.120 0.080  0.056 0.690 0.390 27
+5.4 0.125 1.110 0.090  0.056 0.690 0.390 25""", 0.4)
+LCAM = """
+0   0.250 0.780 0.330  0.123 0.602 0.578 24
+%s  0.235 0.760 0.360  0.123 0.602 0.578 20"""
+shot('33a_rolikovyy_fiksator', 8.6, CL + OFF, mark(0.8, 'fp_latch', 0.020, 2.6, 2.0, 2) + '0.8 flash fp_latch 0.5 0.2 0.02 0.55 4\n3.0 vis fp_mark 0\n' + """
+3.2 put fp_driver 0.1123 0.700 0.5808 0 0 0
+3.3 go fp_driver 0.1123 0.6005 0.5808 0 0 0 0.6
+4.0 screw fp_driver y 0.0010 -540 0.6
+4.0 screw fp_latchscrewL y 0.0010 -540 0.6
+4.8 by fp_latch 0 0 0.0035 0 0 0 0.6
+4.8 by fp_driver 0 0 0.0035 0 0 0 0.6
+5.6 by fp_latch 0 0 -0.0015 0 0 0 0.4
+5.6 by fp_driver 0 0 -0.0015 0 0 0 0.4
+6.3 screw fp_driver y -0.0010 540 0.6
+6.3 screw fp_latchscrewL y -0.0010 540 0.6
+7.2 screw fp_driver y 0.1400 0 0.8""", LCAM % 8.6, 0.4)
+shot('33b_fiksator_snyat', 7.0, CL + OFF, """
+0.3 put fp_driver 0.1123 0.700 0.5808 0 0 0
+0.4 go fp_driver 0.1123 0.6005 0.5808 0 0 0 0.5
+1.0 screw fp_driver y 0.0090 -1440 1.0
+1.0 screw fp_latchscrewL y 0.0090 -1440 1.0
+2.1 screw fp_driver y 0.0800 0 0.4
+2.1 screw fp_latchscrewL y 0.0800 0 0.4
+2.5 vis fp_latchscrewL 0
+2.6 put fp_driver 0.1347 0.680 0.5808 0 0 0
+2.65 go fp_driver 0.1347 0.6005 0.5808 0 0 0 0.45
+3.2 screw fp_driver y 0.0090 -1440 1.0
+3.2 screw fp_latchscrewR y 0.0090 -1440 1.0
+4.3 screw fp_driver y 0.1200 0 0.5
+4.3 screw fp_latchscrewR y 0.0800 0 0.4
+4.7 vis fp_latchscrewR 0
+4.9 by fp_latch 0 0.060 -0.010 0 0 0 0.7
+5.6 by fp_latch 0.04 0.180 -0.120 0 0 0 0.9""", LCAM % 7.0, 0.4)
+def screwin(t, k):
+    x, z = LS[k]; return f'{t:.2f} vis fp_lidscrew{k} 1\n{t:.2f} put fp_driver {x} 0.6590 {z - .0900:.4f} -90 0 0\n{t + .02:.2f} go fp_driver {x} 0.6590 {z - .0165:.4f} -90 0 0 0.5\n{t + .02:.2f} by fp_lidscrew{k} 0 0 0.0735 0 0 0 0.5\n{t + .6:.2f} screw fp_driver y -0.0130 1440 1.1\n{t + .6:.2f} screw fp_lidscrew{k} z 0.0130 1440 1.1\n{t + 1.8:.2f} screw fp_driver y 0.0900 0 0.5\n'
+SCROUT = '\n'.join(f'0 by fp_lidscrew{k} 0 0 -0.0865 0 0 0 0.01' for k in range(3))
+shot('34a_kryshka_na_mesto', 6.0, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0.360 -0.620 -14 0 0 0.01'], f"""
+0.0 put fp_handR 0.236 1.024 -0.220 -14 -14 -84
+0.0 put fp_handL -0.236 1.024 -0.220 -14 14 84
+0.05 parent fp_handR top_cover
+0.05 parent fp_handL top_cover
+0.4 by top_cover 0 -0.340 0.540 14 0 0 1.9
+2.5 by top_cover 0 -0.0200 0.030 0 0 0 0.7
+3.4 by top_cover 0 0 0.050 0 0 0 1.0
+4.6 parent fp_handR none
+4.6 parent fp_handL none
+4.65 by fp_handR 0.10 0.10 -0.20 0 0 0 0.9
+4.65 by fp_handL -0.10 0.10 -0.20 0 0 0 0.9""", """
+0   0.54 1.40 -0.44  0.00 0.72 0.34 38
+6.0 0.50 1.34 -0.32  -0.02 0.67 0.42 36""", 0.4)
+shot('34b_zakrutit_vinty', 8.2, CL + [VF, NOSCR, NOTERM, SCROUT], screwin(0.4, 0) + screwin(3.0, 1) + screwin(5.6, 2), """
+0   0.44 0.88 0.02  0.215 0.655 0.270 30
+2.4 0.43 0.88 0.03  0.215 0.655 0.270 30
+3.3 0.13 0.90 0.00  -0.043 0.655 0.265 30
+5.0 0.12 0.90 0.01  -0.043 0.655 0.265 30
+5.9 -0.06 0.90 0.00  -0.225 0.655 0.265 30
+8.2 -0.07 0.90 0.01  -0.225 0.655 0.265 30""", 0.4)
+shot('35_zona_validatora_nazad', 4.0, CL + [VF], '0.6 force validator_drawer close 2.2\n', """
+0   0.52 1.12 -1.02  0.08 0.62 0.08 38
+4.0 0.56 1.10 -1.06  0.06 0.62 0.12 37""", 0.4)
+
+
+# ------------------------------------------------------------------ PAN-ключ, инфо терминала, криптограмма
+READY = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1', '0.1 do terminal AuthService', OPENSD]
+SW = dict(plus=(-.1552, .5786, .2120), minus=(-.1552, .5786, .2033), set=(-.1552, .5786, .1946)); PSU = '0.05 force psu open 0.01'
+SWCAM = """
+0   -0.30 0.80 0.02  -0.150 0.580 0.200 27
+%s  -0.29 0.79 0.03  -0.153 0.580 0.202 22"""
+shot('36a_bp_kak_knizhka', 4.6, READY, '0.8 force psu open 2.2\n', """
+0   -0.42 1.08 -0.30  -0.10 0.62 0.18 37
+4.6 -0.40 1.04 -0.22  -0.10 0.61 0.19 34""", 0.4)
+def ring(t, on, k=.42, n=2): return mark(t, on, 0.0030, 1.2, k, n, 0.5)
+shot('36b_knopki_platy', 6.4, READY + [PSU], ring(1.0, 'SW2Cap') + ring(2.8, 'SW3Cap') + ring(4.6, 'SW4Cap'), SWCAM % 6.4, 0.4)
+def sw(t, k, hold=0.12): return finger(t, *SW[k], 64, 30, hold=hold, travel=0.0012, come=0.45, back=0.05)
+def tap3(t, k, n, st=0.62):                      # несколько нажатий подряд, палец не уходит
+    d = fdir(64, 30); x, y, z = SW[k]; P = lambda q: ' '.join(f'{v:.4f}' for v in (x - d[0] * q, y - d[1] * q, z - d[2] * q)); o = f'{t - .6:.2f} put fp_finger {P(.05)} 64 30 0\n{t - .58:.2f} go fp_finger {P(.004)} 64 30 0 0.45\n'
+    for i in range(n): a = t + i * st; o += f'{a:.2f} go fp_finger {P(-.0012)} 64 30 0 0.11\n{a + .05:.2f} press {dict(plus="SW2Cap", minus="SW3Cap", set="SW4Cap")[k]} 0 -0.0008 0 0.05\n{a + .24:.2f} go fp_finger {P(.004)} 64 30 0 0.14\n'
+    a = t + n * st; return o + f'{a:.2f} go fp_finger {P(.06)} 64 30 0 0.4\n{a + .42:.2f} go fp_finger {P(.45)} 64 30 0 0.4\n'
+def hold3(t): return sw(t, 'set', 3.0) + f'{t:.2f} press SW4Cap 0 -0.0008 0 3.0\n'
+shot('37a_plus', 4.4, READY + [PSU], tap3(1.1, 'plus', 4), SWCAM % 4.4, 0.4)
+lshot('37b_menyu_admina_v_ter', 5.6, READY + ['0.2 screen 4'], ''.join(f'{1.0 + i * .75:.2f} do mainboard BoardPlus\n' for i in range(4)))
+shot('37c_set_3s', 5.4, READY + [PSU], hold3(1.1), SWCAM % 5.4, 0.4)
+RT = READY
+def t2(name, dur, st, cues, cam=TCAM, f=29): shot(name, dur, RT + st, cues, f'\n0 {cam} {f + 1}\n{dur} {cam} {f}', 0.4)
+t2('38_parol', 5.6, ['0 term admin'], keys(0.9, PW) + '4.1 tkey G\n')
+t2('39_pan_klyuch', 9.4, ['0 term settings'], '0.8 tkey G\n1.8 tkey f2\n2.5 tkey f2\n3.2 tkey f2\n4.3 tkey G\n8.2 tkey R\n')
+shot('40_info_terminala', 9.4, RT + ['0 term settings'], '0.9 tkey f3\n1.7 tkey f3\n2.7 tkey G\n3.0 paper info 118 4.4\n', f"""
+0 {TCAM} 30
+2.6 {TCAM} 29
+4.6 0.150 1.030 0.350  0.126 0.752 0.660 31
+9.4 0.150 1.015 0.375  0.124 0.785 0.695 30""", 0.4)
+def sheet(name, dur, what, mm):                  # чек крупно: верх, затем проезд вниз
+    h = mm / 1000; y0 = .905 + (h / 2 - .055) * .788; z0 = .30 + (h / 2 - .055) * .616; ex = max(0, h - .11)
+    shot(name, dur, RT + [f'0 sheet chek {what} 0.02 0.905 0.30 38 0 0'], '', f"""
+0   0.02 {y0 + .150:.4f} {z0 - .205:.4f}  0.02 {y0:.4f} {z0:.4f} 25
+{dur * .3:.1f} 0.02 {y0 + .150:.4f} {z0 - .205:.4f}  0.02 {y0:.4f} {z0:.4f} 25
+{dur * .9:.1f} 0.02 {y0 + .150 - ex * .788:.4f} {z0 - .205 - ex * .616:.4f}  0.02 {y0 - ex * .788:.4f} {z0 - ex * .616:.4f} 25
+{dur} 0.02 {y0 + .150 - ex * .788:.4f} {z0 - .205 - ex * .616:.4f}  0.02 {y0 - ex * .788:.4f} {z0 - ex * .616:.4f} 25""", 0.4)
+sheet('40b_chek_info', 7.0, 'info', 264)
+t2('41_krasnaya_gotov', 4.4, ['0 term settings', '0.1 tkey G'], '1.0 tkey R\n2.1 tkey R\n')
+shot('42a_karty_net', 4.6, RT + ['0 vis EngineerCard 1'], '', """
+0   0.300 0.860 0.300  0.142 0.692 0.540 27
+4.6 0.215 0.790 0.350  0.140 0.690 0.545 23""", 0.4)
+lshot('42b_kriptogramma', 4.4, READY + ['0.2 screen 8'], '1.2 do mainboard BoardPlus\n2.9 do mainboard BoardSet\n')
+shot('42c_set_3s', 5.2, READY + [PSU], hold3(1.0), SWCAM % 5.2, 0.4)
+t2('42d_zheltaya_nomer_karty', 9.8, ['0 term crypto'], '1.6 tkey Y\n' + keys(2.7, '2200123456789010', 0.34) + '8.6 tkey G\n')
+t2('42e_srok_mmgg', 8.0, ['0 term crypto', '0.1 tkey Y', *[l for l in keys(0.12, '2200123456789010', 0.01).splitlines()], '0.4 tkey G'], keys(1.0, '1228', 0.6) + '3.9 tkey G\n')
+# ------------------------------------------------------------------ печать настроек, готовность, тест связи, внесение
+lshot('43a_pechat_nastroek', 5.2, READY + ['0.2 screen 6'], '1.0 do mainboard BoardMinus\n1.8 do mainboard BoardMinus\n2.6 do mainboard BoardMinus\n3.8 do mainboard BoardSet\n')
+PRN = f"""
+0 0.150 1.030 0.350  0.126 0.752 0.660 32
+%s 0.150 1.015 0.375  0.124 0.785 0.695 30"""
+shot('43b_chek_nastroek_pechat', 6.0, RT, '0.8 paper settings 118 4.4\n', PRN % 6.0, 0.4)
+sheet('43c_chek_nastroek', 7.0, 'settings', 221)
+shot('44a_zona_servisa_zakryt', 5.0, READY + [PSU], '0.5 force psu close 1.3\n1.9 force service_drawer close 2.2\n', """
+0   0.44 1.16 -1.10  -0.02 0.58 0.10 38
+5.0 0.50 1.12 -1.14  0.00 0.58 0.18 37""", 0.4)
+FIN = ON + ['0.02 force bag install 0.01\n0.02 vis bag 1']
+lshot('44b_gotov_k_rabote', 8.4, READY, '0.2 force service_drawer close 0.01\n')
+lshot('45a_test_svyazi', 8.6, FIN, '1.0 key right\n1.8 key right\n2.6 key right\n3.8 key play\n')
+shot('45b_chek_testa_svyazi', 6.0, FIN, '0.8 paper comm 118 3.6\n', PRN % 6.0, 0.4)
+sheet('45c_chek_svyazi', 5.6, 'comm', 130)
+shot('46a_kassir', 6.0, FIN, """
+-0.8 pace cashier 0.86 0.92 160
+-0.8 warp cashier 3.35 -1.36 262
+-0.8 route cashier safe 3.4 -1.36 3.0 -1.42 2.5 -1.48 2.0 -1.22 1.62 -0.60 1.36 0.02
+-0.8 walk cashier come""", """
+0   -1.95 1.42 -2.45   1.00 0.94 -0.42  40
+3.0 -1.52 1.32 -2.06   0.84 0.86 -0.16  40
+6.0 -1.20 1.24 -1.70   0.60 0.80  0.05  40""", 0.5)
+lshot('46b_vnesenie', 5.0, FIN, '1.0 key play\n2.4 key play\n')
+shot('46c_kupyura', 5.4, FIN + ['-0.3 key play\n-0.2 key play'], '1.4 do validator_drawer InsertBanknote\n', """
+0   0.32 0.98 -0.20  0.120 0.650 0.230 32
+5.4 0.30 0.94 -0.14  0.130 0.650 0.230 30""", 0.4)
+lshot('46d_zavershit', 6.4, FIN + ['-0.3 key play\n-0.2 key play\n-0.1 do validator_drawer InsertBanknote'], '1.4 key stop\n')
+shot('46e_chek_vneseniya', 6.0, FIN, '0.8 paper deposit 118 3.8\n', PRN % 6.0, 0.4)
+sheet('46f_chek', 6.0, 'deposit', 142)
+# ------------------------------------------------------------------ фото и акт
+def photo(name, dur, st, tgt, frm, cam0, cam1, f0=30, f1=28):
+    x, y, z = tgt; d = [frm[i] - tgt[i] for i in range(3)]; P = lambda k: ' '.join(f'{tgt[i] + d[i] * k:.4f}' for i in range(3)); T = f'{x} {y} {z}'
+    shot(name, dur, FIN + st, f'0.0 phone {P(1.6)} {T} 0\n0.3 phone {P(1)} {T} 0.9\n{dur * .5:.1f} snap\n', f'\n0 {cam0} {f0}\n{dur} {cam1} {f1}', 0.4)
+photo('47a_foto_sn_adm', 4.0, [], (0.180, 0.676, 0.300), (0.190, 0.860, 0.190), '0.250 1.080 0.000  0.185 0.720 0.260', '0.245 1.060 0.020  0.185 0.720 0.260')
+photo('47b_foto_sn_terminala', 4.4, ['0 vis TerminalCable 0\n0 put terminal 0.060 0.780 0.480 -74 180 0'], (0.060, 0.780, 0.462), (0.070, 0.830, 0.280), '0.150 0.980 0.060  0.065 0.790 0.420', '0.145 0.965 0.080  0.065 0.790 0.420')
+LAY = [('keys', -1.560, 0.98), ('info', -1.480, 1.02), ('settings', -1.400, 1.00), ('comm', -1.320, 0.96), ('deposit', -1.240, 0.97)]
+shot('48a_cheki_i_klyuch', 6.0, FIN + ['\n'.join(f'0 sheet ch_{n} {n} {x} {0.7560:.4f} {z} 90 {(-4, 3, -2, 5, -3)[i]} 0' for i, (n, x, z) in enumerate(LAY)), '0 vis fp_key 1\n0 put fp_key -1.160 0.7570 0.930 0 40 90'], '', """
+0   -1.36 1.34 0.60  -1.36 0.756 0.98 40
+6.0 -1.30 1.24 0.62  -1.33 0.756 0.97 40""", 0.4)
+shot('48b_akt', 9.0, FIN, """
+0 act
+0.6 type req 0.4 6-018452
+0.9 type reqDate 0.4 26.12.26
+1.2 type customer 0.5 ООО «Ромашка»
+1.6 type object 0.4 Магазин 1
+1.9 type city 0.3 Москва
+2.1 type address 0.4 ул. Учебная, д. 1
+2.4 type arrTime 0.3 10:15
+2.6 type arrDate 0.3 26.12.2026
+2.8 type doneTime 0.3 12:45
+3.0 type doneDate 0.3 26.12.2026
+3.3 type sn 0.5 2600000123456
+3.6 kind 0
+3.9 pick anchor 0
+4.05 pick door 0
+4.2 pick bag 0
+4.35 pick twisted 0
+4.5 pick link 0
+4.65 pick cards 0
+4.8 pick auth 0
+4.95 pick deposit 0
+5.1 pick ready 0
+5.3 type works 2.4 Пусконаладочные работы АДМ.\\nСценарий загружен, датчики проверены.\\nТест связи и внесение — успешно.""", """
+0   -1.388 0.985 0.885  -1.386 0.752 0.992  34
+4.4 -1.384 1.000 0.830  -1.384 0.752 0.945  34
+9.0 -1.378 1.030 0.770  -1.382 0.752 0.905  36""", 0.5)
+shot('49_gotovo', 5.0, FIN, '', """
+0   1.10 1.00 -0.86  0.02 0.40 0.40 38
+5.0 0.20 1.05 -1.34  0.00 0.40 0.40 38""", 0.5)
+
 def build():
     names = []
     for name, dur, setup, cues, cams, sm in S:
@@ -306,7 +672,7 @@ def build():
         for l in cues.strip().splitlines(): L.append(l)
         for l in cams.strip().splitlines(): t, r = l.split(None, 1); L.append(f'{t} cam {r}')
         L.append(f'{dur} end'); p = os.path.join(OUT, name + '.film'); open(p, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
-        subprocess.check_call([sys.executable, os.path.join(D, 'path.py'), p]); names.append((name, dur))
+        subprocess.check_call([sys.executable, os.path.join(D, 'path.py'), p], env=dict(os.environ, FPS='30')); names.append((name, dur))
     return names
 if __name__ == '__main__':
     n = build(); print(len(n), 'планов,', round(sum(d for _, d in n), 1), 'с')

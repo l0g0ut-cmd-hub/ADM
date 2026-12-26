@@ -15,6 +15,7 @@ on:
       parts: { description: "какие части (JSON), пусто — все", default: "" }
       out: { description: "имя файла", default: "tour_master" }
       list: { description: "только склеить: файл со списком частей из релиза film", default: "" }
+      pnr: { description: "видеоинструкция ПНР: планы по машинам, JSON [[план, план], [план]]", default: "" }
 
 permissions:
   contents: write
@@ -122,3 +123,28 @@ jobs:
           ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart ${{ inputs.out }}.mp4
           ffprobe -v error -show_entries stream=nb_frames,duration,r_frame_rate:format=size -of default=nw=1 ${{ inputs.out }}.mp4
           gh release upload film ${{ inputs.out }}.mp4 --clobber -R "$GITHUB_REPOSITORY"
+
+  # Видеоинструкция ПНР: каждый план — свой клип pnr_<план>.mp4 в релизе film
+  pnr:
+    if: inputs.pnr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { shots: "${{ fromJson(inputs.pnr) }}" }
+    env: { GH_TOKEN: "${{ github.token }}", SHOTS: "${{ join(matrix.shots, ' ') }}", PRE: "${{ inputs.size == '1920 1080' && 'pnr_' || 'draft_' }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq xvfb ffmpeg libgl1-mesa-dri libglx-mesa0 libgl1 libxtst6 zstd gcc >/dev/null
+          pip install -q numpy scipy --break-system-packages 2>/dev/null || pip install -q numpy scipy
+          gh release download film -p ADMFilm.tar.zst -R "$GITHUB_REPOSITORY"; mkdir player; tar --zstd -xf ADMFilm.tar.zst -C player
+          python3 tools/film/pnr.py pnr | tail -1
+      - name: Render
+        run: |
+          for S in $SHOTS; do
+            N=$(wc -l < "pnr/$S.film.path"); N=$((N-1)); T0=$(date +%s)
+            FX="exp=1.08 dof=6" MSAA=4 LOG=film.log LOGN=20 tools/film/render.sh player "pnr/$S.film" "$PRE$S.mp4" ${{ inputs.size }} 30 ${{ inputs.ss }} 0 $N 1 2>&1 | grep -E "ошибка|ОТКАЗ|готово|Exception" || true
+            C=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "$PRE$S.mp4"); echo "$S: кадров $C из $N, $(($(date +%s)-T0)) с"; test "$C" = "$N"
+            gh release upload film "$PRE$S.mp4" --clobber -R "$GITHUB_REPOSITORY"
+          done
