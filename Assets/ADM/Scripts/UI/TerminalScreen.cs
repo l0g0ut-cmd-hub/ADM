@@ -222,7 +222,7 @@ namespace Adm
             {
                 float at = (1f - i / (float)N) * len, V = 1f - at / _total;   // у щели — ещё не вышедшая часть, на конце — верх чека
                 for (int k = 0; k < 2; k++) { v[i * 4 + k] = v[i * 4 + 2 + k] = new Vector3((k == 0 ? -w : w), y, s - 92.5f) * 0.001f; uv[i * 4 + k] = new Vector2(k, V); uv[i * 4 + 2 + k] = new Vector2(0.01f, 0.5f); }   // оборот пустой
-                float q = i * ds, kap = q < 12f ? 0.002f : 0.0135f; a += kap * ds; y += Mathf.Sin(a) * ds; s += Mathf.Cos(a) * ds;
+                float q = i * ds, kap = q < 20f ? 0.001f : 0.0090f; a -= kap * ds; y += Mathf.Sin(a) * ds; s += Mathf.Cos(a) * ds;
             }
             for (int i = 0; i < N; i++) { int b = i * 4, o = i * 12; t[o] = b; t[o + 1] = b + 4; t[o + 2] = b + 1; t[o + 3] = b + 1; t[o + 4] = b + 4; t[o + 5] = b + 5; t[o + 6] = b + 2; t[o + 7] = b + 3; t[o + 8] = b + 6; t[o + 9] = b + 3; t[o + 10] = b + 7; t[o + 11] = b + 6; }
             _m.Clear(); _m.vertices = v; _m.uv = uv; _m.triangles = t; _m.RecalculateNormals(); _m.RecalculateBounds();
