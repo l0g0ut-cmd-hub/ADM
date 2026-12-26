@@ -504,6 +504,7 @@ shot('31a_kryshka_ladoni', 8.6, CL + [VF, NOSCR, NOTERM], f"""
 0   0.60 1.24 -0.41  0.00 0.665 0.43 37
 4.4 0.60 1.22 -0.38  0.00 0.665 0.42 37
 6.4 0.61 1.22 -0.38  0.00 0.665 0.42 37
+7.9 0.50 1.36 -0.36  -0.02 0.70 0.42 36
 8.6 0.50 1.36 -0.36  -0.02 0.70 0.42 36""", 0.4)
 shot('31b_kryshka_snyat', 4.6, CL + [VF, NOSCR, NOTERM, '0 by top_cover 0 0 -0.080 0 0 0 0.01'], f"""
 0.0 put fp_handR 0.236 0.664 0.400 0 -14 -84
@@ -765,7 +766,7 @@ def chain_cams():                                  # соседние планы
             d = math.dist(a[:3], last[:3]); w = math.dist(a[3:6], last[3:6])
             if d < .12 and w < .25 and (d > .001 or w > .001 or abs(a[6] - last[6]) > .05):
                 if len(r) == 2 and dur > 4 and (d > .01 or w > .01): r.insert(1, ['2.0'] + r[0][1:])
-                r[0][1:] = [f'{v:g}' for v in last]; S[i] = (n, dur, st, cu, '\n'.join(' '.join(q) for q in r), sm); ch.append(n)
+                r[0][1:] = [f'{v:g}' for v in last]; r.insert(1, ['0.45'] + r[0][1:]); S[i] = (n, dur, st, cu, '\n'.join(' '.join(q) for q in r), sm); ch.append(n)
         last = [float(v) for v in rows(S[i][4])[-1][1:8]]
     return ch
 def build():
