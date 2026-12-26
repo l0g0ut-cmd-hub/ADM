@@ -261,7 +261,7 @@ namespace Adm
             float H = _pnrList ? h - 16f : 34f + th + nh + (bh > 0 ? bh + 6f : 0f) + 60f;
             var a = Panel(new Rect(w - W - 8, 8, W, H)); float y = a.y;
             string t = "ПНР ГПБ · " + p.Section; GUI.Label(new Rect(a.x, y, cw, 16), t, Fit(_title, t, cw, 16)); y += 15f;
-            GUI.Label(new Rect(a.x, y, cw, 14), $"Действие {p.Index + 1} из {p.Count}" + (p.Mistakes > 0 ? $" · ошибок {p.Mistakes}" : ""), _small); y += 16f;
+            GUI.Label(new Rect(a.x, y, cw, 14), $"Шаг {p.Index + 1} из {p.Count}" + (p.Mistakes > 0 ? $" · ошибок {p.Mistakes}" : ""), _small); y += 16f;
             if (_pnrList)
             {
                 GUILayout.BeginArea(new Rect(a.x, y, cw, a.yMax - y - 30f)); _listScroll = GUILayout.BeginScrollView(_listScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);

@@ -16,7 +16,7 @@ namespace Adm
         public static PnrMode Instance { get; private set; }
         public static bool Active { get; private set; }
 
-        sealed class Gate { public float t; public string[] on; public string label, kind; }
+        sealed class Gate { public float t, cam; public string[] on; public string label, kind; }
         sealed class Step { public string name, section, text; public readonly List<Cue> setup = new List<Cue>(), cues = new List<Cue>(); public readonly List<Gate> gates = new List<Gate>(); public readonly List<float[]> cam = new List<float[]>(); public float end; }
         const float CamHz = 10f;
         readonly List<Step> _steps = new List<Step>();
@@ -39,7 +39,7 @@ namespace Adm
 
         // ------------------------------------------------------------------ состояние
         enum Ph { Off, Setup, Play, Wait, Outside, End }
-        Ph _phase; float _ct, _fade; int _next, _g; string _typed; bool _fill; int _maiDone; bool _snapped;
+        Ph _phase; float _ct, _kt, _fade;   // _ct — время сценария, _kt — камеры: на остановке она доезжает до нужного вида int _next, _g; string _typed; bool _fill; int _maiDone; bool _snapped;
         OrbitCamera _orbit; Vector3 _p0; Quaternion _r0; float _f0, _blend, _baseFov; bool _free;
         Vector2 _down; float _downAt; bool _press;
 
@@ -52,7 +52,7 @@ namespace Adm
                 switch (l[0])
                 {
                     case '@': { var a = r.Split('|'); s = new Step { name = a[0], section = a[1], text = a[2] }; if (_steps.Count == 0 || _steps[_steps.Count - 1].section != s.section) Sections.Add((s.section, _steps.Count)); _steps.Add(s); break; }
-                    case '!': { var a = r.Split('|'); s.gates.Add(new Gate { t = F(a[0]), on = a[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), label = a[2], kind = a[3] }); break; }
+                    case '!': { var a = r.Split('|'); s.gates.Add(new Gate { t = F(a[0]), cam = F(a[4]), on = a[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), label = a[2], kind = a[3] }); break; }
                     case 'S': case 'C': { var a = r.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); int k = r.IndexOf(a[1], StringComparison.Ordinal) + a[1].Length; (l[0] == 'S' ? s.setup : s.cues).Add(new Cue { t = F(a[0]), a = a, rest = r.Substring(k).Trim() }); break; }
                     case 'E': s.end = F(r); break;
                     case 'P': s.cam.Add(Array.ConvertAll(r.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), F)); break;
@@ -114,7 +114,7 @@ namespace Adm
         public void Go(int i)
         {
             if (!Active || i < 0 || i >= _steps.Count) return;
-            Index = i; Restore(); _p0 = _c.transform.position; _phase = Ph.Setup; _now = -0.9f; _ct = 0f; _next = 0; _g = 0; _fill = false; _typed = null; Note = ""; _fade = 1f; _free = false; _orbit.enabled = false; _blend = 1f;
+            Index = i; Restore(); _p0 = _c.transform.position; _phase = Ph.Setup; _now = -0.9f; _ct = _kt = 0f; _next = 0; _g = 0; _fill = false; _typed = null; Note = ""; _fade = 1f; _free = false; _orbit.enabled = false; _blend = 1f;
         }
 
         /// <summary>Сделать ожидаемое действие; typed — клавиша, которую нажал инженер (null — кнопкой на панели).</summary>
@@ -177,15 +177,15 @@ namespace Adm
         void LateUpdate()
         {
             if (!Active || _phase == Ph.Outside || _phase == Ph.Setup) return;
-            if (_pc != null && _pc.transform.position.y > -1f && Time.frameCount % 2 == 0) _pc.Render();
+            if (_pc != null && _pc.transform.position.y > -1f && Time.frameCount % 2 == 0 && _c.enabled) _pc.Render();
             if (_free) return;
-            var cam = Cur.cam; float k = Mathf.Clamp(_ct * CamHz, 0f, cam.Count - 1f); int i = Mathf.Min((int)k, cam.Count - 1), j = Mathf.Min(i + 1, cam.Count - 1); k -= i; var a = cam[i]; var b = cam[j];
+            var cam = Cur.cam; _kt = Mathf.Max(_kt, _ct); float want = _phase == Ph.Wait ? Mathf.Max(_kt, Cur.gates[_g].cam) : _kt; _kt = Mathf.MoveTowards(_kt, want, Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 1.5f); float k = Mathf.Clamp(_kt * CamHz, 0f, cam.Count - 1f); int i = Mathf.Min((int)k, cam.Count - 1), j = Mathf.Min(i + 1, cam.Count - 1); k -= i; var a = cam[i]; var b = cam[j];
             float V(int n) => Mathf.Lerp(a[n], b[n], k);
             var p = new Vector3(V(0), V(1), V(2)); float yaw = Mathf.LerpAngle(a[3], b[3], k), pit = V(4), fov = V(5); var r = Quaternion.Euler(pit, yaw, 0f);
             _blend = Mathf.MoveTowards(_blend, 1f, Mathf.Min(Time.unscaledDeltaTime, 0.1f) / 0.6f); float e = Ease(_blend);
             _c.transform.SetPositionAndRotation(Vector3.Lerp(_p0, p, e), Quaternion.Slerp(_r0, r, e)); _c.fieldOfView = Mathf.Lerp(_f0, fov, e);
             // ждём инженера: камера в его руках
-            if ((_phase == Ph.Wait || _phase == Ph.End) && _blend >= 1f) { _orbit.SetPose(p, yaw, pit, V(6)); _orbit.enabled = true; _free = true; }
+            if ((_phase == Ph.Wait || _phase == Ph.End) && _blend >= 1f && _kt >= want) { _orbit.SetPose(p, yaw, pit, V(6)); _orbit.enabled = true; _free = true; }
         }
 
         // ------------------------------------------------------------------ касания
@@ -270,7 +270,7 @@ namespace Adm
             while (!_snapped) yield return null; yield return null; if (from == 0 && pics) yield return Shot(dir + "/std.ppm"); yield return null; yield return null; Enter(); if (from > 0) Go(from); int last = -1, lg = -1, guard = 0;
             while (Index <= to && guard++ < 60000)
             {
-                yield return null; if (_phase != Ph.Wait || !_free) { if (_phase == Ph.End) break; if (guard > 3000) { Debug.LogError("PNR завис на " + Cur.name + " " + _phase); break; } continue; }
+                yield return null; _c.enabled = _phase == Ph.Wait && _free || _phase == Ph.Outside; if (_phase != Ph.Wait || !_free) { if (_phase == Ph.End) break; if (guard > 3000) { Debug.LogError("PNR завис на " + Cur.name + " " + _phase); break; } continue; }
                 guard = 0; var g = Cur.gates[_g];
                 if (g.on.Length > 0 && !Frame(out _)) Debug.LogWarning($"PNR {Index} {Cur.name}: предмет «{string.Join(",", g.on)}» не виден на остановке {_g}");
                 if (pics && !(g.kind == "digit" && last == Index && lg == _g - 1)) { for (int i = 0; i < 2; i++) yield return null; yield return Shot($"{dir}/{Index:00}_{_g}_{Cur.name}.ppm"); }
