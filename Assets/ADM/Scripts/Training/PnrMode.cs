@@ -39,7 +39,8 @@ namespace Adm
 
         // ------------------------------------------------------------------ состояние
         enum Ph { Off, Setup, Play, Wait, Outside, End }
-        Ph _phase; float _ct, _kt, _fade;   // _ct — время сценария, _kt — камеры: на остановке она доезжает до нужного вида int _next, _g; string _typed; bool _fill; int _maiDone; bool _snapped;
+        // _ct — время сценария, _kt — камеры: на остановке она доезжает до нужного вида
+        Ph _phase; float _ct, _kt, _fade; int _next, _g; string _typed; bool _fill; int _maiDone; bool _snapped;
         OrbitCamera _orbit; Vector3 _p0; Quaternion _r0; float _f0, _blend, _baseFov; bool _free;
         Vector2 _down; float _downAt; bool _press;
 
