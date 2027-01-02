@@ -720,10 +720,34 @@ namespace Adm
             for (int i = 0; i < 90; i++) { n += r.Next(7, 420); l.Add($"{n}_{r.Next(0x100000, 0xFFFFFF):X6}.bin"); }
             l.Sort(StringComparer.Ordinal); return _keys = l.ToArray();
         }
+        static string ArcusText(string input)
+        {
+            // На русской клавиатуре буквы с чека легко набрать кириллицей.
+            string text = string.Concat(input.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
+            return text.Replace('А', 'A').Replace('В', 'B').Replace('С', 'C').Replace('Е', 'E');
+        }
+
+        // На чеке Ingenico после трёх байтов контрольной суммы печатается ещё «00».
+        // В журнал MAI всегда записываем имя файла из каталога, даже при вводе с чека.
+        public static string ResolveArcusFile(string input, bool pnr)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return null;
+            string value = ArcusText(input);
+            if (value.Length == 8 && value.EndsWith("00", StringComparison.Ordinal)) value = value.Substring(0, 6);
+            string suffix = value.Length == 6 ? "_" + value + ".bin" : null;
+            foreach (string file in Keys())
+            {
+                if (pnr && file != TrainKey) continue;
+                if (file.Equals(value, StringComparison.OrdinalIgnoreCase) ||
+                    (suffix != null && file.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))) return file;
+            }
+            return null;
+        }
         static string Sn13(string v) { v = v.Trim(); return v.Length == 13 ? v : "26" + v.PadLeft(11, '0'); }
         static bool SnOk(string v) { v = v.Trim(); return v.Length > 0 && System.Linq.Enumerable.All(v, char.IsDigit) && (v.Length <= 11 || v.Length == 13 && v.StartsWith("26")); }
         static bool IpOk(string v) { var o = v.Trim().Split('.'); if (o.Length != 4) return false; foreach (var x in o) if (!int.TryParse(x, out int n) || n < 0 || n > 255) return false; return true; }
-        bool AskOk => _ask == 1 ? SnOk(_sn1) && _sn1.Trim() == _sn2.Trim() : _ask == 2 ? Array.IndexOf(Keys(), _arcus.Trim()) >= 0 : IpOk(_tf1) && IpOk(_tf2) && IpOk(_tf3) && IpOk(_tf4) && IpOk(_tf5);
+        string ArcusFile => ResolveArcusFile(_arcus, PnrMode.Active);
+        bool AskOk => _ask == 1 ? SnOk(_sn1) && _sn1.Trim() == _sn2.Trim() : _ask == 2 ? ArcusFile != null : IpOk(_tf1) && IpOk(_tf2) && IpOk(_tf3) && IpOk(_tf4) && IpOk(_tf5);
 
         void AskFrom(int k)
         {
@@ -738,7 +762,7 @@ namespace Adm
         {
             if (!AskOk) return; GUI.FocusControl(null);
             if (_ask == 1) { Log("ADM Serial number: " + Sn13(_sn1)); Log("ADM Serial number repeat: " + Sn13(_sn2)); AskFrom(2); }
-            else if (_ask == 2) { Log("Arcus Key binary: " + Res + @"ArcusKeys\" + _arcus.Trim()); AskFrom(3); }
+            else if (_ask == 2) { Log("Arcus Key binary: " + Res + @"ArcusKeys\" + ArcusFile); AskFrom(3); }
             else
             {
                 if (_net >= 0) Log($"Predefined values: IP address:{_tf1};mask:{_tf2};IP router:{_tf3};DNS1:{_tf4};DNS2:{_tf5}");
@@ -796,9 +820,14 @@ namespace Adm
             string[] txt = _ask == 1 ? new[] { "Данная команда позволяет записать в плату АДМ серийный номер и выбрать тип АДМ.", "Введите серийный номер, выберите тип АДМ и нажмите кнопку \"Выполнить\"", "ВНИМАНИЕ! Серийный номер считывать с панели следующего образца:" }
                 : _ask == 2 ? new[] { "Данная команда позволяет загрузить ключ АДМ (Arcus).", "Контрольная сумма ключа в ПО Ingenico находится в ячейке \"09\" в меню: Настройки - Пин-пад - CD ключей.", "Контрольная сумма ключа в ПО Inversum находится в ячейке \"ETK\" в меню: Настройки системы - Ключи - Контрольные суммы.", "Контрольная сумма ключа в PAX находится в ячейке \"TEMK\" в меню: Параметры - Контрольные суммы ключей.", "Введите контрольную сумму ключа АДМ (Arcus) и нажмите кнопку \"Выполнить\"" }
                 : new[] { "Данная команда позволяет загрузить сетевые параметры АДМ.", "Параметры сетевых настроек см. в заявке.", "DNS вводятся как \"0.0.0.0\".", "Для запуска нажмите кнопку \"Выполнить\"", "", "Введите (IP, Маску, Шлюз) или выберите предустановленные значения из списка и нажмите кнопку \"Выполнить\"" };
+            if (_ask == 2 && PnrMode.Active)
+                txt = new[] { "Загрузка ключа АДМ (Arcus)", "Найдите строку «Ключ[09] CD» на чеке Ingenico.",
+                    "Введите шесть символов контрольной суммы или все четыре пары с чека.",
+                    "Пробелы и регистр букв не важны. Можно выбрать файл из списка.",
+                    "Когда поле станет белым, нажмите «Выполнить»." };
             var st = new GUIStyle(_txt) { wordWrap = false }; float w = 0; foreach (var l in txt) w = Mathf.Max(w, st.CalcSize(new GUIContent(l)).x); w += 18;
             float h = _ask == 1 ? 454 : _ask == 2 ? 184 : 454; var r = new Rect(Mathf.Round((W - w) / 2), _ask == 2 ? 70 : Mathf.Round((H - h) / 2), w, h);
-            bool cancel = Child(r, txt[0] + (_ask == 1 ? "" : txt[1])); float x = r.x + 8, y = r.y + 30, fw = r.width - 12;
+            bool cancel = Child(r, txt[0] + (_ask == 1 || _ask == 2 && PnrMode.Active ? "" : txt[1])); float x = r.x + 8, y = r.y + 30, fw = r.width - 12;
             foreach (var l in txt) { GUI.Label(new Rect(x, y, fw, 20), l, st); y += 17; }
             Rect pop = default;
             if (_ask == 1)
@@ -822,7 +851,18 @@ namespace Adm
             bool can = AskOk;
             if (MaiBtn(new Rect(r.xMax - 150, r.yMax - 28, 78, 22), "Выполнить", can)) AskNext();
             else if (MaiBtn(new Rect(r.xMax - 64, r.yMax - 28, 58, 22), "Отмена", true) || cancel) { _ask = 0; Log("Выполнение прервано пользователем"); }
-            if (_ask == 2 && _arcOpen) { var f = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(Keys(), k => k.IndexOf(_arcus.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)); if (f.Length > 0) { int i = PopList(pop, f, false, ref _arcScroll, H); if (i >= 0) { _arcus = f[i]; _arcOpen = false; GUI.FocusControl(null); } } }
+            if (_ask == 2 && _arcOpen)
+            {
+                string query = ArcusText(_arcus);
+                var matches = Array.FindAll(Keys(), k => k.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+                // Не перекрывать «Выполнить» и «Отмена» даже при неполной сумме.
+                if (!AdmClock.Film) pop.xMax = r.xMax - 158;
+                if (matches.Length > 0)
+                {
+                    int i = PopList(pop, matches, false, ref _arcScroll, H);
+                    if (i >= 0) { _arcus = matches[i]; _arcOpen = false; GUI.FocusControl(null); }
+                }
+            }
             if (_ask == 3 && _netOpen)
             {
                 float z = 0; int i = PopList(pop, Nets, true, ref z, H);
@@ -1368,6 +1408,8 @@ namespace Adm
             Styles();
             GUI.color = new Color(1f, 1f, 1f, _fadeIn);
             _s = Mathf.Clamp(Screen.height / 520f, 0.8f, 3.5f);
+            // Дочерние окна сценария должны помещаться и на низких экранах.
+            if (_running && !AdmClock.Film) _s = Mathf.Min(_s, Mathf.Min(Screen.height / 520f, Screen.width / 820f));
             GUI.matrix = Matrix4x4.Scale(new Vector3(_s, _s, 1f));
             float W = Screen.width / _s, H = Screen.height / _s;
             GUI.depth = -10;
@@ -1400,6 +1442,12 @@ namespace Adm
 
             float top = 48, bottomBar = AdmClock.Film ? 0 : 30;
             float split = top + (H - top - bottomBar) * 0.5f;
+            if (PinScenarioControls)
+            {
+                float textHeight = _txt.CalcHeight(new GUIContent(Describe(_cmd)), W - 32);
+                // Оставляем место для журнала, даже если описание переносится на много строк.
+                split = Mathf.Clamp(top + textHeight + 12 + ScenarioControlsHeight, split, H - bottomBar - 100);
+            }
             if (_cmd == Cmd.None) DrawHome(new Rect(8, top, W - 16, H - top - bottomBar - 4));
             else
             {
@@ -1666,11 +1714,19 @@ namespace Adm
             return v;
         }
 
+        // Для ролика координаты курсора заданы в tools/film/pnr.py.
+        bool PinScenarioControls => _cmd == Cmd.Scenario && !AdmClock.Film;
+        const float ScenarioControlsHeight = 60f; // список 22, кнопки 24 и отступы
+
         void DrawParams(Rect r)
         {
             GUILayout.BeginArea(r);
-            _descScroll = GUILayout.BeginScrollView(_descScroll);
+            bool pin = PinScenarioControls;
+            _descScroll = pin
+                ? GUILayout.BeginScrollView(_descScroll, GUILayout.Height(r.height - ScenarioControlsHeight))
+                : GUILayout.BeginScrollView(_descScroll);
             GUILayout.Label(Describe(_cmd), _txt);
+            if (pin) GUILayout.EndScrollView();
             GUILayout.Space(6);
             bool busy = Busy || _calStage == 1 || _calStage == 2;
             var files = Files(_cmd);
@@ -1685,7 +1741,7 @@ namespace Adm
                 GUI.DrawTexture(new Rect(cr.x + 1, cr.y + 1, cr.width - 2, cr.height - 2), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.925f, 0.925f, 0.93f), 0, 0);
                 if (_sel >= 0) GUI.Label(new Rect(cr.x + 5, cr.y + 2, cr.width - 30, cr.height - 2), files[Mathf.Min(_sel, files.Length - 1)], _title);
                 GUI.DrawTexture(new Rect(cr.xMax - 20, cr.y + 4, 14, 14), _gChevDown);
-                if (Event.current.type == EventType.Repaint) _dropRect = new Rect(r.x + cr.x, r.y + cr.y - _descScroll.y, cr.width, cr.height);   // в координатах окна
+                if (Event.current.type == EventType.Repaint) _dropRect = new Rect(r.x + cr.x, r.y + cr.y - (pin ? 0 : _descScroll.y), cr.width, cr.height);
                 if (GUI.Button(cr, GUIContent.none, GUIStyle.none) && !Busy) { _dropOpen = !_dropOpen; _dropScroll = Mathf.Max(0, _sel - 3) * 20f; }
             }
             switch (_cmd)
@@ -1712,7 +1768,7 @@ namespace Adm
             GUILayout.EndHorizontal();
             if (_cmd == Cmd.ValCalibPaper) DrawCalib();
             if (_showQuality && _cmd == Cmd.ReadLogs) DrawQuality();
-            GUILayout.EndScrollView();
+            if (!pin) GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 
