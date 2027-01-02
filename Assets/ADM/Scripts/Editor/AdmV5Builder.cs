@@ -270,7 +270,7 @@ namespace Adm.EditorTools
             }
             BuildFurniture(room);
             BuildOffice(room);
-            BuildXmasTree(room, WR - T / 2f, ZB - T / 2f);
+            if (NewYear) BuildXmasTree(room, WR - T / 2f, ZB - T / 2f);
             BuildWoman(room, report);
             BuildCollector(room, report);
             // светильник на потолке
@@ -329,6 +329,9 @@ namespace Adm.EditorTools
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
         }
+
+        /// <summary>Новогоднее убранство: ёлка с подарками. Убрано 02.01.2027 (заказчик); к следующему Новому году — поставить true.</summary>
+        static readonly bool NewYear = false;
 
         /// <summary>Новогодняя ёлка в углу справа от АДМ (просьба заказчика 21.12.2026): ель с игрушками, гирляндой, мишурой
         /// и звездой; под ней подарки в обёртке с логотипом hendz holding, как на картине на стене.</summary>
@@ -2094,7 +2097,7 @@ namespace Adm.EditorTools
             X("ShaftBushR", 50.8f, 2.6f, -23.5f, 14.7f, 7f, "PlasticBlack");
 
             // передняя половина: мелкая рамка — дно у щели, борта 7 мм, открыта вперёд
-            C("GuideFront", -44f, 48.5f, -38f, -4.4f, -5f, -3.6f, "PlasticBlack", 0.0002f, true);
+            C("GuideFront", -44f, 50.3f, -38f, -4.4f, -5f, -3.6f, "PlasticBlack", 0.0002f, true);
             foreach (float wx in new[] { -49.5f, 49.5f }) C("FrontWall", wx - 1f, wx + 1f, -41.5f, -7.7f, -12f, -5f, "PlasticBlack", 0.0004f, false);
             C("FrontTop", -49f, 49f, -8.5f, -7.7f, -12f, -4.2f, "PlasticBlack", 0.0003f, false);
             foreach (var (ta, tb) in new[] { (-41f, -38.5f), (-28.5f, -24.5f), (-18f, -15f), (-10f, -7.8f) }) C("WallTab", -49.6f, -48.2f, ta, tb, -5.2f, 0.4f, "PlasticBlack", 0.0002f, false);   // перемычки между щекой и рамкой, между ними виден торец щели
