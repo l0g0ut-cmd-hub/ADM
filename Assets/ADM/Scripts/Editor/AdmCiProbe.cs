@@ -621,6 +621,18 @@ namespace Adm.EditorTools
             Shot(cam, orbit, dir, "P6_magicbox_right", -55, 38, 0.30f, log, new Vector3(0.085f, 0.61f, 0.14f));
             C("pedestal").ForceInstalled(false); Pose();
             Shot(cam, orbit, dir, "P5_pedestal_removed", 50, 30, 0.75f, log, new Vector3(0.06f, 0.70f, -0.12f));
+            {   // каретка снятого пьедестала: сбоку как v5_pedestal_gears_side, спереди-снизу и сзади как ЗИП T-07002
+                var ct = C("carriage").transform; var hidV = C("validator_drawer").gameObject; hidV.SetActive(false);
+                void Car(string n, Vector3 eye, Vector3 at, Vector3 up, float fov)
+                {
+                    Vector3 W(Vector3 q) => M.transform.InverseTransformPoint(ct.TransformPoint(q * 0.001f));
+                    ShotAt(cam, dir, n, W(eye), (W(at) - W(eye)).normalized, up, fov, 1100, 900, log);
+                }
+                Car("P10_carriage_side", new Vector3(-240f, -20f, -35f), new Vector3(0f, -8f, 0f), Vector3.forward, 30f);
+                Car("P11_carriage_front", new Vector3(-170f, -110f, -185f), new Vector3(-3f, -16f, 0f), Vector3.up, 27f);
+                Car("P12_carriage_rear", new Vector3(-130f, -90f, 230f), new Vector3(0f, -18f, 0f), Vector3.up, 25f);
+                hidV.SetActive(true);
+            }
             C("pedestal").ForceInstalled(true); Pose();
             ShotAt(cam, dir, "T3_like_photo_uzo", new Vector3(0.2619f, 0.9189f, -0.6017f), new Vector3(-0.17f, -0.62f, 0.77f), Vector3.up, 62f, 720, 1280, log);
             // фото 21.12 (12:22): зона валидатора выдвинута на 326 мм, сервисная — на 418; камера решена по голове, панелям и крышке ИБП
