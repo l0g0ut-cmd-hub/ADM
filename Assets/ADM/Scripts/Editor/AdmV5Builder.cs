@@ -2046,19 +2046,22 @@ namespace Adm.EditorTools
         /// решена по осям шестерён, ошибка 1–3 мм): эта каретка — с двумя рядами роликов. Форма деталей, которых там не видно: перед — T-06264, нижний
         /// торец — T-06697, датчик — T-06784, зад — T-07002. Мм в осях каретки: x — поперёк, y — вверх, z — назад.
         /// </summary>
-        static void BuildCarriageLower(Transform ped, Transform car)
+        static void BuildCarriageLower(Transform ped, Transform carriage)
         {
+            // лоток растянут по длине на 5 % (подгонка по винтам); каретка снята с фото в настоящих пропорциях — растяжение здесь снимается
+            var car = Group(carriage, "CarriageLower"); car.localScale = new Vector3(1f, 1f, 1f / 1.05f);
+            var top = Group(ped, "GearsTop"); top.localPosition = new Vector3(0f, 0f, 0.1094f); top.localScale = new Vector3(1f, 1f, 1f / 1.05f);
             void C(string n, float xa, float xb, float ya, float yb, float za, float zb, string m, float r, bool col) => Box(car, n, new Vector3((xa + xb) * 0.0005f, (ya + yb) * 0.0005f, (za + zb) * 0.0005f), new Vector3((xb - xa) * 0.001f, (yb - ya) * 0.001f, (zb - za) * 0.001f), m, col, r);
             void X(string n, float x, float len, float y, float z, float dia, string m) => Cyl(car, n, new Vector3(x * 0.001f, y * 0.001f, z * 0.001f), new Vector3(dia * 0.001f, len * 0.001f, dia * 0.001f), m, Quaternion.Euler(0, 0, 90));
             void Z(string n, float x, float y, float za, float zb, float dia, string m) => Cyl(car, n, new Vector3(x * 0.001f, y * 0.001f, (za + zb) * 0.0005f), new Vector3(dia * 0.001f, (zb - za) * 0.001f, dia * 0.001f), m, Quaternion.Euler(90, 0, 0));
             const float RowA = -13.8f, RowB = -32.1f, RowAz = 5.5f, RowBz = 4.6f;   // оси приводных валов — на них средняя и зелёная шестерни
 
             // щёки: край к мешку скошен, задний угол скруглён. Правая — целая; левая сложена из трёх частей, в стыках — два вытянутых окна в ободках
-            var edgeLow = new[] { new Vector2(-2.5f, -41.4f), new Vector2(0.6f, -41.2f), new Vector2(10.6f, -39.8f), new Vector2(20.9f, -36.6f), new Vector2(22.7f, -35.5f), new Vector2(23.8f, -33.9f), new Vector2(24.2f, -32f) };
+            var edgeLow = new[] { new Vector2(0.2f, -41.4f), new Vector2(2.6f, -41.3f), new Vector2(8.2f, -40.4f), new Vector2(11.5f, -39.5f), new Vector2(15f, -38.2f), new Vector2(18.1f, -36.9f), new Vector2(21.3f, -35.6f), new Vector2(23.1f, -34.7f), new Vector2(23.9f, -33.6f), new Vector2(24.3f, -32f) };
             var whole = new List<Vector2>(); foreach (var q in edgeLow) whole.Add(q * 0.001f);
-            foreach (var q in new[] { new Vector2(24.8f, -14.2f), new Vector2(24.8f, -9.5f), new Vector2(17f, -6.5f), new Vector2(12.5f, -4.2f), new Vector2(-2.5f, -4.2f) }) whole.Add(q * 0.001f);
+            foreach (var q in new[] { new Vector2(24.8f, -14.2f), new Vector2(24.8f, -9.5f), new Vector2(17f, -6.5f), new Vector2(12.5f, -4.2f), new Vector2(0.2f, -4.2f) }) whole.Add(q * 0.001f);
             MeshObj(car, "CheekR", AdmMeshKit.Plate("car_cheek_r180", whole.ToArray(), 0.0020f, 'x'), new Vector3(0.0490f, 0, 0), Quaternion.identity, "PlasticBlack", false);
-            const float SlA = -14.2f, SlB = -32.0f, SlR = 2.3f, SlLo = 12.0f, SlHi = 17.2f;   // окна: середина по y, полуширина, центры закруглений по z
+            const float SlA = -14.2f, SlB = -32.0f, SlR = 2.3f, SlLo = 12.0f, SlHi = 17.4f;   // окна: середина по y, полуширина, центры закруглений по z
             void Notch(List<Vector2> to, float yc, float side, bool up)
             {   // половина вытянутого окна: side = +1 — верхняя (по y) половина, up — обход от малых z к большим
                 var nt = new List<Vector2>();
@@ -2067,9 +2070,9 @@ namespace Adm.EditorTools
                 if (!up) nt.Reverse();
                 to.AddRange(nt);
             }
-            var c1 = new List<Vector2>(); foreach (var q in edgeLow) c1.Add(q * 0.001f); Notch(c1, SlB, -1f, false); c1.Add(new Vector2(-0.0025f, SlB * 0.001f));
-            var c2 = new List<Vector2> { new Vector2(-0.0025f, SlB * 0.001f) }; Notch(c2, SlB, 1f, true); c2.Add(new Vector2(0.0242f, SlB * 0.001f)); c2.Add(new Vector2(0.0248f, SlA * 0.001f)); Notch(c2, SlA, -1f, false); c2.Add(new Vector2(-0.0025f, SlA * 0.001f));
-            var c3 = new List<Vector2> { new Vector2(-0.0025f, SlA * 0.001f) }; Notch(c3, SlA, 1f, true); c3.Add(new Vector2(0.0248f, SlA * 0.001f)); foreach (var q in new[] { new Vector2(24.8f, -9.5f), new Vector2(17f, -6.5f), new Vector2(12.5f, -4.2f), new Vector2(-2.5f, -4.2f) }) c3.Add(q * 0.001f);
+            var c1 = new List<Vector2>(); foreach (var q in edgeLow) c1.Add(q * 0.001f); Notch(c1, SlB, -1f, false); c1.Add(new Vector2(0.0002f, SlB * 0.001f));
+            var c2 = new List<Vector2> { new Vector2(0.0002f, SlB * 0.001f) }; Notch(c2, SlB, 1f, true); c2.Add(new Vector2(0.0243f, SlB * 0.001f)); c2.Add(new Vector2(0.0248f, SlA * 0.001f)); Notch(c2, SlA, -1f, false); c2.Add(new Vector2(0.0002f, SlA * 0.001f));
+            var c3 = new List<Vector2> { new Vector2(0.0002f, SlA * 0.001f) }; Notch(c3, SlA, 1f, true); c3.Add(new Vector2(0.0248f, SlA * 0.001f)); foreach (var q in new[] { new Vector2(24.8f, -9.5f), new Vector2(17f, -6.5f), new Vector2(12.5f, -4.2f), new Vector2(0.2f, -4.2f) }) c3.Add(q * 0.001f);
             foreach (var (ck, cc) in new[] { ("a", c1), ("b", c2), ("c", c3) }) MeshObj(car, "CheekL", AdmMeshKit.Plate("car_cheek_l180" + ck, cc.ToArray(), 0.0020f, 'x'), new Vector3(-0.0490f, 0, 0), Quaternion.identity, "PlasticBlack", false);
             foreach (float yc in new[] { SlA, SlB })
             {
@@ -2093,44 +2096,47 @@ namespace Adm.EditorTools
             // передняя половина: мелкая рамка — дно у щели, борта 7 мм, открыта вперёд
             C("GuideFront", -44f, 48.5f, -38f, -4.4f, -5f, -3.6f, "PlasticBlack", 0.0002f, true);
             foreach (float wx in new[] { -49.5f, 49.5f }) C("FrontWall", wx - 1f, wx + 1f, -41.5f, -7.7f, -12f, -5f, "PlasticBlack", 0.0004f, false);
-            C("FrontTop", -49f, 49f, -9.4f, -7.7f, -12f, -4.2f, "PlasticBlack", 0.0003f, false);
-            foreach (var (ta, tb) in new[] { (-41f, -38.5f), (-28.5f, -24.5f), (-18f, -15f), (-10f, -7.8f) }) C("WallTab", -49.6f, -48.2f, ta, tb, -5.2f, -2.3f, "PlasticBlack", 0.0002f, false);   // перемычки между щекой и рамкой, между ними виден торец щели
+            C("FrontTop", -49f, 49f, -8.5f, -7.7f, -12f, -4.2f, "PlasticBlack", 0.0003f, false);
+            foreach (var (ta, tb) in new[] { (-41f, -38.5f), (-28.5f, -24.5f), (-18f, -15f), (-10f, -7.8f) }) C("WallTab", -49.6f, -48.2f, ta, tb, -5.2f, 0.4f, "PlasticBlack", 0.0002f, false);   // перемычки между щекой и рамкой, между ними виден торец щели
+
+            C("SlotEnd", -45.5f, -44f, -41.2f, -4.4f, -5f, 1.8f, "PlasticBlack", 0.0002f, false); C("SlotEnd", 46.6f, 48.2f, -41.2f, -4.4f, -5f, 1.8f, "PlasticBlack", 0.0002f, false);   // щель закрыта с торцов
 
             // нижний торец над мешком: два бруска, щель между ними к выходу шире (T-06697); у заднего — две ступени, у переднего — бороздка вдоль
-            MeshObj(car, "RearLip", AdmMeshKit.Plate("car_lip_r180", new[] { new Vector2(0.0002f, -0.0360f), new Vector2(-0.0009f, -0.0410f), new Vector2(-0.0005f, -0.0415f), new Vector2(0.0024f, -0.0415f), new Vector2(0.0024f, -0.0406f), new Vector2(0.0048f, -0.0406f), new Vector2(0.0048f, -0.0396f), new Vector2(0.0068f, -0.0396f), new Vector2(0.0068f, -0.0382f), new Vector2(0.0018f, -0.0382f), new Vector2(0.0018f, -0.0360f) }, 0.0960f, 'x'), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
-            MeshObj(car, "FrontLip", AdmMeshKit.Plate("car_lip_f180", new[] { new Vector2(-0.0036f, -0.0360f), new Vector2(-0.0050f, -0.0360f), new Vector2(-0.0050f, -0.0398f), new Vector2(-0.0120f, -0.0398f), new Vector2(-0.0120f, -0.0412f), new Vector2(-0.0117f, -0.0415f), new Vector2(-0.0087f, -0.0415f), new Vector2(-0.0087f, -0.0411f), new Vector2(-0.0081f, -0.0411f), new Vector2(-0.0081f, -0.0415f), new Vector2(-0.0068f, -0.0415f), new Vector2(-0.0064f, -0.0411f) }, 0.0970f, 'x'), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
+            MeshObj(car, "RearLip", AdmMeshKit.Plate("car_lip_r180", new[] { new Vector2(0.0002f, -0.0360f), new Vector2(-0.0009f, -0.0410f), new Vector2(-0.0005f, -0.0415f), new Vector2(0.0024f, -0.0415f), new Vector2(0.0024f, -0.0406f), new Vector2(0.0048f, -0.0406f), new Vector2(0.0048f, -0.0396f), new Vector2(0.0068f, -0.0396f), new Vector2(0.0068f, -0.0382f), new Vector2(0.0018f, -0.0382f), new Vector2(0.0018f, -0.0360f) }, 0.0935f, 'x'), new Vector3(0.00125f, 0, 0), Quaternion.identity, "PlasticBlack", true);
+            MeshObj(car, "FrontLip", AdmMeshKit.Plate("car_lip_f181", new[] { new Vector2(-0.0050f, -0.0398f), new Vector2(-0.0120f, -0.0398f), new Vector2(-0.0120f, -0.0412f), new Vector2(-0.0117f, -0.0415f), new Vector2(-0.0087f, -0.0415f), new Vector2(-0.0087f, -0.0411f), new Vector2(-0.0081f, -0.0411f), new Vector2(-0.0081f, -0.0415f), new Vector2(-0.0068f, -0.0415f), new Vector2(-0.0064f, -0.0411f) }, 0.0970f, 'x'), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
+            MeshObj(car, "FrontFlare", AdmMeshKit.Plate("car_flare181", new[] { new Vector2(-0.0036f, -0.0360f), new Vector2(-0.0050f, -0.0360f), new Vector2(-0.0050f, -0.0400f), new Vector2(-0.0061f, -0.0406f) }, 0.0922f, 'x'), new Vector3(0.0021f, 0, 0), Quaternion.identity, "PlasticBlack", false);
             // справа сзади — лапка с отверстием (T-06697, T-07002)
             MeshObj(car, "EndTab", AdmMeshKit.Plate("car_tab180", new[] { new Vector2(0.0360f, 0.0066f), new Vector2(0.0485f, 0.0066f), new Vector2(0.0485f, 0.0190f), new Vector2(0.0380f, 0.0190f), new Vector2(0.0360f, 0.0170f) }, 0.0020f, 'y', new Vector2(0.0420f, 0.0130f), 0.0016f), new Vector3(0f, -0.0352f, 0f), Quaternion.identity, "PlasticBlack", false);
 
-            // прижимные ролики: ось, на концах гнёзда-скобы, между роликами два держателя с прямоугольными окнами (T-06264); держатели и пружины
-            // выступают из рамки вперёд (v5_pedestal_gears_side)
-            var coil = new Vector3[57];
-            for (int i = 0; i < 57; i++) { float a = i * Mathf.PI * 0.25f; coil[i] = new Vector3(Mathf.Cos(a) * 0.0013f, Mathf.Sin(a) * 0.0013f, i * 0.00014f); }
-            var coilMesh = AdmMeshKit.Tube("car_spring180", coil, 0.00025f, 6, 2);
+            // прижимные ролики: ось, посередине два держателя с прямоугольными окнами (T-06264). Концы оси — в скобах, пластина скобы
+            // выступает из рамки перед роликом (край ≈24 мм от середины, перед на 17 мм — по фото сбоку); под ней, с внутренней стороны ролика, — пружина
+            var coil = new Vector3[65];
+            for (int i = 0; i < 65; i++) { float a = i * Mathf.PI * 0.25f; coil[i] = new Vector3(Mathf.Cos(a) * 0.0014f, Mathf.Sin(a) * 0.0014f, i * 0.000135f); }
+            var coilMesh = AdmMeshKit.Tube("car_spring181", coil, 0.00028f, 6, 2);
+            const float PressZ = -7f;
             foreach (float py in new[] { RowA, RowB })
             {
-                X("PressAxle", 0f, 39f, py, -6.7f, 2f, "Zinc");
+                X("PressAxle", 0f, 41f, py, PressZ, 2f, "Zinc");
                 foreach (float sd in new[] { -1f, 1f })
                 {
                     void S(string n, float xa, float xb, float ya, float yb, float za, float zb, string m, float r) => C(n, sd > 0f ? xa : -xb, sd > 0f ? xb : -xa, py + ya, py + yb, za, zb, m, r, false);
-                    X("PressRoller", sd * 14.8f, 5.4f, py, -6.7f, 10.6f, "Rubber"); X("PressHub", sd * 14.8f, 6.2f, py, -6.7f, 4.4f, "PlasticGloss");
-                    S("RollerPocket", 11.2f, 18.2f, -4.4f, 4.4f, -5.1f, -5f, "Void", 0f);
-                    S("AxleSeat", 18.6f, 21f, 1.2f, 2.4f, -9.4f, -4.9f, "PlasticBlack", 0.0002f); S("AxleSeat", 18.6f, 21f, -2.4f, -1.2f, -9.4f, -4.9f, "PlasticBlack", 0.0002f); S("AxleSeat", 20f, 21f, -2.4f, 2.4f, -9.4f, -4.9f, "PlasticBlack", 0.0002f);
-                    S("Holder", 4.9f, 10.2f, -4.4f, 4.4f, -17.8f, -4.9f, "PlasticBlack", 0.0008f);
-                    S("HolderSlot", 6.4f, 8.7f, 2f, 3.3f, -17.88f, -17.7f, "Void", 0f); S("HolderSlot", 6.4f, 8.7f, -3.3f, -2f, -17.88f, -17.7f, "Void", 0f);
-                    S("HolderGuide", 10.7f, 11.3f, 2.6f, 5.2f, -13f, -4.9f, "PlasticBlack", 0.0002f); S("HolderGuide", 10.7f, 11.3f, -5.2f, -2.6f, -13f, -4.9f, "PlasticBlack", 0.0002f);
-                    S("HolderCap", 0.9f, 5.2f, -1.9f, 1.9f, -17.8f, -16.6f, "PlasticBlack", 0.0002f);
-                    MeshObj(car, "PressSpring", coilMesh, new Vector3(sd * 0.0027f, py * 0.001f, -0.0166f), Quaternion.identity, "Zinc", false);
+                    X("PressRoller", sd * 14.2f, 5.2f, py, PressZ, 10.4f, "Rubber"); X("PressHub", sd * 14.2f, 6f, py, PressZ, 4.4f, "PlasticGloss");
+                    S("RollerPocket", 10.8f, 17.4f, -4.4f, 4.4f, -5.1f, -5f, "Void", 0f);
+                    S("Holder", 3.2f, 8.2f, -4.4f, 4.4f, -12.8f, -4.9f, "PlasticBlack", 0.0008f);
+                    S("HolderSlot", 4.6f, 6.8f, 2f, 3.3f, -12.88f, -12.7f, "Void", 0f); S("HolderSlot", 4.6f, 6.8f, -3.3f, -2f, -12.88f, -12.7f, "Void", 0f);
+                    S("SpringLeg", 17.9f, 23.6f, 3.1f, 4.3f, -16.2f, -4.9f, "PlasticBlack", 0.0003f); S("SpringLeg", 17.9f, 23.6f, -4.3f, -3.1f, -16.2f, -4.9f, "PlasticBlack", 0.0003f);
+                    S("SpringPlate", 8.2f, 23.9f, -4.5f, 4.5f, -17.2f, -16f, "PlasticBlack", 0.0005f);
+                    MeshObj(car, "PressSpring", coilMesh, new Vector3(sd * 0.0099f, py * 0.001f, -0.0163f), Quaternion.identity, "Zinc", false);
                 }
             }
-            foreach (float bx in new[] { -1.5f, 12.4f }) Z("SensorPost", bx, -23.1f, -15.4f, -4.9f, 3.6f, "PlasticBlack");
+            Z("SensorPost", 12.4f, -23.1f, -14.2f, -4.9f, 3.6f, "PlasticBlack");
 
-            BuildCarriageGears(ped, car);
+            BuildCarriageGears(top, car);
             BuildEndPlate(car);
         }
 
         /// <summary>Шестерни слева у каретки: место и число зубьев — v5_pedestal_gears_side, глубина — v5_carriage_jam_banknote. Повёрнуты так, что зубья входят друг в друга.</summary>
-        static void BuildCarriageGears(Transform ped, Transform car)
+        static void BuildCarriageGears(Transform top, Transform car)
         {
             // (z, y) в осях каретки, радиус по вершинам, зубья, поворот; верхние две сидят на лотке, остальные — на каретке
             var at = new[] { new Vector2(23.1f, 17.5f), new Vector2(13.0f, 6.3f), new Vector2(21.8f, -5.6f), new Vector2(5.5f, -13.8f), new Vector2(14.7f, -23.5f), new Vector2(4.6f, -32.1f) };
@@ -2153,8 +2159,8 @@ namespace Adm.EditorTools
                         float u = new[] { -0.33f, -0.24f, -0.15f, -0.07f, 0.07f, 0.15f, 0.24f, 0.33f }[j], d = new[] { 2.2f, 1.5f, 0.35f, 0f, 0f, 0.35f, 1.5f, 2.2f }[j];
                         float a = ((k + u) * pitch + turn) * Mathf.Deg2Rad; pts[k * 8 + j] = new Vector2(Mathf.Cos(a) * (r - d * 0.001f), Mathf.Sin(a) * (r - d * 0.001f));
                     }
-                Transform par = i < 2 ? ped : car; float ox = i < 2 ? 0f : -0.0010f, oz = i < 2 ? 0.1094f : 0f;
-                float th = small ? 0.0034f : 0.0041f, gx = (small ? -0.0536f : -0.0546f) + ox, gy = at[i].y * 0.001f, gz = at[i].x * 0.001f + oz, bore = r - 0.0031f;
+                Transform par = i < 2 ? top : car; float ox = i < 2 ? 0f : -0.0010f;
+                float th = small ? 0.0034f : 0.0041f, gx = (small ? -0.0536f : -0.0546f) + ox, gy = at[i].y * 0.001f, gz = at[i].x * 0.001f, bore = r - 0.0031f;
                 string mat = green ? "GearGreen" : "PlasticBlack"; var side = Quaternion.Euler(0, 0, 90);
                 void Disc(string nm, float x, float len, float dia, string m) => Cyl(par, nm, new Vector3(x, gy, gz), new Vector3(dia, len, dia), m, side);
                 if (small) MeshObj(par, "RackGear", AdmMeshKit.Plate("car_gear175_" + i, pts, th, 'x'), new Vector3(gx, gy, gz), Quaternion.identity, mat, false);
@@ -2189,7 +2195,7 @@ namespace Adm.EditorTools
             foreach (var (sx, sy) in new[] { (-26.6f, -19.6f), (-8.6f, -26.6f) }) { PanScrew(et, "SenseScrew", P(sx, sy, 14.8f), 0.0036f, 20f, Quaternion.Euler(90, 0, 0)); D("SensePost", sx, sy, 1.7f, 13.7f, 3.4f, "PlasticBlack"); }
             foreach (float s in new[] { -1f, 1f })
             {   // s = −1 — передняя плата, +1 — задняя; наружная сторона — от щели
-                float zi = s < 0f ? -15.4f : 11.9f, zo = zi + s * 1f, lens = s < 0f ? -4.6f : 1.4f; string pcb = "PcbTeal";
+                float zi = s < 0f ? -14.2f : 11.9f, zo = zi + s * 1f, lens = s < 0f ? -4.6f : 1.4f; string pcb = "PcbTeal";
                 E("EyeBoard", -4f, 15f, -26f, -20.2f, Mathf.Min(zi, zo), Mathf.Max(zi, zo), pcb, true);
                 E("EyeBase", -2.4f, 0.8f, -24.7f, -21.5f, Mathf.Min(zi, zi - s * 5f), Mathf.Max(zi, zi - s * 5f), "PlasticBlack", false);
                 D("EyeLens", -0.8f, -23.1f, Mathf.Min(zi - s * 5f, lens), Mathf.Max(zi - s * 5f, lens), 2.8f, s < 0f ? "PlasticGloss" : "White");
@@ -2201,7 +2207,7 @@ namespace Adm.EditorTools
 
             void W(string key, string m, Vector3[] pts) => MeshObj(et, "SenseWire", AdmMeshKit.Tube("car_wire180_" + key, pts, 0.00045f, 8, 6), Vector3.zero, Quaternion.identity, m, false);
             foreach (var (k, m, o) in new[] { ("r", "WireRedDk", 0f), ("b", "CableBlack", 1.1f) })   // приёмник: красный и чёрный — из окна платы в обход нижнего ряда и вдоль края к мешку, у левого торца — назад, к разъёму
-                W("front" + k, m, new[] { P(5.4f + o, -23.4f, -15.8f), P(5.6f + o, -23f, -17.2f), P(8f + o, -21.4f, -17f), P(14f + o, -20.6f, -14.5f), P(22.5f + o, -24f, -9f), P(23.5f + o, -32f, -6.4f), P(20f, -37.2f - o, -6.6f), P(8f, -38f - o * 0.6f, -6.8f), P(-20f, -38.2f - o * 0.6f, -6.6f), P(-41f, -37f - o * 0.6f, -6.6f), P(-46.4f, -34.5f - o * 0.6f, -5f), P(-46.8f, -33f + o, 1f), P(-46.4f, -31f + o, 11f), P(-40f, -27f + o, 18.5f), P(-25f, -23f + o, 22.6f), P(-15.4f + o, -22.4f, 21.6f), P(-14.8f + o, -22.8f, 18.6f) });
+                W("front" + k, m, new[] { P(5.4f + o, -23.4f, -14.6f), P(5.6f + o, -23f, -16f), P(8f + o, -21.4f, -15.8f), P(16f + o, -21f, -13f), P(26f + o, -24f, -8.6f), P(27f + o, -33f, -6.6f), P(23f, -37.6f - o * 0.6f, -7f), P(8f, -38.2f - o * 0.6f, -7.4f), P(-20f, -38.3f - o * 0.6f, -7.2f), P(-40f, -38f - o * 0.6f, -7f), P(-46.6f, -37.6f - o * 0.8f, -5.6f), P(-47.1f, -37.4f - o * 0.8f, 0f), P(-47f, -37f - o * 0.8f, 7f), P(-46.4f, -33.5f - o * 0.8f, 13f), P(-40f, -28f + o, 18.5f), P(-25f, -23f + o, 22.4f), P(-15.4f + o, -22.4f, 21.6f), P(-14.8f + o, -22.8f, 18.6f) });
             foreach (var (k, m, o) in new[] { ("r", "WireRedDk", 0f), ("g", "WireGreenDk", 1.1f) })   // излучатель: красный и зелёный
                 W("rear" + k, m, new[] { P(5.4f + o, -23.4f, 12.4f), P(5.6f + o, -23.2f, 14.2f), P(7f + o, -19.6f, 15.2f), P(2f, -18.2f - o, 16.6f), P(-5f, -19.6f - o, 20f), P(-11.6f - o, -23.6f, 21.8f), P(-12.4f - o * 0.8f, -24.6f, 18.6f) });
             Sensor(ep, 7, "carriage,bag", SensorWatch.Faulty, "XP20");
