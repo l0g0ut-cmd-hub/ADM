@@ -2058,9 +2058,8 @@ namespace Adm.EditorTools
             MeshObj(car, "CheekRim", AdmMeshKit.Torus(0.0050f, 0.0006f, 32, 8), new Vector3(-0.0500f, -0.0320f, 0.0145f), Quaternion.Euler(0, 90, 0), "PlasticBlack", false);
 
             // задняя половина: направляющая стенка щели, полки, два вала с роликами
-            C("GuideRear", -48f, 48f, -41.2f, -4.4f, 0.2f, 1.8f, "PlasticBlack", 0.0002f, true);
+            C("GuideRear", -48f, 48f, -38f, -4.4f, 0.2f, 1.8f, "PlasticBlack", 0.0002f, true);
             C("RearTop", -48f, 48f, -6.2f, -4.2f, 1.6f, 13f, "PlasticBlack", 0.0003f, false);
-            C("RearLip", -48f, 48f, -41.5f, -39.3f, 0.2f, 8f, "PlasticBlack", 0.0004f, false);
             C("RearShelf", -48f, 48f, -23.6f, -22.2f, 1.6f, 8.5f, "PlasticBlack", 0.0002f, false);
             foreach (float rbx in new[] { -33f, 0.3f, 33f }) { C("RearRib", rbx - 0.6f, rbx + 0.6f, -22.4f, -17.4f, 1.6f, 6.5f, "PlasticBlack", 0.0002f, false); C("RearRib", rbx - 0.6f, rbx + 0.6f, -10.4f, -6f, 1.6f, 9f, "PlasticBlack", 0.0002f, false); }
             foreach (var (sy, sz) in new[] { (RowA, RowAz), (RowB, RowBz) })
@@ -2071,10 +2070,17 @@ namespace Adm.EditorTools
             }
 
             // передняя половина: рама, открытая вперёд; торцы — бруски во всю высоту
-            C("FrontBlock", -51f, -45.5f, -41.5f, -7.9f, -14.4f, -6.9f, "PlasticBlack", 0.0005f, false);
+            // левый брусок — с вырезом, в котором лежит провод светодиода
+            C("FrontBlock", -51f, -45.5f, -41.5f, -34.6f, -14.4f, -6.9f, "PlasticBlack", 0.0005f, false); C("FrontBlock", -51f, -45.5f, -30.4f, -7.9f, -14.4f, -6.9f, "PlasticBlack", 0.0005f, false);
+            C("FrontBlockLow", -48.2f, -45.5f, -35.4f, -29.6f, -14.3f, -6.9f, "PlasticBlack", 0.0002f, false);
             C("FrontBlock", 45.5f, 50f, -41.5f, -7.9f, -14.4f, -6.9f, "PlasticBlack", 0.0005f, false);
-            C("GuideFront", -46f, 46f, -41f, -7.9f, -4.8f, -3.4f, "PlasticBlack", 0.0002f, true);
-            C("FrontLip", -46f, 46f, -41.5f, -39.3f, -14.4f, -3.4f, "PlasticBlack", 0.0004f, false);
+            C("GuideFront", -46f, 46f, -38f, -7.9f, -4.8f, -3.4f, "PlasticBlack", 0.0002f, true);
+            // нижний торец над мешком: два бруска, щель между ними к выходу расширяется раструбом с 3,6 до 6,6 мм (ЗИП T-07002, правый вид)
+            MeshObj(car, "RearLip", AdmMeshKit.Plate("car_lip_r176", new[] { new Vector2(0.0002f, -0.0375f), new Vector2(0.0017f, -0.0410f), new Vector2(0.0022f, -0.0415f), new Vector2(0.0084f, -0.0415f), new Vector2(0.0088f, -0.0411f), new Vector2(0.0088f, -0.0375f) }, 0.0960f, 'x'), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
+            MeshObj(car, "FrontLip", AdmMeshKit.Plate("car_lip_f176", new[] { new Vector2(-0.0034f, -0.0375f), new Vector2(-0.0034f, -0.0355f), new Vector2(-0.0064f, -0.0355f), new Vector2(-0.0064f, -0.0388f), new Vector2(-0.0144f, -0.0388f), new Vector2(-0.0144f, -0.0411f), new Vector2(-0.0140f, -0.0415f), new Vector2(-0.0054f, -0.0415f), new Vector2(-0.0049f, -0.0410f) }, 0.0920f, 'x'), Vector3.zero, Quaternion.identity, "PlasticBlack", true);
+            foreach (float gx in new[] { -36f, -24f, -12f, 0f, 12f, 24f, 36f }) C("LipRib", gx - 0.5f, gx + 0.5f, -38f, -33.5f, 1.6f, 7.6f, "PlasticBlack", 0.0002f, false);
+            // справа сзади — лапка с отверстием
+            MeshObj(car, "EndTab", AdmMeshKit.Plate("car_tab176", new[] { new Vector2(0.0360f, 0.0088f), new Vector2(0.0485f, 0.0088f), new Vector2(0.0485f, 0.0205f), new Vector2(0.0380f, 0.0205f), new Vector2(0.0360f, 0.0185f) }, 0.0022f, 'y', new Vector2(0.0420f, 0.0150f), 0.0016f), new Vector3(0f, -0.0404f, 0f), Quaternion.identity, "PlasticBlack", false);
             C("FrontTop", -46f, 46f, -9.6f, -7.9f, -14.4f, -3.4f, "PlasticBlack", 0.0003f, false);
             foreach (float rbx in new[] { -33f, 33f }) C("FrontRib", rbx - 0.7f, rbx + 0.7f, -39.5f, -9.4f, -12.4f, -4.6f, "PlasticBlack", 0.0002f, false);
 
@@ -2162,8 +2168,8 @@ namespace Adm.EditorTools
             void W(string key, string m, Vector3[] pts) => MeshObj(et, "SenseWire", AdmMeshKit.Tube("car_wire175_" + key, pts, 0.00055f, 8, 6), Vector3.zero, Quaternion.identity, m, false);
             foreach (var (k, m, o) in new[] { ("r", "Red", 0f), ("b", "CableBlack", 1.25f) })
             {
-                // от платы в окно щеки и снаружи, за зелёной шестернёй, к переднему бруску — к светодиоду
-                W("out" + k, m, new[] { P(-20.8f + o, -33f, 19f), P(-23f + o, -32.6f, 21f), P(-32f, -32f + o, 19.5f), P(-42f, -32f + o, 16f), P(-49f, -32.4f + o, 14.6f), P(-51.2f, -34.5f + o, 13f), P(-51.2f, -37.6f + o, 8f), P(-51.2f, -39f + o, 0f), P(-51.2f, -38f + o, -5f), P(-49.5f, -37f + o, -7.6f) });
+                // от платы в окно щеки, снаружи за зелёной шестернёй, через вырез переднего бруска — к разъёму светодиода
+                W("out" + k, m, new[] { P(-20.8f + o, -33f, 19f), P(-23f + o, -32.6f, 21f), P(-32f, -32f + o, 19.5f), P(-42f, -32f + o, 16f), P(-49f, -32.4f + o, 14.6f), P(-51.2f, -35f + o, 12.6f), P(-51.3f, -38f + o, 7f), P(-51.2f, -37f + o, 0f), P(-50f, -33.6f + o, -6f), P(-49f, -33.1f + o, -10f), P(-48.9f, -33.1f + o, -13.6f), P(-46f, -32.9f + o, -14.9f), P(-38f, -28f + o, -13.2f), P(-20f, -24f + o, -12.4f), P(-3f, -23.6f + o, -9f) });
                 // между платами и петля у фотоприёмника
                 W("mid" + k, m, new[] { P(-12.8f + o, -33f, 19f), P(-11.5f + o, -32f, 21f), P(-3f, -31f + o, 19.2f), P(8f, -30.4f + o, 17.6f), P(18f, -31f + o, 17f), P(20.5f + o, -35f, 15.5f), P(17.5f + o, -37.6f, 14f), P(13f, -35.6f - o, 14.6f) });
             }

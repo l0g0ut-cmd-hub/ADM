@@ -630,6 +630,7 @@ namespace Adm.EditorTools
                 }
                 Car("P10_carriage_side", new Vector3(-240f, -20f, -35f), new Vector3(0f, -8f, 0f), Vector3.forward, 30f);
                 Car("P11_carriage_front", new Vector3(-170f, -110f, -185f), new Vector3(-3f, -16f, 0f), Vector3.up, 27f);
+                Car("P13_carriage_slot", new Vector3(-60f, -210f, -110f), new Vector3(0f, -38f, -2f), Vector3.forward, 30f);   // выход щели над мешком
                 Car("P12_carriage_rear", new Vector3(-130f, -90f, 230f), new Vector3(0f, -18f, 0f), Vector3.up, 25f);
                 hidV.SetActive(true);
             }
