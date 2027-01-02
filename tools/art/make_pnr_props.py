@@ -81,9 +81,9 @@ def ict():                                           # наклейка 43×35 �
     d.ellipse(mm(23.4, 1.6, 29.0, 5.2), outline=k, width=5)
     d.rectangle(mm(31.6, 1.4, 35.8, 5.6), outline=k, width=6); d.text(mm(33.7, 3.5), 'EAC', font=NR(2.2 * q, 'Bold'), fill=k, anchor='mm'); d.ellipse(mm(36.8, 1.9, 42.2, 5.3), fill=k); d.text(mm(39.5, 3.6), 'РСТ', font=FN(2.3 * q), fill=(228, 228, 228), anchor='mm'); d.text(mm(39.4, 7.1), 'АЯ46', font=FN(1.5 * q, 'Regular'), fill=k, anchor='mm')
     f = NR(2.75 * q)
-    for y, h, w, code, t in ((6.1, 3.2, 36.2, 'ICT22011T', 'ICT220 – 11T3324A'), (12.1, 3.5, 36.2, '24123CT90012345', 'Serial N°: 24123CT90012345'), (18.1, 3.2, 36.2, '351000000012345', 'IMEI: 351000000012345'), (24.0, 3.2, 30.0, '54E140012345', 'MAC Adr: 54E140012345')):
-        barh(d, 1.0 * q, y * q, (w - 1.0) * q, h * q, code, k); d.text((1.2 * q, (y + h + 1.6) * q), t, font=f, fill=k, anchor='lm')
-    d.text(mm(36, 11.0), '05', font=f, fill=k, anchor='rm'); d.text(mm(1.4, 31.8), '8V', font=f, fill=k, anchor='lm'); d.text(mm(7.2, 31.8), '3A', font=f, fill=k, anchor='lm'); d.line(mm(4.4, 31.3, 6.6, 31.3), fill=k, width=5)
+    for y, h, w, code, t in ((6.1, 2.9, 36.2, 'ICT22011T', 'ICT220 – 11T3324A'), (12.1, 2.9, 36.2, '12345CT12345678', 'Serial N°: 12345CT12345678'), (18.1, 2.9, 36.2, '123456789012345', 'IMEI: 123456789012345'), (24.1, 2.9, 30.0, '54E140123456', 'MAC Adr: 54E140123456')):
+        barh(d, 1.0 * q, y * q, (w - 1.0) * q, h * q, code, k); d.text((1.2 * q, (y + h + 1.5) * q), t, font=f, fill=k, anchor='lm')
+    d.text(mm(36, 10.5), '05', font=f, fill=k, anchor='rm'); d.text(mm(1.4, 31.8), '8V', font=f, fill=k, anchor='lm'); d.text(mm(7.2, 31.8), '3A', font=f, fill=k, anchor='lm'); d.line(mm(4.4, 31.3, 6.6, 31.3), fill=k, width=5)
     for i in range(3): d.line(mm(4.4 + i * .8, 32.3, 4.9 + i * .8, 32.3), fill=k, width=5)
     for x in (34.4, 37.2): d.arc(mm(x - 1.5, 25.2, x + 1.5, 28.2), 90, 270, fill=k, width=8)
     d.line(mm(35.8, 26.7, 37.0, 26.7), fill=k, width=8)
