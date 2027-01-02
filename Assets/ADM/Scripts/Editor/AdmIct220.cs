@@ -125,7 +125,7 @@ namespace Adm.EditorTools
             // точка крышки: u — поперёк −1…1, t — от переднего края (0) к защёлке (1), up — вглубь терминала
             Vector3 At(float u, float t, float up)
             {
-                float s = Mathf.Lerp(4.4f + 2.6f * u * u, 70.8f, t), sb = 18f - 1.1f * (1f - u * u), rd = Mathf.Abs(u) < 0.74f ? 0.30f * Mathf.Exp(-(s - sb) * (s - sb) * 1.6f) : 0f;
+                float s = Mathf.Lerp(4.4f + 1.8f * u * u + 2.4f * u * u * u * u * u * u * u * u, 70.8f, t), sb = 18f - 1.1f * (1f - u * u), rd = Mathf.Abs(u) < 0.74f ? 0.30f * Mathf.Exp(-(s - sb) * (s - sb) * 1.6f) : 0f;
                 return IP(u * CvW(s), IB(s) - 0.22f - rd + up, s);
             }
             MeshObj(cv, "Out", IcFunc("ict_cover181", 84, 24, (i, j) => At(j / 12f - 1f, i / 84f, 0f), IP(0, 60f, 39f)), o, no, "IctBody", false);

@@ -356,6 +356,15 @@ namespace Adm.EditorTools
                 Shot(cam, orbit, dir, "46_xmas_tree", 18, 8, 3.0f, log, xt.transform.position + new Vector3(-0.6f, 0.95f, 0) - tg0);
                 Shot(cam, orbit, dir, "47_xmas_gifts", 10, 28, 1.3f, log, xt.transform.position + new Vector3(-0.2f, 0.2f, -0.35f) - tg0);
             }
+            {   // терминал: кадр кнопки «Приблизить терминал»; снизу — крышка отсека SIM как на ЗИП T-07004 и наклейка под ней
+                var tm = C("terminal").transform; Vector3 TP(float x, float y, float z) => M.transform.InverseTransformPoint(tm.TransformPoint(new Vector3(x, y, z))); Vector3 TD(float x, float y, float z) => M.transform.InverseTransformDirection(tm.TransformDirection(new Vector3(x, y, z)));
+                ShotAt(cam, dir, "36_term_zoom", TP(0, 0.047f + 0.244f, -0.002f - 0.0545f), TD(0, -0.976f, 0.218f), TD(0, 0.218f, 0.976f), 40.8f, 1600, 900, log);
+                var home = tm.localPosition; var comp = C("terminal"); comp.enabled = false; tm.localPosition = home + Vector3.up * 0.60f;
+                ShotAt(cam, dir, "36_term_bottom", TP(0, -0.240f, -0.045f), TD(0, 1f, 0), TD(0, 0, 1f), 30f, 900, 1100, log);
+                var bc = tm.Find("ict_backcover"); if (bc != null) bc.gameObject.SetActive(false);
+                ShotAt(cam, dir, "36_term_label", TP(0, -0.170f, -0.052f), TD(0, 1f, 0), TD(0, 0, 1f), 30f, 900, 900, log);
+                if (bc != null) bc.gameObject.SetActive(true); tm.localPosition = home; comp.enabled = true;
+            }
             Shot(cam, orbit, dir, "16_top_terminal_card", 25, 50, 0.6f, log, new Vector3(0.07f, 0.68f, 0.03f));
             M.PressPanel("play");
             Shot(cam, orbit, dir, "17_menu_deposit", 5, 10, 0.32f, log, new Vector3(0.19f, 0.60f, -0.35f));
