@@ -707,7 +707,8 @@ namespace Adm
         void Done(float dt, string code) => Later(dt, () => { Log(code); Box("Moniron ADM Inspector", code); });
 
         // ---- окна сценария по видео заказчика 26.12: 1 — серийный номер, 2 — ключ Arcus, 3 — сетевые параметры
-        int _ask, _net = -1; string _sn1 = "", _sn2 = "", _netName = ""; bool _netOpen, _arcOpen; float _arcScroll;
+        int _ask, _net = -1; string _sn1 = "", _sn2 = ""; bool _netOpen, _arcOpen; float _arcScroll;
+        string[] _arcMatches;
         const string Res = @"C:\Users\user\AppData\Roaming\Moniron ADM Inspector\resources\firmwares\";
         const string TrainKey = "204117_5B7E1C.bin";       // учебный ключ: контрольная сумма из ячейки [09] чека терминала
         static readonly string[] Nets = { "Параметры сети DHCP.yaml", "Параметры сети Proxy мониторинг.yaml", "Параметры сети Интернет с телефона DHCP.yaml", "Параметры сети Магнит.yaml", "Свободные параметры сети.yaml" };
@@ -724,7 +725,21 @@ namespace Adm
         {
             // На русской клавиатуре буквы с чека легко набрать кириллицей.
             string text = string.Concat(input.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
-            return text.Replace('А', 'A').Replace('В', 'B').Replace('С', 'C').Replace('Е', 'E');
+            text = text.Replace('А', 'A').Replace('В', 'B').Replace('С', 'C').Replace('Е', 'E');
+            return text.Length == 8 && text.EndsWith("00", StringComparison.Ordinal) ? text.Substring(0, 6) : text;
+        }
+
+        public static string[] ArcusMatches(string input)
+        {
+            string query = ArcusText(input ?? "");
+            return Array.FindAll(Keys(), file => file.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        void SetArcusList(bool open, bool all = false)
+        {
+            _arcMatches = !open ? null : all ? Keys() : ArcusMatches(_arcus);
+            _arcOpen = _arcMatches != null && _arcMatches.Length > 0;
+            _arcScroll = 0;
         }
 
         // На чеке Ingenico после трёх байтов контрольной суммы печатается ещё «00».
@@ -733,7 +748,6 @@ namespace Adm
         {
             if (string.IsNullOrWhiteSpace(input)) return null;
             string value = ArcusText(input);
-            if (value.Length == 8 && value.EndsWith("00", StringComparison.Ordinal)) value = value.Substring(0, 6);
             string suffix = value.Length == 6 ? "_" + value + ".bin" : null;
             foreach (string file in Keys())
             {
@@ -754,13 +768,15 @@ namespace Adm
             var sc = ScnTable[Mathf.Clamp(_sel, 0, ScnTable.Length - 1)];
             if (k == 2 && !(sc.Bank == "Газпромбанк" && sc.Term == "Ingenico")) k = 3;                    // у остальных банков ключ задан в сценарии
             if (k == 3 && !(sc.Name.Contains("Универсальный") || sc.Net == Stat || sc.Name.Contains("Ароматный"))) k = 4;
-            _ask = k > 3 ? 0 : k; _arcOpen = _netOpen = false;
+            _ask = k > 3 ? 0 : k; SetArcusList(false); _netOpen = false;
+            if (_ask == 3) { _net = -1; _tf1 = _tf2 = _tf3 = _tf4 = _tf5 = ""; }
             if (k == 1) Head("set adm serial"); else if (k == 2) Head("Arcus keys"); else if (k == 3) Head("Static IP");
             else { Log("======"); Log($"STARTED AT {AdmClock.Date:dd.MM.yyyy HH:mm:ss}"); Log("======"); Log(""); RunScenario(); }
         }
         void AskNext()
         {
-            if (!AskOk) return; GUI.FocusControl(null);
+            if (!AskOk) return;
+            EndField();
             if (_ask == 1) { Log("ADM Serial number: " + Sn13(_sn1)); Log("ADM Serial number repeat: " + Sn13(_sn2)); AskFrom(2); }
             else if (_ask == 2) { Log("Arcus Key binary: " + Res + @"ArcusKeys\" + ArcusFile); AskFrom(3); }
             else
@@ -773,6 +789,21 @@ namespace Adm
 
         void Px(Rect q, Color c) => GUI.DrawTexture(q, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, c, 0, 0);
         GUIStyle _bare; string _caret = "";
+        // IMGUI может повторно использовать идентификатор поля Arcus для IP.
+        // На Android результат ввода принадлежит только открывшему клавиатуру полю.
+#if UNITY_ANDROID && !UNITY_EDITOR
+        TouchScreenKeyboard _keyboard;
+        string _keyboardField;
+#endif
+        void EndField()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (_keyboard != null) _keyboard.active = false;
+            _keyboard = null;
+            _keyboardField = null;
+#endif
+            GUI.FocusControl(null);
+        }
         /// <summary>Съёмка: параметры уже введены, сразу ход загрузки.</summary>
         void FilmRun() { _sn1 = _sn2 = ClientMenu.SerialNumber; _arcus = TrainKey; _tf1 = "192.168.1.50"; _tf2 = "255.255.255.0"; _tf3 = "192.168.1.1"; _tf4 = _tf5 = "0.0.0.0"; _t0 = AdmClock.Now; _rate = 0.5f; AskFrom(4); }
         /// <summary>Поле ввода MAI: розовое с красной рамкой, пока значение не подходит, потом белое.</summary>
@@ -786,7 +817,25 @@ namespace Adm
                 if (_caret == id && Mathf.Repeat(AdmClock.Now, 1.06f) < 0.6f) Px(new Rect(q.x + 5 + (string.IsNullOrEmpty(v) ? 0 : _bare.CalcSize(new GUIContent(v)).x - 6), q.y + 4, 1, q.height - 8), new Color(0.1f, 0.1f, 0.12f));
                 return v ?? "";
             }
-            return WebText.Field(new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2), v ?? "", _bare, id);
+            var inner = new Rect(q.x + 1, q.y + 1, q.width - 2, q.height - 2);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (TouchScreenKeyboard.isSupported && !TouchScreenKeyboard.isInPlaceEditingAllowed)
+            {
+                if (_keyboard != null && _keyboardField == id)
+                {
+                    v = _keyboard.text ?? "";
+                    if (_keyboard.status != TouchScreenKeyboard.Status.Visible) EndField();
+                }
+                if (GUI.Button(inner, v ?? "", _bare) && _keyboardField != id)
+                {
+                    EndField();
+                    _keyboard = TouchScreenKeyboard.Open(v ?? "", TouchScreenKeyboardType.Default, false);
+                    _keyboardField = _keyboard != null ? id : null;
+                }
+                return v ?? "";
+            }
+#endif
+            return WebText.Field(inner, v ?? "", _bare, id);
         }
         /// <summary>Рамка дочернего окна с заголовком; возвращает нажатие на крестик.</summary>
         bool Child(Rect r, string title)
@@ -796,20 +845,29 @@ namespace Adm
             Px(new Rect(r.xMax - 82, r.y + 11.5f, 10, 1), new Color(0.2f, 0.2f, 0.22f)); GUI.DrawTexture(new Rect(r.xMax - 56, r.y + 5, 13, 13), _gBox); GUI.DrawTexture(new Rect(r.xMax - 25, r.y + 4, 15, 15), _gClose);
             return GUI.Button(new Rect(r.xMax - 32, r.y, 32, 22), GUIContent.none, GUIStyle.none);
         }
+        const float PopRow = 18f;
+        bool _popDragged;
+        float _popDownY;
         /// <summary>Выпадающий список под полем; возвращает выбранную строку или −2.</summary>
         int PopList(Rect f, string[] it, bool blank, ref float scroll, float H)
         {
-            const float rh = 18f; int n = it.Length + (blank ? 1 : 0), res = -2; float h = Mathf.Min(n * rh, Mathf.Floor((H - f.yMax - 6) / rh) * rh), max = Mathf.Max(0, n * rh - h); var q = new Rect(f.x, f.yMax, f.width, h + 2);
+            const float rh = PopRow; int n = it.Length + (blank ? 1 : 0), res = -2; float h = Mathf.Min(n * rh, Mathf.Floor((H - f.yMax - 6) / rh) * rh), max = Mathf.Max(0, n * rh - h); var q = new Rect(f.x, f.yMax, f.width, h + 2);
             Px(new Rect(q.x + 3, q.y + 4, q.width, q.height), new Color(0, 0, 0, 0.18f)); Px(q, new Color(0.55f, 0.55f, 0.58f)); q = new Rect(q.x + 1, q.y + 1, q.width - 2, h); Px(q, Color.white);
             if (Event.current.type == EventType.ScrollWheel && q.Contains(Event.current.mousePosition)) { scroll += Event.current.delta.y * rh; Event.current.Use(); }
-            if (Event.current.type == EventType.MouseDrag && q.Contains(Event.current.mousePosition)) scroll -= Event.current.delta.y;
+            var e = Event.current;
+            if (e.type == EventType.MouseDown) { _popDownY = e.mousePosition.y; _popDragged = false; }
+            if (e.type == EventType.MouseDrag && max > 0 && q.Contains(e.mousePosition))
+            {
+                if (Mathf.Abs(e.mousePosition.y - _popDownY) > 6) _popDragged = true;
+                if (_popDragged) scroll -= e.delta.y;
+            }
             scroll = Mathf.Clamp(scroll, 0, max); GUI.BeginClip(q); var mp = Event.current.mousePosition;
             for (int i = 0; i < n; i++)
             {
                 var b = new Rect(0, i * rh - scroll, q.width - (max > 0 ? 14 : 0), rh); if (b.yMax < 0 || b.y > h) continue;
                 if (b.Contains(mp)) { Px(b, new Color(0.62f, 0.85f, 0.95f)); Px(new Rect(b.x + 1, b.y + 1, b.width - 2, b.height - 2), new Color(0.85f, 0.94f, 0.98f)); }
                 int k = blank ? i - 1 : i; if (k >= 0) GUI.Label(new Rect(4, b.y - 1, b.width - 6, rh + 2), it[k], _title);
-                if (GUI.Button(b, GUIContent.none, GUIStyle.none)) res = k;
+                if (GUI.Button(b, GUIContent.none, GUIStyle.none) && !_popDragged) res = k;
             }
             if (max > 0) { Px(new Rect(q.width - 14, 0, 14, h), new Color(0.94f, 0.94f, 0.94f)); float th = Mathf.Max(20, h * h / (n * rh)); Px(new Rect(q.width - 13, (h - th) * scroll / max, 12, th), new Color(0.76f, 0.76f, 0.76f)); }
             GUI.EndClip(); return res;
@@ -838,29 +896,51 @@ namespace Adm
             }
             else if (_ask == 2)
             {
-                y += 8; pop = new Rect(r.x + 5, y, r.width - 10, 23); var was = _arcus; _arcus = Fld(pop, _arcus, "mai_arcus", AskOk);
-                if (was != _arcus) { _arcOpen = _arcus.Trim() != "" && !AskOk; _arcScroll = 0; }
+                y += 8; pop = new Rect(r.x + 5, y, r.width - 10, 23);
+                var field = pop;
+                if (!AdmClock.Film) field.width -= 26;
+                string was = _arcus;
+                _arcus = Fld(field, _arcus, "mai_arcus", AskOk);
+                // При точном совпадении оставляем файл доступным для выбора.
+                if (was != _arcus) SetArcusList(!string.IsNullOrWhiteSpace(_arcus));
+                if (!AdmClock.Film)
+                {
+                    var arrow = new Rect(field.xMax, y, 26, 23);
+                    Px(arrow, new Color(0.925f, 0.925f, 0.93f));
+                    GUI.DrawTexture(new Rect(arrow.x + 7, y + 5, 12, 12), _gChevDown);
+                    if (GUI.Button(arrow, GUIContent.none, GUIStyle.none))
+                    {
+                        EndField();
+                        SetArcusList(!_arcOpen, all: true);
+                    }
+                }
             }
             else
             {
                 y += 6; pop = new Rect(r.x + 5, y, r.width - 10, 22); Px(pop, new Color(0.62f, 0.64f, 0.68f)); Px(new Rect(pop.x + 1, pop.y + 1, pop.width - 2, 20), new Color(0.925f, 0.925f, 0.93f)); GUI.Label(new Rect(pop.x + 4, pop.y + 1, fw, 20), _net >= 0 ? Nets[_net] : "", _title); GUI.DrawTexture(new Rect(pop.xMax - 17, pop.y + 5, 12, 12), _gChevDown);
-                if (GUI.Button(pop, GUIContent.none, GUIStyle.none)) _netOpen = !_netOpen; y += 27;
+                if (GUI.Button(pop, GUIContent.none, GUIStyle.none)) { EndField(); _netOpen = !_netOpen; }
+                y += 27;
+                // Строки раскрытого списка перекрывают поля IP и маски.
+                var ev = Event.current; var type = ev.type;
+                var list = new Rect(pop.x, pop.yMax, pop.width, (Nets.Length + 1) * PopRow + 2);
+                if (_netOpen && ev.isMouse && list.Contains(ev.mousePosition)) ev.type = EventType.Ignore;
+                else if (_netOpen && type == EventType.MouseDown) _netOpen = false;
                 string N(string label, string v, string id) { GUI.Label(new Rect(x, y, fw, 20), label, st); v = Fld(new Rect(r.x + 5, y + 20, r.width - 10, 22), v, id, IpOk(v ?? "")); y += 48; return v; }
                 _tf1 = N("IP адрес (формат W.X.Y.Z):", _tf1, "mai_n1"); _tf2 = N("Маска подсети (формат W.X.Y.Z):", _tf2, "mai_n2"); _tf3 = N("IP маршрутизатора - Шлюз (формат W.X.Y.Z):", _tf3, "mai_n3"); _tf4 = N("DNS 1 (формат W.X.Y.Z)", _tf4, "mai_n4"); _tf5 = N("DNS 2 (формат W.X.Y.Z):", _tf5, "mai_n5");
+                if (ev.type == EventType.Ignore) ev.type = type;
             }
             bool can = AskOk;
             if (MaiBtn(new Rect(r.xMax - 150, r.yMax - 28, 78, 22), "Выполнить", can)) AskNext();
-            else if (MaiBtn(new Rect(r.xMax - 64, r.yMax - 28, 58, 22), "Отмена", true) || cancel) { _ask = 0; Log("Выполнение прервано пользователем"); }
+            else if (MaiBtn(new Rect(r.xMax - 64, r.yMax - 28, 58, 22), "Отмена", true) || cancel) { EndField(); _ask = 0; Log("Выполнение прервано пользователем"); }
             if (_ask == 2 && _arcOpen)
             {
-                string query = ArcusText(_arcus);
-                var matches = Array.FindAll(Keys(), k => k.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+                var matches = AdmClock.Film ? ArcusMatches(_arcus) : _arcMatches;
                 // Не перекрывать «Выполнить» и «Отмена» даже при неполной сумме.
                 if (!AdmClock.Film) pop.xMax = r.xMax - 158;
                 if (matches.Length > 0)
                 {
                     int i = PopList(pop, matches, false, ref _arcScroll, H);
-                    if (i >= 0) { _arcus = matches[i]; _arcOpen = false; GUI.FocusControl(null); }
+                    if (i >= 0) { EndField(); _arcus = matches[i]; SetArcusList(false); }
                 }
             }
             if (_ask == 3 && _netOpen)
