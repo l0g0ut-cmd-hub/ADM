@@ -129,9 +129,10 @@ namespace Adm.EditorTools
             string[] valid = { "5B7E1C", "5b7e1c", "5B 7E 1C 00", "5b7e1c00", " 5В 7Е 1С ", file };
             string[] invalid = { "", "09", "5B7E", "5B7E1C01", "4A 11 C2 00", "204117" };
             var errors = valid.Where(v => MaiApp.ResolveArcusFile(v, true) != file)
-                .Concat(valid.Concat(new[] { "", "5B7E" }).Where(v => !MaiApp.ArcusMatches(v).Contains(file))
+                .Concat(valid.Concat(new[] { "5B7E", "204117", "5b 7e" }).Where(v => !MaiApp.ArcusMatches(v).Contains(file))
                     .Select(v => $"нет файла в списке для «{v}»"))
-                .Concat(invalid.Where(v => MaiApp.ResolveArcusFile(v, true) != null)).ToArray();
+                .Concat(invalid.Where(v => MaiApp.ResolveArcusFile(v, true) != null))
+                .Concat(new[] { "", "  ", "_", ".bin", "ZZZZ" }.Where(v => MaiApp.ArcusMatches(v).Length > 0).Select(v => "список без совпадения: «" + v + "»")).ToArray();
             L.Append(errors.Length == 0 ? "PROBE|mai|OK Arcus [09]\n"
                 : $"PROBE|mai|FAIL Arcus [09]: {string.Join(", ", errors)}\n");
             return errors.Length;

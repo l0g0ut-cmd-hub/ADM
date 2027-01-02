@@ -729,15 +729,18 @@ namespace Adm
             return text.Length == 8 && text.EndsWith("00", StringComparison.Ordinal) ? text.Substring(0, 6) : text;
         }
 
+        /// <summary>Ключи, в номере или контрольной сумме которых есть набранное. Пустой ввод и знаки без букв и цифр не совпадают ни с чем: всего списка MAI не показывает.</summary>
         public static string[] ArcusMatches(string input)
         {
             string query = ArcusText(input ?? "");
-            return Array.FindAll(Keys(), file => file.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (!System.Linq.Enumerable.Any(query, char.IsLetterOrDigit)) return new string[0];
+            return Array.FindAll(Keys(), file => file.StartsWith(query, StringComparison.OrdinalIgnoreCase)
+                || file.Substring(0, file.Length - 4).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
-        void SetArcusList(bool open, bool all = false)
+        void SetArcusList(bool open)
         {
-            _arcMatches = !open ? null : all ? Keys() : ArcusMatches(_arcus);
+            _arcMatches = open ? ArcusMatches(_arcus) : null;
             _arcOpen = _arcMatches != null && _arcMatches.Length > 0;
             _arcScroll = 0;
         }
@@ -881,7 +884,7 @@ namespace Adm
             if (_ask == 2 && PnrMode.Active)
                 txt = new[] { "Загрузка ключа АДМ (Arcus)", "Найдите строку «Ключ[09] CD» на чеке Ingenico.",
                     "Введите шесть символов контрольной суммы или все четыре пары с чека.",
-                    "Пробелы и регистр букв не важны. Можно выбрать файл из списка.",
+                    "Пробелы и регистр букв не важны. При наборе появятся подходящие ключи.",
                     "Когда поле станет белым, нажмите «Выполнить»." };
             var st = new GUIStyle(_txt) { wordWrap = false }; float w = 0; foreach (var l in txt) w = Mathf.Max(w, st.CalcSize(new GUIContent(l)).x); w += 18;
             float h = _ask == 1 ? 454 : _ask == 2 ? 184 : 454; var r = new Rect(Mathf.Round((W - w) / 2), _ask == 2 ? 70 : Mathf.Round((H - h) / 2), w, h);
@@ -897,23 +900,11 @@ namespace Adm
             else if (_ask == 2)
             {
                 y += 8; pop = new Rect(r.x + 5, y, r.width - 10, 23);
-                var field = pop;
-                if (!AdmClock.Film) field.width -= 26;
                 string was = _arcus;
-                _arcus = Fld(field, _arcus, "mai_arcus", AskOk);
+                _arcus = Fld(pop, _arcus, "mai_arcus", AskOk);
+                // Как в MAI: стрелки нет, список появляется сам при наборе и только с совпавшими ключами.
                 // При точном совпадении оставляем файл доступным для выбора.
-                if (was != _arcus) SetArcusList(!string.IsNullOrWhiteSpace(_arcus));
-                if (!AdmClock.Film)
-                {
-                    var arrow = new Rect(field.xMax, y, 26, 23);
-                    Px(arrow, new Color(0.925f, 0.925f, 0.93f));
-                    GUI.DrawTexture(new Rect(arrow.x + 7, y + 5, 12, 12), _gChevDown);
-                    if (GUI.Button(arrow, GUIContent.none, GUIStyle.none))
-                    {
-                        EndField();
-                        SetArcusList(!_arcOpen, all: true);
-                    }
-                }
+                if (was != _arcus) SetArcusList(true);
             }
             else
             {
