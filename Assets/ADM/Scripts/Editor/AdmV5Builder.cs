@@ -2108,8 +2108,8 @@ namespace Adm.EditorTools
             // справа сзади — лапка с отверстием (T-06697, T-07002)
             MeshObj(car, "EndTab", AdmMeshKit.Plate("car_tab180", new[] { new Vector2(0.0360f, 0.0066f), new Vector2(0.0485f, 0.0066f), new Vector2(0.0485f, 0.0190f), new Vector2(0.0380f, 0.0190f), new Vector2(0.0360f, 0.0170f) }, 0.0020f, 'y', new Vector2(0.0420f, 0.0130f), 0.0016f), new Vector3(0f, -0.0352f, 0f), Quaternion.identity, "PlasticBlack", false);
 
-            // прижимные ролики: ось, посередине два держателя с прямоугольными окнами (T-06264). Концы оси — в скобах, пластина скобы
-            // выступает из рамки перед роликом (край ≈24 мм от середины, перед на 17 мм — по фото сбоку); под ней, с внутренней стороны ролика, — пружина
+            // прижимные ролики: ось, посередине два держателя с прямоугольными окнами (T-06264). Концы оси — в скобах с пружинами: скоба
+            // выступает из рамки (край ≈24 мм от середины, перед на 17 мм — по фото сбоку), снаружи закрыта стенкой с круглой бобышкой, изнутри видна пружина
             var coil = new Vector3[65];
             for (int i = 0; i < 65; i++) { float a = i * Mathf.PI * 0.25f; coil[i] = new Vector3(Mathf.Cos(a) * 0.0014f, Mathf.Sin(a) * 0.0014f, i * 0.000135f); }
             var coilMesh = AdmMeshKit.Tube("car_spring181", coil, 0.00028f, 6, 2);
@@ -2122,11 +2122,14 @@ namespace Adm.EditorTools
                     void S(string n, float xa, float xb, float ya, float yb, float za, float zb, string m, float r) => C(n, sd > 0f ? xa : -xb, sd > 0f ? xb : -xa, py + ya, py + yb, za, zb, m, r, false);
                     X("PressRoller", sd * 14.2f, 5.2f, py, PressZ, 10.4f, "Rubber"); X("PressHub", sd * 14.2f, 6f, py, PressZ, 4.4f, "PlasticGloss");
                     S("RollerPocket", 10.8f, 17.4f, -4.4f, 4.4f, -5.1f, -5f, "Void", 0f);
-                    S("Holder", 3.2f, 8.2f, -4.4f, 4.4f, -12.8f, -4.9f, "PlasticBlack", 0.0008f);
-                    S("HolderSlot", 4.6f, 6.8f, 2f, 3.3f, -12.88f, -12.7f, "Void", 0f); S("HolderSlot", 4.6f, 6.8f, -3.3f, -2f, -12.88f, -12.7f, "Void", 0f);
+                    S("Holder", 4.6f, 9.8f, -4.4f, 4.4f, -12.8f, -4.9f, "PlasticBlack", 0.0008f);
+                    S("HolderSlot", 6f, 8.3f, 2f, 3.3f, -12.88f, -12.7f, "Void", 0f); S("HolderSlot", 6f, 8.3f, -3.3f, -2f, -12.88f, -12.7f, "Void", 0f);
                     S("SpringLeg", 17.9f, 23.6f, 3.1f, 4.3f, -16.2f, -4.9f, "PlasticBlack", 0.0003f); S("SpringLeg", 17.9f, 23.6f, -4.3f, -3.1f, -16.2f, -4.9f, "PlasticBlack", 0.0003f);
-                    S("SpringPlate", 8.2f, 23.9f, -4.5f, 4.5f, -17.2f, -16f, "PlasticBlack", 0.0005f);
-                    MeshObj(car, "PressSpring", coilMesh, new Vector3(sd * 0.0099f, py * 0.001f, -0.0163f), Quaternion.identity, "Zinc", false);
+                    S("SpringWall", 22.8f, 24f, -4.3f, 4.3f, -16.4f, -4.9f, "PlasticBlack", 0.0003f);
+                    X("SpringBoss", sd * 24.3f, 0.8f, py, -8.2f, 8.4f, "PlasticBlack"); X("SpringBoss", sd * 24.6f, 1f, py, -8.2f, 6.4f, "PlasticGloss"); X("SpringBossPin", sd * 25f, 0.8f, py, -8.2f, 2.4f, "PlasticBlack");
+                    S("HolderGuide", 10.2f, 10.8f, 2.6f, 5f, -11f, -4.9f, "PlasticBlack", 0.0002f); S("HolderGuide", 10.2f, 10.8f, -5f, -2.6f, -11f, -4.9f, "PlasticBlack", 0.0002f);
+                    S("SpringPlate", 17.6f, 24f, -4.5f, 4.5f, -17.2f, -16f, "PlasticBlack", 0.0005f);
+                    MeshObj(car, "PressSpring", coilMesh, new Vector3(sd * 0.0195f, py * 0.001f, -0.0163f), Quaternion.identity, "Zinc", false);
                 }
             }
             Z("SensorPost", 12.4f, -23.1f, -14.2f, -4.9f, 3.6f, "PlasticBlack");
