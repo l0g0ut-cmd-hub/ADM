@@ -2332,10 +2332,6 @@ namespace Adm.EditorTools
                 foreach (float clx in new[] { -0.0093f, 0.0023f }) Box(s, "CableClipStrap", new Vector3(clx, 0.0078f, -0.1139f), new Vector3(0.0072f, 0.0012f, 0.0165f), "NylonGrey", false, 0.0004f);
                 Cyl(s, "CableClipWasher", new Vector3(-0.0024f, 0.0098f, -0.1046f), new Vector3(0.0098f, 0.0010f, 0.0098f), "Zinc");
                 Cyl(s, "CableClipScrew", new Vector3(-0.0024f, 0.0113f, -0.1046f), new Vector3(0.0058f, 0.0020f, 0.0058f), "Zinc");
-                // узкая молотковая полоса вдоль левого борта ИБП за кронштейном со штырём
-MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(0f, 0f), new Vector2(0f, -0.0493f), new Vector2(-0.0085f, -0.0493f), new Vector2(-0.0099f, -0.0486f), new Vector2(-0.0106f, -0.0472f), new Vector2(-0.0104f, -0.0458f), new Vector2(-0.0094f, -0.0450f),
-                    new Vector2(-0.0080f, -0.0447f), new Vector2(-0.0078f, -0.0400f), new Vector2(-0.0084f, -0.0392f), new Vector2(-0.0100f, -0.0390f), new Vector2(-0.0103f, -0.0380f), new Vector2(-0.0101f, 0f) }, 0.002f, 'y'),
-                    new Vector3(UpsX - UpsW / 2f - 0.0039f, 0.0820f, F + PanelD + 0.1390f), Quaternion.identity, "HammerDark", false);   // контур с вырезом и лапкой — фото 2 крупно
             }
             // По фото v5 (вид сверху, v5_drawers_open_ups_psu; mainboard_1_4_installed): за ИБП на дне сервисной зоны лежит
             // главная плата; над ней — чёрная стальная площадка с блоком питания T-120D (лежит плашмя, клеммы к ИБП).
