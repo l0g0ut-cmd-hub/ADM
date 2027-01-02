@@ -37,12 +37,13 @@ NEW = '''0 do ups PowerOff
 0 by UZO_LeverSlot 0 -0.010 0 0 0 0 0.01'''
 BOX1, BOX2, TBOX = '0.0620 0.1574 0.470 0 -2.5 0', '0.0420 0.0394 0.482 0 2 0', '0.0700 0.2756 0.440 0 2.5 0'      # стопка: снизу вторая коробка, на ней первая, сверху терминал
 RING26 = '0.04 ring 33 0.01'       # дверь закрыта, болт вкручен
+# Поворот ключа на 78° с учётом наклона кольца на 12°: стяжка проходит через один край кольца.
 INSAFE = f'''0 put fp_box1 {BOX1}
 0 put fp_box2 {BOX2}
 0 vis terminal 0
 0 put fp_tbox {TBOX}
 0 put fp_coil -0.1500 0.1290 0.430 0 0 74
-0 put fp_key -0.0215 0.4320 0.3750 84 -118 0'''
+0 put fp_key -0.05235 0.4371 0.3750 78 -90 0'''
 AWAY = '''0 vis fp_coil 0
 0 vis fp_key 0
 0 vis fp_tie 0
@@ -744,7 +745,8 @@ shot('47b_foto_sn_terminala', 6.4, FIN + ['0 vis TerminalCable 0\n0 put terminal
 4.3 0.205 0.965 0.030  0.086 0.772 0.340 31
 6.4 0.200 0.955 0.040  0.086 0.772 0.340 29""", 0.3)
 LAY = [('keys', -1.560, 0.98), ('info', -1.480, 1.02), ('settings', -1.400, 1.00), ('comm', -1.320, 0.96), ('deposit', -1.240, 0.97)]
-shot('48a_cheki_i_klyuch', 6.0, FIN + ['0 vis Papers 0\n0 vis ActPrint 0', '\n'.join(f'0 sheet ch_{n} {n} {x} {0.7560:.4f} {z} 90 {(-4, 3, -2, 5, -3)[i]} 0' for i, (n, x, z) in enumerate(LAY)), '0 vis fp_key 1\n0 put fp_key -1.160 0.7570 0.930 0 40 90'], '', """
+# На столе (Y=750 мм) ключ опирается на угол головки и нижний край кольца.
+shot('48a_cheki_i_klyuch', 6.0, FIN + ['0 vis Papers 0\n0 vis ActPrint 0', '\n'.join(f'0 sheet ch_{n} {n} {x} {0.7560:.4f} {z} 90 {(-4, 3, -2, 5, -3)[i]} 0' for i, (n, x, z) in enumerate(LAY)), '0 vis fp_key 1\n0 put fp_key -1.160 0.7559 0.930 0 40 107.96'], '', """
 0   -1.36 1.34 0.60  -1.36 0.756 0.98 40
 6.0 -1.30 1.24 0.62  -1.33 0.756 0.97 40""", 0.4)
 shot('48b_akt', 9.0, FIN, """

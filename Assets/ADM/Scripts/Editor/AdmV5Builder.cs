@@ -4070,7 +4070,8 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                 for (int k = 1; k < 8; k++) { float y = Mathf.Lerp(12.4f, -12.4f, k / 8f); kp.Add(new Vector2(-23.6f - 2.4f * (1f - y * y / 156f), y) * 0.001f); }
                 Arc(-20.6f, -12.6f, 3.0f, 190f, 290f, 7); kp.Add(new Vector2(-0.0044f, -0.0068f)); kp.Add(new Vector2(-0.0036f, -0.0062f)); Arc(-1.2f, -5.6f, 0.9f, 260f, 340f, 3); kp.Add(new Vector2(0f, -0.0058f)); kp.Add(new Vector2(0f, -0.0044f));
                 kp.Add(new Vector2(0.0300f, -0.0044f)); kp.Add(new Vector2(0.0318f, -0.0028f)); kp.Add(new Vector2(0.0318f, 0.0028f)); kp.Add(new Vector2(0.0300f, 0.0044f));
-                MeshObj(g, "Bow", AdmMeshKit.Plate("fp_key_body", kp.ToArray(), 0.0023f, 'x'), Vector3.zero, ident, "Chrome", false);
+                var eye = new Vector2(-0.0172f, -0.0082f); // (Z,Y), нижний угол со стороны кольца
+                MeshObj(g, "Bow", AdmMeshKit.Plate("fp_key_body", kp.ToArray(), 0.0023f, 'x', eye, 0.0024f), Vector3.zero, ident, "Chrome", false);
                 var tr1 = new[] { new Vector2(0f, 1.5f), new Vector2(14.8f, 2.0f), new Vector2(18f, 3.7f), new Vector2(20f, 2.6f), new Vector2(25.8f, 2.3f), new Vector2(29.4f, 3.9f) };
                 var tr2 = new[] { new Vector2(0f, -0.7f), new Vector2(13.2f, -0.6f), new Vector2(15.8f, -2.9f), new Vector2(19f, -0.6f), new Vector2(27.5f, -1.5f), new Vector2(31.4f, -1.0f) };
                 foreach (float sx in new[] { -1f, 1f })
@@ -4081,9 +4082,17 @@ MeshObj(s, "UpsSideStrip", AdmMeshKit.Plate("ups_strip138", new[] { new Vector2(
                         for (int w = 0; w < 3; w++) Box(g, "Groove", new Vector3(sx * (0.00116f + (w == 1 ? 0f : 0.00003f)), (m.y + (w - 1) * 0.52f) * 0.001f, m.x * 0.001f), new Vector3(0.00008f, 0.00048f, len * 0.001f), w == 1 ? "BrassDark" : "Brass", false, 0f).transform.localRotation = Quaternion.Euler(-an, 0, 0);
                     }
                     Box(g, "Tip", new Vector3(sx * 0.00115f, 0f, 0.0309f), new Vector3(0.0001f, 0.0062f, 0.0016f), "Brass", false, 0f);
-                    Cyl(g, "Hole", new Vector3(sx * 0.00112f, 0.0082f, -0.0172f), new Vector3(0.0048f, 0.00006f, 0.0048f), "Void", Quaternion.Euler(0, 0, 90));
                 }
-                foreach (float rx in new[] { -0.00065f, 0.00065f }) MeshObj(g, "Ring", AdmMeshKit.Torus(0.0118f, 0.00062f), new Vector3(rx, 0.0140f, -0.0272f), Quaternion.Euler(0, 6f * Mathf.Sign(rx), 0), "Chrome", false);
+                // Касательная в верхней точке витков совпадает с осью отверстия X.
+                // Под весом кольца проволока опускается к нижней кромке отверстия.
+                const float ringR = 0.0118f, wireR = 0.00062f;
+                var tilt = Quaternion.AngleAxis(12f, Vector3.right);
+                var eyeCenter = new Vector3(0, eye.y, eye.x);
+                foreach (float offset in new[] { -0.00067f, 0.00067f })
+                {
+                    var center = eyeCenter + tilt * new Vector3(0, -ringR - 0.00145f, offset);
+                    MeshObj(g, "Ring", AdmMeshKit.Torus(ringR, wireR), center, tilt, "Chrome", false);
+                }
                 // стяжка, которой ключ пристёгнут к направляющей мешка: белая петля через полку и кольцо
                 var t = Group(_root, "fp_tie"); t.localPosition = new Vector3(BagX - 0.0960f, 0.4750f, -0.2250f); t.localRotation = Quaternion.Euler(0, 180f, 0);   // левая направляющая (заказчик, 26.12)
                 var lp2 = new List<Vector3>(); for (int k = 0; k <= 24; k++) { float q = k / 24f * 2f * Mathf.PI; lp2.Add(new Vector3(Mathf.Sin(q) * 0.0095f, -0.0085f + Mathf.Cos(q) * 0.0175f, 0)); }

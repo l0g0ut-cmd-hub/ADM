@@ -192,10 +192,13 @@ namespace Adm.EditorTools
         }
 
         /// <summary>Разбиение контура без самопересечений на треугольники («ушами»); sg — знак обхода.</summary>
-        static List<int> Ears(Vector2[] poly, float sg, string key)
+        static List<int> Ears(Vector2[] poly, float sg, string key, List<int> ids = null)
         {
-            int n = poly.Length;
-            var ids = new List<int>(); for (int i = 0; i < n; i++) ids.Add(i);
+            if (ids == null)
+            {
+                ids = new List<int>(poly.Length);
+                for (int i = 0; i < poly.Length; i++) ids.Add(i);
+            }
             var tri = new List<int>(); int guard = 0;
             float Cr(Vector2 a, Vector2 c, Vector2 d) => ((c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x)) * sg;
             while (ids.Count > 3 && guard++ < 4000)
@@ -257,8 +260,9 @@ namespace Adm.EditorTools
 
         // ------------------------------------------------------------------ листовая деталь по контуру (контур может быть вогнутым)
         /// <summary>Лист по замкнутому контуру без самопересечений. axis: 'x' — контур (Z,Y), 'y' — (X,Z), 'z' — (X,Y); толщина t — вдоль axis,
-        /// середина листа в нуле. Боковая грань сглаживается там, где излом контура меньше 35° (дуги), углы остаются острыми.</summary>
-        public static Mesh Plate(string key, Vector2[] poly, float t, char axis)
+        /// середина листа в нуле. Боковая грань сглаживается там, где излом контура меньше 35° (дуги), углы остаются острыми.
+        /// Круглое отверстие должно лежать внутри контура, с прямой видимостью ближайшей вершины.</summary>
+        public static Mesh Plate(string key, Vector2[] poly, float t, char axis, Vector2 hole = default, float holeRadius = 0f)
         {
             key = "pl_" + key;
             if (Cache.TryGetValue(key, out var cached)) return cached;
@@ -266,12 +270,45 @@ namespace Adm.EditorTools
             Vector3 At(Vector2 p, float w) => axis == 'x' ? new Vector3(w, p.y, p.x) : axis == 'y' ? new Vector3(p.x, w, p.y) : new Vector3(p.x, p.y, w);
             float area = 0f; for (int i = 0; i < n; i++) { var p = poly[i]; var q = poly[(i + 1) % n]; area += p.x * q.y - q.x * p.y; }
             float sg = area >= 0f ? 1f : -1f;
-            var tri = Ears(poly, sg, key);
+            List<int> face = null;
+            if (holeRadius > 0f)
+            {
+                // Для триангуляции идём по перемычке в обе стороны с теми же индексами.
+                // Внутренний контур обходим в обратную сторону. У перемычки нет боковых граней.
+                const int segments = 40;
+                int bridge = 0;
+                for (int i = 1; i < n; i++)
+                    if ((poly[i] - hole).sqrMagnitude < (poly[bridge] - hole).sqrMagnitude) bridge = i;
+                var delta = poly[bridge] - hole;
+                float start = Mathf.Atan2(delta.y, delta.x);
+                System.Array.Resize(ref poly, n + segments);
+                face = new List<int>(poly.Length + 2);
+                for (int i = 0; i <= bridge; i++) face.Add(i);
+                for (int i = 0; i < segments; i++)
+                {
+                    float a = start - sg * 2f * Mathf.PI * i / segments;
+                    poly[n + i] = hole + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * holeRadius;
+                    face.Add(n + i);
+                }
+                face.Add(n);
+                for (int i = bridge; i < n; i++) face.Add(i);
+            }
+            var tri = Ears(poly, sg, key, face);
             foreach (float s in new[] { -1f, 1f })
             {
-                var nn = At(Vector2.zero, s); var f = new int[n];
-                for (int i = 0; i < n; i++) f[i] = b.Add(At(poly[i], s * h), nn, poly[i] * UvPerMeter);
+                var nn = At(Vector2.zero, s); var f = new int[poly.Length];
+                for (int i = 0; i < poly.Length; i++) f[i] = b.Add(At(poly[i], s * h), nn, poly[i] * UvPerMeter);
                 for (int i = 0; i < tri.Count; i += 3) b.Tri(f[tri[i]], f[tri[i + 1]], f[tri[i + 2]], nn);
+            }
+            // Внутренняя стенка по тем же вершинам, нормали направлены в отверстие.
+            for (int i = n; i < poly.Length; i++)
+            {
+                var p = poly[i]; var q = poly[i + 1 == poly.Length ? n : i + 1];
+                var np = At((hole - p).normalized, 0); var nq = At((hole - q).normalized, 0);
+                int Rim(Vector2 v, Vector3 normal, float x, float u) =>
+                    b.Add(At(v, x), normal, new Vector2(u * holeRadius * 2f * Mathf.PI / (poly.Length - n), x) * UvPerMeter);
+                b.Quad(Rim(p, np, -h, i - n), Rim(q, nq, -h, i + 1 - n),
+                       Rim(q, nq, h, i + 1 - n), Rim(p, np, h, i - n), np + nq);
             }
             Vector2 En(int i) { var e = poly[(i + 1) % n] - poly[i]; return (new Vector2(e.y, -e.x) * sg).normalized; }
             float run = 0f;

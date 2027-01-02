@@ -29,7 +29,7 @@ S-0.80 put fp_box2 0.0420 0.0394 0.482 0 2 0
 S-0.80 vis terminal 0
 S-0.80 put fp_tbox 0.0700 0.2756 0.440 0 2.5 0
 S-0.80 put fp_coil -0.1500 0.1290 0.430 0 0 74
-S-0.80 put fp_key -0.0215 0.4320 0.3750 84 -118 0
+S-0.80 put fp_key -0.05235 0.4371 0.3750 78 -90 0
 S-0.78 ring open 0.01
 S-0.77 force safe_door close 0.01
 S-0.76 ring 33 0.01
@@ -136,7 +136,7 @@ S-0.80 put fp_box2 0.0420 0.0394 0.482 0 2 0
 S-0.80 vis terminal 0
 S-0.80 put fp_tbox 0.0700 0.2756 0.440 0 2.5 0
 S-0.80 put fp_coil -0.1500 0.1290 0.430 0 0 74
-S-0.80 put fp_key -0.0215 0.4320 0.3750 84 -118 0
+S-0.80 put fp_key -0.05235 0.4371 0.3750 78 -90 0
 S-0.78 ring open 0.01
 S-0.77 force safe_door close 0.01
 S-0.76 ring 33 0.01
@@ -219,7 +219,7 @@ S-0.80 put fp_box2 0.0420 0.0394 0.482 0 2 0
 S-0.80 vis terminal 0
 S-0.80 put fp_tbox 0.0700 0.2756 0.440 0 2.5 0
 S-0.80 put fp_coil -0.1500 0.1290 0.430 0 0 74
-S-0.80 put fp_key -0.0215 0.4320 0.3750 84 -118 0
+S-0.80 put fp_key -0.05235 0.4371 0.3750 78 -90 0
 S-0.78 ring open 0.01
 S-0.77 force safe_door close 0.01
 S-0.76 ring 33 0.01
@@ -338,7 +338,7 @@ S-0.80 put fp_box2 0.0420 0.0394 0.482 0 2 0
 S-0.80 vis terminal 0
 S-0.80 put fp_tbox 0.0700 0.2756 0.440 0 2.5 0
 S-0.80 put fp_coil -0.1500 0.1290 0.430 0 0 74
-S-0.80 put fp_key -0.0215 0.4320 0.3750 84 -118 0
+S-0.80 put fp_key -0.05235 0.4371 0.3750 78 -90 0
 S-0.78 ring open 0.01
 S-0.77 force safe_door close 0.01
 S-0.74 force safe_door open 0.01
@@ -11164,7 +11164,7 @@ S-0.80 sheet ch_settings settings -1.4 0.7560 1.0 90 -2 0
 S-0.80 sheet ch_comm comm -1.32 0.7560 0.96 90 5 0
 S-0.80 sheet ch_deposit deposit -1.24 0.7560 0.97 90 -3 0
 S-0.80 vis fp_key 1
-S-0.80 put fp_key -1.160 0.7570 0.930 0 40 90
+S-0.80 put fp_key -1.160 0.7559 0.930 0 40 107.96
 S-0.78 ring open 0.01
 S-0.78 by UZO_Lever 0 0.010 0 0 0 0 0.01
 S-0.78 by UZO_LeverSlot 0 0.010 0 0 0 0 0.01
