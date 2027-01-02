@@ -6,7 +6,7 @@ namespace Adm
     /// <summary>
     /// Интерфейс тренажёра (IMGUI), компактный под телефон:
     /// слева сверху — экран АДМ (та же точечная текстура, что на 3D-модели), под ним — выбранный узел и его действия;
-    /// справа сверху — кнопки «Заявки», «Вид», «Журнал»; список заявок и ход заявки — выдвижная панель справа;
+    /// справа — столбик кнопок «Кассир», «ПНР ГПБ», «Заявки», «Журнал», «Вид»; список заявок и ход заявки — панель слева от него;
     /// снизу по центру — последнее сообщение. Всё масштабируется от высоты экрана (≈400 логических точек).
     /// </summary>
     public class DebugHud : MonoBehaviour
@@ -27,7 +27,7 @@ namespace Adm
         TrainingSession.SessionResult? _result;
 
         GUIStyle _panel, _title, _small, _text, _btn, _btnTop, _topOn, _tab, _tabOn, _msg;
-        const float LW = 210f, RW = 250f, Pad = 6f;
+        const float LW = 210f, RW = 250f, ColW = 96f, Pad = 6f;
 
         void Awake()
         {
@@ -198,7 +198,7 @@ namespace Adm
             var c = selector != null ? selector.Current : null;
             if (c == null) return;
             var actions = c.AvailableActions();
-            int extra = c.Id == AdmMachine.ValidatorId || c.Id == AdmMachine.DisplayId || c.Id == AdmMachine.ValidatorDrawerId ? 1 : 0;
+            int extra = c.Id == AdmMachine.ValidatorId || c.Id == AdmMachine.DisplayId || c.Id == AdmMachine.ValidatorDrawerId || c.Id == AdmMachine.TerminalId ? 1 : 0;
             float titleH = _title.CalcHeight(new GUIContent(c.DisplayName), LW - Pad * 2 - 22);
             float btnH = 0; foreach (var act in actions) btnH += Mathf.Max(26f, _btn.CalcHeight(new GUIContent(AdmMachine.ActionLabel(c, act)), LW - Pad * 2 - 14) + 2f) + 4f;
             btnH += extra * 30f;
@@ -221,6 +221,13 @@ namespace Adm
             if (c.Id == AdmMachine.ValidatorId && machine.Get("validator_lid") is AdmComponent vl)
                 if (Btn(vl.IsOpen ? "Закрыть крышку тракта" : "Открыть крышку тракта", a.width - 14))
                     machine.Perform(vl, vl.IsOpen ? ActionType.Close : ActionType.Open);
+            // терминал: экран и клавиши во весь кадр, камера смотрит прямо на наклонную панель; клавиши нажимаются как обычно
+            if (c.Id == AdmMachine.TerminalId && c.Installed && !CameraFocus.Active)
+                if (Btn("Приблизить терминал", a.width - 14))
+                {
+                    var t = c.transform; const float Tilt = 12.6f * Mathf.Deg2Rad;
+                    CameraFocus.Focus(t.TransformPoint(new Vector3(0, 0.047f, -0.002f)), t.TransformDirection(new Vector3(0, Mathf.Cos(Tilt), -Mathf.Sin(Tilt))), t.TransformDirection(new Vector3(0, Mathf.Sin(Tilt), Mathf.Cos(Tilt))), new Vector2(0.095f, 0.186f));
+                }
             // дисплей с кнопками: камера плавно наезжает на него (кнопки панели нажимаются как обычно), «Отдалить» — обратно
             // (и из панели «Зона валидатора»: дисплей с кнопками стоит на её панели)
             if ((c.Id == AdmMachine.DisplayId || c.Id == AdmMachine.ValidatorDrawerId) && !CameraFocus.Active && machine.Get(AdmMachine.DisplayId) != null)
@@ -233,22 +240,24 @@ namespace Adm
             GUILayout.EndArea();
         }
 
+        /// <summary>Кнопки программы — один столбик справа, под большим пальцем (выбор заказчика 02.01.2027). Включённое выделено синим.</summary>
         void DrawTopButtons(float w)
         {
-            var r = new Rect(w - RW - 8, 8, RW, 34);
-            var a = Panel(r);
-            float bw = (a.width - 8) / 3f;
-            bool inSession = session != null && session.InProgress;
-            string listTitle = inSession ? "Заявка" : "Заявки";
-            if (FitButton(new Rect(a.x, a.y, bw, 24), listTitle, _showList || inSession ? _topOn : _btnTop)) _showList = !_showList;
-            if (FitButton(new Rect(a.x + bw + 4, a.y, bw, 24), "Вид", _btnTop) && orbit != null) orbit.ResetView();
-            if (FitButton(new Rect(a.x + 2 * (bw + 4), a.y, bw, 24), "Журнал", _showLog ? _topOn : _btnTop)) _showLog = !_showLog;
-            DrawCashierButton(r.x);
-            if (!inSession && PnrMode.Instance != null)
+            bool inSession = session != null && session.InProgress, collector = machine.CollectorPresent; var wk = WomanWalker.Instance;
+            const float bh = 31f, gap = 4f; int n = collector ? 6 : 5;
+            var a = Panel(new Rect(w - ColW - 8, 8, ColW, n * bh + (n - 1) * gap + Pad * 2 - 2)); float y = a.y;
+            bool B(string text, bool on, bool enabled = true)
             {
-                var q = Panel(new Rect(r.x - 4 - 128, 46, 128, 34));
-                if (FitButton(new Rect(q.x, q.y, q.width, 24), "Режим ПНР ГПБ", _btnTop)) { _showList = _showLog = false; selector.Select(null); PnrMode.Instance.Enter(); }
+                GUI.enabled = enabled; bool hit = FitButton(new Rect(a.x, y, a.width, bh), text, on ? _topOn : _btnTop); GUI.enabled = true; y += bh + gap; return hit;
             }
+            // кассир: идёт из соседнего кабинета и встаёт у сейфа; ещё раз — уходит обратно
+            if (B("Кассир", wk != null && wk.AtSafeOrComing, wk != null)) { _message = wk.Toggle(); _messageUnsafe = false; }
+            if (B("ПНР ГПБ", false, !inSession && PnrMode.Instance != null)) { _showList = _showLog = false; selector.Select(null); _message = ""; PnrMode.Instance.Enter(); }
+            if (B(inSession ? "Заявка" : "Заявки", _showList || inSession)) { _showList = !_showList; if (_showList) _showLog = false; }
+            if (B("Журнал", _showLog)) { _showLog = !_showLog; if (_showLog) _showList = false; }
+            if (B("Вид", false) && orbit != null) orbit.ResetView();
+            // инкассатор у АДМ (вызван из терминала или ПИН через меню) — кнопка, чтобы отпустить его
+            if (collector && B("Инкассатор", true)) { _message = machine.DismissCollector(); _messageUnsafe = false; }
         }
 
         bool _pnrList;
@@ -289,36 +298,10 @@ namespace Adm
             }
         }
 
-        /// <summary>Кассир: «Вызвать кассира» — идёт из соседнего кабинета и встаёт у сейфа; «Кассир уходит» — обратно.</summary>
-        void DrawCashierButton(float rightEdge)
-        {
-            var wk = WomanWalker.Instance;
-            if (wk == null) return;
-            // ширина — по самой длинной из двух надписей, чтобы кнопка не прыгала и текст не переносился
-            float tw = Mathf.Max(_btnTop.CalcSize(new GUIContent("Вызвать кассира")).x, _btnTop.CalcSize(new GUIContent("Кассир уходит")).x) + 4;
-            float bw = Mathf.Max(tw, 116f) + Pad * 2;
-            var r = new Rect(rightEdge - 4 - bw, 8, bw, 34);
-            var a = Panel(r);
-            bool here = wk.AtSafeOrComing;
-            string label = here ? "Кассир уходит" : "Вызвать кассира";
-            if (FitButton(new Rect(a.x, a.y, a.width, 24), label, here ? _topOn : _btnTop))
-            { _message = wk.Toggle(); _messageUnsafe = false; }
-            // инкассатор у АДМ (вызван из терминала или ПИН через меню) — кнопка, чтобы отпустить его
-            if (machine != null && machine.CollectorPresent)
-            {
-                const string cl = "Инкассатор уходит";
-                float cw = Mathf.Max(_btnTop.CalcSize(new GUIContent(cl)).x + 4, 116f) + Pad * 2;
-                var rc = new Rect(r.x - 4 - cw, 8, cw, 34);
-                var ac = Panel(rc);
-                if (FitButton(new Rect(ac.x, ac.y, ac.width, 24), cl, _topOn))
-                { _message = machine.DismissCollector(); _messageUnsafe = false; }
-            }
-        }
-
         void DrawRightPanel(float w, float h)
         {
             var fm = machine.faults;
-            var a = Panel(new Rect(w - RW - 8, 46, RW, h - 46 - 52));
+            var a = Panel(new Rect(w - ColW - 12 - RW, 8, RW, h - 8 - 52));
             GUILayout.BeginArea(a);
             if (session.InProgress)
             {
@@ -372,10 +355,10 @@ namespace Adm
         void DrawMessage(float w, float h)
         {
             var text = string.IsNullOrEmpty(_message) ? machine.LastMessage : _message;
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text) || text == AdmMachine.PowerOffText && machine.Powered) return;   // АДМ уже включена — старое сообщение не держим
             text = (_messageUnsafe ? "НАРУШЕНИЕ ТБ: " : "") + text;
-            float x = LW + 16, mw = Mathf.Clamp(w - x - RW - 16, 160, 520);
-            x = Mathf.Max(x, (w - mw) / 2f);
+            float x = LW + 16, mw = Mathf.Clamp(w - x - ColW - 24, 160, 420);
+            x = Mathf.Clamp((w - mw) / 2f, x, Mathf.Max(x, w - ColW - 16 - mw));
             var st = new GUIStyle(_msg);
             if (_messageUnsafe) st.normal.textColor = new Color(1f, 0.6f, 0.5f);
             // высота — по тексту целиком; если сообщение очень длинное, шрифт уменьшается, а не обрезается
@@ -383,9 +366,9 @@ namespace Adm
             float th = st.CalcHeight(new GUIContent(text), mw - Pad * 2);
             while (th > maxH && st.fontSize > 8) { st.fontSize--; th = st.CalcHeight(new GUIContent(text), mw - Pad * 2); }
             th = Mathf.Min(th + 2, maxH);
-            // камера у дисплея: снизу экрана — кнопки аппарата, поэтому сообщение уходит наверх, под верхний ряд кнопок программы.
+            // камера у дисплея: снизу экрана — кнопки аппарата, поэтому сообщение уходит наверх.
             // Плашка только показывает текст, поэтому касания не перехватывает: нажатие сквозь неё попадает в аппарат.
-            float my = CameraFocus.Active ? 46f : h - th - Pad * 2 - 8;
+            float my = CameraFocus.Active ? 8f : h - th - Pad * 2 - 8;
             var r = new Rect(x, my, mw, th + Pad * 2);
             GUI.Box(r, GUIContent.none, _panel);
             GUI.Label(new Rect(r.x + Pad, r.y + Pad - 1, r.width - Pad * 2, r.height - Pad * 2 + 2), text, st);
@@ -393,7 +376,7 @@ namespace Adm
 
         void DrawLog(float w, float h)
         {
-            float x = LW + 16, lw = Mathf.Max(160, w - x - RW - 16);
+            float x = LW + 16, lw = Mathf.Max(160, w - x - ColW - 16 - (session.InProgress ? RW + 4 : 0));
             var a = Panel(new Rect(x, 8, lw, h * 0.55f));
             GUILayout.BeginArea(a);
             Lbl("Журнал действий", _title, a.width);

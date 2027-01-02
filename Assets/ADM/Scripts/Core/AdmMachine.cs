@@ -60,6 +60,7 @@ namespace Adm
         void ServiceCollectionDone() { _svcSum = 0; }
         static string Fit(string s) => s.Length <= 23 ? s : s.Replace(", ", ",");
         public string LastMessage { get; private set; } = "";
+        public const string PowerOffText = "АДМ выключена, на ИБП горит жёлтый";
 
         readonly Dictionary<string, AdmComponent> _components = new Dictionary<string, AdmComponent>();
         readonly List<AdmSensor> _sensors = new List<AdmSensor>();
@@ -486,7 +487,7 @@ namespace Adm
                     if (!Powered) return ActionResult.Fail("Уже выключено");
                     Powered = false;
                     SetMode(FirmwareMode.Off);
-                    return ActionResult.Ok("АДМ выключена, на ИБП горит жёлтый");
+                    return ActionResult.Ok(PowerOffText);
 
                 case ActionType.AuthService:
                     if (!Powered || Mode == FirmwareMode.Off || Mode == FirmwareMode.Booting) return ActionResult.Fail("АДМ выключена");

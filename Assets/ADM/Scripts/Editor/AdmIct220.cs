@@ -106,6 +106,54 @@ namespace Adm.EditorTools
             var me = new Mesh(); me.SetVertices(v); me.SetUVs(0, u); me.SetTriangles(t, 0); me.RecalculateNormals(); return AdmMeshKit.Save(key, me);
         }
 
+        // крышка отсека SIM (ЗИП T-07004, фото с линейкой, 3,58 точки/мм): полуширина по длине — у защёлки 28, у ножек 30,4, к переднему краю углы скруглены
+        static readonly float[] CwS = { 4.4f, 6f, 9f, 14f, 21f, 25.3f, 36.5f, 47.7f, 70.8f };
+        static readonly float[] CwW = { 25.5f, 27.6f, 29f, 29.9f, 30.4f, 29.9f, 29.35f, 28.65f, 27.95f };
+        static float CvW(float s) => Mono(CwS, CwW, s);
+        /// <summary>Сетка по формуле: i — ряд 0…ns, j — столбец 0…nx.</summary>
+        static Mesh IcFunc(string key, int ns, int nx, Func<int, int, Vector3> f, Vector3 refIn)
+        {
+            var q = new Vector3[ns + 1, nx + 1]; for (int i = 0; i <= ns; i++) for (int j = 0; j <= nx; j++) q[i, j] = f(i, j);
+            return IcGrid(key, q, null, false, refIn);
+        }
+
+        /// <summary>Крышка отсека SIM, ЗИП T-07004: сужается к защёлке, передний край выгнут, у него перегиб и две резиновые ножки Ø8,7; у защёлки — круглый рифлёный
+        /// захват Ø13,4 со срезом, по бокам зацепы. Снимается целиком (Pnr: «Снять нижнюю крышку»).</summary>
+        static void BuildIctCover(Transform cv)
+        {
+            var no = Quaternion.identity; var o = Vector3.zero;
+            // точка крышки: u — поперёк −1…1, t — от переднего края (0) к защёлке (1), up — вглубь терминала
+            Vector3 At(float u, float t, float up)
+            {
+                float s = Mathf.Lerp(4.4f + 2.6f * u * u, 70.8f, t), sb = 18f - 1.1f * (1f - u * u), rd = Mathf.Abs(u) < 0.74f ? 0.30f * Mathf.Exp(-(s - sb) * (s - sb) * 1.6f) : 0f;
+                return IP(u * CvW(s), IB(s) - 0.22f - rd + up, s);
+            }
+            MeshObj(cv, "Out", IcFunc("ict_cover181", 84, 24, (i, j) => At(j / 12f - 1f, i / 84f, 0f), IP(0, 60f, 39f)), o, no, "IctBody", false);
+            MeshObj(cv, "In", IcFunc("ict_cover181_in", 42, 12, (i, j) => At(j / 6f - 1f, i / 42f, 1.5f), IP(0, -60f, 39f)), o, no, "IctBody", false);
+            foreach (float sx in new[] { -1f, 1f }) MeshObj(cv, "Edge", IcFunc(sx < 0f ? "ict_cover181_l" : "ict_cover181_r", 42, 1, (i, j) => At(sx, i / 42f, j * 1.5f), IP(0, 5f, 39f)), o, no, "IctBody", false);
+            foreach (float te in new[] { 0f, 1f }) MeshObj(cv, "End", IcFunc(te < 0.5f ? "ict_cover181_f" : "ict_cover181_b", 1, 24, (i, j) => At(j / 12f - 1f, te, i * 1.5f), IP(0, 5f, 39f)), o, no, "IctBody", false);
+            // защёлка посередине и зацепы по бокам
+            Box(cv, "Latch", IP(0, IB(71f) + 1.1f, 71.8f), new Vector3(0.0075f, 0.0012f, 0.0034f), "IctBody", false, 0.0002f); Box(cv, "LatchHook", IP(0, IB(71f) + 0.5f, 73.2f), new Vector3(0.0075f, 0.0020f, 0.0008f), "IctBody", false, 0.0002f);
+            foreach (float sx in new[] { -1f, 1f }) Box(cv, "Lug", IP(sx * (CvW(36.8f) + 0.7f), IB(36.8f) + 0.9f, 36.8f), new Vector3(0.0018f, 0.0012f, 0.0036f), "IctBody", false, 0.0002f);
+            // захват: круг со срезом у защёлки, четыре поперечных ребра
+            const float GrS = 62.4f, GrR = 6.7f, GrTop = 67.4f;
+            Vector3 Gr(float x, float s, float up) => IP(x, IB(Mathf.Min(s, GrTop)) - 0.22f + up, Mathf.Min(s, GrTop));
+            MeshObj(cv, "Grip", IcFunc("ict_grip181", 6, 48, (i, j) => Gr(GrR * i / 6f * Mathf.Cos(j * Mathf.PI / 24f), GrS + GrR * i / 6f * Mathf.Sin(j * Mathf.PI / 24f), -0.03f), IP(0, 60f, GrS)), o, no, "IctGrip", false);
+            var ring = new Vector3[49]; for (int i = 0; i < 49; i++) ring[i] = Gr(GrR * Mathf.Cos(i * Mathf.PI / 24f), GrS + GrR * Mathf.Sin(i * Mathf.PI / 24f), -0.02f);
+            MeshObj(cv, "GripRing", AdmMeshKit.Tube("ict_gripring181", ring, 0.00016f, 6, 1), o, no, "IctBody", false);
+            foreach (float gs in new[] { 64.3f, 61.5f, 59.0f, 57.2f })
+            {
+                float gw = 2f * Mathf.Sqrt(GrR * GrR - (gs - GrS) * (gs - GrS)) - 0.5f, sl = Mathf.Atan2(IB(gs + 1f) - IB(gs - 1f), 2f) * Mathf.Rad2Deg;
+                Box(cv, "GripRib", Gr(0, gs, -0.16f), new Vector3(gw * 0.001f, 0.0005f, 0.0007f), "IctBody", false, 0.0002f).transform.localRotation = Quaternion.Euler(-sl, 0, 0);
+            }
+            // ножки: светлая резина, выпуклые, в тёмных гнёздах
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                MeshObj(cv, "FootSeat", AdmMeshKit.Lathe("ict_footseat181", new[] { new Vector2(0.0049f, 0.0012f), new Vector2(0.0049f, -0.0004f), new Vector2(0.0044f, -0.0004f) }, 32), IP(sx * 25f, IB(21f) - 0.25f, 21f), Quaternion.Euler(-90, 0, 0), "IctBody", false);
+                MeshObj(cv, "Foot", AdmMeshKit.Lathe("ict_foot181", new[] { new Vector2(0.0044f, 0.0004f), new Vector2(0.0043f, -0.0006f), new Vector2(0.0038f, -0.0011f), new Vector2(0.0027f, -0.0015f), new Vector2(0.0013f, -0.00165f), new Vector2(0.00001f, -0.0017f) }, 32), IP(sx * 25f, IB(21f) - 0.25f, 21f), Quaternion.Euler(-90, 0, 0), "RubberFoot", false);
+            }
+        }
+
         static void BuildIct220(Transform tt)
         {
             var no = Quaternion.identity; var o = Vector3.zero;
@@ -114,7 +162,7 @@ namespace Adm.EditorTools
             ss.Sort(); var ring = new List<Vector3[]>();
             foreach (var s in ss)
             {
-                float h = IH(s), b = IB(s), w = IW(s), r = IR(s), wl = w - 2.4f, rl = Mathf.Min(4f, (h - b) * 0.3f), bx = Mathf.Min(s > 90f ? TcW : 29.5f, wl - rl - 0.06f); var q = new List<Vector2> { new Vector2(0, BayY(s)), new Vector2(bx, BayY(s)), new Vector2(bx + 0.02f, b), new Vector2(wl - rl, b) };
+                float h = IH(s), b = IB(s), w = IW(s), r = IR(s), wl = w - 2.4f, rl = Mathf.Min(4f, (h - b) * 0.3f), bx = Mathf.Min(s > 90f ? TcW : CvW(s) + 0.25f, wl - rl - 0.06f); var q = new List<Vector2> { new Vector2(0, BayY(s)), new Vector2(bx, BayY(s)), new Vector2(bx + 0.02f, b), new Vector2(wl - rl, b) };
                 for (int k = 1; k <= 5; k++) { float a = (-90f + 18f * k) * Mathf.Deg2Rad; q.Add(new Vector2(wl - rl + Mathf.Cos(a) * rl, b + rl + Mathf.Sin(a) * rl)); }
                 for (int k = 1; k <= 3; k++) { float f = k / 4f; q.Add(new Vector2(Mathf.Lerp(wl, w, Mathf.Sin(f * Mathf.PI / 2f)), Mathf.Lerp(b + rl, h - r, f))); }
                 for (int k = 0; k <= 9; k++) { float a = 10f * k * Mathf.Deg2Rad, x = w - r + Mathf.Cos(a) * r; q.Add(new Vector2(x, ITop(x, s))); }
@@ -160,10 +208,7 @@ namespace Adm.EditorTools
                 // глянцевая панель над отсеком и сама крышка заподлицо с дном
                 Mesh Low(string key, float X, float s0, float s1, float dy, int nx, int ns) { var q = new Vector3[ns + 1, nx + 1]; for (int i = 0; i <= ns; i++) for (int j = 0; j <= nx; j++) { float s = Mathf.Lerp(s0, s1, i / (float)ns); q[i, j] = IP(Mathf.Lerp(-X, X, j / (float)nx), IB(s) + dy, s); } return IcGrid(key, q, null, false, IP(0, 60f, (s0 + s1) / 2f)); }
                 MeshObj(tt, "UnderPanel", Low("ict_under", 33f, 72.6f, 103f, -0.15f, 4, 24), o, no, "IctGloss", false);
-                var cv = Group(tt, "ict_backcover"); MeshObj(cv, "Out", Low("ict_cover", 29.3f, 7.2f, 70.8f, 0.05f, 4, 40), o, no, "IctBody", false);
-                var ci = new Vector3[41, 5]; for (int i = 0; i <= 40; i++) for (int j = 0; j <= 4; j++) { float s = Mathf.Lerp(7.2f, 70.8f, i / 40f); ci[i, j] = IP(Mathf.Lerp(-29.3f, 29.3f, j / 4f), IB(s) + 1.3f, s); } MeshObj(cv, "In", IcGrid("ict_cover_in", ci, null, false, IP(0, -60f, 39f)), o, no, "IctBody", false);
-                foreach (float sx in new[] { -1f, 1f }) { var ce = new Vector3[41, 2]; for (int i = 0; i <= 40; i++) { float s = Mathf.Lerp(7.2f, 70.8f, i / 40f); ce[i, 0] = IP(sx * 29.3f, IB(s) + 0.05f, s); ce[i, 1] = IP(sx * 29.3f, IB(s) + 1.3f, s); } MeshObj(cv, "Edge", IcGrid(sx < 0 ? "ict_cover_el" : "ict_cover_er", ce, null, false, IP(0, 5f, 39f)), o, no, "IctBody", false); }
-                foreach (float s in new[] { 7.2f, 70.8f }) Box(cv, "End", IP(0, IB(s) + 0.68f, s), new Vector3(0.0586f, 0.00125f, 0.0004f), "IctBody", false, 0f);
+                BuildIctCover(Group(tt, "ict_backcover"));
             }
 
             BuildIctPorts(tt);

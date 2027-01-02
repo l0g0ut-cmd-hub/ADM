@@ -4873,6 +4873,8 @@ namespace Adm.EditorTools
                 case "Braid": c = new Color(0.115f, 0.115f, 0.125f); smooth = 0.22f; albedo = "T_Braid"; bump = "T_Braid_N"; bumpScale = 0.9f; tiling = new Vector2(5f, 11f); break;
                 case "Cloth": c = new Color(0.05f, 0.05f, 0.06f); smooth = 0.05f; bump = "T_PowderCoat_N"; bumpScale = 1.5f; break;
                 case "Green": c = new Color(0.12f, 0.62f, 0.25f); smooth = 0.4f; break;
+                case "RubberFoot": c = new Color(0.62f, 0.71f, 0.76f); smooth = 0.45f; break;   // ножки терминала: голубоватая полупрозрачная резина (T-07004)
+                case "IctGrip": c = new Color(0.012f, 0.012f, 0.014f); smooth = 0.85f; break;
                 case "GearGreen": c = new Color(0.13f, 0.66f, 0.34f); smooth = 0.45f; break;   // зелёная шестерня обгонной муфты (v5_pedestal_gears_side, ЗИП T-07002)
                 case "PcbTeal": c = new Color(0.16f, 0.46f, 0.42f); smooth = 0.35f; break;   // платы датчика каретки (T-06264, T-06784)
                 case "WireRedDk": c = new Color(0.46f, 0.045f, 0.04f); smooth = 0.45f; break;
